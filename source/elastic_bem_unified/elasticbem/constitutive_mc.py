@@ -171,6 +171,20 @@ def _plane_stress(strain,parameters,parent):
     """
     elastic=parameters.elastic;C=parameters.principal_C
     F=parameters.yield_normals;G=parameters.flow_normals;k=parameters.intercept
+    if parameters.c==0:
+        # With sigma_zz=0, zero-cohesion MC admits only sigma=0. Isochoric
+        # flow uniquely fixes thickness by preserving trace(epsilon_p). Its
+        # in-plane stress map, including the origin, is identically zero.
+        if parameters.psi_deg>0:
+            raise ConstitutiveError('NONUNIQUE_PLANE_STRESS','Zero-cohesion dilatant plane stress has nonunique thickness history, including at zero strain.')
+        full_strain=strain.copy()
+        full_strain[2,2]=np.trace(parent.plastic_strain)-np.trace(strain[:2,:2])
+        dep=full_strain-parent.plastic_strain
+        values,rotation=np.linalg.eigh(dep);values=values[::-1];rotation=rotation[:,::-1]
+        multipliers,residual=nnls(G.T,values,maxiter=500)
+        if residual>1e-10*max(np.linalg.norm(values),1e-12):
+            raise ConstitutiveError('RETURN_FAILURE','Zero-strength isochoric thickness flow could not be certified.')
+        return full_strain,C@values,np.zeros(3),rotation,multipliers,tuple(range(6)),np.zeros((3,3)),'plane_stress_zero_strength'
     trial0=elastic.stress(strain-parent.plastic_strain)
     values,axes=np.linalg.eigh(trial0[:2,:2]);rotation=np.zeros((3,3));rotation[:2,:2]=axes;rotation[2,2]=1.
     s0=np.diag(rotation.T@trial0@rotation);a=C[:,2]

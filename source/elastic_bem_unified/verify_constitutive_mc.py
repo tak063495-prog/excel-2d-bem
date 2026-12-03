@@ -267,6 +267,23 @@ def main():
             error=float(abs(slope-base.tangent[3,3])/abs(slope));errors.append(error)
             assert error<1e-5,(slope,base.tangent[3,3],error)
         return dict(principal_gap_kPa=gap,step_sizes=steps,shear_tangent_kPa=base.tangent[3,3],relative_difference_errors=errors)
+    def zero_strength_origin_case():
+        for phi in [0.,5.,30.,60.]:
+            p=MCParameters(c=0,phi_deg=phi,psi_deg=0)
+            for base in [np.zeros((2,2)),np.array([[.001,.002],[.002,-.003]])]:
+                result=integrate(base,p,state='plane_stress')
+                np.testing.assert_array_equal(result.state.stress,0.)
+                np.testing.assert_array_equal(result.tangent,0.)
+                assert abs(np.trace(result.state.plastic_strain))<1e-12
+                for direction in [np.eye(2),np.diag([1.,-1.]),np.array([[0.,1.],[1.,0.]])]:
+                    plus=integrate(base+1e-7*direction,p,state='plane_stress')
+                    minus=integrate(base-1e-7*direction,p,state='plane_stress')
+                    np.testing.assert_array_equal((plus.state.stress-minus.state.stress)/(2e-7),0.)
+        for psi in [10.,30.]:
+            try: integrate(np.zeros((2,2)),MCParameters(c=0,psi_deg=psi),state='plane_stress')
+            except ConstitutiveError as failure: assert failure.code=='NONUNIQUE_PLANE_STRESS'
+            else:raise AssertionError('Dilatant zero-strength origin was declared unique.')
+        return 'zero/nonzero strain, four friction angles, all in-plane directions and nonunique dilatant origin verified'
     with threadpool_limits(limits=1):
         for p in [MCParameters(),MCParameters(psi_deg=10.),MCParameters(psi_deg=30.),MCParameters(phi_deg=0.),MCParameters(c=0.)]:
             check(f'active-set oracle phi={p.phi_deg} psi={p.psi_deg} c={p.c}',lambda p=p:compare_trials(p))
@@ -284,6 +301,7 @@ def main():
         check('history lifecycle',lifecycle_case)
         check('one-sided nonsmooth derivatives',nonsmooth_case)
         check('close distinct principal roots tangent',close_root_case)
+        check('zero-strength plane-stress origin and tangent',zero_strength_origin_case)
         check('plane-state history/restart against oracle',plane_history_case)
         check('hydrostatic/apex/degenerate cases and input guards',special_cases)
         pools=threadpool_info()
