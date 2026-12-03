@@ -156,7 +156,7 @@ def _spectral_tangent(s_trial,s,J,rotation,parameters):
         for a in range(3):
             for b in range(a):
                 gap=s_trial[a]-s_trial[b]
-                ratio=(s[a]-s[b])/gap if abs(gap)>1e-10*scale else .5*(J[a,a]+J[b,b]-J[a,b]-J[b,a])
+                ratio=(s[a]-s[b])/gap if abs(gap)>64*np.finfo(float).eps*scale else .5*(J[a,a]+J[b,b]-J[a,b]-J[b,a])
                 out[a,b]=out[b,a]=ratio*direction[a,b]
         D[:,j]=vector(rotation@out@rotation.T)
     return D
@@ -197,8 +197,9 @@ def _plane_stress(strain,parameters,parent):
                 candidates.append((s,ezz,multipliers,active,J,'plane_stress_active'))
     if not candidates: raise ConstitutiveError('NO_PLANE_STRESS_RETURN','No certified MC plane-stress return.')
     first=candidates[0]
+    strain_scale=max(np.linalg.norm(strain),np.linalg.norm(parent.plastic_strain),parameters.c/parameters.E,abs(first[1]),1e-12)
     for candidate in candidates[1:]:
-        if np.linalg.norm(candidate[0]-first[0])>1e-8*scale or abs(candidate[1]-first[1])>1e-9*max(1.,abs(first[1])):
+        if np.linalg.norm(candidate[0]-first[0])>1e-8*scale or abs(candidate[1]-first[1])>1e-10*strain_scale:
             raise ConstitutiveError('NONUNIQUE_PLANE_STRESS','Plane-stress return admits different stresses or thickness histories; no arbitrary branch committed.')
     s,ezz,multipliers,active,J,branch=first
     full_strain=strain.copy();full_strain[2,2]=ezz
@@ -237,12 +238,13 @@ def integrate(strain,parameters,parent=None,state='three_dimensional'):
     stress=(stress+stress.T)/2
     if np.ptp(s)==0: stress=s[0]*np.eye(3)
     reconstructed=parameters.elastic.stress(epsilon-ep)
-    scale=max(1.,parameters.c,float(np.max(abs(s_trial))))
+    scale=max(1.,parameters.c,float(np.max(abs(s))))
     f=parameters.yield_normals@s-parameters.intercept
     residual=float(np.linalg.norm(reconstructed-stress)/scale)
     violation=float(max(0.,np.max(f))/scale)
     complementarity=float(np.max(abs(multipliers*f))/(scale*max(np.linalg.norm(multipliers),1e-12)))
-    if max(residual,violation,complementarity)>1e-8 or not np.isfinite(D).all():
+    plane_constraint=float(np.max(abs(stress[2]))/scale) if state=='plane_stress' else 0.
+    if max(residual,violation,complementarity,plane_constraint)>1e-8 or not np.isfinite(D).all():
         raise ConstitutiveError('LOCAL_TOLERANCE_UNMET','Constitutive consistency/complementarity/tangent check failed.')
     dev=dep-np.trace(dep)*np.eye(3)/3
     candidate=PlasticState(epsilon,ep,stress,parent.equivalent_plastic_strain+float(np.sqrt(2*np.sum(dev*dev)/3)),parent.step+1)
@@ -250,6 +252,7 @@ def integrate(strain,parameters,parent=None,state='three_dimensional'):
     assert parent.fingerprint()==before
     report=dict(converged=True,state=state,branch=branch,normalized_constitutive_residual=residual,
                 normalized_yield_violation=violation,normalized_complementarity=complementarity,
+                normalized_plane_stress_constraint=plane_constraint,
                 plastic_work_increment_kPa=float(np.sum(stress*dep)),
                 tangent_components=['xx','yy','zz','xy','yz','zx'] if d==3 else ['xx','yy','xy'],
                 tangent_strain_convention='physical tensor shear, not engineering shear',

@@ -239,11 +239,30 @@ def main():
         p=MCParameters();result=integrate(compliance(-100*np.eye(3),p),p)
         assert result.report['branch']=='elastic'
         np.testing.assert_array_equal(result.state.plastic_strain,0.)
+        for psi in [10.,30.]:
+            try:integrate(np.array([[.001,.002],[.002,-.003]]),MCParameters(c=0,psi_deg=psi),state='plane_stress')
+            except ConstitutiveError as failure:assert failure.code=='NONUNIQUE_PLANE_STRESS'
+            else:raise AssertionError('Nonunique zero-cohesion dilatant thickness history was silently selected.')
         for kw in [dict(c=-1),dict(phi_deg=90),dict(phi_deg=5,psi_deg=6),dict(tensile_strength=1)]:
             try: MCParameters(**kw)
             except ValueError:continue
             raise AssertionError(kw)
         return 'associated/nonassociated apex; psi=0 inadmissibility; zero-cohesion zero-friction plane stress; invalid/cutoff rejection'
+    def close_root_case():
+        p=MCParameters(phi_deg=0.)
+        epsilon=compliance(np.diag([-89.999999988,-89.999999998,-110.]),p)
+        base=integrate(epsilon,p);assert base.report['branch']=='face'
+        gap=base.report['principal_trial'][0]-base.report['principal_trial'][1]
+        direction=np.zeros((3,3));direction[0,1]=direction[1,0]=1.
+        errors=[];steps=[]
+        for relative_step in [.0005,.001]:
+            h=gap/(2*p.elastic.mu)*relative_step;steps.append(h)
+            plus=integrate(epsilon+h*direction,p);minus=integrate(epsilon-h*direction,p)
+            assert plus.report['branch']==minus.report['branch']=='face'
+            slope=(plus.state.stress[0,1]-minus.state.stress[0,1])/(2*h)
+            error=float(abs(slope-base.tangent[3,3])/abs(slope));errors.append(error)
+            assert error<1e-5,(slope,base.tangent[3,3],error)
+        return dict(principal_gap_kPa=gap,step_sizes=steps,shear_tangent_kPa=base.tangent[3,3],relative_difference_errors=errors)
     with threadpool_limits(limits=1):
         for p in [MCParameters(),MCParameters(psi_deg=10.),MCParameters(psi_deg=30.),MCParameters(phi_deg=0.),MCParameters(c=0.)]:
             check(f'active-set oracle phi={p.phi_deg} psi={p.psi_deg} c={p.c}',lambda p=p:compare_trials(p))
@@ -260,6 +279,7 @@ def main():
             check(f'plane-stress independent thickness psi={psi}',lambda psi=psi:plane_reference(MCParameters(psi_deg=psi)))
         check('history lifecycle',lifecycle_case)
         check('one-sided nonsmooth derivatives',nonsmooth_case)
+        check('close distinct principal roots tangent',close_root_case)
         check('plane-state history/restart against oracle',plane_history_case)
         check('hydrostatic/apex/degenerate cases and input guards',special_cases)
         pools=threadpool_info()
