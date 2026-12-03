@@ -184,11 +184,15 @@ def main():
         q=(50*(1+.5)+p.intercept)/(1-.5)
         for stress in [np.diag([-50.,-100.,-q]),np.diag([-50.,-50.,-q]),p.c/np.tan(np.deg2rad(p.phi_deg))*np.eye(3)]:
             epsilon=compliance(stress,p);base=integrate(epsilon,p)
+            np.testing.assert_allclose(base.state.stress,stress,atol=1e-12,rtol=0)
             for direction in [np.diag([1.,0.,-1.]),shear,np.eye(3),-np.eye(3)]:
                 derivatives=[]
                 for h in [1e-8,5e-9]:
                     result=integrate(epsilon+h*direction,p)
-                    observed=vector(result.state.stress-base.state.stress)/h
+                    # The manufactured base stress is exact. Differencing a
+                    # rounded elastic reconstruction at the apex injects its
+                    # constant few-ulp offset divided by h into a zero derivative.
+                    observed=vector(result.state.stress-stress)/h
                     predicted=result.tangent@vector(direction)
                     error=float(np.linalg.norm(observed-predicted)/max(np.linalg.norm(observed),scale*1e-6))
                     assert error<1e-5,(error,result.report)
