@@ -47,7 +47,7 @@ def source_displacement(points,cell,polynomial,mat,rtol=1e-10,atol=1e-13,max_poi
     points=np.asarray(points,float);d=mat.dimension
     if points.ndim!=2 or points.shape[1]!=d or not np.isfinite(points).all() or cell.dimension!=d:
         raise ValueError('Finite points matching source/material dimension required.')
-    if not np.isfinite([rtol,atol]).all() or not 0<rtol<1 or atol<=0 or max_points<1:
+    if not np.isfinite([rtol,atol]).all() or not 0<rtol<1 or atol<=0 or not isinstance(max_points,(int,np.integer)) or isinstance(max_points,(bool,np.bool_)) or max_points<1:
         raise ValueError('Invalid plastic displacement quadrature controls.')
     p=polynomial.effective(mat);mesh=cell.mesh.recentered();origin=cell.vertices[0]
     results=[];reports=[]
@@ -84,7 +84,7 @@ def source_fields(points,cell,polynomial,mat,rtol=1e-10,u_atol=1e-13,stress_atol
     points=np.asarray(points,float); d=mat.dimension
     if points.ndim!=2 or points.shape[1]!=d or not np.isfinite(points).all() or cell.dimension!=d:
         raise ValueError('Finite source evaluation points must match support/material dimension.')
-    if not np.isfinite([rtol,u_atol,stress_atol]).all() or not 0<rtol<1 or min(u_atol,stress_atol)<=0 or not isinstance(max_level,int) or not 2<=max_level<=6 or max_points<1:
+    if not np.isfinite([rtol,u_atol,stress_atol]).all() or not 0<rtol<1 or min(u_atol,stress_atol)<=0 or not isinstance(max_level,int) or not 2<=max_level<=6 or not isinstance(max_points,(int,np.integer)) or isinstance(max_points,(bool,np.bool_)) or max_points<1:
         raise ValueError('Invalid plastic-source quadrature controls.')
     p=polynomial.effective(mat); mesh=cell.mesh.recentered(); origin=cell.vertices[0]
     uu=[]; gg=[]; ss=[]; reports=[]

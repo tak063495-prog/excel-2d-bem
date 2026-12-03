@@ -16,9 +16,10 @@ class SupportCell:
         v=np.array(vertices,dtype=float,copy=True)
         if v.ndim!=2 or v.shape[1] not in (2,3) or not np.isfinite(v).all():
             raise ValueError('Finite support vertices in dimension 2 or 3 required.')
-        d=v.shape[1]; count=len(v); relative=v-v[0]
+        d=v.shape[1]; count=len(v)
         if count not in ((3,4) if d==2 else (4,8)):
             raise ValueError('Supports are triangles/quadrilaterals or tetrahedra/convex hexahedra.')
+        relative=v-v[0]
         scale=float(np.ptp(v,axis=0).max())
         if scale<=0: raise ValueError('Degenerate support cell.')
         if d==2:
