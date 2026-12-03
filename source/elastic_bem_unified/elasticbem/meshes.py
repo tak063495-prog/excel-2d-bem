@@ -68,14 +68,33 @@ class Mesh:
         a=np.asarray(s)[:,0]; nodes=LINE_NODES[:,0]
         return np.stack([np.prod([(a-nodes[j])/(nodes[i]-nodes[j]) for j in range(3) if j!=i],axis=0) for i in range(3)],axis=1)
     def geometry(self,e,s):
+        # Differentiate differences, not large absolute coordinates. Keep the
+        # public geometry in world coordinates; kernels use recentered() below.
+        origin=self.curves[e,0]; relative=self.curves[e]-origin
         if self.dimension==2:
-            N,dN=geom_line(s,self.order); y=N@self.curves[e]; derivative=dN@self.curves[e]; j=np.linalg.norm(derivative,axis=1); n=np.c_[derivative[:,1],-derivative[:,0]]/np.maximum(j[:,None],1e-300)
+            N,dN=geom_line(s,self.order); y=origin+N@relative; derivative=dN@relative; j=np.linalg.norm(derivative,axis=1); n=np.c_[derivative[:,1],-derivative[:,0]]/np.maximum(j[:,None],1e-300)
         else:
-            N,dN=geom_tri(s,self.order); y=N@self.curves[e]; derivative=np.einsum('qak,kd->qad',dN,self.curves[e]); cross=np.cross(derivative[:,0],derivative[:,1]); j=np.linalg.norm(cross,axis=1); n=cross/np.maximum(j[:,None],1e-300)
+            N,dN=geom_tri(s,self.order); y=origin+N@relative; derivative=np.einsum('qak,kd->qad',dN,relative); cross=np.cross(derivative[:,0],derivative[:,1]); j=np.linalg.norm(cross,axis=1); n=cross/np.maximum(j[:,None],1e-300)
         return y,j,n
     def derivatives(self,e,s):
-        if self.dimension==2: return (geom_line(s,self.order)[1]@self.curves[e])[:,None,:]
-        return np.einsum('qak,kd->qad',geom_tri(s,self.order)[1],self.curves[e])
+        relative=self.curves[e]-self.curves[e,0]
+        if self.dimension==2: return (geom_line(s,self.order)[1]@relative)[:,None,:]
+        return np.einsum('qak,kd->qad',geom_tri(s,self.order)[1],relative)
+    def recentered(self):
+        """Private computational frame; preserve public vertices/x and numbering.
+
+        Mesh geometry is constructed once and is immutable during a solve, as
+        are its integration settings. Cache the local geometry for repeated
+        matvecs and interior point evaluation.
+        """
+        if not np.any(self.vertices[0]): return self
+        if not hasattr(self,'_local_mesh'):
+            self._local_mesh=Mesh(self.vertices-self.vertices[0],self.elements,
+                                  self.dimension,self.order,
+                                  dict(boundary_order=self.boundary_order,
+                                       boundary_de_level=self.boundary_de_level,
+                                       self_order=self.self_order))
+        return self._local_mesh
     def regular_rule(self,order=None):
         if self.dimension==2:
             z,w=gauss(order or self.boundary_order); return z[:,None],w
@@ -89,7 +108,7 @@ class Mesh:
             if p!=seen[0] or len(set(seen))!=self.ne: raise ValueError('Require one connected loop.')
             area=0.
             for e in range(self.ne):
-                s,w=self.regular_rule(24); y,j,n=self.geometry(e,s); area+=w@(np.sum(y*n,axis=1)*j)
+                s,w=self.regular_rule(24); y,j,n=self.geometry(e,s); area+=w@(np.sum((y-self.vertices[0])*n,axis=1)*j)
             if area<=0: raise ValueError('2D finite boundary must be counterclockwise.')
         else:
             edges={}; adjacent=[set() for _ in self.elements]
@@ -105,7 +124,7 @@ class Mesh:
             if len(seen)!=self.ne: raise ValueError('One connected surface required per region.')
             volume=0.
             for e in range(self.ne):
-                s,w=triangle_gauss(10); y,j,n=self.geometry(e,s); volume+=w@(np.sum(y*n,axis=1)*j)/3
+                s,w=triangle_gauss(10); y,j,n=self.geometry(e,s); volume+=w@(np.sum((y-self.vertices[0])*n,axis=1)*j)/3
             if volume<=0: raise ValueError('Orient 3D surface outward (positive signed volume).')
     def closest(self,e,x):
         c=self.curves[e]

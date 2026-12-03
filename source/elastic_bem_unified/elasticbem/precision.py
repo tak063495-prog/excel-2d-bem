@@ -29,12 +29,14 @@ def fields(points,mesh,mat,u,t,policy=None):
     policy=policy or QuadraturePolicy(); points=np.asarray(points,float); d=mesh.dimension; k=mesh.nfield
     if points.ndim!=2 or points.shape[1]!=d or not np.isfinite(points).all(): raise ValueError('Invalid finite interior point array.')
     if np.asarray(u).shape!=mesh.x.shape or np.asarray(t).shape!=mesh.x.shape or not np.isfinite(u).all() or not np.isfinite(t).all(): raise ValueError('Invalid finite boundary fields.')
+    world_points=points
+    points=points-mesh.vertices[0]; mesh=mesh.recentered()
     outu=[]; outs=[]; reports=[]; ns=d*d+(1 if d==2 else 0); target=np.r_[np.full(d,policy.displacement_tol),np.full(ns,policy.stress_tol)]
-    for x in points:
+    for x,world_point in zip(points,world_points):
         start=time.perf_counter(); geoms=[mesh.closest(e,x) for e in range(mesh.ne)]
         valid=min(distance/mesh.element_length[e] for e,(st,distance) in enumerate(geoms))>policy.min_distance_ratio and mesh.inside(x)
         if not valid:
-            outu.append(np.full(d,np.nan)); outs.append(np.full((3,3),np.nan)); reports.append(dict(converged=False,error_code='INVALID_INTERIOR_POINT',value_available=False,point=x.tolist())); continue
+            outu.append(np.full(d,np.nan)); outs.append(np.full((3,3),np.nan)); reports.append(dict(converged=False,error_code='INVALID_INTERIOR_POINT',value_available=False,point=world_point.tolist())); continue
         nearest=int(np.argmin([distance for st,distance in geoms])); uref=mesh.shape(geoms[nearest][0][None])[0]@u[k*nearest:k*(nearest+1)]; total=np.zeros(d+ns); error=np.zeros(d+ns); details=[]; unavailable=False
         for e,(st,distance) in enumerate(geoms):
             eta=distance/mesh.element_length[e]; method='de' if policy.mode=='de' or (policy.mode=='auto' and eta<policy.near_ratio) else 'gauss'; count=0; value=None; estimate=None; good=False; switched=False; reason='refinement_limit_or_roundoff'
@@ -69,6 +71,6 @@ def fields(points,mesh,mat,u,t,policy=None):
         good=not unavailable and all(a['converged'] for a in details) and np.all(error<=target); uv=total[:d]+uref; stress=np.zeros((3,3)); stress[:d,:d]=total[d:d+d*d].reshape(d,d)
         if d==2: stress[2,2]=total[-1]
         if unavailable: uv[:]=np.nan; stress[:]=np.nan
-        report=dict(converged=bool(good),error_code='OK' if good else 'QUADRATURE_TOLERANCE_UNMET',value_available=not unavailable,point=x.tolist(),error_estimate=error.tolist(),tolerance=target.tolist(),element_reports=details,de_elements=sum(a['method']=='de' for a in details),seconds=time.perf_counter()-start,error_scope='quadrature estimate only; boundary discretization/FMM/algebraic errors excluded'); reports.append(report); outu.append(uv); outs.append(stress)
+        report=dict(converged=bool(good),error_code='OK' if good else 'QUADRATURE_TOLERANCE_UNMET',value_available=not unavailable,point=world_point.tolist(),error_estimate=error.tolist(),tolerance=target.tolist(),element_reports=details,de_elements=sum(a['method']=='de' for a in details),seconds=time.perf_counter()-start,error_scope='quadrature estimate only; boundary discretization/FMM/algebraic errors excluded'); reports.append(report); outu.append(uv); outs.append(stress)
         if not good: warnings.warn('QUADRATURE_TOLERANCE_UNMET: computed values retained.',RuntimeWarning)
     return np.array(outu),np.array(outs),reports

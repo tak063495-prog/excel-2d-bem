@@ -11,4 +11,5 @@ with threadpool_limits(limits=1):
   start=time.perf_counter(); f=FMM(m,mat,p=p,leaf=12,theta=.7); y=f.apply(t,u); error=np.linalg.norm(y-exact)/np.linalg.norm(exact); assert len(f.far)>0
   rows.append(dict(p=p,far_pairs=len(f.far),relative_operator_error=float(error),seconds=time.perf_counter()-start)); print(rows[-1],flush=True)
  assert rows[-1]['relative_operator_error']<rows[0]['relative_operator_error'] and rows[-1]['relative_operator_error']<1e-6
+ Path('validation').mkdir(exist_ok=True)
  Path('validation/fmm3d.json').write_text(json.dumps(rows,indent=2))

@@ -88,8 +88,10 @@ def run():
         if mode=='quadrature':m['quadrature']=dict(displacement_tol=1e-30,stress_tol=1e-30,max_points=32)
         else:m['linear_solver']=dict(restart=1,maxiter=1)
         with tempfile.TemporaryDirectory() as directory:
-            code=save(m,directory);assert code==2;data=np.load(Path(directory)/'solution.npz');report=json.loads((Path(directory)/'report.json').read_text());assert np.isfinite(data['region_0_u']).all() and not report['all_requested_checks_passed'];assert (Path(directory)/'block_boundary.vtk').is_file()
-            if mode=='quadrature':assert np.isfinite(data['region_0_interior_u']).all()
+            code=save(m,directory);assert code==2
+            with np.load(Path(directory)/'solution.npz') as data:
+                report=json.loads((Path(directory)/'report.json').read_text());assert np.isfinite(data['region_0_u']).all() and not report['all_requested_checks_passed'];assert (Path(directory)/'block_boundary.vtk').is_file()
+                if mode=='quadrature':assert np.isfinite(data['region_0_interior_u']).all()
     result['failure_output_retention']='passed'
     for mode in ['removed_infinite','rigid','interface','dimension']:
         m=two_material_model(3) if mode=='interface' else block_model(3)
