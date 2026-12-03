@@ -14,3 +14,6 @@ regions[].materialに model: elastic|mohr_coulomb, gamma, c, phi_deg, psi_deg, o
 
 ## 後続工程
 P10〜P19は HYDRO_COUPLING.md に定義。P9合格または同等の先行PR実装・証拠の照合を必須とし、既存機能を再実装しない。P19を水圧連成release gateとする。P0〜P9の乾燥/純力学機能は引き続き独立に使用可能。
+
+## P8 Case 1–4 追補（2026-12-04）
+確定入力・原論文・参照Fsは [SRM_CASES_1_4.md](SRM_CASES_1_4.md) と [srm_cases_1_4.json](srm_cases_1_4.json) を参照。以前の入力取得待ち記述はこの追補に置き換える。Case1のFs<1、非関連流れ、同一履歴、静的BEMと動的eSPFEMの違いに注意。
