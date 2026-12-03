@@ -1,0 +1,285 @@
+{
+  "phase": "P0",
+  "status": "FAIL",
+  "source_sha": "b1bf98f18b6e0e80f5e1edd15b0695edff4c84ea",
+  "source_hashes": {
+    "source\\elastic_bem_unified\\elasticbem\\__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c",
+    "source\\elastic_bem_unified\\elasticbem\\io.py": "30108816c5f0e0bc52e59cc1f475dd480c7f9f24b5579b363bc2fa4ce3cc7aee",
+    "source\\elastic_bem_unified\\elasticbem\\material.py": "eae45b7e3b7970990508666dd2e0e3c4b635f01f432b7e1b0b85889c031907e6",
+    "source\\elastic_bem_unified\\elasticbem\\meshes.py": "1b150d57150e20bc5a4e82b7c00e3a5abcbb24bd96ac15fcaab187ba920c24cd",
+    "source\\elastic_bem_unified\\elasticbem\\model.py": "6fc7f635087f3fd618d8f0b981c7376402f909625af35d7586824417863f69f8",
+    "source\\elastic_bem_unified\\elasticbem\\operators.py": "44ae34a3d4c81f7877e1736f4a7819a9b8b3f119a79030a9a00e2f25883c4a97",
+    "source\\elastic_bem_unified\\elasticbem\\precision.py": "241fd04ee7346eb19a6a446c261841332a3fa7185490e2ecd4aca1e5a008d32e",
+    "source\\elastic_bem_unified\\elasticbem\\rules.py": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+    "source\\elastic_bem_unified\\elasticbem\\tree.py": "5ca149b69add7a6d2b433cf9df39f1b12e30899a8060eed618ec7901336c5be8"
+  },
+  "environment": {
+    "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "cpu_count": 16,
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "psutil": "7.2.2",
+    "requested_blas_threads": 1,
+    "parent_blas": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 16,
+        "prefix": "libscipy_openblas",
+        "filepath": "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll",
+        "version": "0.3.34.106.0",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  "previously_tracked_validation_files": [],
+  "historical_missing_references": [
+    "migration_regression.json (legacy source/reference absent)"
+  ],
+  "cases": [
+    {
+      "script": "verify.py",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 23.4031122000888,
+      "peak_rss_bytes": 4329472,
+      "command": "D:\\Work\\excel-2d-bem\\.venv\\Scripts\\python.exe -u verify.py"
+    },
+    {
+      "script": "verify_fmm3d.py",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 85.27341520017944,
+      "peak_rss_bytes": 4329472,
+      "command": "D:\\Work\\excel-2d-bem\\.venv\\Scripts\\python.exe -u verify_fmm3d.py"
+    },
+    {
+      "script": "verify_curved3d.py",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 43.6878465001937,
+      "peak_rss_bytes": 4329472,
+      "command": "D:\\Work\\excel-2d-bem\\.venv\\Scripts\\python.exe -u verify_curved3d.py"
+    },
+    {
+      "script": "verify_baseline_edges.py",
+      "status": "FAIL",
+      "exit_code": 1,
+      "seconds": 10.451451600063592,
+      "peak_rss_bytes": 4329472,
+      "command": "D:\\Work\\excel-2d-bem\\.venv\\Scripts\\python.exe -u verify_baseline_edges.py"
+    }
+  ],
+  "outputs": {
+    "baseline_edges.json": {
+      "status": "FAIL",
+      "cases": [
+        {
+          "name": "example block_2d_order0_plane_strain.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 16,
+            "residual": 4.1223753998304045e-16
+          }
+        },
+        {
+          "name": "example block_2d_order0_plane_stress.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 16,
+            "residual": 3.0227582973790966e-16
+          }
+        },
+        {
+          "name": "example block_2d_order2_plane_strain.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 48,
+            "residual": 3.595464746388499e-10
+          }
+        },
+        {
+          "name": "example block_2d_order2_plane_stress.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 48,
+            "residual": 4.203562455327231e-10
+          }
+        },
+        {
+          "name": "example block_3d_order0_three_dimensional.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 36,
+            "residual": 1.6298433116121408e-10
+          }
+        },
+        {
+          "name": "example block_3d_order2_three_dimensional.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 216,
+            "residual": 4.2375383150912714e-10
+          }
+        },
+        {
+          "name": "example two_materials_2d_order0_plane_strain.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 32,
+            "residual": 1.9835428146348685e-10
+          }
+        },
+        {
+          "name": "example two_materials_2d_order0_plane_stress.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 32,
+            "residual": 2.0325114859768963e-10
+          }
+        },
+        {
+          "name": "example two_materials_2d_order2_plane_strain.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 96,
+            "residual": 3.974025264411349e-10
+          }
+        },
+        {
+          "name": "example two_materials_2d_order2_plane_stress.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 96,
+            "residual": 5.76662230456782e-10
+          }
+        },
+        {
+          "name": "example two_materials_3d_order0_three_dimensional.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 72,
+            "residual": 2.29986799236134e-10
+          }
+        },
+        {
+          "name": "example two_materials_3d_order2_three_dimensional.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 432,
+            "residual": 3.6062970933864695e-10
+          }
+        },
+        {
+          "name": "translation 2D plane_strain order=0",
+          "status": "FAIL",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 18, in check\n    detail = function()\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 68, in <lambda>\n    check(f'translation {d}D {state} order={order}',lambda d=d,s=state,o=order: translation(d,s,o))\n                                                                                ~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 45, in translation\n    rm, um, tm, pm = solve_model(moved)\n                     ~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\model.py\", line 77, in solve_model\n    start=time.perf_counter(); regions,pairs,paired=build(model); d=model['dimension']; offsets=np.r_[0,np.cumsum([d*len(r['mesh'].x) for r in regions])]; n=int(offsets[-1]); groups=[]; cursor=0\n                                                    ~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\model.py\", line 73, in build\n    r['op'],r['selection']=choose_operator(r['mesh'],r['mat'],memory_mb=remaining,**settings); remaining-=r['selection'][r['selection']['selected']+'_estimated_MB']; r['selection']['model_memory_budget_MB']=total_budget; r['selection']['remaining_model_memory_budget_MB']=remaining\n                           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\operators.py\", line 128, in choose_operator\n    sample=min(n,256 if d==3 else 1600); cols=np.linspace(0,n-1,sample,dtype=int); rows=np.unique(np.linspace(0,n-1,min(2 if d==3 else 6,n),dtype=int)); start=time.perf_counter(); blocks(mesh,rows,cols,mat); dense_assembly=(time.perf_counter()-start)*n/len(rows)*n/sample\n                                                                                                                                                                                    ~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\operators.py\", line 25, in blocks\n    s,w2=mesh.integration_rule(e,mesh.x[i],self_param=mesh.param_nodes[i%k] if own else None); y,j,n=mesh.geometry(e,s); N2=mesh.shape(s); U2,D2=kernels(mesh.x[i:i+1],y,mat); tr=np.einsum('qijk,qk->qij',D2[0],n)\n                                                                                                                                                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\material.py\", line 30, in kernels\n    if np.any(length<=0): raise ValueError('Coincident kernel coordinates: use singular integration.')\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: Coincident kernel coordinates: use singular integration.\n"
+        },
+        {
+          "name": "translation 2D plane_strain order=2",
+          "status": "FAIL",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 18, in check\n    detail = function()\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 68, in <lambda>\n    check(f'translation {d}D {state} order={order}',lambda d=d,s=state,o=order: translation(d,s,o))\n                                                                                ~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 45, in translation\n    rm, um, tm, pm = solve_model(moved)\n                     ~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\model.py\", line 77, in solve_model\n    start=time.perf_counter(); regions,pairs,paired=build(model); d=model['dimension']; offsets=np.r_[0,np.cumsum([d*len(r['mesh'].x) for r in regions])]; n=int(offsets[-1]); groups=[]; cursor=0\n                                                    ~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\model.py\", line 73, in build\n    r['op'],r['selection']=choose_operator(r['mesh'],r['mat'],memory_mb=remaining,**settings); remaining-=r['selection'][r['selection']['selected']+'_estimated_MB']; r['selection']['model_memory_budget_MB']=total_budget; r['selection']['remaining_model_memory_budget_MB']=remaining\n                           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\operators.py\", line 128, in choose_operator\n    sample=min(n,256 if d==3 else 1600); cols=np.linspace(0,n-1,sample,dtype=int); rows=np.unique(np.linspace(0,n-1,min(2 if d==3 else 6,n),dtype=int)); start=time.perf_counter(); blocks(mesh,rows,cols,mat); dense_assembly=(time.perf_counter()-start)*n/len(rows)*n/sample\n                                                                                                                                                                                    ~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\operators.py\", line 25, in blocks\n    s,w2=mesh.integration_rule(e,mesh.x[i],self_param=mesh.param_nodes[i%k] if own else None); y,j,n=mesh.geometry(e,s); N2=mesh.shape(s); U2,D2=kernels(mesh.x[i:i+1],y,mat); tr=np.einsum('qijk,qk->qij',D2[0],n)\n                                                                                                                                                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\material.py\", line 30, in kernels\n    if np.any(length<=0): raise ValueError('Coincident kernel coordinates: use singular integration.')\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: Coincident kernel coordinates: use singular integration.\n"
+        },
+        {
+          "name": "translated bonded 2D plane_strain",
+          "status": "FAIL",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 18, in check\n    detail = function()\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 69, in <lambda>\n    check(f'translated bonded {d}D {state}',lambda d=d,s=state: translation(d,s,2,True))\n                                                                ~~~~~~~~~~~^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 45, in translation\n    rm, um, tm, pm = solve_model(moved)\n                     ~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\model.py\", line 77, in solve_model\n    start=time.perf_counter(); regions,pairs,paired=build(model); d=model['dimension']; offsets=np.r_[0,np.cumsum([d*len(r['mesh'].x) for r in regions])]; n=int(offsets[-1]); groups=[]; cursor=0\n                                                    ~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\model.py\", line 73, in build\n    r['op'],r['selection']=choose_operator(r['mesh'],r['mat'],memory_mb=remaining,**settings); remaining-=r['selection'][r['selection']['selected']+'_estimated_MB']; r['selection']['model_memory_budget_MB']=total_budget; r['selection']['remaining_model_memory_budget_MB']=remaining\n                           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\operators.py\", line 128, in choose_operator\n    sample=min(n,256 if d==3 else 1600); cols=np.linspace(0,n-1,sample,dtype=int); rows=np.unique(np.linspace(0,n-1,min(2 if d==3 else 6,n),dtype=int)); start=time.perf_counter(); blocks(mesh,rows,cols,mat); dense_assembly=(time.perf_counter()-start)*n/len(rows)*n/sample\n                                                                                                                                                                                    ~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\operators.py\", line 25, in blocks\n    s,w2=mesh.integration_rule(e,mesh.x[i],self_param=mesh.param_nodes[i%k] if own else None); y,j,n=mesh.geometry(e,s); N2=mesh.shape(s); U2,D2=kernels(mesh.x[i:i+1],y,mat); tr=np.einsum('qijk,qk->qij',D2[0],n)\n                                                                                                                                                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\material.py\", line 30, in kernels\n    if np.any(length<=0): raise ValueError('Coincident kernel coordinates: use singular integration.')\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: Coincident kernel coordinates: use singular integration.\n"
+        },
+        {
+          "name": "translation 2D plane_stress order=0",
+          "status": "FAIL",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 18, in check\n    detail = function()\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 68, in <lambda>\n    check(f'translation {d}D {state} order={order}',lambda d=d,s=state,o=order: translation(d,s,o))\n                                                                                ~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 45, in translation\n    rm, um, tm, pm = solve_model(moved)\n                     ~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\model.py\", line 77, in solve_model\n    start=time.perf_counter(); regions,pairs,paired=build(model); d=model['dimension']; offsets=np.r_[0,np.cumsum([d*len(r['mesh'].x) for r in regions])]; n=int(offsets[-1]); groups=[]; cursor=0\n                                                    ~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\model.py\", line 73, in build\n    r['op'],r['selection']=choose_operator(r['mesh'],r['mat'],memory_mb=remaining,**settings); remaining-=r['selection'][r['selection']['selected']+'_estimated_MB']; r['selection']['model_memory_budget_MB']=total_budget; r['selection']['remaining_model_memory_budget_MB']=remaining\n                           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\operators.py\", line 128, in choose_operator\n    sample=min(n,256 if d==3 else 1600); cols=np.linspace(0,n-1,sample,dtype=int); rows=np.unique(np.linspace(0,n-1,min(2 if d==3 else 6,n),dtype=int)); start=time.perf_counter(); blocks(mesh,rows,cols,mat); dense_assembly=(time.perf_counter()-start)*n/len(rows)*n/sample\n                                                                                                                                                                                    ~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\operators.py\", line 25, in blocks\n    s,w2=mesh.integration_rule(e,mesh.x[i],self_param=mesh.param_nodes[i%k] if own else None); y,j,n=mesh.geometry(e,s); N2=mesh.shape(s); U2,D2=kernels(mesh.x[i:i+1],y,mat); tr=np.einsum('qijk,qk->qij',D2[0],n)\n                                                                                                                                                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\material.py\", line 30, in kernels\n    if np.any(length<=0): raise ValueError('Coincident kernel coordinates: use singular integration.')\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: Coincident kernel coordinates: use singular integration.\n"
+        },
+        {
+          "name": "translation 2D plane_stress order=2",
+          "status": "FAIL",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 18, in check\n    detail = function()\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 68, in <lambda>\n    check(f'translation {d}D {state} order={order}',lambda d=d,s=state,o=order: translation(d,s,o))\n                                                                                ~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 45, in translation\n    rm, um, tm, pm = solve_model(moved)\n                     ~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\model.py\", line 77, in solve_model\n    start=time.perf_counter(); regions,pairs,paired=build(model); d=model['dimension']; offsets=np.r_[0,np.cumsum([d*len(r['mesh'].x) for r in regions])]; n=int(offsets[-1]); groups=[]; cursor=0\n                                                    ~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\model.py\", line 73, in build\n    r['op'],r['selection']=choose_operator(r['mesh'],r['mat'],memory_mb=remaining,**settings); remaining-=r['selection'][r['selection']['selected']+'_estimated_MB']; r['selection']['model_memory_budget_MB']=total_budget; r['selection']['remaining_model_memory_budget_MB']=remaining\n                           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\operators.py\", line 128, in choose_operator\n    sample=min(n,256 if d==3 else 1600); cols=np.linspace(0,n-1,sample,dtype=int); rows=np.unique(np.linspace(0,n-1,min(2 if d==3 else 6,n),dtype=int)); start=time.perf_counter(); blocks(mesh,rows,cols,mat); dense_assembly=(time.perf_counter()-start)*n/len(rows)*n/sample\n                                                                                                                                                                                    ~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\operators.py\", line 25, in blocks\n    s,w2=mesh.integration_rule(e,mesh.x[i],self_param=mesh.param_nodes[i%k] if own else None); y,j,n=mesh.geometry(e,s); N2=mesh.shape(s); U2,D2=kernels(mesh.x[i:i+1],y,mat); tr=np.einsum('qijk,qk->qij',D2[0],n)\n                                                                                                                                                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\material.py\", line 30, in kernels\n    if np.any(length<=0): raise ValueError('Coincident kernel coordinates: use singular integration.')\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: Coincident kernel coordinates: use singular integration.\n"
+        },
+        {
+          "name": "translated bonded 2D plane_stress",
+          "status": "FAIL",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 18, in check\n    detail = function()\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 69, in <lambda>\n    check(f'translated bonded {d}D {state}',lambda d=d,s=state: translation(d,s,2,True))\n                                                                ~~~~~~~~~~~^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 45, in translation\n    rm, um, tm, pm = solve_model(moved)\n                     ~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\model.py\", line 77, in solve_model\n    start=time.perf_counter(); regions,pairs,paired=build(model); d=model['dimension']; offsets=np.r_[0,np.cumsum([d*len(r['mesh'].x) for r in regions])]; n=int(offsets[-1]); groups=[]; cursor=0\n                                                    ~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\model.py\", line 73, in build\n    r['op'],r['selection']=choose_operator(r['mesh'],r['mat'],memory_mb=remaining,**settings); remaining-=r['selection'][r['selection']['selected']+'_estimated_MB']; r['selection']['model_memory_budget_MB']=total_budget; r['selection']['remaining_model_memory_budget_MB']=remaining\n                           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\operators.py\", line 128, in choose_operator\n    sample=min(n,256 if d==3 else 1600); cols=np.linspace(0,n-1,sample,dtype=int); rows=np.unique(np.linspace(0,n-1,min(2 if d==3 else 6,n),dtype=int)); start=time.perf_counter(); blocks(mesh,rows,cols,mat); dense_assembly=(time.perf_counter()-start)*n/len(rows)*n/sample\n                                                                                                                                                                                    ~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\operators.py\", line 25, in blocks\n    s,w2=mesh.integration_rule(e,mesh.x[i],self_param=mesh.param_nodes[i%k] if own else None); y,j,n=mesh.geometry(e,s); N2=mesh.shape(s); U2,D2=kernels(mesh.x[i:i+1],y,mat); tr=np.einsum('qijk,qk->qij',D2[0],n)\n                                                                                                                                                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\material.py\", line 30, in kernels\n    if np.any(length<=0): raise ValueError('Coincident kernel coordinates: use singular integration.')\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: Coincident kernel coordinates: use singular integration.\n"
+        },
+        {
+          "name": "translation 3D three_dimensional order=0",
+          "status": "PASS",
+          "detail": {
+            "offset": [
+              1000000.0,
+              2000000.0,
+              3000000.0
+            ],
+            "max_u_difference": 1.7344849514988603e-12
+          }
+        },
+        {
+          "name": "translation 3D three_dimensional order=2",
+          "status": "PASS",
+          "detail": {
+            "offset": [
+              1000000.0,
+              2000000.0,
+              3000000.0
+            ],
+            "max_u_difference": 4.1750928886016836e-12
+          }
+        },
+        {
+          "name": "translated bonded 3D three_dimensional",
+          "status": "FAIL",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 18, in check\n    detail = function()\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 69, in <lambda>\n    check(f'translated bonded {d}D {state}',lambda d=d,s=state: translation(d,s,2,True))\n                                                                ~~~~~~~~~~~^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_baseline_edges.py\", line 45, in translation\n    rm, um, tm, pm = solve_model(moved)\n                     ~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\model.py\", line 77, in solve_model\n    start=time.perf_counter(); regions,pairs,paired=build(model); d=model['dimension']; offsets=np.r_[0,np.cumsum([d*len(r['mesh'].x) for r in regions])]; n=int(offsets[-1]); groups=[]; cursor=0\n                                                    ~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\model.py\", line 53, in build\n    if np.linalg.norm(ma.x[i]-mb.x[j])>tol or np.linalg.norm(ma.normal[i]+mb.normal[j])>1e-8: raise ValueError('Interface field points and opposite normals must match.')\n                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: Interface field points and opposite normals must match.\n"
+        },
+        {
+          "name": "invalid material values",
+          "status": "PASS",
+          "detail": null
+        }
+      ],
+      "blas_during_execution": [
+        {
+          "user_api": "blas",
+          "internal_api": "openblas",
+          "num_threads": 1,
+          "prefix": "libscipy_openblas",
+          "filepath": "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll",
+          "version": "0.3.34.106.0",
+          "threading_layer": "pthreads",
+          "architecture": "SkylakeX"
+        },
+        {
+          "user_api": "blas",
+          "internal_api": "openblas",
+          "num_threads": 1,
+          "prefix": "libscipy_openblas",
+          "filepath": "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\scipy.libs\\libscipy_openblas-197ee2fc9b4d071f7e048078cac74115.dll",
+          "version": "0.3.31.dev",
+          "threading_layer": "pthreads",
+          "architecture": "SkylakeX"
+        }
+      ]
+    },
+    "curved_tri6_fine.json": {
+      "elements": 128,
+      "interior_stress_error_kPa": 7.516207465130265e-05,
+      "traction_error_kPa": 0.030203218693856115,
+      "seconds": 42.65537209995091
+    },
+    "fmm3d.json": [
+      {
+        "p": 4,
+        "far_pairs": 56,
+        "relative_operator_error": 4.655152830957126e-06,
+        "seconds": 25.461025099968538
+      },
+      {
+        "p": 6,
+        "far_pairs": 56,
+        "relative_operator_error": 5.6979643346468325e-08,
+        "seconds": 32.11627130000852
+      }
+    ]
+  }
+}

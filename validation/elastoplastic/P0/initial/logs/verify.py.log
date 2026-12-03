@@ -1,0 +1,37 @@
+D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\precision.py:73: RuntimeWarning: QUADRATURE_TOLERANCE_UNMET: computed values retained.
+  if not good: warnings.warn('QUADRATURE_TOLERANCE_UNMET: computed values retained.',RuntimeWarning)
+ERROR: block interior point 0: QUADRATURE_TOLERANCE_UNMET; available values retained.
+{"output": "C:\\Users\\link_\\AppData\\Local\\Temp\\tmpi7n6fvq4", "converged": false, "linear_solver": {"dimension": 3, "converged": true, "error_code": "OK", "gmres_info": 0, "true_relative_residual": 4.2375383150912714e-10, "iterations": 29, "seconds": 0.9849253001157194, "interface_field_nodes": 0, "interface_displacement_jump_max": 0.0, "interface_traction_imbalance_max": 0.0}}
+Traceback (most recent call last):
+  File "C:\Users\link_\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 625, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 32] プロセスはファイルにアクセスできません。別のプロセスが使用中です。: 'C:\\Users\\link_\\AppData\\Local\\Temp\\tmpi7n6fvq4\\solution.npz'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\verify.py", line 106, in <module>
+    with threadpool_limits(limits=1):result=run()
+                                            ~~~^^
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\verify.py", line 90, in run
+    with tempfile.TemporaryDirectory() as directory:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\link_\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 951, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\link_\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 955, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\link_\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 935, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\link_\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\Users\link_\AppData\Local\Programs\Python\Python313\Lib\shutil.py", line 629, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\link_\AppData\Local\Programs\Python\Python313\Lib\tempfile.py", line 910, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 32] プロセスはファイルにアクセスできません。別のプロセスが使用中です。: 'C:\\Users\\link_\\AppData\\Local\\Temp\\tmpi7n6fvq4\\solution.npz'

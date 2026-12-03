@@ -1,0 +1,22 @@
+example block_2d_order0_plane_strain.json PASS
+example block_2d_order0_plane_stress.json PASS
+example block_2d_order2_plane_strain.json PASS
+example block_2d_order2_plane_stress.json PASS
+example block_3d_order0_three_dimensional.json PASS
+example block_3d_order2_three_dimensional.json PASS
+example two_materials_2d_order0_plane_strain.json PASS
+example two_materials_2d_order0_plane_stress.json PASS
+example two_materials_2d_order2_plane_strain.json PASS
+example two_materials_2d_order2_plane_stress.json PASS
+example two_materials_3d_order0_three_dimensional.json PASS
+example two_materials_3d_order2_three_dimensional.json PASS
+translation 2D plane_strain order=0 FAIL
+translation 2D plane_strain order=2 FAIL
+translated bonded 2D plane_strain FAIL
+translation 2D plane_stress order=0 FAIL
+translation 2D plane_stress order=2 FAIL
+translated bonded 2D plane_stress FAIL
+translation 3D three_dimensional order=0 PASS
+translation 3D three_dimensional order=2 PASS
+translated bonded 3D three_dimensional FAIL
+invalid material values PASS
