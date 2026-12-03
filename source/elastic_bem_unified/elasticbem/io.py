@@ -5,6 +5,7 @@ import numpy as np
 from .model import solve_model
 from .precision import fields,QuadraturePolicy,json_safe
 from .meshes import TRI_GEOM
+from .gravity import measure
 
 def vtk(path,mesh,u,t):
     d=mesh.dimension; k=mesh.nfield; ng=mesh.elements.shape[1]; xyz=mesh.curves.reshape(-1,d); s=(np.array([[-1.],[0.],[1.]]) if mesh.order==2 else np.array([[-1.],[1.]])) if d==2 else (TRI_GEOM if mesh.order==2 else TRI_GEOM[:3]); N=mesh.shape(s)
@@ -27,6 +28,8 @@ def save(model,out):
         s,w=mesh.regular_rule(32 if d==2 else 16); force=np.zeros(d)
         for e in range(mesh.ne): force+=(w*mesh.geometry(e,s)[1])@(mesh.shape(s)@t[mesh.nfield*e:mesh.nfield*(e+1)])
         rr=dict(name=r['name'],material=r['spec']['material'],element_order=mesh.order,elements=mesh.ne,field_nodes=len(mesh.x),selection=r['selection'],operator=r['op'].stats(),resultant_traction_kN=force.tolist(),resultant_units='kN/m of out-of-plane length' if d==2 else 'kN'); points=r['spec'].get('interior_points',[])
+        body=r['mat'].body_force*measure(mesh)
+        rr.update(resultant_body_force_kN=body.tolist(),equilibrium_imbalance_kN=(force+body).tolist())
         if points:
             uv,sv,pr=fields(points,mesh,r['mat'],u,t,policy); arrays.update({prefix+'interior_points':np.asarray(points),prefix+'interior_u':uv,prefix+'interior_stress':sv}); names=['sxx','syy','szz','sxy','syz','szx']
             with open(out/(r['name']+'_interior.csv'),'w',newline='',encoding='utf-8') as f:
