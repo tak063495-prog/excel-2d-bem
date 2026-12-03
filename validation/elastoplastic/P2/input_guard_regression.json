@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "tests": [
+    "empty 2D support rejected before indexing",
+    "empty 3D support rejected before indexing",
+    "source_fields rejects nan",
+    "source_fields rejects inf",
+    "source_fields rejects 0",
+    "source_fields rejects -1",
+    "source_fields rejects 1.5",
+    "source_fields rejects True",
+    "source_displacement rejects nan",
+    "source_displacement rejects inf",
+    "source_displacement rejects 0",
+    "source_displacement rejects -1",
+    "source_displacement rejects 1.5",
+    "source_displacement rejects True",
+    "valid 3D hydrostatic self source agrees with symmetry/trace solution"
+  ],
+  "source_sha": "2fa4c00bb57a2c1b627e25a3102688039f30592f",
+  "source_hashes": {
+    "source\\elastic_bem_unified\\elasticbem\\__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c",
+    "source\\elastic_bem_unified\\elasticbem\\gravity.py": "1bc77ac90e44218c4770795b2f4b92afb2ca6ab4a28ed3f901dd35e8f760c27a",
+    "source\\elastic_bem_unified\\elasticbem\\io.py": "bbcfb30c291c805a34ed736c94c53d9d01d40c85fbdbc8fbc2e43b4090e9b0be",
+    "source\\elastic_bem_unified\\elasticbem\\material.py": "847af952762016b08b70127cee71c7e6e87ed16483b479589af7b7780159d7a0",
+    "source\\elastic_bem_unified\\elasticbem\\meshes.py": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265",
+    "source\\elastic_bem_unified\\elasticbem\\model.py": "8f27218d4b87e832362e261ae0691d1629f66a4529255787a665774cc5a9123a",
+    "source\\elastic_bem_unified\\elasticbem\\operators.py": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_integrals.py": "5e7c6e77eec67d3f3939ed451a1a753ba38ac0a6c0605f39fa19871c6fa7c000",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_support.py": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+    "source\\elastic_bem_unified\\elasticbem\\precision.py": "d08737268679336f0f4614e20d0114398d36828a1d13c51c9333c2d077c907a8",
+    "source\\elastic_bem_unified\\elasticbem\\rules.py": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+    "source\\elastic_bem_unified\\elasticbem\\tree.py": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865"
+  },
+  "scope": "input guards only changed after the complete 40-case P2 run; numerical integrands unchanged"
+}

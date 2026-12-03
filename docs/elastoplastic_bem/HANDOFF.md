@@ -1,10 +1,11 @@
 # 弾塑性BEMへの拡張 — Codex引継ぎ
-2026-12-04 / P0・P1実装・回帰・回帰後静的レビュー完了。P2〜P19未完了。
+2026-12-04 / P0〜P2実装・回帰・回帰後静的レビュー完了。P3〜P19未完了。
 基準コミット: 32c8d4c77fee92391bd8721098411315ab3b1282
 対象: source/elastic_bem_unified (Python)。既存VBA/XLSM/配布ZIPは変更しない。
 
 P0の現行結果: `validation/elastoplastic/P0/RESULTS.md` と `report.json`。
 P1の現行結果: `validation/elastoplastic/P1/RESULTS.md` と `report.json`。
+P2の現行結果: `validation/elastoplastic/P2/RESULTS.md` と各回帰報告。
 ユーザーから2026-12-04に、各段階の実装・回帰・再静的レビュー合格後のmainマージを明示承認済み。
 その承認は未検証の後続段階を合格扱いするものではない。
 
