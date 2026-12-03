@@ -186,7 +186,7 @@ def main():
             epsilon=compliance(stress,p);base=integrate(epsilon,p)
             for direction in [np.diag([1.,0.,-1.]),shear,np.eye(3),-np.eye(3)]:
                 derivatives=[]
-                for h in [1e-7,5e-8]:
+                for h in [1e-8,5e-9]:
                     result=integrate(epsilon+h*direction,p)
                     observed=vector(result.state.stress-base.state.stress)/h
                     predicted=result.tangent@vector(direction)
@@ -194,7 +194,7 @@ def main():
                     assert error<1e-5,(error,result.report)
                     maximum=max(maximum,error);derivatives.append(observed)
                 assert np.linalg.norm(derivatives[1]-derivatives[0])/max(np.linalg.norm(derivatives[1]),scale*1e-6)<1e-5
-        return dict(maximum_one_sided_directional_error=maximum)
+        return dict(strain_step_sizes=[1e-8,5e-9],maximum_one_sided_directional_error=maximum)
     def plane_history_case():
         p=MCParameters(psi_deg=10.);maximum=0.
         for state in ['plane_strain','plane_stress']:

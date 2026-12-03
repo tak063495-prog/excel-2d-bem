@@ -235,6 +235,7 @@ def integrate(strain,parameters,parent=None,state='three_dimensional'):
     ep=parent.plastic_strain+dep
     stress=rotation@np.diag(s)@rotation.T
     stress=(stress+stress.T)/2
+    if np.ptp(s)==0: stress=s[0]*np.eye(3)
     reconstructed=parameters.elastic.stress(epsilon-ep)
     scale=max(1.,parameters.c,float(np.max(abs(s_trial))))
     f=parameters.yield_normals@s-parameters.intercept
