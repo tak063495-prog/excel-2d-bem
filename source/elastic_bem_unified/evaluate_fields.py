@@ -13,7 +13,7 @@ def main():
         if args.region is None and len(names)!=1: p.error('--region is required for multiple regions.')
         index=0 if args.region is None else names.index(args.region); spec=model['regions'][index]; prefix=f'region_{index}_'; u=z[prefix+'u'];t=z[prefix+'t'];d=model['dimension']
         mesh=Mesh(z[prefix+'vertices'],z[prefix+'elements'],d,spec.get('element_order',model.get('element_order',2)),model.get('integration'))
-    material=spec['material'];mat=Material(material['E'],material['nu'],d,model.get('state','plane_strain'),material.get('log_reference',mesh.scale)); points=np.atleast_2d(np.loadtxt(args.points,delimiter=',',skiprows=1)); policy=QuadraturePolicy(displacement_tol=args.u_tol,stress_tol=args.stress_tol)
+    material=spec['material'];mat=Material(material['E'],material['nu'],d,model.get('state','plane_strain'),material.get('log_reference',mesh.scale),material.get('gamma',0.),model.get('gravity_direction')); points=np.atleast_2d(np.loadtxt(args.points,delimiter=',',skiprows=1)); policy=QuadraturePolicy(displacement_tol=args.u_tol,stress_tol=args.stress_tol)
     with threadpool_limits(limits=1): uv,sv,reports=fields(points,mesh,mat,u,t,policy)
     out=Path(args.out);out.mkdir(parents=True,exist_ok=True);np.savez_compressed(out/'fields.npz',points=points,u=uv,stress=sv)
     with open(out/'fields.csv','w',newline='',encoding='utf-8') as f:

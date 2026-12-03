@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import time,warnings
 import numpy as np
 from .material import kernels,gradients
+from .gravity import integrand as gravity_integrand
 @dataclass(frozen=True)
 class QuadraturePolicy:
     mode: str='auto'
@@ -49,6 +50,10 @@ def fields(points,mesh,mat,u,t,policy=None):
                 if count+len(w)>policy.max_points: return None,None
                 y,j,n=mesh.geometry(e,s); N=mesh.shape(s); uy=N@u[k*e:k*(e+1)]; ty=N@t[k*e:k*(e+1)]; U,D=kernels(x[None],y,mat); T=np.einsum('qijk,qk->qij',D[0],n); uv=np.einsum('qij,qj->qi',U[0],ty)-np.einsum('qij,qj->qi',T,uy-uref)
                 dU,dT=gradients(x,y,n,mat); grad=np.einsum('qijl,qj->qil',dU,ty)-np.einsum('qijl,qj->qil',dT,uy-uref); stress=mat.stress((grad+grad.transpose(0,2,1))/2)
+                if mat.gamma:
+                    body_u,body_grad=gravity_integrand(x,y,n,mat,gradient=True)
+                    uv+=body_u
+                    stress+=mat.stress((body_grad+body_grad.transpose(0,2,1))/2)
                 f=np.c_[uv,stress[:,:d,:d].reshape(-1,d*d)]
                 if d==2: f=np.c_[f,stress[:,2,2]]
                 weights=w*j; count+=len(w); return weights@f,64*np.finfo(float).eps*(abs(weights)@abs(f))

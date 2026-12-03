@@ -5,6 +5,7 @@ from scipy.sparse.linalg import LinearOperator,gmres
 from .meshes import Mesh
 from .material import Material
 from .operators import choose_operator,available_memory
+from .gravity import boundary_rhs
 
 def rigid_matrix(x,d):
     if d==2: return np.array([[1.,0.,-x[1]],[0.,1.,x[0]]])
@@ -22,7 +23,9 @@ def build(model):
         name=spec['name']
         if not isinstance(name,str) or not re.fullmatch(r'[A-Za-z0-9_-]+',name) or name in names: raise ValueError('Unique ASCII region name required.')
         order=spec.get('element_order',model.get('element_order',2)); mesh=Mesh(spec['vertices'],spec['elements'],d,order,model.get('integration')); k=mesh.nfield
-        material=spec['material']; mat=Material(material['E'],material['nu'],d,model.get('state','plane_strain'),material.get('log_reference',mesh.scale))
+        material=spec['material']
+        if material.get('model','elastic')!='elastic': raise ValueError('Only the elastic material model is implemented at P1.')
+        mat=Material(material['E'],material['nu'],d,model.get('state','plane_strain'),material.get('log_reference',mesh.scale),material.get('gamma',0.),model.get('gravity_direction'))
         mask=np.zeros_like(mesh.x,bool); values=np.zeros_like(mesh.x); assigned=np.zeros(mesh.ne,bool)
         for bc in spec.get('boundary_conditions',[]):
             ee=np.asarray(bc['elements'])
@@ -92,7 +95,8 @@ def solve_model(model):
                 (a,i),(b,j)=nodes; uu[a][i]=uu[b][j]=z[c:c+d]; tt[a][i]=z[c+d:c+2*d]*scale; tt[b][j]=-tt[a][i]
         return uu,tt
     def apply(uu,tt): return np.concatenate([r['op'].apply(-t,u).ravel() for r,u,t in zip(regions,uu,tt)])
-    rhs=-apply(u0,t0); A=LinearOperator((n,n),matvec=lambda z:apply(*decode(z)),dtype=float); inverses=[]
+    gravity=[boundary_rhs(r['mesh'],r['mat']) for r in regions]
+    rhs=np.concatenate([value.ravel() for value,check in gravity])-apply(u0,t0); A=LinearOperator((n,n),matvec=lambda z:apply(*decode(z)),dtype=float); inverses=[]
     for kind,nodes,c,scale in groups:
         rows=np.concatenate([np.arange(offsets[k]+d*i,offsets[k]+d*(i+1)) for k,i in nodes])
         if kind=='external':
@@ -109,4 +113,5 @@ def solve_model(model):
     history=[]; z,info=gmres(A,rhs,M=LinearOperator((n,n),matvec=pre,dtype=float),rtol=rtol,atol=0,restart=restart,maxiter=maxiter,callback=history.append,callback_type='pr_norm'); residual=np.linalg.norm(A@z-rhs)/max(np.linalg.norm(rhs),1e-300); good=info==0 and residual<=max(2*rtol,1e-12)
     uu,tt=decode(z); uu=[u+v for u,v in zip(uu,u0)]; tt=[t+v for t,v in zip(tt,t0)]
     report=dict(dimension=d,converged=bool(good),error_code='OK' if good else 'LINEAR_SOLVE_TOLERANCE_UNMET',gmres_info=int(info),true_relative_residual=float(residual),iterations=len(history),seconds=time.perf_counter()-start,interface_field_nodes=len(pairs),interface_displacement_jump_max=float(max([np.max(abs(uu[a][i]-uu[b][j])) for a,i,b,j in pairs] or [0.])),interface_traction_imbalance_max=float(max([np.max(abs(tt[a][i]+tt[b][j])) for a,i,b,j in pairs] or [0.])))
+    report['gravity']=[dict(region=r['name'],body_force_kN_m3=r['mat'].body_force.tolist(),**check) for r,(value,check) in zip(regions,gravity)]
     return regions,uu,tt,report

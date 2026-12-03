@@ -9,9 +9,19 @@ class Material:
     dimension: int=3
     state: str='plane_strain'
     log_reference: float=1.
+    gamma: float=0.
+    gravity_direction: tuple | None=None
     def __post_init__(self):
         if self.dimension not in (2,3) or not np.isfinite([self.E,self.nu,self.log_reference]).all() or self.E<=0 or not -1<self.nu<.5 or self.log_reference<=0: raise ValueError('dimension 2/3; E>0, -1<nu<.5, log_reference>0 required.')
         if self.dimension==2 and self.state not in ('plane_strain','plane_stress'): raise ValueError('2D state plane_strain/plane_stress required.')
+        if not np.isfinite(self.gamma) or self.gamma<0: raise ValueError('gamma must be a finite nonnegative unit weight in kN/m^3.')
+        direction=np.asarray(self.gravity_direction if self.gravity_direction is not None else [0.]*(self.dimension-1)+[-1.],float)
+        if direction.shape!=(self.dimension,) or not np.isfinite(direction).all() or not np.any(direction): raise ValueError('Finite nonzero gravity_direction must match dimension.')
+        # Scale before taking the norm so large finite inputs cannot overflow.
+        direction=direction/np.max(abs(direction)); direction/=np.linalg.norm(direction)
+        object.__setattr__(self,'gravity_direction',tuple(direction))
+    @property
+    def body_force(self): return self.gamma*np.asarray(self.gravity_direction)
     @property
     def mu(self): return self.E/(2*(1+self.nu))
     @property
