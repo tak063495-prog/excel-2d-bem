@@ -2,6 +2,7 @@
 from dataclasses import asdict
 from datetime import datetime,timezone
 from itertools import combinations,permutations
+import copy
 import json,hashlib,platform,subprocess,sys,time,traceback
 from pathlib import Path
 import numpy as np
@@ -78,7 +79,7 @@ def main():
         entry['seconds']=time.perf_counter()-start;cases.append(entry);print(json.dumps(entry),flush=True)
     def compare_trials(p,count=120):
         maximum=0.;branches={};refused=0
-        inputs=[]
+        inputs=[];diagnosed=[];rng_start=copy.deepcopy(rng.bit_generator.state)
         for i in range(count):
             A=rng.normal(size=(3,3));Q,_=np.linalg.qr(A)
             principal=np.sort(rng.uniform(-300,120,3))[::-1]
@@ -87,7 +88,9 @@ def main():
             try: result=integrate(epsilon,p,parent)
             except ConstitutiveError as failure:
                 assert reference is None,(failure.code,principal,reference)
-                assert parent.fingerprint()==before;refused+=1;continue
+                assert parent.fingerprint()==before;refused+=1
+                if len(diagnosed)<2: diagnosed.append(dict(trial_stress=trial.tolist(),total_strain=epsilon.tolist(),code=failure.code))
+                continue
             assert reference is not None,principal
             error=float(np.linalg.norm(result.state.stress-reference)/max(np.linalg.norm(reference),1.))
             assert error<1e-8,(error,principal,result.report)
@@ -96,7 +99,8 @@ def main():
             assert parent.fingerprint()==before
             if i<6:inputs.append(dict(trial_stress=trial.tolist(),total_strain=epsilon.tolist()))
         path=OUT/'inputs'/f'phi{p.phi_deg}_psi{p.psi_deg}_c{p.c}.json'
-        path.write_text(json.dumps(dict(parameters=asdict(p),seed=3014,examples=inputs),indent=2),encoding='utf-8')
+        path.write_text(json.dumps(dict(parameters=asdict(p),seed=3014,rng_state_at_group_start=rng_start,
+                                        examples=inputs,diagnosed_examples=diagnosed),indent=2),encoding='utf-8')
         return dict(trials=count,maximum_relative_stress_error=maximum,branches=branches,diagnosed_inadmissible=refused)
     def tangent_case(state,p,trial):
         if state=='three_dimensional': epsilon=compliance(trial,p)
