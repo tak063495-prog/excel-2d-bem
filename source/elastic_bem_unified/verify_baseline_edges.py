@@ -31,10 +31,10 @@ def main():
         assert report['interface_traction_imbalance_max'] == 0
         return dict(dof=sum(a.size for a in u), residual=report['true_relative_residual'])
 
-    def translation(d, state, order, joined=False):
+    def translation(d, state, order, joined=False, backend='dense'):
         make = two_material_model if joined else block_model
-        base = make(d, state, n=2 if d==2 else 1, order=order)
-        base['solver'] = dict(backend='dense')
+        base = make(d, state, n=(16 if backend=='fmm' else 2) if d==2 else 1, order=order)
+        base['solver'] = dict(backend=backend,leaf=8,p=6 if d==2 else 4)
         # Binary-exact shift and vertex coordinates isolate algorithmic cancellation.
         shift = np.arange(1, d+1)*1e6
         moved = copy.deepcopy(base)
@@ -44,12 +44,16 @@ def main():
         rb, ub, tb, pb = solve_model(base)
         rm, um, tm, pm = solve_model(moved)
         assert pb['converged'] and pm['converged']
+        if backend=='fmm': assert len(rm[0]['op'].far)>0
+        for r,spec in zip(rm,moved['regions']):
+            np.testing.assert_array_equal(r['mesh'].vertices,spec['vertices'])
         for a,b in zip(ub,um): np.testing.assert_allclose(a,b,rtol=1e-8,atol=1e-10)
         for a,b in zip(tb,tm): np.testing.assert_allclose(a,b,rtol=1e-8,atol=1e-5)
         if not joined:
             vb,sb,prb = fields([np.full(d,.5)],rb[0]['mesh'],rb[0]['mat'],ub[0],tb[0])
             vm,sm,prm = fields([np.full(d,.5)+shift],rm[0]['mesh'],rm[0]['mat'],um[0],tm[0])
             assert prb[0]['converged'] and prm[0]['converged']
+            assert prm[0]['point'] == (np.full(d,.5)+shift).tolist()
             np.testing.assert_allclose(vm,vb,rtol=1e-8,atol=1e-10)
             np.testing.assert_allclose(sm,sb,rtol=1e-8,atol=1e-5)
         return dict(offset=shift.tolist(), max_u_difference=max(float(np.max(abs(a-b))) for a,b in zip(ub,um)))
@@ -68,6 +72,7 @@ def main():
                 check(f'translation {d}D {state} order={order}',lambda d=d,s=state,o=order: translation(d,s,o))
             check(f'translated bonded {d}D {state}',lambda d=d,s=state: translation(d,s,2,True))
         check('invalid material values', invalid_material)
+        check('translated far FMM 2D',lambda: translation(2,'plane_strain',2,backend='fmm'))
         pools = threadpool_info()
         assert all(pool['num_threads']==1 for pool in pools)
     result = dict(status='PASS' if all(c['status']=='PASS' for c in cases) else 'FAIL',
