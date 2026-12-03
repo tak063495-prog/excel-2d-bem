@@ -7,6 +7,7 @@ P0の現行結果: `validation/elastoplastic/P0/RESULTS.md` と `report.json`。
 P1の現行結果: `validation/elastoplastic/P1/RESULTS.md` と `report.json`。
 P2の現行結果: `validation/elastoplastic/P2/RESULTS.md` と各回帰報告。
 P3の現行結果: `validation/elastoplastic/P3/RESULTS.md` と `report.json`。
+P3追補（ゼロ強度平面応力の原点接線）: `validation/elastoplastic/P3/zero_strength_follow_up/RESULTS.md`。
 ユーザーから2026-12-04に、各段階の実装・回帰・再静的レビュー合格後のmainマージを明示承認済み。
 その承認は未検証の後続段階を合格扱いするものではない。
 
