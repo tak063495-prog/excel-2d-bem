@@ -14,3 +14,6 @@
 4. mainへのマージ、VBA移植、GPU化は別承認。必要な機能を小さなコミットで追加しDraftのまま継続。複数PCの同時編集は競合回避。
 ## 最初の作業
 既存verify.py / verify_fmm3d.py / verify_curved3d.pyをPython環境で実行。WindowsではBLASスレッド固定、依存バージョンとCPUを記録。既存ログに記載のvalidation/ファイルが追跡されていない場合は再生成し欠落を報告。material.py kernels/gradients、operators.py Dense/FMM.apply、model.py solve_model/decode/apply/pre、precision.py fieldsの符号・局所項を監査しP0報告を作る。既存の apply(-t,u) を無視してSomigliana式をそのままコードに転記しない。
+
+## 水圧連成の後続開発（P10〜P19）
+ユーザー指定: 先行PR1の実装が完了した前提で計画する。ただし GitHub の PR #1 は取得できず、Issue #1 は別の大座標精度課題である。実際の先行ブランチ/コミットはCodex側で特定し、P0〜P9相当の実装・合格証拠を照合すること。合格済み機能は再実装せず再利用。不足のみ補う。P9のdry BEM gate通過後に HYDRO_COUPLING.md を読みP10〜P19へ進む。水圧連成は別のrelease gateを設け、dry solverを壊さない。既存の基準SHAは計画作成時点の参照であり、先行実装の完成SHAではない。

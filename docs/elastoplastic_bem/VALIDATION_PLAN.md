@@ -16,3 +16,6 @@
 | P9 | 全試験 | PASS/FAIL/未判定分類、未達の必須gateがあればrelease不可 |
 性能: Nを4段階、塑性割合を1/5/20/100%などで掃引。dense・FMM・FEMの入力、誤差・履歴・終了条件同一化。組立、前処理、全反復、内点、適応、I/O、ピークRSSを分離し総時間も報告。ウォームアップと3回以上の中央値、BLASスレッド固定、PC仕様。FMMが遅い場合はそのまま記録。2倍高速等は実測でのみ主張。
 出力: validation/elastoplastic/Pxx/{report.json,RESULTS.md,inputs,logs}（提案）。各caseの基準SHA、参照解由来、許容値、誤差、反復、状態数、far_pairs、fallback、時間、RSS、失敗理由。テストコードもコミット。
+
+## 水圧連成の追加検証
+HYDRO_COUPLING.md の各gateを適用。乾燥・alpha=0・既存JSON回帰を常に実行。圧密の物理時刻とSRMの強度低減疑似パラメータを混同しない。質量保存は境界流量、貯留、体積ひずみ、源項を独立積分して評価し、反復残差だけで代用しない。

@@ -1,4 +1,4 @@
-version: 1
+version: 2
 status: proposed_not_implemented
 baseline_sha: 32c8d4c77fee92391bd8721098411315ab3b1282
 source_root: source/elastic_bem_unified
@@ -15,7 +15,7 @@ scope:
   reference_integration: independent_volume
   fmm: chebyshev
   units: [m, kN, kPa]
-  excluded: [halfspace, frictional_contact, large_deformation, softening, consolidation, vba_port]
+  excluded: [halfspace, frictional_contact, large_deformation, softening, vba_port]
 phases:
   - {id: P0, name: baseline, depends: []}
   - {id: P1, name: gravity, depends: [P0]}
@@ -26,7 +26,17 @@ phases:
   - {id: P6, name: adaptive_history, depends: [P5]}
   - {id: P7, name: fmm_extension, depends: [P6]}
   - {id: P8, name: benchmarks_srm, depends: [P7]}
-  - {id: P9, name: release_gate, depends: [P8]}
+  - {id: P9, name: dry_release_gate, depends: [P8]}
+  - {id: P10, name: steady_seepage, depends: [P9]}
+  - {id: P11, name: one_way_coupling, depends: [P10]}
+  - {id: P12, name: transient_seepage, depends: [P11]}
+  - {id: P13, name: linear_fixed_stress, depends: [P12]}
+  - {id: P14, name: multidimensional_biot_validation, depends: [P13]}
+  - {id: P15, name: elastoplastic_two_way, depends: [P14]}
+  - {id: P16, name: consolidation_srm, depends: [P15]}
+  - {id: P17, name: coupled_biot_kernel, depends: [P16]}
+  - {id: P18, name: coupled_operator_elimination, depends: [P17]}
+  - {id: P19, name: hydro_release_gate_and_fmm, depends: [P18]}
 proposed_gates:
   gravity_operator_relative: 1.0e-8
   plastic_displacement_operator_relative: 1.0e-8
@@ -45,3 +55,20 @@ rules:
   - no_main_merge_without_approval
   - no_outer_boundary_only_claim
 reports: [PASS, FAIL, UNDETERMINED]
+
+hydro:
+  prerequisite: verified_prior_mechanical_implementation_equivalent_to_P9
+  prior_pr1_sha: null
+  saturation: saturated
+  time_integrator: backward_euler
+  coupling_modes: [one_way, fixed_stress, monolithic_reference, biot_kernel]
+  pressure_sign: compression_positive
+  permeability_unit: m/s
+  storage_unit: 1/kPa
+  gamma_w_default: 9.81
+  proposed_mass_balance_relative: 1.0e-7
+  proposed_coupling_residual_relative: 1.0e-8
+  proposed_analytic_response_relative: 0.01
+  preserve_accepted_history: true
+  srm_hydraulic_modes: [frozen_pressure, undrained_increment, drained_equilibrium]
+  excluded: [unsaturated, seepage_face, finite_strain, hydraulic_fracture]
