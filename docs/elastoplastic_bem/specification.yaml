@@ -1,0 +1,75 @@
+version: 2
+status: implementation_in_progress
+completed_phases: [P0]
+baseline_sha: 32c8d4c77fee92391bd8721098411315ab3b1282
+source_root: source/elastic_bem_unified
+preserve:
+  - existing_elastic_api_and_regressions
+  - vba_src
+  - outputs
+scope:
+  dimensions: [2, 3]
+  states: [plane_strain, plane_stress, three_dimensional]
+  materials: [elastic, mohr_coulomb]
+  interfaces: [conforming_perfect_bond]
+  production_integration: support_cell_boundary
+  reference_integration: independent_volume
+  fmm: chebyshev
+  units: [m, kN, kPa]
+  excluded: [halfspace, frictional_contact, large_deformation, softening, vba_port]
+phases:
+  - {id: P0, name: baseline, depends: []}
+  - {id: P1, name: gravity, depends: [P0]}
+  - {id: P2, name: plastic_source_integrals, depends: [P1]}
+  - {id: P3, name: exact_mc, depends: [P2]}
+  - {id: P4, name: dense_coupling, depends: [P3]}
+  - {id: P5, name: elastic_elimination, depends: [P4]}
+  - {id: P6, name: adaptive_history, depends: [P5]}
+  - {id: P7, name: fmm_extension, depends: [P6]}
+  - {id: P8, name: benchmarks_srm, depends: [P7]}
+  - {id: P9, name: dry_release_gate, depends: [P8]}
+  - {id: P10, name: steady_seepage, depends: [P9]}
+  - {id: P11, name: one_way_coupling, depends: [P10]}
+  - {id: P12, name: transient_seepage, depends: [P11]}
+  - {id: P13, name: linear_fixed_stress, depends: [P12]}
+  - {id: P14, name: multidimensional_biot_validation, depends: [P13]}
+  - {id: P15, name: elastoplastic_two_way, depends: [P14]}
+  - {id: P16, name: consolidation_srm, depends: [P15]}
+  - {id: P17, name: coupled_biot_kernel, depends: [P16]}
+  - {id: P18, name: coupled_operator_elimination, depends: [P17]}
+  - {id: P19, name: hydro_release_gate_and_fmm, depends: [P18]}
+proposed_gates:
+  gravity_operator_relative: 1.0e-8
+  plastic_displacement_operator_relative: 1.0e-8
+  plastic_stress_operator_relative: 1.0e-6
+  normalized_nonlinear_residual: 1.0e-8
+  normalized_equilibrium_error: 1.0e-7
+  reduced_vs_full_relative: 1.0e-6
+  fmm_operator_relative: 1.0e-5
+  adaptive_response_relative: 0.01
+  srm_reference_relative: 0.01
+rules:
+  - no_threshold_relaxation_to_pass
+  - no_history_commit_on_rejected_trial
+  - no_nonconvergence_as_collapse
+  - no_unverified_speed_claim
+  - no_main_merge_without_approval
+  - no_outer_boundary_only_claim
+reports: [PASS, FAIL, UNDETERMINED]
+
+hydro:
+  prerequisite: verified_prior_mechanical_implementation_equivalent_to_P9
+  prior_pr1_sha: null
+  saturation: saturated
+  time_integrator: backward_euler
+  coupling_modes: [one_way, fixed_stress, monolithic_reference, biot_kernel]
+  pressure_sign: compression_positive
+  permeability_unit: m/s
+  storage_unit: 1/kPa
+  gamma_w_default: 9.81
+  proposed_mass_balance_relative: 1.0e-7
+  proposed_coupling_residual_relative: 1.0e-8
+  proposed_analytic_response_relative: 0.01
+  preserve_accepted_history: true
+  srm_hydraulic_modes: [frozen_pressure, undrained_increment, drained_equilibrium]
+  excluded: [unsaturated, seepage_face, finite_strain, hydraulic_fracture]

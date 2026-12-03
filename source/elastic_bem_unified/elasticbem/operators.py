@@ -7,6 +7,7 @@ from .material import kernels
 from .tree import Chebyshev,InteractionPlan
 
 def blocks(mesh,targets,sources,mat):
+    mesh=mesh.recentered()
     targets=np.asarray(targets); sources=np.asarray(sources); d=mesh.dimension; k=mesh.nfield; ee=np.unique(sources//k); z,w=mesh.regular_rule(); N=mesh.shape(z)
     yy=[]; jj=[]; nn=[]
     for e in ee:
@@ -41,6 +42,7 @@ class Dense:
 
 class FMM:
     def __init__(self,mesh,mat,p=None,leaf=24,theta=.7,cache_mb=128,plan=None):
+        mesh=mesh.recentered()
         d=mesh.dimension; p=p or (6 if d==2 else 4); self.mesh=mesh; self.mat=mat; self.cheb=Chebyshev(p,d); q=self.cheb.q; self.plan=plan or InteractionPlan(mesh,leaf,theta); plan=self.plan
         self.nodes=plan.nodes; self.leaves=plan.leaves; self.root=plan.root; self.far=plan.far; self.near_count=len(plan.near); self.cache=OrderedDict(); self.cache_size=0; self.cache_limit=int(cache_mb*1024**2); self.hits=0; self.misses=0
         for node in self.nodes: node.knots=node.center+node.half*self.cheb.grid
@@ -119,6 +121,7 @@ def timing(f,repeats=3):
     return float(np.median(values))
 
 def choose_operator(mesh,mat,backend='auto',p=None,leaf=24,theta=.7,cache_mb=128,expected_iterations=120,memory_mb=None):
+    mesh=mesh.recentered()
     start_selection=time.perf_counter(); d=mesh.dimension; n=len(mesh.x); p=p or (6 if d==2 else 4); Chebyshev(p,d)
     if backend not in ('auto','dense','fmm') or expected_iterations<1 or cache_mb<0 or not np.isfinite([expected_iterations,cache_mb]).all(): raise ValueError('Invalid backend/calibration settings.')
     if memory_mb is not None and (memory_mb<=0 or not np.isfinite(memory_mb)): raise ValueError('Positive finite memory_mb required.')

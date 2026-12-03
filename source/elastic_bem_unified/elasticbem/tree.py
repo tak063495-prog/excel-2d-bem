@@ -21,6 +21,7 @@ class Chebyshev:
         return result
 class InteractionPlan:
     def __init__(self,mesh,leaf=24,theta=.7):
+        mesh=mesh.recentered()
         if leaf<1 or not 0<theta<1: raise ValueError('Invalid leaf/theta.')
         self.mesh=mesh; self.nodes=[]; self.leaves=[]; self.far=[]; self.near=[]; d=mesh.dimension
         lo=mesh.v.min(axis=(0,1)); hi=mesh.v.max(axis=(0,1)); half0=max(hi-lo)/2*(1+1e-12); pad=np.max(abs(mesh.v-mesh.x[:,None]))*(1+1e-12)
