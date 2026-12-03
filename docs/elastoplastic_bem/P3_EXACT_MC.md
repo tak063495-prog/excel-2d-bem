@@ -27,6 +27,13 @@ apex cone representation. No rounded Drucker–Prager replacement is used.
 At phi=c=0 the yield set is the hydrostatic line; the special exact return
 preserves mean stress and makes all deviatoric strain plastic.
 
+For c=0 in plane stress the admissible stress set is exactly sigma=0, because
+sigma_zz=0 and the maximum/minimum-principal MC inequality cannot admit any
+nonzero principal stress. With psi=0 the thickness strain uniquely preserves
+trace(epsilon_p), and the in-plane tangent is **zero even at zero strain**.
+With psi>0 thickness/plastic history is nonunique, including at the origin;
+the code refuses that update before any elastic predictor is accepted.
+
 Plane strain embeds epsilon_zz=0 and retains the full 3D plastic strain and
 sigma_zz. Plane stress simultaneously solves active-surface multipliers and
 unknown thickness strain with sigma_zz=0, using fixed in-plane principal axes.

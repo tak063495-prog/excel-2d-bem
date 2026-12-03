@@ -1,0 +1,339 @@
+{
+  "phase": "P3",
+  "status": "PASS",
+  "cases": [
+    {
+      "test": "active-set oracle phi=30.0 psi=0.0 c=10.0",
+      "status": "PASS",
+      "detail": {
+        "trials": 120,
+        "maximum_relative_stress_error": 7.299945089577499e-15,
+        "branches": {
+          "face": 35,
+          "edge_max": 26,
+          "edge_min": 28,
+          "elastic": 20
+        },
+        "diagnosed_inadmissible": 11
+      },
+      "seconds": 0.16925529995933175
+    },
+    {
+      "test": "active-set oracle phi=30.0 psi=10.0 c=10.0",
+      "status": "PASS",
+      "detail": {
+        "trials": 120,
+        "maximum_relative_stress_error": 2.6533185637124395e-15,
+        "branches": {
+          "face": 44,
+          "elastic": 25,
+          "edge_max": 23,
+          "apex": 5,
+          "edge_min": 23
+        },
+        "diagnosed_inadmissible": 0
+      },
+      "seconds": 0.18278130004182458
+    },
+    {
+      "test": "active-set oracle phi=30.0 psi=30.0 c=10.0",
+      "status": "PASS",
+      "detail": {
+        "trials": 120,
+        "maximum_relative_stress_error": 1.9777349468456653e-15,
+        "branches": {
+          "face": 63,
+          "elastic": 31,
+          "edge_min": 9,
+          "edge_max": 17
+        },
+        "diagnosed_inadmissible": 0
+      },
+      "seconds": 0.17665149993263185
+    },
+    {
+      "test": "active-set oracle phi=0.0 psi=0.0 c=10.0",
+      "status": "PASS",
+      "detail": {
+        "trials": 120,
+        "maximum_relative_stress_error": 2.984931421484626e-15,
+        "branches": {
+          "edge_min": 47,
+          "edge_max": 54,
+          "face": 17,
+          "elastic": 2
+        },
+        "diagnosed_inadmissible": 0
+      },
+      "seconds": 0.19162659998983145
+    },
+    {
+      "test": "active-set oracle phi=30.0 psi=0.0 c=0.0",
+      "status": "PASS",
+      "detail": {
+        "trials": 120,
+        "maximum_relative_stress_error": 5.827573228323368e-15,
+        "branches": {
+          "edge_min": 28,
+          "face": 36,
+          "edge_max": 26,
+          "elastic": 15
+        },
+        "diagnosed_inadmissible": 15
+      },
+      "seconds": 0.16898029996082187
+    },
+    {
+      "test": "triaxial compression psi=0.0",
+      "status": "PASS",
+      "detail": {
+        "axial_compression_kPa": 184.64101615137756,
+        "branch": "edge_max"
+      },
+      "seconds": 0.000795499887317419
+    },
+    {
+      "test": "triaxial extension psi=0.0",
+      "status": "PASS",
+      "detail": {
+        "axial_compression_kPa": 5.119661282874151,
+        "branch": "edge_min"
+      },
+      "seconds": 0.0006719001103192568
+    },
+    {
+      "test": "repeated-root rotations psi=0.0",
+      "status": "PASS",
+      "detail": {
+        "repeated_trial_principal_stress": true,
+        "maximum_stress_rotation_error_kPa": 1.8474111129762605e-13
+      },
+      "seconds": 0.013740999856963754
+    },
+    {
+      "test": "triaxial compression psi=10.0",
+      "status": "PASS",
+      "detail": {
+        "axial_compression_kPa": 184.64101615137756,
+        "branch": "edge_max"
+      },
+      "seconds": 0.0006301000248640776
+    },
+    {
+      "test": "triaxial extension psi=10.0",
+      "status": "PASS",
+      "detail": {
+        "axial_compression_kPa": 5.119661282874151,
+        "branch": "edge_min"
+      },
+      "seconds": 0.0006240000948309898
+    },
+    {
+      "test": "repeated-root rotations psi=10.0",
+      "status": "PASS",
+      "detail": {
+        "repeated_trial_principal_stress": true,
+        "maximum_stress_rotation_error_kPa": 1.4210854715202004e-13
+      },
+      "seconds": 0.013087299885228276
+    },
+    {
+      "test": "triaxial compression psi=30.0",
+      "status": "PASS",
+      "detail": {
+        "axial_compression_kPa": 184.64101615137756,
+        "branch": "edge_max"
+      },
+      "seconds": 0.0006784999277442694
+    },
+    {
+      "test": "triaxial extension psi=30.0",
+      "status": "PASS",
+      "detail": {
+        "axial_compression_kPa": 5.119661282874151,
+        "branch": "edge_min"
+      },
+      "seconds": 0.000637599965557456
+    },
+    {
+      "test": "repeated-root rotations psi=30.0",
+      "status": "PASS",
+      "detail": {
+        "repeated_trial_principal_stress": true,
+        "maximum_stress_rotation_error_kPa": 1.5631940186722204e-13
+      },
+      "seconds": 0.012859300011768937
+    },
+    {
+      "test": "3D tangent face",
+      "status": "PASS",
+      "detail": {
+        "branch": "face",
+        "maximum_directional_tangent_error": 9.204948502804175e-11
+      },
+      "seconds": 0.009379399940371513
+    },
+    {
+      "test": "3D tangent edge_max",
+      "status": "PASS",
+      "detail": {
+        "branch": "edge_max",
+        "maximum_directional_tangent_error": 8.111282090184757e-11
+      },
+      "seconds": 0.009324700105935335
+    },
+    {
+      "test": "3D tangent edge_min",
+      "status": "PASS",
+      "detail": {
+        "branch": "edge_min",
+        "maximum_directional_tangent_error": 1.0098249624071788e-10
+      },
+      "seconds": 0.0095486999489367
+    },
+    {
+      "test": "plane_strain tangent",
+      "status": "PASS",
+      "detail": {
+        "branch": "face",
+        "maximum_directional_tangent_error": 1.9379718761192227e-10
+      },
+      "seconds": 0.009848000016063452
+    },
+    {
+      "test": "plane_stress tangent",
+      "status": "PASS",
+      "detail": {
+        "branch": "plane_stress_active",
+        "maximum_directional_tangent_error": 3.5678318557461733e-09
+      },
+      "seconds": 0.037699100095778704
+    },
+    {
+      "test": "plane-stress independent thickness psi=0.0",
+      "status": "PASS",
+      "detail": {
+        "maximum_stress_difference_kPa": 1.7408297026122455e-13,
+        "maximum_thickness_strain": 0.009399555720042786
+      },
+      "seconds": 0.14008379983715713
+    },
+    {
+      "test": "plane-stress independent thickness psi=10.0",
+      "status": "PASS",
+      "detail": {
+        "maximum_stress_difference_kPa": 2.3092638912203256e-13,
+        "maximum_thickness_strain": 0.01316070475707853
+      },
+      "seconds": 0.19574279990047216
+    },
+    {
+      "test": "plane-stress independent thickness psi=30.0",
+      "status": "PASS",
+      "detail": {
+        "maximum_stress_difference_kPa": 1.7053025658242404e-13,
+        "maximum_thickness_strain": 0.027298000740192566
+      },
+      "seconds": 0.3534824999514967
+    },
+    {
+      "test": "history lifecycle",
+      "status": "PASS",
+      "detail": "discard/commit/versioned restart/unloading/stale-trial guards preserve accepted history",
+      "seconds": 0.0028542999643832445
+    },
+    {
+      "test": "one-sided nonsmooth derivatives",
+      "status": "PASS",
+      "detail": {
+        "strain_step_sizes": [
+          1e-08,
+          5e-09
+        ],
+        "maximum_one_sided_directional_error": 5.507915774673128e-10
+      },
+      "seconds": 0.015077099902555346
+    },
+    {
+      "test": "close distinct principal roots tangent",
+      "status": "PASS",
+      "detail": {
+        "principal_gap_kPa": 1.0000007932831068e-08,
+        "step_sizes": [
+          2.1666683854467317e-16,
+          4.3333367708934634e-16
+        ],
+        "shear_tangent_kPa": 9230.795466172507,
+        "relative_difference_errors": [
+          1.934547494781505e-06,
+          1.3696236704596493e-06
+        ]
+      },
+      "seconds": 0.003239799989387393
+    },
+    {
+      "test": "zero-strength plane-stress origin and tangent",
+      "status": "PASS",
+      "detail": "zero/nonzero strain, four friction angles, all in-plane directions and nonunique dilatant origin verified",
+      "seconds": 0.0200547999702394
+    },
+    {
+      "test": "plane-state history/restart against oracle",
+      "status": "PASS",
+      "detail": {
+        "maximum_history_stress_difference_kPa": 2.3092638912203256e-13
+      },
+      "seconds": 0.4003139000851661
+    },
+    {
+      "test": "hydrostatic/apex/degenerate cases and input guards",
+      "status": "PASS",
+      "detail": "associated/nonassociated apex; psi=0 inadmissibility; zero-cohesion zero-friction plane stress; invalid/cutoff rejection",
+      "seconds": 0.004252899903804064
+    }
+  ],
+  "verified_at": "2026-12-03T23:50:26.448186+00:00",
+  "source_sha": "b65977da2a9b3556dfd9e8d3f01be670c38e7a20",
+  "source_hashes": {
+    "source\\elastic_bem_unified\\elasticbem\\__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c",
+    "source\\elastic_bem_unified\\elasticbem\\constitutive_mc.py": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+    "source\\elastic_bem_unified\\elasticbem\\gravity.py": "1bc77ac90e44218c4770795b2f4b92afb2ca6ab4a28ed3f901dd35e8f760c27a",
+    "source\\elastic_bem_unified\\elasticbem\\io.py": "bbcfb30c291c805a34ed736c94c53d9d01d40c85fbdbc8fbc2e43b4090e9b0be",
+    "source\\elastic_bem_unified\\elasticbem\\material.py": "847af952762016b08b70127cee71c7e6e87ed16483b479589af7b7780159d7a0",
+    "source\\elastic_bem_unified\\elasticbem\\meshes.py": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265",
+    "source\\elastic_bem_unified\\elasticbem\\model.py": "8f27218d4b87e832362e261ae0691d1629f66a4529255787a665774cc5a9123a",
+    "source\\elastic_bem_unified\\elasticbem\\operators.py": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_integrals.py": "5e7c6e77eec67d3f3939ed451a1a753ba38ac0a6c0605f39fa19871c6fa7c000",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_support.py": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+    "source\\elastic_bem_unified\\elasticbem\\precision.py": "d08737268679336f0f4614e20d0114398d36828a1d13c51c9333c2d077c907a8",
+    "source\\elastic_bem_unified\\elasticbem\\rules.py": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+    "source\\elastic_bem_unified\\elasticbem\\tree.py": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865"
+  },
+  "environment": {
+    "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "blas": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll",
+        "version": "0.3.34.106.0",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\scipy.libs\\libscipy_openblas-197ee2fc9b4d071f7e048078cac74115.dll",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  "process_peak_working_set_bytes": 76242944
+}
