@@ -51,8 +51,9 @@ def compare_3d_fields():
     query=np.array([[.2,.3,.4],[.6,.4,.3],[.7,.6,.2],[.3,.7,.8]])
     a=fields(query,mesh,r['mat'],u,t);b=parallel_fields(query,4,mesh,r['mat'],u,t)
     assert a[0].tobytes()==b[0].tobytes() and a[1].tobytes()==b[1].tobytes()
-    assert a[2]==b[2]
-    return dict(points=len(query),workers=4,all_fields_and_reports_identical=True)
+    numerical=lambda reports:[{k:v for k,v in r.items() if k!='seconds'} for r in reports]
+    assert numerical(a[2])==numerical(b[2])
+    return dict(points=len(query),workers=4,fields_byte_equal=True,numerical_and_decision_reports_identical=True,timing_excluded_from_equality=True)
 
 
 def compare_srm_monitor():
