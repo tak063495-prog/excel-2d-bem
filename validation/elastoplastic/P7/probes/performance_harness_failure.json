@@ -1,0 +1,43 @@
+{
+  "status": "FAIL",
+  "scope": "smoke only",
+  "cases": [
+    {
+      "test": "coupled performance n1 fraction0.2",
+      "status": "FAIL",
+      "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_fmm_elastoplastic.py\", line 125, in main\n    try:row=dict(test=f'coupled performance n{n} fraction{f}',status='PASS',detail=comparison(n,f,1 if smoke else 3))\n                                                                                   ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_fmm_elastoplastic.py\", line 102, in comparison\n    dense,reference,_=execute(model);fmm,actual,problem=execute(model,True)\n                      ~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_fmm_elastoplastic.py\", line 73, in execute\n    before=parent.fingerprint();trial=problem.trial(f,parent);assert parent.fingerprint()==before\n                                      ~~~~~~~~~~~~~^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py\", line 140, in trial\n    try:checks=self.certify(candidate)\n               ~~~~~~~~~~~~^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_fmm_elastoplastic.py\", line 26, in certify\n    def certify(self,state):return DenseElastoplasticProblem.certify(self,state)\n                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\elastoplastic.py\", line 307, in certify\n    for cell,P in sources:source+=self._certify_source_displacement(mesh.x,cell,P,mat)\n                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\adaptive_problem.py\", line 115, in _certify_source_displacement\n    self._independent_source_checks.append(dict(points=len(ids),u=float(max(difference))))\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'DirectReference' object has no attribute '_independent_source_checks'\n",
+      "seconds": 0.09587049996480346
+    },
+    {
+      "test": "coupled performance n1 fraction1.0",
+      "status": "FAIL",
+      "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_fmm_elastoplastic.py\", line 125, in main\n    try:row=dict(test=f'coupled performance n{n} fraction{f}',status='PASS',detail=comparison(n,f,1 if smoke else 3))\n                                                                                   ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_fmm_elastoplastic.py\", line 102, in comparison\n    dense,reference,_=execute(model);fmm,actual,problem=execute(model,True)\n                      ~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_fmm_elastoplastic.py\", line 73, in execute\n    before=parent.fingerprint();trial=problem.trial(f,parent);assert parent.fingerprint()==before\n                                      ~~~~~~~~~~~~~^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py\", line 140, in trial\n    try:checks=self.certify(candidate)\n               ~~~~~~~~~~~~^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_fmm_elastoplastic.py\", line 26, in certify\n    def certify(self,state):return DenseElastoplasticProblem.certify(self,state)\n                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\elastoplastic.py\", line 307, in certify\n    for cell,P in sources:source+=self._certify_source_displacement(mesh.x,cell,P,mat)\n                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\adaptive_problem.py\", line 115, in _certify_source_displacement\n    self._independent_source_checks.append(dict(points=len(ids),u=float(max(difference))))\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'DirectReference' object has no attribute '_independent_source_checks'\n",
+      "seconds": 0.058508200105279684
+    }
+  ],
+  "seconds": 0.1793386999052018,
+  "blas": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll",
+      "version": "0.3.34.106.0",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\scipy.libs\\libscipy_openblas-197ee2fc9b4d071f7e048078cac74115.dll",
+      "version": "0.3.31.dev",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    }
+  ],
+  "python": "3.13.14",
+  "platform": "Windows-11-10.0.26300-SP0"
+}

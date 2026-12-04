@@ -1,5 +1,5 @@
 # 弾塑性BEMへの拡張 — Codex引継ぎ
-2026-12-04 / P0〜P6実装・回帰・回帰後静的レビュー完了。P7〜P19未完了。
+2026-12-04 / P0〜P7実装・回帰・回帰後静的レビュー完了。P8〜P19未完了。
 基準コミット: 32c8d4c77fee92391bd8721098411315ab3b1282
 対象: source/elastic_bem_unified (Python)。既存VBA/XLSM/配布ZIPは変更しない。
 
@@ -11,6 +11,7 @@ P3追補（ゼロ強度平面応力の原点接線）: `validation/elastoplastic
 P4の現行結果: `validation/elastoplastic/P4/RESULTS.md` と `final_static_review.json`。最終例外処理修正後に2D再回帰・静的再レビュー済み。3D成功経路のAST同一性を記録。
 P5の現行結果: `validation/elastoplastic/P5/RESULTS.md` と `final_static_review.json`。内側Jv精度・入力検証の修正後に全2D/3D回帰と独立重力/塑性源回帰を再実行済み。
 P6の現行結果: `validation/elastoplastic/P6/RESULTS.md` と `final_static_review.json`。72チェック通過。27セル適応と81セル一様支持の比較、全履歴の全点P2独立監査、履歴・再開・棄却・キャッシュ一致を確認。静的レビューで生成幾何エラー処理を修正し、3箇所の失敗注入後に再レビュー済み。3D成功経路とP4既定演算の同一性を実行可能なAST検査で保存。
+P7の現行結果: `validation/elastoplastic/P7/RESULTS.md` と `final_static_review.json`。53グループ通過。重力・次数0/1/2塑性作用、2D/3D縮約連成、独立体積参照、既存互換、4規模×4塑性割合を検証。回帰後に報告文言2箇所を修正し、数値のbitwise一致と全モジュール演算AST一致を確認。FMMは明示選択のみ。測定した小規模群ではdenseが速く、自動切替・高速化を主張しない。固定支持、明示L/局所微分、全近接CSR、既存未知数/メモリ制限を保持。詳細は `P7_FMM.md`。
 ユーザーから2026-12-04に、各段階の実装・回帰・再静的レビュー合格後のmainマージを明示承認済み。
 その承認は未検証の後続段階を合格扱いするものではない。
 

@@ -1,9 +1,10 @@
 # P7 source FMM and reduced coupling
 
-Status: implementation frozen at `f693036`; final regressions and the
-post-regression static review are in progress. This document does not declare
-the P7 gate passed. `validation/elastoplastic/P7/RESULTS.md` will be the final
-phase decision when all required evidence is available.
+Status: P7 PASS. Numerical implementation `f693036` passed 53 named regression
+groups. The post-regression review repaired two report descriptions in
+`5721915`; whole-module arithmetic AST equality and bitwise numerical/API
+replays verify that those repairs change reporting only. Final results and
+limits are in `validation/elastoplastic/P7/RESULTS.md`.
 
 ## Operators and coordinates
 
