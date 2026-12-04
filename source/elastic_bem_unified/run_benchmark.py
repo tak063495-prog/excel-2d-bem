@@ -26,8 +26,8 @@ def cylinder_fields(p,state):
     expected=np.zeros((len(r),3,3));expected[:,:2,:2]=ref['radial_stress'][:,None,None]*er[:,:,None]*er[:,None,:]+ref['hoop_stress'][:,None,None]*et[:,:,None]*et[:,None,:]
     expected[:,2,2]=ref['axial_stress'];eu=ref['radial_displacement'][:,None]*er
     return dict(points=points.tolist(),displacement=uv.tolist(),stress=sv.tolist(),expected_displacement=eu.tolist(),expected_stress=expected.tolist(),
-                stress_relative_error=float(np.linalg.norm(sv-expected)/np.linalg.norm(expected)),
-                displacement_relative_error=float(np.linalg.norm(uv-eu)/np.linalg.norm(eu)),plastic_radius_reference=ref['plastic_radius'],
+                stress_relative_error=float(np.linalg.norm(sv-expected)/max(np.linalg.norm(expected),1.)),
+                displacement_relative_error=float(np.linalg.norm(uv-eu)/max(np.linalg.norm(eu),1e-12)),plastic_radius_reference=ref['plastic_radius'],
                 active_cells=sum(s.equivalent_plastic_strain>1e-14 for s in state.plastic_states))
 
 def strip_reaction(p,state):
