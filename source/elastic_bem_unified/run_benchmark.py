@@ -92,7 +92,8 @@ def main():
                 resume_data=None
                 if args.resume is not None:
                     raw=args.resume.read_bytes();resume_data=json.loads(raw.decode('utf-8'))
-                    write(args.out/'parent.json',resume_data)
+                    if not isinstance(resume_data,dict):raise ValueError('SRM checkpoint must be a JSON object.')
+                    (args.out/'parent.json').write_bytes(raw)
                     provenance['resume_checkpoint']=dict(path=str(args.resume),LF_sha256=hashlib.sha256(raw.replace(b'\r\n',b'\n')).hexdigest(),
                                                         fingerprint=resume_data.get('fingerprint'),saved_copy='parent.json')
                     write(args.out/'provenance.json',provenance)

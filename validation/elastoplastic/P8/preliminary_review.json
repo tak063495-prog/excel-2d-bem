@@ -246,7 +246,9 @@
     "Strip limit/domain/mechanism, mixed slope spatial convergence, and Case1-4 Fs/mechanisms have not been established.",
     "Fine radial9 cylinder failed map quadrature before nonlinear calculation; prerequisite arithmetic fix merged in PR13, full fine replay still needed.",
     "Case3 BEM support h=1 accepts gravity .75 at F=.7, then line search stalls near 1.60e-5 at full gravity.",
-    "Independent FEM Case2 displacement branch at h=1 reaches Newton limit; Case4 first control step line search fails. Neither defines Fs/brackets."
+    "Independent FEM Case2 displacement branch at h=1 reaches Newton limit; Case4 first control step line search fails. Neither defines Fs/brackets.",
+    "Smaller Case3 gravity step .75->.8 also stalls at about4.18e-6; not solved by step size alone.",
+    "Experimental exact active-set strength derivative agrees with independent point/global finite differences, but Case2/4 same control targets still accept zero new frames. Derivative consistency does not establish root existence or stability."
   ],
   "prerequisite_arithmetic_repair": {
     "PR": 13,

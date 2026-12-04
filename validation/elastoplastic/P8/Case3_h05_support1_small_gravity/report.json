@@ -1,0 +1,66 @@
+{
+  "status": "UNDETERMINED",
+  "classification": "not collapse; Fs unavailable",
+  "error_code": "LINE_SEARCH_UNRESOLVED",
+  "detail": {
+    "residual_history": [
+      0.00018827695751910542,
+      0.0002293381407509316,
+      0.0002006708731570652,
+      0.0002136828831087074,
+      0.00011717366396386982,
+      0.00010252695596838609,
+      7.85080051190511e-06,
+      4.360702778867265e-06,
+      4.238162029314034e-06,
+      4.2342173004167425e-06,
+      4.181093520455695e-06,
+      4.177031668415595e-06,
+      4.175250193581435e-06,
+      4.175132107086778e-06,
+      4.175131844617641e-06,
+      4.175127862901724e-06
+    ]
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem-p8-map\\source\\elastic_bem_unified\\run_benchmark.py\", line 92, in main\n    trial=solver.trial_gravity(f,accepted) if kind=='gravity' else solver.trial_strength(f,accepted)\n          ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem-p8-map\\source\\elastic_bem_unified\\elasticbem\\strength_reduction.py\", line 103, in trial_gravity\n    return self._trial('gravity',parent.current.strength_factor,float(load_factor),parent)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem-p8-map\\source\\elastic_bem_unified\\elasticbem\\strength_reduction.py\", line 114, in _trial\n    fixed=p.trial(load_factor,parent.current.coupled)\n  File \"D:\\Work\\excel-2d-bem-p8-map\\source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py\", line 138, in trial\n    else:raise NonlinearError('LINE_SEARCH_UNRESOLVED','No residual-decreasing reduced trial; no history committed.',dict(residual_history=history))\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nelasticbem.elastoplastic.NonlinearError: No residual-decreasing reduced trial; no history committed.\n",
+  "case": "Case3",
+  "seconds": 512.0736164001282,
+  "steps": [
+    {
+      "converged": true,
+      "kind": "gravity",
+      "strength_factor": 0.7,
+      "gravity_load_factor": 0.8,
+      "physical_checks": {
+        "converged": true,
+        "factor": 0.8,
+        "iterations": 3,
+        "residual_history": [
+          0.00017446780545408207,
+          1.6313040001235357e-05,
+          3.3780874814074336e-10,
+          4.247023197533062e-17
+        ],
+        "seconds": 59.477944100042805,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.524142341140525e-16,
+        "constitutive_stress_residual": 4.5797239475794295e-14,
+        "local_state_residual": 4.754172339247275e-16,
+        "relative_force_imbalance": 1.877014631295302e-08,
+        "force_imbalance_kN": [
+          -3.729288684783949e-05,
+          -9.601084002497373e-05
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 119,
+        "maximum_independent_displacement_difference_m": 4.5338504163971634e-15,
+        "maximum_independent_stress_difference_kPa": 1.0862328116612001e-14
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    }
+  ],
+  "phase_gate": "PENDING; this runner does not certify P8 completion"
+}
