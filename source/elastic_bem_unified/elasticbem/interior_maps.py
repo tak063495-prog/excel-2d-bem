@@ -54,7 +54,10 @@ class BoundaryStrainMap:
                             if method=='de_relative':
                                 u-=_accurate_sum(np.einsum('q,qijl,qk->qilkj',weights,dT,deltaN)).reshape(d,d,k*d)
                                 t+=_accurate_sum(np.einsum('q,qijl,qk->qilkj',weights,dU,N)).reshape(d,d,k*d)
-                                if e!=near:ref+=_accurate_sum(weights[:,None,None,None]*dT)
+                                if e!=near:
+                                    # gradients indexes (response i, density j, derivative l).
+                                    # Reference columns use (i,l,j), just like the Gauss rule.
+                                    ref+=_accurate_sum(weights[:,None,None,None]*dT).transpose(0,2,1)
                             else:
                                 u-=np.einsum('q,qijl,qk->ilkj',weights,dT,deltaN).reshape(d,d,k*d)
                                 t+=np.einsum('q,qijl,qk->ilkj',weights,dU,N).reshape(d,d,k*d)

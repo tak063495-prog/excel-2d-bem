@@ -39,15 +39,18 @@ def constant_source_matrices(points,cell,mat,components,gradient=False,rtol=1e-1
         raise ValueError('Invalid source-matrix quadrature controls.')
     basis=np.array([PolynomialStress(cell.center,{(0,)*d:tensor(np.eye(6)[j])*mat.E}).effective(mat).coefficients[(0,)*d] for j in components])
     if d==2:
-        analytic=_analytic_matrices2d(points,cell,mat,basis,gradient,rtol,u_atol,stress_atol,max_points)
-        if analytic is not None:return analytic
-        if partition_fallback and len(points)>1:
-            # The analytic certificate is pointwise. Isolate the points which
-            # require numerical integration without changing either tolerance.
-            halves=np.array_split(points,2)
-            left,right=[constant_source_matrices(group,cell,mat,components,gradient,rtol,
-                        u_atol,stress_atol,max_points,True) for group in halves]
-            return np.concatenate([left[0],right[0]]),np.concatenate([left[1],right[1]]),left[2]+right[2]
+        u,strain,reports,valid=_analytic_matrices2d(points,cell,mat,basis,gradient,rtol,u_atol,stress_atol,max_points)
+        if np.all(valid):return u,strain,reports
+        if partition_fallback and np.any(valid):
+            failed=np.flatnonzero(~valid)
+            u[failed],strain[failed],checks=_numerical_matrices(points[failed],cell,mat,basis,gradient,rtol,u_atol,stress_atol,max_points)
+            for i,check in zip(failed,checks):reports[i]=check
+            return u,strain,reports
+    return _numerical_matrices(points,cell,mat,basis,gradient,rtol,u_atol,stress_atol,max_points)
+
+
+def _numerical_matrices(points,cell,mat,basis,gradient,rtol,u_atol,stress_atol,max_points):
+    d=mat.dimension
     mesh=cell.mesh.recentered();origin=cell.vertices[0];count_basis=len(basis);uu=[];ee=[];reports=[]
     for world in points:
         x=world-origin;closest=[mesh.closest(e,x) for e in range(mesh.ne)]
@@ -108,8 +111,8 @@ def _analytic_matrices2d(points,cell,mat,basis,gradient,rtol,u_atol,stress_atol,
     inside=np.all(local@cell.equations[:,:2].T+cell.equations[:,2]<0,axis=1)
     stress=mat.stress(np.moveaxis(strain,-1,1))-inside[:,None,None,None]*basis[None]
     se=se*(2*mat.mu+3*abs(mat.lam))+128*np.finfo(float).eps*inside[:,None]*np.linalg.norm(basis,axis=(1,2))
-    if not np.all(ue<=u_atol+rtol*np.linalg.norm(value,axis=1)):return None
-    if gradient and not np.all(se<=stress_atol+rtol*np.linalg.norm(stress,axis=(2,3))):return None
+    valid=np.all(ue<=u_atol+rtol*np.linalg.norm(value,axis=1),axis=1)
+    if gradient:valid&=np.all(se<=stress_atol+rtol*np.linalg.norm(stress,axis=(2,3)),axis=1)
     reports=[dict(converged=True,method='analytic constant 2D matrix',evaluations=cell.mesh.ne,
                   displacement_roundoff_estimate_m=a.tolist(),stress_roundoff_estimate_kPa=b.tolist() if gradient else None) for a,b in zip(ue,se)]
-    return value,strain,reports
+    return value,strain,reports,valid
