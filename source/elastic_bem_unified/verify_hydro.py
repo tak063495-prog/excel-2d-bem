@@ -159,7 +159,7 @@ def one_way(dimension):
     }
 
 
-def one_way_layered(dimension=2):
+def one_way_layered(dimension=2, head_drop=0.):
     """Two bonded strata, continuous pressure and piecewise saturated weight."""
     axis = np.eye(dimension)[0]
     model = two_material_model(dimension, "plane_strain")
@@ -190,6 +190,9 @@ def one_way_layered(dimension=2):
         conditions = insulated(mesh)
         for e in wall(mesh, 1.):
             del conditions[e]
+        if i == 0 and head_drop:
+            for e in wall(mesh, 0.):
+                conditions[e] = ("head", 2. + head_drop)
         if i == 1:
             for e in wall(mesh, 2.):
                 conditions[e] = ("pressure", 0.)
@@ -200,6 +203,10 @@ def one_way_layered(dimension=2):
         interfaces.append(HydraulicInterface((0, e), (1, f)))
     flow = solve_seepage(regions, interfaces, vertical=axis)
     alpha = (.7, .8)
+    discharge = head_drop / (1 / .02 + 1 / .03)
+    def exact_pore(i, x):
+        head = 2. + head_drop - discharge * (i / .02 + (x - i) / (.02, .03)[i])
+        return 9.81 * (head - x)
     pressures = []
     for i in range(2):
         cell = SupportCell(support(dimension).vertices + i * axis)
@@ -222,7 +229,7 @@ def one_way_layered(dimension=2):
         for t, weight in zip(quadrature, weights):
             shape = np.array([t*(t-1)/2, 1-t*t, t*(t+1)/2])
             grad = np.array([t-.5, -2*t, t+.5]) / jacobian
-            pore = 9.81 * (2 - shape @ nodes[ids])
+            pore = exact_pore(region_index, shape @ nodes[ids])
             stiffness[np.ix_(ids, ids)] += weight * jacobian * (mat.lam + 2*mat.mu) * np.outer(grad, grad)
             force[ids] += weight * jacobian * (-mat.gamma * shape + alpha[region_index] * pore * grad)
     fem = np.r_[0., np.linalg.solve(stiffness[1:, 1:], force[1:])]
@@ -235,11 +242,11 @@ def one_way_layered(dimension=2):
         u, total, effective, pressure = response.evaluate(i, x)
         reference = fem[np.rint(x[:, 0] * 8).astype(int)]
         fem_error = max(fem_error, np.linalg.norm(u[:, 0] - reference) / np.linalg.norm(reference))
-        p_exact = 9.81 * (2 - x[:, 0])
+        p_exact = exact_pore(i, x[:, 0])
         over = sum(dry_weights[i + 1:])
         gradient_total = material.gamma
-        gradient_effective = gradient_total - alpha[i] * 9.81
-        eff_offset = -over - gradient_total + alpha[i] * 9.81 * (2 - i)
+        gradient_effective = gradient_total - alpha[i] * 9.81 * (1 + discharge / (.02, .03)[i])
+        eff_offset = -over - gradient_total + alpha[i] * exact_pore(i, i)
         expected = u_offset + (eff_offset*z + gradient_effective*z*z/2) / modulus
         strain = np.zeros((len(z), dimension, dimension))
         strain[:, 0, 0] = (eff_offset + gradient_effective*z) / modulus
@@ -633,6 +640,10 @@ def main():
         run("P11-3D-bonded-two-strata", one_way_layered,
             dict(stress_relative=.03, settlement_relative=.02, fem_settlement_relative=.02,
                  pressure_error=9.81e-8, boundary_residual=1e-8, relative_force_imbalance=1e-7), 3)
+        for dim in (2, 3):
+            run(f"P11-{dim}D-flowing-strata", one_way_layered,
+                dict(stress_relative=.03, settlement_relative=.02, fem_settlement_relative=.02,
+                     pressure_error=9.81e-8, boundary_residual=1e-8, relative_force_imbalance=1e-7), dim, .01)
         for divisions in (1, 2, 4):
             for step in (.025, .05, .1):
                 run(f"P12-drained-mode-n{divisions}-dt{step}", drained_diffusion,
