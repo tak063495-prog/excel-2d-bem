@@ -56,6 +56,18 @@ def constant_source_fields(points,cell,polynomial,mat):
     return SourceFields(u,gradient,strain,stress,reports)
 
 
+def constant_source_displacement(points,cell,polynomial,mat):
+    """Continuous constant-source displacement, including faces and vertices."""
+    points=np.asarray(points,float)
+    if mat.dimension!=2 or cell.dimension!=2 or points.ndim!=2 or points.shape[1]!=2 or not np.isfinite(points).all() or polynomial.degree!=0:raise ValueError('Finite 2D constant source required.')
+    p=polynomial.effective(mat).coefficients[(0,0)];local=points-cell.vertices[0];vertices=cell.vertices-cell.vertices[0]
+    u=np.zeros((len(points),2));error=np.zeros(len(points))
+    for a,b in zip(vertices,np.roll(vertices,-1,axis=0)):
+        edge=b-a;normal=np.array([edge[1],-edge[0]])/np.linalg.norm(edge);U,_,ub,_=line_potential(local,a,b,mat);traction=p[:2,:2]@normal
+        u+=np.einsum('qij,j->qi',U,traction);error+=ub*np.linalg.norm(traction)
+    return u,error
+
+
 def gravity_boundary(mesh,mat,rtol=1e-10,atol=1e-13):
     """Exact P1 constant-gravity boundary source on straight 2D segments.
 

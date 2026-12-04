@@ -9,9 +9,11 @@ from pathlib import Path
 import numpy as np
 from scipy.integrate import quad
 from threadpoolctl import threadpool_limits
-from elasticbem.adaptive_support import AdaptiveSolver
+from elasticbem.adaptive_support import AdaptiveSolver,AdaptiveState,canonical
 from elasticbem.adaptive_problem import AdaptiveProblem
 from elasticbem.adaptive_boundary import align_boundary
+from elasticbem.elastoplastic import CoupledState
+from elasticbem.constitutive_mc import PlasticState
 from verify_gravity import column_model
 
 ROOT=Path(__file__).resolve().parent;REPO=ROOT.parents[1];OUT=REPO/'validation/elastoplastic/P6/column'
@@ -46,6 +48,38 @@ def differences(actual,expected):
     return {name:float(np.linalg.norm(a-b)/max(np.linalg.norm(b),floor)) for name,a,b,floor in zip(['u','stress','plastic_work'],actual,expected,[1e-12,1.,1e-10])}
 
 
+def audit_history():
+    """Audit earlier frames after they have been replayed on the final grid."""
+    data=json.loads((OUT/'checkpoint.json').read_text(encoding='utf-8'));model=json.loads((OUT/'input.json').read_text(encoding='utf-8'))
+    solver=AdaptiveSolver(model);problem=AdaptiveProblem(data['model'])
+    def frame(raw):
+        result=CoupledState(raw['signature'],raw['boundary_unknown'],tuple(PlasticState.from_dict(s) for s in raw['plastic_states']),tuple(raw['factors']))
+        assert result.fingerprint()==raw['fingerprint'];return result
+    frames=tuple(frame(raw) for raw in data['frames'])
+    state=AdaptiveState(data['base_signature'],canonical(data['model']),frames,tuple(data['work']),tuple(canonical(a) for a in data['archives']))
+    assert state.fingerprint()==data['fingerprint'] and state.base_signature==solver.signature
+    points=np.c_[np.array([.013,.097,.211,.317,.433,.587,.733,.913]),np.full(8,.47)];records=[]
+    for j,current in enumerate(frames[1:],1):
+        values=solver._fields(problem,current,{0:points})[0];errors=differences((values[0],values[1],state.work[j]),exact(points,current.factors))
+        u,_=problem.boundary_fields(current);location=np.array([1.,.5]);node=int(np.argmin(np.linalg.norm(problem.regions[0]['mesh'].x-location,axis=1)))
+        assert np.linalg.norm(problem.regions[0]['mesh'].x[node]-location)<1e-12
+        exact_top=exact(location[None],current.factors)[0][0,0];errors['top_displacement']=float(abs(u[0][node,0]-exact_top)/max(abs(exact_top),1e-12))
+        assert max(errors.values())<=.01,errors
+        assert all(b.equivalent_plastic_strain>=a.equivalent_plastic_strain for a,b in zip(frames[j-1].plastic_states,current.plastic_states))
+        assert state.work[j]>=state.work[j-1]-1e-12
+        records.append(dict(factors=list(current.factors),analytic_relative_errors=errors))
+    ids={s['id'] for r in state.model['regions'] for s in r.get('plastic_support',[])};archive_error=0.
+    for archive in data['archives']:
+        old_ids={s['id'] for r in archive['model']['regions'] for s in r.get('plastic_support',[])};assert old_ids<=ids
+        for raw,work in zip(archive['frames'],archive['work']):
+            old=frame(raw);j=len(old.factors);assert old.factors==state.factors[:j]
+            error=abs(state.work[j]-work)/max(abs(work),1e-10);archive_error=max(archive_error,error)
+    assert archive_error<=.01,archive_error
+    result=dict(status='PASS',final_cells=problem.m,records=records,old_point_ids_retained=True,archived_frames_verified=True,
+                maximum_archived_work_relative_change=archive_error)
+    (OUT/'history_audit.json').write_text(json.dumps(result,indent=2),encoding='utf-8');print(json.dumps(result),flush=True)
+
+
 def run():
     OUT.mkdir(parents=True,exist_ok=True);start=time.perf_counter();records=[]
     model=column_model(2,'plane_strain');model['regions'][0]['material'].update(model='mohr_coulomb',c=2.,phi_deg=0.,psi_deg=0.)
@@ -76,5 +110,7 @@ def run():
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--out',type=Path,default=OUT);OUT=parser.parse_args().out
-    with threadpool_limits(1):run()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--out',type=Path,default=OUT);parser.add_argument('--audit-history',action='store_true');args=parser.parse_args();OUT=args.out
+    with threadpool_limits(1):
+        if args.audit_history:audit_history()
+        else:run();audit_history()

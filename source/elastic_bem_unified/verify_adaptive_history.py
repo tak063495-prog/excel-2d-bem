@@ -3,10 +3,12 @@ import contextlib,copy,io,json,subprocess,sys,time
 from pathlib import Path
 from unittest.mock import patch
 import numpy as np
+from types import SimpleNamespace
 from threadpoolctl import threadpool_limits
 from elasticbem.adaptive_support import AdaptiveSolver
 from elasticbem.elastoplastic import NonlinearError
 from elasticbem.io import save
+from elasticbem.plastic_integrals import source_fields as reference_source_fields
 from verify_elastoplastic import affine_model
 from verify_gravity import column_model
 
@@ -36,6 +38,15 @@ def run():
     resumed=AdaptiveSolver(model);restored=resumed.restore(serialized);assert restored.fingerprint()==state.fingerprint()
     left=solver.trial(.35,state);right=resumed.trial(.35,restored)
     assert left.candidate.fingerprint()==right.candidate.fingerprint()
+    extended=solver.problem.trial(.4,left.candidate.current);path=left.candidate.frames+(extended.candidate,)
+    solver.problem._adaptive_monitor_cache=None
+    with patch.object(solver,'_fields',wraps=solver._fields) as calls:
+        cached_indicator,cached_report=solver._monitor(solver.problem,path)
+        assert calls.call_count==1,calls.call_count
+    solver.problem._adaptive_monitor_cache=None;solver.problem._adaptive_monitor_frame_cache=None
+    fresh_indicator,fresh_report=solver._monitor(solver.problem,path)
+    np.testing.assert_array_equal(cached_indicator,fresh_indicator);assert cached_report==fresh_report
+    cases.append(dict(test='extended-path numeric field reuse skips only old integrations, full material-history monitor bitwise equal fresh',status='PASS'))
     tampered=copy.deepcopy(serialized);tampered['work'][-1]+=1
     try:resumed.restore(tampered)
     except ValueError:pass
@@ -48,6 +59,12 @@ def run():
     assert report['failure']['accepted_history_preserved'] and state.fingerprint()==before
     assert 'not collapse' in report['failure']['classification']
     cases.append(dict(test='late integration failure retains last accepted history and fields',status='PASS'))
+    def incorrect_reference(*args,**kwargs):return SimpleNamespace(stress=reference_source_fields(*args,**kwargs).stress+1.)
+    with patch('elasticbem.adaptive_problem.source_fields',side_effect=incorrect_reference):
+        _,_,_,failed_reference=solver.solve_path([.4],state)
+    assert failed_reference['error_code']=='INDEPENDENT_SOURCE_UNMET' and failed_reference['accepted_factors']==list(state.factors)
+    assert state.fingerprint()==before and failed_reference['failure']['accepted_history_preserved']
+    cases.append(dict(test='independent P2 disagreement rejects physical candidate and retains accepted state',status='PASS'))
     limited=copy.deepcopy(model);limited['adaptive_support']['max_cells']=1
     failed=AdaptiveSolver(limited);virgin=failed.initial_state();fp=virgin.fingerprint()
     _,_,_,report=failed.solve_path([.25])
@@ -76,6 +93,18 @@ def run():
     np.testing.assert_allclose(work,state.work,atol=1e-9,rtol=1e-7)
     assert len(frames[-1].plastic_states)==3 and all(np.linalg.norm(s.plastic_strain)>0 for s in frames[2].plastic_states)
     cases.append(dict(test='new points replay all accepted loads and unloading, old ID/location retained, unchanged elastic LU reused',status='PASS'))
+    with patch('elasticbem.adaptive_support.AdaptiveProblem',side_effect=AssertionError('Identical replay grid rebuilt.')),patch.object(fine,'trial',side_effect=AssertionError('Identical physical frame solved twice.')):
+        same,same_frames,same_work,_=replay._replay(refined,state.factors,solver.problem.boundary_bundle)
+    assert same is fine and same_work==work and [s.fingerprint() for s in same_frames]==[s.fingerprint() for s in frames]
+    continued,path,ledger,_=replay._replay(refined,state.factors+(.35,),solver.problem.boundary_bundle)
+    fresh=AdaptiveSolver(source_only);reference,reference_path,reference_ledger,_=fresh._replay(refined,state.factors+(.35,),solver.problem.boundary_bundle)
+    assert continued is fine and ledger==reference_ledger and [s.fingerprint() for s in path]==[s.fingerprint() for s in reference_path]
+    altered=copy.deepcopy(refined);altered['regions'][0]['material']['c']+=1
+    with patch('elasticbem.adaptive_support.AdaptiveProblem',side_effect=RuntimeError('expected replay cache miss')):
+        try:replay._replay(altered,state.factors,solver.problem.boundary_bundle)
+        except RuntimeError as exc:assert str(exc)=='expected replay cache miss'
+        else:raise AssertionError('Changed material reused a stale replay grid.')
+    cases.append(dict(test='exact replay-prefix reuse and continuation bitwise equal fresh replay, changed model invalidates cache',status='PASS'))
     # Exercise the real writer with a previously computed solve result. This
     # avoids running the same nonlinear path solely for I/O verification.
     regions=solver.problem.export_regions(state.current);u,t=solver.problem.boundary_fields(state.current)

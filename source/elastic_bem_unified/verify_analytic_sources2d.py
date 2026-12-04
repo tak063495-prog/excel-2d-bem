@@ -6,8 +6,8 @@ import numpy as np
 from threadpoolctl import threadpool_limits
 from elasticbem import Material,Mesh
 from elasticbem.plastic_support import SupportCell,PolynomialStress
-from elasticbem.plastic_integrals import source_fields
-from elasticbem.analytic_sources2d import constant_source_fields,gravity_boundary
+from elasticbem.plastic_integrals import source_fields,source_displacement
+from elasticbem.analytic_sources2d import constant_source_fields,constant_source_displacement,gravity_boundary
 from elasticbem.gravity import boundary_rhs
 from generate_examples import region
 from verify_gravity import volume_oracle
@@ -27,6 +27,8 @@ def case(vertices,state,shift=0.):
     actual=constant_source_fields(points,cell,P,mat);expected=source_fields(points,cell,P,mat)
     errors=dict(u=float(np.linalg.norm(actual.displacement-expected.displacement)/np.linalg.norm(expected.displacement)),
                 stress=float(np.linalg.norm(actual.stress-expected.stress)/max(np.linalg.norm(expected.stress),1.)))
+    face_points=np.vstack([cell.vertices,face]);face_value,face_error=constant_source_displacement(face_points,cell,P,mat);face_reference,_=source_displacement(face_points,cell,P,mat)
+    errors['face_displacement']=float(np.linalg.norm(face_value-face_reference)/max(np.linalg.norm(face_reference),1e-15));assert errors['face_displacement']<1e-8,errors
     assert errors['u']<1e-8 and errors['stress']<1e-6,errors
     if shift==0:
         if width.min()/width.max()<.01:

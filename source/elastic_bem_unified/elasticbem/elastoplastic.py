@@ -286,6 +286,10 @@ class DenseElastoplasticProblem:
             result.append((cell,PolynomialStress(cell.center,{(0,)*self.d:P})))
         return result
 
+    def _certify_source_displacement(self,points,cell,P,mat):return source_displacement(points,cell,P,mat)[0]
+
+    def _certify_source_stress(self,points,cell,P,mat):return source_fields(points,cell,P,mat).stress
+
     def certify(self,state):
         uu,tt=self.boundary_fields(state);boundary=0.;constitutive=0.;local_residual=0.;total_force=np.zeros(self.d);force_scale=0.
         for accepted,(_,cell,p) in zip(state.plastic_states,self.bindings):
@@ -297,7 +301,7 @@ class DenseElastoplasticProblem:
         for k,r in enumerate(self.regions):
             mesh=r['mesh'];mat=replace(r['mat'],gamma=r['mat'].gamma*state.factor);sources=self.sources(state,k)
             source=np.zeros_like(mesh.x)
-            for cell,P in sources:source+=source_displacement(mesh.x,cell,P,mat)[0]
+            for cell,P in sources:source+=self._certify_source_displacement(mesh.x,cell,P,mat)
             Hu=r['op'].apply(np.zeros_like(tt[k]),uu[k]);minusGt=r['op'].apply(-tt[k],np.zeros_like(uu[k]))
             left=Hu+minusGt;body=state.factor*self.gravity[k]
             scale=max(np.linalg.norm(Hu)+np.linalg.norm(minusGt)+np.linalg.norm(body)+np.linalg.norm(source),self.length*1e-12)
@@ -307,7 +311,7 @@ class DenseElastoplasticProblem:
                 points=self._cell_points(ids)
                 _,stress,reports=fields(points,mesh,mat,uu[k],tt[k])
                 if not all(p['converged'] for p in reports):raise NonlinearError('POINT_QUADRATURE_UNMET','Final boundary field was not certified.')
-                for cell,P in sources:stress+=source_fields(points,cell,P,mat).stress
+                for cell,P in sources:stress+=self._certify_source_stress(points,cell,P,mat)
                 for local,i in enumerate(ids):
                     expected=state.plastic_states[i].stress;scale=max(1.,np.linalg.norm(expected),self.bindings[i][2].c)
                     constitutive=max(constitutive,float(np.linalg.norm(stress[local]-expected)/scale))

@@ -185,12 +185,22 @@ class AdaptiveSolver:
         return sum(cell.measure*float(np.sum(b.stress*(b.plastic_strain-a.plastic_strain))) for a,b,(_,cell,p) in zip(old.plastic_states,new.plastic_states,problem.bindings))
 
     def _replay(self,model,factors,bundle):
-        bundle=bundle if boundary_key(model)==bundle.signature else None
-        problem=AdaptiveProblem(model,bundle);frames=[problem.initial_state()];work=[0.];steps=[]
-        for factor in factors:
+        key=json.dumps(model,sort_keys=True,separators=(',',':'),allow_nan=False);factors=tuple(factors);cached=getattr(self,'_replay_cache',None)
+        if cached is not None and cached[0]==key and np.asarray(factors[:len(cached[2][-1].factors)],float).tobytes()==np.asarray(cached[2][-1].factors,float).tobytes():
+            _,problem,saved_frames,saved_work,saved_steps=cached
+            frames=list(saved_frames);work=list(saved_work);steps=copy.deepcopy(saved_steps)
+            self._progress(stage='reusing_replay_prefix',cells=problem.m,factors=list(frames[-1].factors))
+        else:
+            # Retain at most one private verification grid, and release it
+            # before constructing a different model or a different load path.
+            self._replay_cache=None;cached=None
+            bundle=bundle if boundary_key(model)==bundle.signature else None
+            problem=AdaptiveProblem(model,bundle);frames=[problem.initial_state()];work=[0.];steps=[]
+        for factor in factors[len(frames)-1:]:
             self._progress(stage='replaying',cells=problem.m,factor=float(factor))
             trial=problem.trial(factor,frames[-1]);state=problem.commit(frames[-1],trial)
             work.append(work[-1]+self._work_increment(problem,frames[-1],state));frames.append(state);steps.append(trial.report)
+        self._replay_cache=(key,problem,tuple(frames),tuple(work),copy.deepcopy(steps))
         return problem,tuple(frames),tuple(work),steps
 
     def _fields(self,problem,state,points):
@@ -246,11 +256,28 @@ class AdaptiveSolver:
             points[k]=np.array(query);owners[k]=owner;training[k]=train
         indicator=np.zeros(problem.m);coarse=0.;audit=0.;uniform=True;failed=[];yield_max=0.;consistency_max=0.;axis_scores=np.zeros((problem.m,problem.d))
         histories={k:[PlasticState() for _ in query] for k,query in points.items()};invalid={k:set() for k in points}
+        sampling_key=(problem.signature,canonical(vars(self.config)),canonical(vars(self.policy)))
+        field_cache=getattr(problem,'_adaptive_monitor_frame_cache',None)
+        if field_cache is None or field_cache[0]!=sampling_key:
+            field_cache=(sampling_key,{});problem._adaptive_monitor_frame_cache=field_cache
+        saved_fields=field_cache[1];point_count=sum(len(p) for p in points.values())
         # Off-center constitutive consistency is stronger than yield alone:
         # an inadmissibly extended plastic support may have f<0 everywhere.
         # Replay each monitor's strain path from accepted global snapshots.
         for frame in frames[1:]:
-            values=self._fields(problem,frame,points)
+            fingerprint=frame.fingerprint()
+            if fingerprint in saved_fields:values=saved_fields[fingerprint]
+            else:
+                values=self._fields(problem,frame,points)
+                # Keep only numeric fields and the error estimates used below,
+                # not the large per-element quadrature diagnostics. Old frames
+                # are immutable; material histories are still replayed below.
+                if len(saved_fields)<16 and point_count*(len(saved_fields)+1)<=100000:
+                    compact={}
+                    for k,(uv,sv,reports) in values.items():
+                        a=uv.copy();b=sv.copy();a.setflags(write=False);b.setflags(write=False)
+                        compact[k]=(a,b,tuple(dict(error_estimate=list(r['error_estimate'])) for r in reports))
+                    saved_fields[fingerprint]=compact
             for k,(uv,stress,reports) in values.items():
                 for i in problem.region_cells[k]:
                     local=np.array([s for s,owner in zip(stress,owners[k]) if owner==i]);scale=max(1.,problem.bindings[i][2].c,np.linalg.norm(local.mean(axis=0)))

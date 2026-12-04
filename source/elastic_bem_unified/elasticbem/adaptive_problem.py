@@ -10,7 +10,8 @@ from .interior_maps import BoundaryStrainMap
 from .elastic_elimination import ReducedElastoplasticProblem
 from .elastoplastic import NonlinearError
 from .gravity import boundary_rhs
-from .analytic_sources2d import gravity_boundary
+from .analytic_sources2d import gravity_boundary,constant_source_displacement,constant_source_fields
+from .plastic_integrals import source_displacement,source_fields
 
 
 def boundary_key(model):
@@ -89,6 +90,41 @@ class AdaptiveProblem(ReducedElastoplasticProblem):
         # identically zero sources during physical certification and export.
         return [(cell,P) for cell,P in super().sources(state,k)
                 if any(np.any(value) for value in P.effective(self.regions[k]['mat']).coefficients.values())]
+
+    def certify(self,state):
+        if self.d!=2:return super().certify(state)
+        self._independent_source_checks=[];self._full_source_fallbacks=0;checks=super().certify(state)
+        checks['source_evaluation']='exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples'
+        checks['P2_full_source_fallbacks']=self._full_source_fallbacks
+        checks['independent_P2_sample_checks']=sum(c['points'] for c in self._independent_source_checks)
+        checks['maximum_independent_displacement_difference_m']=max([c.get('u',0.) for c in self._independent_source_checks] or [0.])
+        checks['maximum_independent_stress_difference_kPa']=max([c.get('stress',0.) for c in self._independent_source_checks] or [0.])
+        return checks
+
+    def _source_samples(self,points,cell):
+        return np.unique([0,len(points)-1,int(np.argmin(np.linalg.norm(points-cell.center,axis=1)))])
+
+    def _certify_source_displacement(self,points,cell,P,mat):
+        if self.d!=2:return super()._certify_source_displacement(points,cell,P,mat)
+        value,error=constant_source_displacement(points,cell,P,mat)
+        if not np.all(error<=1e-13+1e-10*np.linalg.norm(value,axis=1)):
+            self._full_source_fallbacks+=1;return super()._certify_source_displacement(points,cell,P,mat)
+        ids=self._source_samples(points,cell);reference,_=source_displacement(points[ids],cell,P,mat)
+        difference=np.linalg.norm(value[ids]-reference,axis=1)
+        if not np.all(difference<=1e-13+1e-10*np.linalg.norm(reference,axis=1)+error[ids]):raise NonlinearError('INDEPENDENT_SOURCE_UNMET','Analytic/P2 displacement comparison failed.')
+        self._independent_source_checks.append(dict(points=len(ids),u=float(max(difference))))
+        return value
+
+    def _certify_source_stress(self,points,cell,P,mat):
+        if self.d!=2:return super()._certify_source_stress(points,cell,P,mat)
+        value=constant_source_fields(points,cell,P,mat);error=np.array([r['stress_roundoff_estimate_kPa'] for r in value.reports])
+        if not np.all(error<=1e-8+1e-10*np.linalg.norm(value.stress,axis=(1,2))):
+            self._full_source_fallbacks+=1;return super()._certify_source_stress(points,cell,P,mat)
+        ids=self._source_samples(points,cell);reference=source_fields(points[ids],cell,P,mat).stress
+        difference=np.linalg.norm(value.stress[ids]-reference,axis=(1,2))
+        if not np.all(difference<=1e-8+1e-10*np.linalg.norm(reference,axis=(1,2))+error[ids]):raise NonlinearError('INDEPENDENT_SOURCE_UNMET','Analytic/P2 stress comparison failed.')
+        self._independent_source_checks.append(dict(points=len(ids),stress=float(max(difference))))
+        return value.stress
 
     def _assemble_sources(self):
         self.Q=np.zeros((self.n,self.np));self.R=np.zeros((self.ne,self.np))
