@@ -14,6 +14,9 @@ from .plastic_support import SupportCell
 def polygon_boundary(polygon,edge_bcs,max_length,grading=1.):
     polygon=_valid_polygon(polygon)
     if not np.isfinite([max_length,grading]).all() or max_length<=0 or grading<1 or len(edge_bcs)!=len(polygon):raise ValueError('Matching edge BCs, positive boundary size and grading>=1 required.')
+    for bc in edge_bcs:
+        if list(bc.get('type',[])) not in (['u','u'],['u','t'],['t','u'],['t','t']) or np.asarray(bc.get('values',[])).shape!=(2,) or not np.isfinite(np.asarray(bc['values'],float)).all():
+            raise ValueError('Benchmark boundaries require two finite constant per-edge BC values and u/t component types.')
     vertices=[];elements=[];bcs=[]
     # Each geometric edge owns independent quadratic midpoints; loop endpoints
     # are shared, while discontinuous field values remain element-specific.

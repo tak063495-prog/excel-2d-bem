@@ -47,6 +47,9 @@ def check_alignment():
     try:support_aligned_boundary(bad,1.)
     except ValueError:pass
     else:raise AssertionError('Nodal BC interpolation must be explicitly rejected.')
+    try:polygon_boundary([[0,0],[1,0],[0,1]],[dict(type=['u','u'],values=[[0.,0.]]*3)]*3,1.)
+    except ValueError:pass
+    else:raise AssertionError('Generic benchmark edge nodal BCs must be explicitly rejected.')
     return dict(DOF=mesh.x.size,matched_support_boundary_vertices=matched,area=measure(mesh),all_child_BCs_match_original_edges=True)
 
 def check_monitor(cohesion):

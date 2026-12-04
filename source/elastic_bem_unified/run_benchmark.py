@@ -6,6 +6,8 @@ from threadpoolctl import threadpool_limits
 from elasticbem.benchmark_problem import BenchmarkProblem
 from elasticbem.benchmarks import cylinder_model,cylinder_reference,slope_case,strip_footing_model
 from elasticbem.strength_reduction import StrengthReduction
+from elasticbem.benchmark_boundary import support_aligned_boundary
+from elasticbem.srm_monitor import audit_srm_path
 from elasticbem.adaptive_support import AdaptiveSolver
 from elasticbem.precision import QuadraturePolicy
 
@@ -43,13 +45,18 @@ def main():
     a.add_argument('--boundary-h',type=float,default=.5);a.add_argument('--grading',type=float,default=3.);a.add_argument('--support-h',type=float,default=4.)
     a.add_argument('--angular',type=int,default=16);a.add_argument('--radial',type=int,default=8);a.add_argument('--initial-strength',type=float,default=1.)
     a.add_argument('--strengths',type=float,nargs='*',default=[]);a.add_argument('--loads',type=float,nargs='+',default=[.1,.25,.5,.75,1.])
+    a.add_argument('--align-supports',action='store_true');a.add_argument('--resume',type=Path);a.add_argument('--audit',action='store_true');a.add_argument('--audit-stop-on-violation',action='store_true')
     a.add_argument('--far-width',type=float,default=8.);a.add_argument('--depth',type=float,default=4.);a.add_argument('--settlement',type=float,default=.01)
     args=a.parse_args();args.out.mkdir(parents=True,exist_ok=True);start=time.perf_counter();steps=[];accepted=None
-    if args.case=='cylinder':model=cylinder_model(args.angular,args.radial,boundary_h=args.boundary_h,boundary_grading=args.grading)
-    elif args.case=='strip':model=strip_footing_model(far_width=args.far_width,depth=args.depth,settlement=args.settlement,boundary_h=args.boundary_h,boundary_grading=args.grading,support_h=args.support_h)
+    h,g=(1000000.,1.) if args.align_supports else (args.boundary_h,args.grading)
+    if args.resume is not None and not args.case.startswith('Case'):a.error('--resume currently requires an SRM Case.')
+    if (args.audit or args.audit_stop_on_violation) and not args.case.startswith('Case'):a.error('--audit requires an SRM Case.')
+    if args.case=='cylinder':model=cylinder_model(args.angular,args.radial,boundary_h=h,boundary_grading=g)
+    elif args.case=='strip':model=strip_footing_model(far_width=args.far_width,depth=args.depth,settlement=args.settlement,boundary_h=h,boundary_grading=g,support_h=args.support_h)
     else:
         manifest=json.loads((REPO/'docs/elastoplastic_bem/srm_cases_1_4.json').read_text(encoding='utf-8'))
-        model=slope_case(manifest,args.case,boundary_h=args.boundary_h,boundary_grading=args.grading,support_h=args.support_h)
+        model=slope_case(manifest,args.case,boundary_h=h,boundary_grading=g,support_h=args.support_h)
+    if args.align_supports:model=support_aligned_boundary(model,args.boundary_h,args.grading)
     model['load_steps']=args.loads;model['nonlinear']['max_unknowns']=10000;write(args.out/'input.json',model)
     provenance=dict(source_sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),
                     source_hashes={str(p.relative_to(REPO)).replace('\\','/'):hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in (ROOT/'elasticbem').glob('*.py')},python=platform.python_version(),platform=platform.platform(),blas_threads=1)
@@ -57,12 +64,15 @@ def main():
     with threadpool_limits(1):
         try:
             if args.case.startswith('Case'):
-                solver=StrengthReduction(model,args.initial_strength);accepted=solver.initial_state()
+                solver=StrengthReduction(model,args.initial_strength);accepted=solver.initial_state() if args.resume is None else solver.restore(json.loads(args.resume.read_text(encoding='utf-8')))
                 requests=[('gravity',v) for v in args.loads]+[('strength',v) for v in args.strengths]
                 for kind,f in requests:
                     trial=solver.trial_gravity(f,accepted) if kind=='gravity' else solver.trial_strength(f,accepted)
                     accepted=solver.commit(accepted,trial);steps.append(trial.report);write(args.out/'accepted.json',accepted.to_dict());print(json.dumps(trial.report),flush=True)
                 details=dict(last_strength_factor=accepted.current.strength_factor,Fs=None)
+                if args.audit or args.audit_stop_on_violation:
+                    audit=audit_srm_path(solver,accepted,progress=lambda q:print(json.dumps(q),flush=True),stop_on_violation=args.audit_stop_on_violation)
+                    write(args.out/'spatial_audit.json',audit);details['spatial_audit_status']=audit['status']
             else:
                 p=BenchmarkProblem(model);accepted=p.initial_state();print(json.dumps(dict(stage='assembled',DOF=p.n,cells=p.m,seconds=time.perf_counter()-start)),flush=True)
                 for f in args.loads:
