@@ -48,3 +48,5 @@ python "$b/compare_refinements.py" --case-label corrected-L5 --out "$env:TEMP/p8
 ![斜面の固定50点の荷重段階別誤差](slope_monitor_paths.png)
 
 [Case3の応力点再配置](../r_adaptivity/RESULTS.md) · [対象回帰後の静的レビュー](post_regression_static_review.json)
+
+40分割の最初の内圧5 kPaを独立な弾性求解で再現した。境界要素の目標長さを0.020 mから0.016 mへ変えると、合力残差は1.168×10⁻⁷から5.646×10⁻⁸に低下した。これは最初の弾性段階の確認であり、40分割での全塑性履歴と空間収束の判定は継続する。[元の境界](cylinder40-elastic-h0.02.json)・[細かい境界](cylinder40-elastic-h0.016.json)
