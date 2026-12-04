@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "status": "proposed_not_executed",
+  "baseline_sha": "d656b0cb3afb5d34336d0a66b82e238d2895ddd5",
+  "dependencies": {
+    "existing": "P7 + PR11/13",
+    "integration": "PR12 B2-B5 accepted implementations only"
+  },
+  "state_counts_target": [
+    128,
+    256,
+    384,
+    768,
+    1536,
+    3072
+  ],
+  "yielded_volume_fraction_target": [
+    0.01,
+    0.05,
+    0.2,
+    1
+  ],
+  "backends": [
+    "dense_full",
+    "dense_reduced",
+    "fmm_existing",
+    "fmm_improved",
+    "hp_fmm_after_p8"
+  ],
+  "fixtures": [
+    "cylinder_2d",
+    "distributed_3d",
+    "elongated_slope_band",
+    "all_near",
+    "mixed_material"
+  ],
+  "sweeps": {
+    "p2d": [
+      4,
+      6,
+      8
+    ],
+    "p3d": [
+      3,
+      4,
+      6
+    ],
+    "theta": [
+      0.08,
+      0.18,
+      0.35,
+      0.5,
+      0.7
+    ],
+    "leaf": [
+      1,
+      4,
+      16,
+      32
+    ]
+  },
+  "timing": {
+    "warmups": 1,
+    "repetitions_min": 3,
+    "blas_threads": 1,
+    "include": [
+      "setup",
+      "all_iterations",
+      "direct_certification",
+      "history_replay",
+      "output"
+    ]
+  },
+  "gates": {
+    "boundary_residual": 1e-8,
+    "constitutive_residual": 1e-8,
+    "local_residual": 1e-8,
+    "force_imbalance": 1e-7,
+    "fmm_action_relative": 0.00001,
+    "full_vs_reduced_relative": 0.000001,
+    "smooth_tangent_relative": 0.00001
+  },
+  "proposed_performance_gate": {
+    "minimum_speedup": 1.2,
+    "consecutive_scales": 2,
+    "metric": "total_wall_median_dense_over_improved_fmm",
+    "memory_improvement_required": true,
+    "default_fmm_if_unmet": false
+  },
+  "required_metrics": [
+    "boundary_dof",
+    "state_points",
+    "support_cells",
+    "actual_yielded_fraction",
+    "near_pairs",
+    "far_pairs",
+    "near_density",
+    "kernel_evals",
+    "cache_hits",
+    "cache_misses",
+    "fallback_count",
+    "L_bytes",
+    "J_bytes",
+    "near_csr_bytes",
+    "peak_RSS",
+    "setup_seconds",
+    "solve_seconds",
+    "certification_seconds",
+    "history_seconds",
+    "output_seconds",
+    "total_wall_seconds",
+    "physical_residuals",
+    "field_error",
+    "history_error",
+    "status"
+  ],
+  "statuses": [
+    "PASS",
+    "FAIL",
+    "UNDETERMINED",
+    "SKIPPED_BUDGET"
+  ],
+  "notes": "No performance claims before execution. Preserve P8 gates and existing direct acceptance checks."
+}
