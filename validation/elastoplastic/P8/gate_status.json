@@ -18,7 +18,7 @@
       "stress_relative_error": 0.0021909062649092055,
       "displacement_relative_error": 0.0007168450649704143,
       "spatial_stress_difference": 0.007032438077130824,
-      "reason": "All four analytic metrics pass on the same inner-band mesh. The matched 25-point stress change from the 32-sector graded 24-layer mesh is 1.106%, above 1%.",
+      "reason": "32-sector inner-band mesh meets the four analytic targets. Graded radial 24 to 27 layers changes the 25-point stress field by 2.051%; the 40-sector angular trial fails the physical force balance on the first elastic step.",
       "latest_evidence": "BEM-first/refinement/cylinder32-band/report.json",
       "latest_endpoint_work_indicator_error": 0.01698675806933334,
       "endpoint_indicator_definition": "Final sigma:total epsilon_p, not generally path dissipation",
@@ -33,7 +33,11 @@
         "stress_relative_error": 0.005370644069950486,
         "displacement_relative_error": 0.0024651762541826757,
         "spatial_stress_difference": 0.03809672240570806
-      }
+      },
+      "radial_27_evidence": "BEM-first/refinement/cylinder32-r27/report.json",
+      "angular_40_evidence": "BEM-first/refinement/cylinder40-band/report.json",
+      "radial_24_to_27_stress_difference": 0.020511083464409482,
+      "angular_40_first_step_force_residual": 1.1683712831957546e-07
     },
     {
       "id": "strip_footing",
