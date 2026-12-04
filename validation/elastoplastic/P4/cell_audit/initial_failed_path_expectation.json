@@ -1,0 +1,58 @@
+{
+  "phase": "P4 post-regression cell audit",
+  "status": "FAIL",
+  "cases": [
+    {
+      "test": "plane_strain",
+      "status": "PASS",
+      "detail": {
+        "maximum_relative_stress_error": 3.13863626350138e-11,
+        "steps": 5,
+        "cells": 2,
+        "interface_stress_explicitly_unavailable": true
+      },
+      "seconds": 1.3820797000080347
+    },
+    {
+      "test": "plane_stress",
+      "status": "PASS",
+      "detail": {
+        "maximum_relative_stress_error": 3.4663255384542155e-12,
+        "steps": 5,
+        "cells": 2,
+        "interface_stress_explicitly_unavailable": true
+      },
+      "seconds": 2.6448725999798626
+    },
+    {
+      "test": "failed path output",
+      "status": "FAIL",
+      "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_elastoplastic_cells.py\", line 69, in main\n    try:row=dict(test=state,status='PASS',detail=action())\n                                                 ~~~~~~^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_elastoplastic_cells.py\", line 50, in failed_path\n    assert not report['converged'] and report['error_code']=='NONLINEAR_LIMIT',report\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'dimension': 2, 'converged': False, 'error_code': 'PHYSICAL_RESIDUAL_UNMET', 'backend': 'dense', 'coupling': 'monolithic boundary unknowns and cell eigenstress', 'steps': [], 'failure': {'code': 'PHYSICAL_RESIDUAL_UNMET', 'message': 'Coupled iterate fails independent field/equilibrium checks.', 'requested_factor': 0.01, 'last_accepted_factor': 0.0, 'accepted_history_preserved': True, 'detail': {'boundary_residual': 5.445495619658247e-16, 'constitutive_stress_residual': 2.0158273873925504e-13, 'local_state_residual': 1.1102230246251566e-17, 'relative_force_imbalance': 0.015121812172389188, 'force_imbalance_kN': [-1.341149413747189e-13, 0.633677707253762]}, 'classification': 'UNDETERMINED; not collapse'}, 'accepted_factors': [], 'last_accepted_factor': 0.0, 'assembly_seconds': 0.46862710011191666, 'fixed_cells': 1, 'DOF': 48, 'plastic_unknowns': 4, 'interface_field_nodes': 3, 'interface_displacement_jump_max': 0.0, 'interface_traction_imbalance_max': 0.0, 'true_relative_residual': 0.0, 'accuracy_scope': 'fixed-cell center collocation; off-center yielding/discretization needs spatial convergence'}\n",
+      "seconds": 0.5709808000829071
+    }
+  ],
+  "verified_at": "2026-12-04T00:23:31.344190+00:00",
+  "source_sha": "d84a2b54122ed1e3e00df3a09f585bb490a2e5fd",
+  "source_hashes": {
+    "source\\elastic_bem_unified\\elasticbem\\constitutive_mc.py": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+    "source\\elastic_bem_unified\\elasticbem\\elastoplastic.py": "91884327b5309afeff76e54e770f2cc602acbe80a4721f3fd68d3469eece0b65",
+    "source\\elastic_bem_unified\\elasticbem\\gravity.py": "1bc77ac90e44218c4770795b2f4b92afb2ca6ab4a28ed3f901dd35e8f760c27a",
+    "source\\elastic_bem_unified\\elasticbem\\io.py": "786ffcfffabb6c2d3af723a76d9e3d0b7616a558036cf3e7e2838a4c3058a516",
+    "source\\elastic_bem_unified\\elasticbem\\material.py": "847af952762016b08b70127cee71c7e6e87ed16483b479589af7b7780159d7a0",
+    "source\\elastic_bem_unified\\elasticbem\\meshes.py": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265",
+    "source\\elastic_bem_unified\\elasticbem\\model.py": "dc22c59eccb7b03231cfe3b736ca810ca91cfbb9e156a608528efa1d8f0ffbae",
+    "source\\elastic_bem_unified\\elasticbem\\operators.py": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_fields.py": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_integrals.py": "ac31c742b0021c45004846ce4127bf5aac54d3d9c8a51909529914b3cda5fcdc",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_support.py": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+    "source\\elastic_bem_unified\\elasticbem\\precision.py": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+    "source\\elastic_bem_unified\\elasticbem\\rules.py": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+    "source\\elastic_bem_unified\\elasticbem\\tree.py": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865",
+    "source\\elastic_bem_unified\\elasticbem\\__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c"
+  },
+  "environment": {
+    "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "peak_rss_bytes": 81010688
+}

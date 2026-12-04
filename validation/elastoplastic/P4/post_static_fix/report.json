@@ -1,0 +1,355 @@
+{
+  "phase": "P4",
+  "scope": "quick 2D only",
+  "status": "PASS",
+  "cases": [
+    {
+      "test": "uniform incremental plane_strain",
+      "status": "PASS",
+      "detail": {
+        "maximum_relative_manufactured_stress_error": 3.231055193700089e-11,
+        "steps": [
+          {
+            "converged": true,
+            "factor": 0.25,
+            "iterations": 1,
+            "residual_history": [
+              0.0008205128205108867,
+              1.6263032587282567e-19
+            ],
+            "seconds": 0.055852700024843216,
+            "parent_preserved": true,
+            "boundary_residual": 3.3636952743380564e-14,
+            "constitutive_stress_residual": 2.5420763338957225e-15,
+            "local_state_residual": 2.366170699330918e-16,
+            "relative_force_imbalance": 1.1916163935068516e-16,
+            "force_imbalance_kN": [
+              7.105427357601002e-15,
+              -1.2434497875801753e-14
+            ]
+          },
+          {
+            "converged": true,
+            "factor": 0.5,
+            "iterations": 1,
+            "residual_history": [
+              0.00115384615384422,
+              4.336808689942018e-19
+            ],
+            "seconds": 0.05600599991157651,
+            "parent_preserved": true,
+            "boundary_residual": 1.397347228559182e-13,
+            "constitutive_stress_residual": 2.924275575048717e-15,
+            "local_state_residual": 2.9209392641220855e-16,
+            "relative_force_imbalance": 1.638855734810371e-16,
+            "force_imbalance_kN": [
+              3.552713678800501e-14,
+              -1.7763568394002505e-15
+            ]
+          },
+          {
+            "converged": true,
+            "factor": 1.0,
+            "iterations": 1,
+            "residual_history": [
+              0.0023076923076884403,
+              8.673617379884035e-19
+            ],
+            "seconds": 0.055482800118625164,
+            "parent_preserved": true,
+            "boundary_residual": 1.8975565449212165e-13,
+            "constitutive_stress_residual": 2.393360131486514e-15,
+            "local_state_residual": 2.3103772317627144e-16,
+            "relative_force_imbalance": 9.214347759725156e-17,
+            "force_imbalance_kN": [
+              1.4210854715202004e-14,
+              -3.552713678800501e-14
+            ]
+          },
+          {
+            "converged": true,
+            "factor": 0.6,
+            "iterations": 1,
+            "residual_history": [
+              0.0011794871794840863,
+              4.336808689942018e-19
+            ],
+            "seconds": 0.05597919994033873,
+            "parent_preserved": true,
+            "boundary_residual": 2.926429188746424e-13,
+            "constitutive_stress_residual": 2.1135475670298884e-15,
+            "local_state_residual": 9.854466343499939e-17,
+            "relative_force_imbalance": 8.239804125826476e-17,
+            "force_imbalance_kN": [
+              7.105427357601002e-15,
+              -1.7763568394002505e-14
+            ]
+          },
+          {
+            "converged": true,
+            "factor": 1.1,
+            "iterations": 1,
+            "residual_history": [
+              0.001641025641021775,
+              8.673617379884035e-19
+            ],
+            "seconds": 0.053546200040727854,
+            "parent_preserved": true,
+            "boundary_residual": 1.9424216709297818e-13,
+            "constitutive_stress_residual": 2.5365667796597015e-15,
+            "local_state_residual": 9.101713116500788e-17,
+            "relative_force_imbalance": 6.635557769805238e-17,
+            "force_imbalance_kN": [
+              0.0,
+              -3.019806626980426e-14
+            ]
+          }
+        ],
+        "assembly_seconds": 0.2800553999841213
+      },
+      "seconds": 0.6070459999609739
+    },
+    {
+      "test": "independent volume coupled plane_strain",
+      "status": "PASS",
+      "detail": {
+        "operator": {
+          "reference_angular_refinement": 3.359155606217516e-15,
+          "seconds": 0.047542199958115816,
+          "Q_relative_difference": 2.3493177334802823e-11,
+          "R_relative_difference": 6.269875571369394e-12
+        },
+        "maximum_relative_stress_difference": 2.773152444139379e-12,
+        "interface_field_nodes": 0,
+        "maximum_reference_physical_constitutive_residual": 1.9180736820689168e-11
+      },
+      "seconds": 0.5731734000146389
+    },
+    {
+      "test": "mixed elastic/MC volume plane_strain",
+      "status": "PASS",
+      "detail": {
+        "operator": {
+          "reference_angular_refinement": 3.4343379161720238e-15,
+          "seconds": 0.04812480020336807,
+          "Q_relative_difference": 2.3098899798282037e-11,
+          "R_relative_difference": 5.643382019185455e-12
+        },
+        "maximum_relative_stress_difference": 4.513940615378974e-12,
+        "interface_field_nodes": 3,
+        "maximum_reference_physical_constitutive_residual": 2.300249517540385e-11
+      },
+      "seconds": 0.7205483000725508
+    },
+    {
+      "test": "uniform incremental plane_stress",
+      "status": "PASS",
+      "detail": {
+        "maximum_relative_manufactured_stress_error": 1.6898746926621712e-15,
+        "steps": [
+          {
+            "converged": true,
+            "factor": 0.25,
+            "iterations": 1,
+            "residual_history": [
+              0.0008205128205138278,
+              2.168404344971009e-19
+            ],
+            "seconds": 0.05847660009749234,
+            "parent_preserved": true,
+            "boundary_residual": 4.3022316591027827e-13,
+            "constitutive_stress_residual": 2.4420869033412495e-15,
+            "local_state_residual": 8.611209269944331e-16,
+            "relative_force_imbalance": 2.589462819500903e-16,
+            "force_imbalance_kN": [
+              -1.4210854715202004e-14,
+              3.552713678800501e-15
+            ]
+          },
+          {
+            "converged": true,
+            "factor": 0.5,
+            "iterations": 1,
+            "residual_history": [
+              0.0011538461538471616,
+              8.673617379884035e-19
+            ],
+            "seconds": 0.059411800000816584,
+            "parent_preserved": true,
+            "boundary_residual": 6.195754982040907e-13,
+            "constitutive_stress_residual": 2.3498992183808822e-15,
+            "local_state_residual": 1.811535637441176e-15,
+            "relative_force_imbalance": 1.6011864167919153e-16,
+            "force_imbalance_kN": [
+              1.7763568394002505e-15,
+              -8.881784197001252e-15
+            ]
+          },
+          {
+            "converged": true,
+            "factor": 1.0,
+            "iterations": 1,
+            "residual_history": [
+              0.002307692307694323,
+              8.673617379884035e-19
+            ],
+            "seconds": 0.059679900063201785,
+            "parent_preserved": true,
+            "boundary_residual": 7.141830490040395e-13,
+            "constitutive_stress_residual": 4.54622433639064e-15,
+            "local_state_residual": 2.2044008655780906e-15,
+            "relative_force_imbalance": 3.2784493023436113e-16,
+            "force_imbalance_kN": [
+              5.329070518200751e-15,
+              -1.7763568394002505e-14
+            ]
+          },
+          {
+            "converged": true,
+            "factor": 0.6,
+            "iterations": 1,
+            "residual_history": [
+              0.0011794871794887887,
+              1.734723475976807e-18
+            ],
+            "seconds": 0.06050770008005202,
+            "parent_preserved": true,
+            "boundary_residual": 8.571074614040547e-13,
+            "constitutive_stress_residual": 2.637755330588742e-15,
+            "local_state_residual": 1.475552811121985e-15,
+            "relative_force_imbalance": 8.881784198491252e-17,
+            "force_imbalance_kN": [
+              3.552713678800501e-15,
+              3.552713678800501e-15
+            ]
+          },
+          {
+            "converged": true,
+            "factor": 1.1,
+            "iterations": 1,
+            "residual_history": [
+              0.0016410256410276563,
+              8.673617379884035e-19
+            ],
+            "seconds": 0.06093199993483722,
+            "parent_preserved": true,
+            "boundary_residual": 7.228018630061588e-13,
+            "constitutive_stress_residual": 6.444038954788687e-15,
+            "local_state_residual": 2.5074332323337077e-15,
+            "relative_force_imbalance": 2.264419546151075e-16,
+            "force_imbalance_kN": [
+              1.0658141036401503e-14,
+              -7.105427357601002e-15
+            ]
+          }
+        ],
+        "assembly_seconds": 0.28266060003079474
+      },
+      "seconds": 1.6772686999756843
+    },
+    {
+      "test": "independent volume coupled plane_stress",
+      "status": "PASS",
+      "detail": {
+        "operator": {
+          "reference_angular_refinement": 3.115873197455975e-15,
+          "seconds": 0.047828400041908026,
+          "Q_relative_difference": 2.411005050911512e-11,
+          "R_relative_difference": 5.116178401336143e-12
+        },
+        "maximum_relative_stress_difference": 9.35147827603682e-13,
+        "interface_field_nodes": 0,
+        "maximum_reference_physical_constitutive_residual": 6.738112982932913e-11
+      },
+      "seconds": 9.289042599964887
+    },
+    {
+      "test": "mixed elastic/MC volume plane_stress",
+      "status": "PASS",
+      "detail": {
+        "operator": {
+          "reference_angular_refinement": 3.3435369094078286e-15,
+          "seconds": 0.046724299900233746,
+          "Q_relative_difference": 2.3181157226621997e-11,
+          "R_relative_difference": 3.425194774971304e-12
+        },
+        "maximum_relative_stress_difference": 4.7899833523887244e-12,
+        "interface_field_nodes": 3,
+        "maximum_reference_physical_constitutive_residual": 1.3707902900549881e-14
+      },
+      "seconds": 12.300735699944198
+    },
+    {
+      "test": "elastic degeneration",
+      "status": "PASS",
+      "detail": {
+        "maximum_boundary_difference": 1.9468870959826745e-11
+      },
+      "seconds": 0.7028537001460791
+    },
+    {
+      "test": "global history and saved field state",
+      "status": "PASS",
+      "detail": "trial/commit/stale/checksum/failure rollback and NPZ/CLI source reconstruction passed",
+      "seconds": 2.3484369998332113
+    },
+    {
+      "test": "gravity and accepted output factor",
+      "status": "PASS",
+      "detail": "elastic gravity degeneration and NPZ gamma*accepted_factor reevaluation agree",
+      "seconds": 1.7661807998083532
+    },
+    {
+      "test": "unsupported/input guards",
+      "status": "PASS",
+      "detail": "incomplete/cross-material/higher-degree/FMM plastic requests explicitly rejected",
+      "seconds": 0.09089089999906719
+    }
+  ],
+  "verified_at": "2026-12-04T00:38:49.367069+00:00",
+  "source_sha": "65a2df69f2e215cae1de9571f63388fcb5635365",
+  "source_hashes": {
+    "source\\elastic_bem_unified\\elasticbem\\__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c",
+    "source\\elastic_bem_unified\\elasticbem\\constitutive_mc.py": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+    "source\\elastic_bem_unified\\elasticbem\\elastoplastic.py": "6bf450d0a6df4efec5b863e48c5df615da0ffe3ec16895ade96f4f5bad162d28",
+    "source\\elastic_bem_unified\\elasticbem\\gravity.py": "1bc77ac90e44218c4770795b2f4b92afb2ca6ab4a28ed3f901dd35e8f760c27a",
+    "source\\elastic_bem_unified\\elasticbem\\io.py": "786ffcfffabb6c2d3af723a76d9e3d0b7616a558036cf3e7e2838a4c3058a516",
+    "source\\elastic_bem_unified\\elasticbem\\material.py": "847af952762016b08b70127cee71c7e6e87ed16483b479589af7b7780159d7a0",
+    "source\\elastic_bem_unified\\elasticbem\\meshes.py": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265",
+    "source\\elastic_bem_unified\\elasticbem\\model.py": "dc22c59eccb7b03231cfe3b736ca810ca91cfbb9e156a608528efa1d8f0ffbae",
+    "source\\elastic_bem_unified\\elasticbem\\operators.py": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_fields.py": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_integrals.py": "ac31c742b0021c45004846ce4127bf5aac54d3d9c8a51909529914b3cda5fcdc",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_support.py": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+    "source\\elastic_bem_unified\\elasticbem\\precision.py": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+    "source\\elastic_bem_unified\\elasticbem\\rules.py": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+    "source\\elastic_bem_unified\\elasticbem\\tree.py": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865"
+  },
+  "environment": {
+    "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "blas": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll",
+        "version": "0.3.34.106.0",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\scipy.libs\\libscipy_openblas-197ee2fc9b4d071f7e048078cac74115.dll",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  "process_peak_working_set_bytes": 79978496
+}
