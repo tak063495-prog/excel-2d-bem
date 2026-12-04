@@ -7,8 +7,7 @@
     "source/elastic_bem_unified/elasticbem/polynomial_monitor.py": "7a4e7ee01bd5b71677fa7e0e30366aa41870678bc3d0a6883b91f87cac065e99",
     "source/elastic_bem_unified/elasticbem/parallel_benchmark.py": "3975f2166c92102f71a1d5b37acee81d6f42c99b9916ef1605e020e136273402",
     "source/elastic_bem_unified/elasticbem/plastic_integrals.py": "b40fbf8f3554e23743ebf457a55a3514fc8c497e37b56bb27e1fb5088e2b4864",
-    "source/elastic_bem_unified/elasticbem/srm_monitor.py": "bca255bf35a400396f8dcc45faa5be3471b082caaa2367d31c1c96fc8bb9d055",
-    "source/elastic_bem_unified/run_benchmark.py": "f2a0dc3ce54c85d2eab2a3ab2893ce1ca52007f72f25bd663e9828f1bf445c95"
+    "source/elastic_bem_unified/elasticbem/srm_monitor.py": "bca255bf35a400396f8dcc45faa5be3471b082caaa2367d31c1c96fc8bb9d055"
   },
   "reviewed_topics": [
     "Physical Cartesian polynomial basis, local affine coordinate map, positive nodal quadrature and actual support versus history-location cardinality",
@@ -49,6 +48,12 @@
       "resolution": "Original raw bytes preserved using local gitattributes; current renderers record LF hashes"
     }
   ],
+  "metadata_only_driver_update": {
+    "file": "source/elastic_bem_unified/run_benchmark.py",
+    "LF_sha256": "fa5c4410e72e0ea50848df3e5ae1eb83e66c8bd79e11067aa853f43e1d534e93",
+    "changes": "Separate physical supports, material points and eigenstress unknowns in output; count active physical patches correctly; save nodal approximation metadata for fixed/SRM runs.",
+    "verification": "Reviewed diff contains only reporting and metadata writes; Python compilation and CLI help passed. Numerical solver modules and tested histories unchanged."
+  },
   "known_defects_in_reviewed_supported_scope": [],
   "phase_release_review_complete": false,
   "limitations": [

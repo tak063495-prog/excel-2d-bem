@@ -43,7 +43,8 @@ def cylinder_fields(p,state):
     return dict(points=points.tolist(),displacement=uv.tolist(),stress=sv.tolist(),expected_displacement=eu.tolist(),expected_stress=expected.tolist(),
                 stress_relative_error=float(np.linalg.norm(sv-expected)/max(np.linalg.norm(expected),1.)),
                 displacement_relative_error=float(np.linalg.norm(uv-eu)/max(np.linalg.norm(eu),1e-12)),plastic_radius_reference=ref['plastic_radius'],
-                active_cells=sum(s.equivalent_plastic_strain>1e-14 for s in state.plastic_states))
+                active_cells=sum(any(state.plastic_states[i].equivalent_plastic_strain>1e-14 for i in ids) for k,patch,ids in p.polynomial_groups) if hasattr(p,'polynomial_groups') else sum(s.equivalent_plastic_strain>1e-14 for s in state.plastic_states),
+                active_state_points=sum(s.equivalent_plastic_strain>1e-14 for s in state.plastic_states))
 
 def strip_reaction(p,state):
     mesh=p.regions[0]['mesh'];_,t=p.boundary_fields(state);s,w=mesh.regular_rule(32);force=0.;width=0.
@@ -108,6 +109,7 @@ def main():
                                                         fingerprint=resume_data.get('fingerprint'),saved_copy='parent.json')
                     write(args.out/'provenance.json',provenance)
                 solver=StrengthReduction(model,args.initial_strength);accepted=solver.initial_state() if args.resume is None else solver.restore(resume_data)
+                if hasattr(solver.problem,'polynomial_groups'):write(args.out/'approximation.json',solver.problem.approximation_report())
                 requests=[('gravity',v) for v in args.loads]+[('strength',v) for v in args.strengths]
                 for kind,f in requests:
                     trial=solver.trial_gravity(f,accepted) if kind=='gravity' else solver.trial_strength(f,accepted)
@@ -120,7 +122,9 @@ def main():
                     audit=audit_srm_path(solver,accepted,progress=lambda q:print(json.dumps(q),flush=True),stop_on_violation=args.audit_stop_on_violation)
                     write(args.out/'spatial_audit.json',audit);details['spatial_audit_status']=audit['status']
             else:
-                p=benchmark_problem(model);accepted=p.initial_state();print(json.dumps(dict(stage='assembled',DOF=p.n,cells=p.m,seconds=time.perf_counter()-start)),flush=True)
+                p=benchmark_problem(model);accepted=p.initial_state()
+                if hasattr(p,'polynomial_groups'):write(args.out/'approximation.json',p.approximation_report())
+                print(json.dumps(dict(stage='assembled',DOF=p.n,cells=len(p.polynomial_groups) if hasattr(p,'polynomial_groups') else p.m,state_points=p.m,plastic_unknowns=p.np,seconds=time.perf_counter()-start)),flush=True)
                 frames=[accepted.to_dict()];work_history=[];dissipation=0.;cells=[cell for _,cell,_ in p.bindings]
                 for f in args.loads:
                     parent=accepted;trial=p.trial(f,parent);accepted=p.commit(parent,trial)
