@@ -8,7 +8,7 @@ from dataclasses import dataclass,replace
 import hashlib,json,time
 import numpy as np
 from scipy.spatial import ConvexHull
-from .model import build
+from .model import build,BoundaryActions
 from .material import Material
 from .precision import fields,json_safe
 from .gravity import boundary_rhs,measure
@@ -122,30 +122,12 @@ class DenseElastoplasticProblem:
         self.signature=hashlib.sha256(json.dumps(json_safe(identity),sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
     def _groups(self):
-        self.groups=[];cursor=0;d=self.d
-        for k,r in enumerate(self.regions):
-            for i in range(len(r['mesh'].x)):
-                if (k,i) not in self.paired:
-                    self.groups.append(('external',[(k,i)],cursor,r['mat'].E/r['mesh'].scale));cursor+=d
-        for a,i,b,j in self.pairs:
-            scale=np.sqrt(self.regions[a]['mat'].E*self.regions[b]['mat'].E)/max(self.regions[a]['mesh'].scale,self.regions[b]['mesh'].scale)
-            self.groups.append(('interface',[(a,i),(b,j)],cursor,scale));cursor+=2*d
-        if cursor!=self.n:raise ValueError('Coupled unknown/equation count mismatch.')
-        self.u0=[np.where(r['mask'],r['values'],0.) for r in self.regions]
-        self.t0=[np.where(r['mask'],0.,r['values']) for r in self.regions]
-        for a,i,b,j in self.pairs:self.u0[a][i]=self.u0[b][j]=0.;self.t0[a][i]=self.t0[b][j]=0.
+        self.actions=BoundaryActions(self.regions,self.pairs,self.paired)
+        self.groups=self.actions.groups;self.u0=self.actions.u0;self.t0=self.actions.t0
 
-    def decode(self,z):
-        d=self.d;uu=[np.zeros_like(v) for v in self.u0];tt=[np.zeros_like(v) for v in self.t0]
-        for kind,nodes,c,scale in self.groups:
-            if kind=='external':
-                k,i=nodes[0];mask=self.regions[k]['mask'][i]
-                tt[k][i]=np.where(mask,z[c:c+d]*scale,0.);uu[k][i]=np.where(mask,0.,z[c:c+d])
-            else:
-                (a,i),(b,j)=nodes;uu[a][i]=uu[b][j]=z[c:c+d];tt[a][i]=z[c+d:c+2*d]*scale;tt[b][j]=-tt[a][i]
-        return uu,tt
+    def decode(self,z):return self.actions.decode(z)
 
-    def apply(self,uu,tt):return np.concatenate([r['op'].apply(-t,u).ravel() for r,u,t in zip(self.regions,uu,tt)])
+    def apply(self,uu,tt):return self.actions.apply(uu,tt)
 
     def _point_strains(self,uu,tt,gravity=False):
         out=np.zeros((self.m,self.ke))
@@ -169,6 +151,10 @@ class DenseElastoplasticProblem:
         for j in range(self.n):
             z=np.zeros(self.n);z[j]=self.length;u,t=self.decode(z)
             self.A[:,j]=self.apply(u,t)/self.length;self.L[:,j]=self._point_strains(u,t)
+        self._assemble_sources()
+        self.assembly_seconds=time.perf_counter()-start
+
+    def _assemble_sources(self):
         self.Q=np.zeros((self.n,self.np));self.R=np.zeros((self.ne,self.np))
         row_offsets=np.r_[0,np.cumsum([r['mesh'].x.size for r in self.regions])]
         for source,(k,cell,parameters) in enumerate(self.bindings):
@@ -183,7 +169,6 @@ class DenseElastoplasticProblem:
                 for a,i in enumerate(ids):
                     strain=np.zeros((3,3));strain[:self.d,:self.d]=result.strain[a]
                     self.R[i*self.ke:(i+1)*self.ke,column]=vector(strain)[self.eindices]
-        self.assembly_seconds=time.perf_counter()-start
 
     def initial_state(self):return CoupledState(self.signature,np.zeros(self.n),tuple(PlasticState() for _ in self.bindings))
 
@@ -363,5 +348,10 @@ class DenseElastoplasticProblem:
 def solve_elastoplastic(model):
     factors=model.get('load_steps',[1.])
     if not isinstance(factors,(list,tuple)) or not factors or any(not np.isscalar(v) or not np.isfinite(v) or v<0 for v in factors):raise ValueError('Nonempty finite nonnegative load_steps required.')
-    problem=DenseElastoplasticProblem(model)
+    method=model.get('nonlinear',{}).get('method','monolithic')
+    if method=='monolithic':problem=DenseElastoplasticProblem(model)
+    elif method in ('reduced_lu','reduced_matrix_free'):
+        from .elastic_elimination import ReducedElastoplasticProblem
+        problem=ReducedElastoplasticProblem(model)
+    else:raise ValueError('Unknown nonlinear method.')
     return problem.solve_path(factors)

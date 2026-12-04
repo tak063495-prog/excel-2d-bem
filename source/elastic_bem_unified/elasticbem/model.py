@@ -76,42 +76,78 @@ def build(model):
         r['op'],r['selection']=choose_operator(r['mesh'],r['mat'],memory_mb=remaining,**settings); remaining-=r['selection'][r['selection']['selected']+'_estimated_MB']; r['selection']['model_memory_budget_MB']=total_budget; r['selection']['remaining_model_memory_budget_MB']=remaining
     return regions,pairs,paired
 
+class BoundaryActions:
+    """Fixed elastic boundary map with shared bonded-interface unknowns.
+
+    decode uses metres for displacement unknowns and scaled tractions;
+    apply preserves the established H u-G t convention. Only small local
+    pseudoinverses are used in pre(), never a global explicit inverse.
+    """
+    @classmethod
+    def from_model(cls,model):
+        import copy
+        return cls(*build(copy.deepcopy(model)))
+
+    def __init__(self,regions,pairs,paired):
+        self.regions=regions;self.pairs=pairs;self.paired=paired
+        self.d=regions[0]['mesh'].dimension;d=self.d
+        self.offsets=np.r_[0,np.cumsum([d*len(r['mesh'].x) for r in regions])]
+        self.n=int(self.offsets[-1]);self.groups=[];cursor=0
+        for k,r in enumerate(regions):
+            for i in range(len(r['mesh'].x)):
+                if (k,i) not in paired:self.groups.append(('external',[(k,i)],cursor,r['mat'].E/r['mesh'].scale));cursor+=d
+        for a,i,b,j in pairs:
+            scale=np.sqrt(regions[a]['mat'].E*regions[b]['mat'].E)/max(regions[a]['mesh'].scale,regions[b]['mesh'].scale)
+            self.groups.append(('interface',[(a,i),(b,j)],cursor,scale));cursor+=2*d
+        if cursor!=self.n:raise ValueError('Unknown/equation count mismatch.')
+        self.u0=[np.where(r['mask'],r['values'],0.) for r in regions]
+        self.t0=[np.where(r['mask'],0.,r['values']) for r in regions]
+        for a,i,b,j in pairs:self.u0[a][i]=self.u0[b][j]=0.;self.t0[a][i]=self.t0[b][j]=0.
+        self.local_preconditioners=[]
+        for kind,nodes,c,scale in self.groups:
+            rows=np.concatenate([np.arange(self.offsets[k]+d*i,self.offsets[k]+d*(i+1)) for k,i in nodes])
+            if kind=='external':
+                k,i=nodes[0];op=regions[k]['op'];B=np.where(regions[k]['mask'][i][None],-op.diagG[i]*scale,op.diagH[i])
+            else:
+                (a,i),(b,j)=nodes;oa=regions[a]['op'];ob=regions[b]['op']
+                B=np.block([[oa.diagH[i],-oa.diagG[i]*scale],[ob.diagH[j],ob.diagG[j]*scale]])
+            self.local_preconditioners.append((rows,c,np.linalg.pinv(B,rcond=1e-12)))
+
+    def decode(self,z):
+        d=self.d;uu=[np.zeros_like(v) for v in self.u0];tt=[np.zeros_like(v) for v in self.t0]
+        for kind,nodes,c,scale in self.groups:
+            if kind=='external':
+                k,i=nodes[0];mask=self.regions[k]['mask'][i]
+                tt[k][i]=np.where(mask,z[c:c+d]*scale,0.);uu[k][i]=np.where(mask,0.,z[c:c+d])
+            else:
+                (a,i),(b,j)=nodes;uu[a][i]=uu[b][j]=z[c:c+d];tt[a][i]=z[c+d:c+2*d]*scale;tt[b][j]=-tt[a][i]
+        return uu,tt
+
+    def apply(self,uu,tt):
+        return np.concatenate([r['op'].apply(-t,u).ravel() for r,u,t in zip(self.regions,uu,tt)])
+
+    def matvec(self,z):return self.apply(*self.decode(z))
+
+    def pre(self,v):
+        out=np.zeros(self.n)
+        for rows,c,inv in self.local_preconditioners:out[c:c+len(rows)]=inv@v[rows]
+        return out
+
+    def operator(self):return LinearOperator((self.n,self.n),matvec=self.matvec,dtype=float)
+
+    def preconditioner(self):return LinearOperator((self.n,self.n),matvec=self.pre,dtype=float)
+
+
 def solve_model(model):
     specifications=model.get('regions')
     if isinstance(specifications,list) and any(spec.get('material',{}).get('model','elastic')=='mohr_coulomb' for spec in specifications if isinstance(spec,dict)):
         from .elastoplastic import solve_elastoplastic
         return solve_elastoplastic(model)
-    start=time.perf_counter(); regions,pairs,paired=build(model); d=model['dimension']; offsets=np.r_[0,np.cumsum([d*len(r['mesh'].x) for r in regions])]; n=int(offsets[-1]); groups=[]; cursor=0
-    for k,r in enumerate(regions):
-        for i in range(len(r['mesh'].x)):
-            if (k,i) not in paired: groups.append(('external',[(k,i)],cursor,r['mat'].E/r['mesh'].scale)); cursor+=d
-    for a,i,b,j in pairs:
-        scale=np.sqrt(regions[a]['mat'].E*regions[b]['mat'].E)/max(regions[a]['mesh'].scale,regions[b]['mesh'].scale); groups.append(('interface',[(a,i),(b,j)],cursor,scale)); cursor+=2*d
-    if cursor!=n: raise ValueError('Unknown/equation count mismatch.')
-    u0=[np.where(r['mask'],r['values'],0.) for r in regions]; t0=[np.where(r['mask'],0.,r['values']) for r in regions]
-    for a,i,b,j in pairs: u0[a][i]=u0[b][j]=0.; t0[a][i]=t0[b][j]=0.
-    def decode(z):
-        uu=[np.zeros_like(v) for v in u0]; tt=[np.zeros_like(v) for v in t0]
-        for kind,nodes,c,scale in groups:
-            if kind=='external':
-                k,i=nodes[0]; mask=regions[k]['mask'][i]; tt[k][i]=np.where(mask,z[c:c+d]*scale,0.); uu[k][i]=np.where(mask,0.,z[c:c+d])
-            else:
-                (a,i),(b,j)=nodes; uu[a][i]=uu[b][j]=z[c:c+d]; tt[a][i]=z[c+d:c+2*d]*scale; tt[b][j]=-tt[a][i]
-        return uu,tt
-    def apply(uu,tt): return np.concatenate([r['op'].apply(-t,u).ravel() for r,u,t in zip(regions,uu,tt)])
+    start=time.perf_counter(); regions,pairs,paired=build(model);d=model['dimension']
+    actions=BoundaryActions(regions,pairs,paired);n=actions.n
+    u0,t0=actions.u0,actions.t0;decode,apply,pre=actions.decode,actions.apply,actions.pre
     gravity=[boundary_rhs(r['mesh'],r['mat']) for r in regions]
-    rhs=np.concatenate([value.ravel() for value,check in gravity])-apply(u0,t0); A=LinearOperator((n,n),matvec=lambda z:apply(*decode(z)),dtype=float); inverses=[]
-    for kind,nodes,c,scale in groups:
-        rows=np.concatenate([np.arange(offsets[k]+d*i,offsets[k]+d*(i+1)) for k,i in nodes])
-        if kind=='external':
-            k,i=nodes[0]; op=regions[k]['op']; B=np.where(regions[k]['mask'][i][None],-op.diagG[i]*scale,op.diagH[i])
-        else:
-            (a,i),(b,j)=nodes; oa=regions[a]['op']; ob=regions[b]['op']; B=np.block([[oa.diagH[i],-oa.diagG[i]*scale],[ob.diagH[j],ob.diagG[j]*scale]])
-        inverses.append((rows,c,np.linalg.pinv(B,rcond=1e-12)))
-    def pre(v):
-        out=np.zeros(n)
-        for rows,c,inv in inverses: out[c:c+len(rows)]=inv@v[rows]
-        return out
+    rhs=np.concatenate([value.ravel() for value,check in gravity])-apply(u0,t0);A=actions.operator()
     config=model.get('linear_solver',{}); rtol=config.get('rtol',1e-9); restart=config.get('restart',100); maxiter=config.get('maxiter',200)
     if not 0<rtol<1 or restart<1 or maxiter<1: raise ValueError('Invalid GMRES controls.')
     history=[]; z,info=gmres(A,rhs,M=LinearOperator((n,n),matvec=pre,dtype=float),rtol=rtol,atol=0,restart=restart,maxiter=maxiter,callback=history.append,callback_type='pr_norm'); residual=np.linalg.norm(A@z-rhs)/max(np.linalg.norm(rhs),1e-300); good=info==0 and residual<=max(2*rtol,1e-12)
