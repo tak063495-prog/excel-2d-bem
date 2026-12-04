@@ -2,6 +2,8 @@
 
 2026-12-04追補：P0〜P7の重力・Mohr–Coulomb弾塑性・適応履歴・塑性源FMMを追加しました。拡張の入力・段階ごとの検証状況は [引継ぎ](../../docs/elastoplastic_bem/HANDOFF.md)、明示選択の `reduced_fmm` は [P7設定と制限](../../docs/elastoplastic_bem/P7_FMM.md)、実測結果は [P7回帰](../../validation/elastoplastic/P7/RESULTS.md) を参照してください。従来の入力は既定で線形弾性のまま動作します。
 
+短い要素の自己積分で写像座標が丸めにより一致する場合と、奇数Gauss次数の仮自己評価も [精度追補](../../validation/elastoplastic/self_coordinates/RESULTS.md) で補修・回帰済みです。積分許容値・自己点除外・材料則・合格残差は変更していません。
+
 2D・3Dで **同じ `elasticbem` パッケージ、同じ `run_bem.py`、同じJSON仕様**を使います。材料・Kelvin核・密行列組立・多段Chebyshev FMM・完全接着の連立処理・精度判定・出力を共通化しました。半無限地盤の演算子、地表ゲージ、入力例、起動BATは統合版から除去しています。閉じた有限領域のみです。
 
 | 項目 | 2次元 | 3次元 |

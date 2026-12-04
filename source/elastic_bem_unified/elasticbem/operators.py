@@ -15,7 +15,21 @@ def blocks(mesh,targets,sources,mat):
     yy=np.array(yy); jj=np.array(jj); nn=np.array(nn); G=[]; T=[]; tile=12 if d==2 else 4
     index={int(e):a for a,e in enumerate(ee)}; cols=np.array([k*index[int(j//k)]+j%k for j in sources])
     for begin in range(0,len(targets),tile):
-        rows=targets[begin:begin+tile]; U,D=kernels(mesh.x[rows],yy.reshape(-1,d),mat); U=U.reshape(len(rows),len(ee),len(z),d,d)
+        rows=targets[begin:begin+tile]
+        try:U,D=kernels(mesh.x[rows],yy.reshape(-1,d),mat)
+        except ValueError:
+            # A regular Gauss node can equal a self collocation node (e.g.
+            # odd order). Those provisional blocks are overwritten below;
+            # avoid evaluating their singular kernel at all. Never mask a
+            # coincident point belonging to another element.
+            flat=yy.reshape(-1,d);owners=np.repeat(ee,len(z));coincident=np.all(mesh.x[rows,None]==flat[None],axis=-1)
+            if not np.any(coincident) or np.any(coincident&(owners[None]!=rows[:,None]//k)):raise
+            values=[];derivatives=[]
+            for i in rows:
+                safe=flat.copy();own=owners==i//k;safe[own]=mesh.x[i]+np.eye(d)[0]*mesh.scale
+                value,derivative=kernels(mesh.x[i:i+1],safe,mat);values.append(value[0]);derivatives.append(derivative[0])
+            U=np.array(values);D=np.array(derivatives)
+        U=U.reshape(len(rows),len(ee),len(z),d,d)
         tr=np.einsum('aeqijk,eqk->aeqij',D.reshape(len(rows),len(ee),len(z),d,d,d),nn)
         allG=np.einsum('eq,aeqij,ql->aelij',jj*w,U,N); allT=np.einsum('eq,aeqij,ql->aelij',jj*w,tr,N)
         for a,i in enumerate(rows):
@@ -23,7 +37,12 @@ def blocks(mesh,targets,sources,mat):
                 own=i//k==e; support=mesh.v[k*e]; bound=np.linalg.norm(np.maximum(np.maximum(support[0]-mesh.x[i],mesh.x[i]-support[1]),0.))
                 if not own and bound>.2*mesh.element_length[e]: continue
                 if not own and mesh.closest(e,mesh.x[i])[1]>.2*mesh.element_length[e]: continue
-                s,w2=mesh.integration_rule(e,mesh.x[i],self_param=mesh.param_nodes[i%k] if own else None); y,j,n=mesh.geometry(e,s); N2=mesh.shape(s); U2,D2=kernels(mesh.x[i:i+1],y,mat); tr=np.einsum('qijk,qk->qij',D2[0],n)
+                param=mesh.param_nodes[i%k] if own else None
+                s,w2=mesh.integration_rule(e,mesh.x[i],self_param=param); y,j,n=mesh.geometry(e,s); N2=mesh.shape(s)
+                if own and np.any(np.all(y==mesh.x[i],axis=1)):
+                    U2,D2=kernels(np.zeros((1,d)),mesh.separation(e,s,mesh.x[i],param),mat)
+                else:U2,D2=kernels(mesh.x[i:i+1],y,mat)
+                tr=np.einsum('qijk,qk->qij',D2[0],n)
                 allG[a,pos]=np.einsum('q,qab,ql->lab',w2*j,U2[0],N2); field=N2.copy()
                 if own: field[:,i%k]-=1
                 allT[a,pos]=np.einsum('q,qab,ql->lab',w2*j,tr,field)

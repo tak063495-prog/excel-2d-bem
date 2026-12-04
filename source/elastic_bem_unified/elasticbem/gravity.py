@@ -56,7 +56,9 @@ def boundary_rhs(mesh,mat,rtol=1e-10,atol=1e-13,max_level=6):
                 else:
                     s,w=local.integration_rule(e,x,self_param=param,level=level,order=order)
                 y,j,n=local.geometry(e,s)
-                total+=(w*j)@integrand(x,y,n,mat)
+                if own and np.any(np.all(y==x,axis=1)):
+                    total+=(w*j)@integrand(np.zeros(mat.dimension),local.separation(e,s,x,param),n,mat)
+                else:total+=(w*j)@integrand(x,y,n,mat)
                 evaluations+=len(w)
             if previous is not None:
                 error=float(np.linalg.norm(total-previous))
