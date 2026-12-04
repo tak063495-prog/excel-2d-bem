@@ -1,0 +1,291 @@
+{
+  "phase": "P6",
+  "status": "PASS",
+  "verified_at": "2026-12-04T04:12:07.833647+00:00",
+  "source_sha": "ee26999cf8f669b92b1b5781e4ec9ca7dca5316b",
+  "numerical_column_execution_sha": "e047137a289833025dfcaec44a74c7e17611cffe",
+  "geometry_guard_follow_up_sha": "ee26999cf8f669b92b1b5781e4ec9ca7dca5316b",
+  "named_checks": 72,
+  "groups": [
+    {
+      "name": "geometry",
+      "artifact": "geometry/report.json",
+      "status": "PASS",
+      "cases": 9
+    },
+    {
+      "name": "matrices",
+      "artifact": "matrices/report.json",
+      "status": "PASS",
+      "cases": 13
+    },
+    {
+      "name": "boundary",
+      "artifact": "boundary/report.json",
+      "status": "PASS",
+      "cases": 5
+    },
+    {
+      "name": "history",
+      "artifact": "history/report.json",
+      "status": "PASS",
+      "cases": 12
+    },
+    {
+      "name": "patches",
+      "artifact": "patches/report.json",
+      "status": "PASS",
+      "cases": 2
+    },
+    {
+      "name": "analytic_sources2d",
+      "artifact": "analytic_sources2d/report.json",
+      "status": "PASS",
+      "cases": 17
+    },
+    {
+      "name": "baseline",
+      "artifact": "baseline/report.json",
+      "status": "PASS",
+      "cases": 4
+    },
+    {
+      "name": "P5 compatibility",
+      "artifact": "p5_compatibility/report.json",
+      "status": "PASS",
+      "cases": 8
+    },
+    {
+      "name": "nonuniform column / uniform81",
+      "artifact": "column_certified/report.json",
+      "status": "PASS",
+      "cases": 1
+    },
+    {
+      "name": "final-grid full history and full P2 audit",
+      "artifact": "column_certified/history_audit.json",
+      "status": "PASS",
+      "cases": 1
+    }
+  ],
+  "column_adaptive_vs_uniform": {
+    "u": 6.131693401193997e-13,
+    "stress": 6.882947312272336e-13,
+    "plastic_work": 1.01913596778448e-12
+  },
+  "column_uniform_vs_analytic": {
+    "u": 1.199835716823334e-05,
+    "stress": 0.0030394445043803696,
+    "plastic_work": 0.00015241561721753962
+  },
+  "column_final_grid_history": {
+    "status": "PASS",
+    "final_cells": 27,
+    "records": [
+      {
+        "factors": [
+          0.5
+        ],
+        "analytic_relative_errors": {
+          "u": 1.1998357576784401e-05,
+          "stress": 0.0030394445043638316,
+          "plastic_work": 0.00015241561823510876,
+          "top_displacement": 7.998504987449225e-06
+        },
+        "full_P2_physical_checks": {
+          "boundary_residual": 4.081230569231575e-13,
+          "constitutive_stress_residual": 3.4317439675438572e-15,
+          "local_state_residual": 2.0627139079488136e-16,
+          "relative_force_imbalance": 3.3281010105450112e-12,
+          "force_imbalance_kN": [
+            8.253664418589324e-11,
+            6.19879277084271e-16
+          ]
+        }
+      },
+      {
+        "factors": [
+          0.5,
+          0.2
+        ],
+        "analytic_relative_errors": {
+          "u": 2.727252581178425e-05,
+          "stress": 0.006844084088846192,
+          "plastic_work": 0.00015241561823553222,
+          "top_displacement": 1.8537051074007364e-05
+        },
+        "full_P2_physical_checks": {
+          "boundary_residual": 9.611065780038417e-13,
+          "constitutive_stress_residual": 3.895735377489702e-15,
+          "local_state_residual": 1.666670949951248e-16,
+          "relative_force_imbalance": 3.2266553594960436e-12,
+          "force_imbalance_kN": [
+            3.3003821897636954e-11,
+            -2.0269281625722669e-16
+          ]
+        }
+      },
+      {
+        "factors": [
+          0.5,
+          0.2,
+          0.5
+        ],
+        "analytic_relative_errors": {
+          "u": 1.1998357576841102e-05,
+          "stress": 0.003039444504363818,
+          "plastic_work": 0.00015241561823652026,
+          "top_displacement": 7.998504987449225e-06
+        },
+        "full_P2_physical_checks": {
+          "boundary_residual": 4.0812299020457383e-13,
+          "constitutive_stress_residual": 3.4297198662634196e-15,
+          "local_state_residual": 1.9877948098408363e-16,
+          "relative_force_imbalance": 3.3281010107325546e-12,
+          "force_imbalance_kN": [
+            8.253664418589324e-11,
+            1.07332030197188e-15
+          ]
+        }
+      }
+    ],
+    "old_point_ids_retained": true,
+    "archived_frames_verified": true,
+    "maximum_archived_work_relative_change": 7.709174818659605e-14
+  },
+  "limitations": [
+    "finite independent monitors are not a rigorous continuum yield bound",
+    "perfectly plastic localization may depend on support discretization",
+    "full-path reanalysis can change old-grid approximations; immutable old versions are archived",
+    "dense full-partition unknowns and P4 memory limits remain; P7 acceleration and P8/P9 benchmarks/release are pending",
+    "3D MC hosts retain convex planar restriction; no 3D nonconvex claim",
+    "timings are execution records, not calibrated speed comparisons"
+  ],
+  "source_inventory": {
+    "source/elastic_bem_unified/elasticbem/__init__.py": {
+      "sha256_raw": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c",
+      "sha256_LF": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/adaptive_boundary.py": {
+      "sha256_raw": "9d6cd3ffabcbb9c62076eb0b5b9a700d0817bcf20cc19296828914db46c2916e",
+      "sha256_LF": "9d6cd3ffabcbb9c62076eb0b5b9a700d0817bcf20cc19296828914db46c2916e",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/adaptive_geometry.py": {
+      "sha256_raw": "901d29d1c90a4c3150f53e36462dc75f6d709386c7482d2a3f67bd4652a1cf16",
+      "sha256_LF": "901d29d1c90a4c3150f53e36462dc75f6d709386c7482d2a3f67bd4652a1cf16",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/adaptive_problem.py": {
+      "sha256_raw": "e5be35648905315b6ed562a5c07873385ca09c00b6deaf9fb374890a60c77992",
+      "sha256_LF": "e5be35648905315b6ed562a5c07873385ca09c00b6deaf9fb374890a60c77992",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/adaptive_support.py": {
+      "sha256_raw": "218fe346345cfe3996385c3cf594035f672282b812073b189f09b5b1c1d985c2",
+      "sha256_LF": "218fe346345cfe3996385c3cf594035f672282b812073b189f09b5b1c1d985c2",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/analytic_sources2d.py": {
+      "sha256_raw": "4a0dd60745d0906eea33b1d579d6a25b89b0a47ff7600c2ece20920849009d31",
+      "sha256_LF": "4a0dd60745d0906eea33b1d579d6a25b89b0a47ff7600c2ece20920849009d31",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/constitutive_mc.py": {
+      "sha256_raw": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+      "sha256_LF": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/elastic_elimination.py": {
+      "sha256_raw": "fd92cada2da71646ce067b10f17907e774f3bd78bfb24c40eb2d9e3fbb8d23a1",
+      "sha256_LF": "fd92cada2da71646ce067b10f17907e774f3bd78bfb24c40eb2d9e3fbb8d23a1",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/elastoplastic.py": {
+      "sha256_raw": "dc45f32945af127ae2e0f7ddcfee7744edf104d25458b6037ead5ea8614209e0",
+      "sha256_LF": "dc45f32945af127ae2e0f7ddcfee7744edf104d25458b6037ead5ea8614209e0",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/gravity.py": {
+      "sha256_raw": "31fbf6f619ca9624ee9b71327db7fb57b6874dfd9e27a7b911574b66ce03fcbc",
+      "sha256_LF": "31fbf6f619ca9624ee9b71327db7fb57b6874dfd9e27a7b911574b66ce03fcbc",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/interior_maps.py": {
+      "sha256_raw": "8753a4024c6440a12f2eb307bfb433b369e406f373d6ce39269ec9624974fcd0",
+      "sha256_LF": "8753a4024c6440a12f2eb307bfb433b369e406f373d6ce39269ec9624974fcd0",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/io.py": {
+      "sha256_raw": "0141152c31ed9fb4f380145cb72c5477d1fe05805b262cc31231e466260f7564",
+      "sha256_LF": "0141152c31ed9fb4f380145cb72c5477d1fe05805b262cc31231e466260f7564",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/material.py": {
+      "sha256_raw": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f",
+      "sha256_LF": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/meshes.py": {
+      "sha256_raw": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265",
+      "sha256_LF": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/model.py": {
+      "sha256_raw": "b1866d58cd184b435ec93314c6f82d0f9510709ec8ec89ef0acefe61dddcf16e",
+      "sha256_LF": "b1866d58cd184b435ec93314c6f82d0f9510709ec8ec89ef0acefe61dddcf16e",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/operators.py": {
+      "sha256_raw": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74",
+      "sha256_LF": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/plastic_fields.py": {
+      "sha256_raw": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+      "sha256_LF": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/plastic_integrals.py": {
+      "sha256_raw": "0a8310038f5e401089735766a83a4259b73d691a347030642ca9971aab45b6cb",
+      "sha256_LF": "0a8310038f5e401089735766a83a4259b73d691a347030642ca9971aab45b6cb",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/plastic_matrices.py": {
+      "sha256_raw": "4355d90f3a693c1ffcf5a7ad472fc528d750e5d43fba3b7e7c1c507ad433549c",
+      "sha256_LF": "4355d90f3a693c1ffcf5a7ad472fc528d750e5d43fba3b7e7c1c507ad433549c",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/plastic_support.py": {
+      "sha256_raw": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+      "sha256_LF": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/precision.py": {
+      "sha256_raw": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+      "sha256_LF": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/rules.py": {
+      "sha256_raw": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+      "sha256_LF": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/tree.py": {
+      "sha256_raw": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865",
+      "sha256_LF": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865",
+      "matches_committed_blob": true
+    }
+  },
+  "environment": {
+    "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "cpu_count": 16,
+    "assertions_enabled": true,
+    "execution_blas_threads": 1
+  },
+  "superseded_experiments": "probes/ and interrupted_comparative_runs.json; failures and interrupted runs are retained, not counted as PASS"
+}

@@ -1,6 +1,8 @@
 # P6 adaptive support implementation
 
-Status: validation in progress in PR #9. No P6 main merge or release claim.
+Status: P6 PASS after implementation, regressions and post-regression static
+review. Evidence: `validation/elastoplastic/P6/RESULTS.md` and
+`final_static_review.json`. P7-P19 and the release gates remain pending.
 
 Enable with `adaptive_support: {"enabled": true}` and use a P5 reduced
 nonlinear method. Defaults are `reduced_lu`, 8 refinement levels, 256 cells,

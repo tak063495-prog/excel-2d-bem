@@ -1,0 +1,137 @@
+[
+  {
+    "converged": true,
+    "error_code": "OK",
+    "value_available": true,
+    "point": [
+      0.5,
+      0.5
+    ],
+    "error_estimate": [
+      2.840106711259362e-17,
+      2.6737449462292073e-17,
+      1.4369913318784347e-11,
+      3.9429478852564765e-11,
+      3.9429478852564765e-11,
+      1.3967665639174845e-11,
+      1.0801516128006294e-12
+    ],
+    "tolerance": [
+      1e-08,
+      1e-08,
+      0.001,
+      0.001,
+      0.001,
+      0.001,
+      0.001
+    ],
+    "element_reports": [
+      {
+        "element": 0,
+        "method": "gauss",
+        "converged": true,
+        "reason": "two_refinements",
+        "evaluations": 72,
+        "gauss_to_de": false,
+        "distance_ratio": 0.5,
+        "error_estimate": [
+          3.537209587733958e-18,
+          4.549729493475354e-18,
+          1.3484213745584839e-12,
+          4.7837289685048745e-12,
+          4.7837289685048745e-12,
+          1.4637180356658064e-12,
+          5.841384803846335e-14
+        ]
+      },
+      {
+        "element": 1,
+        "method": "gauss",
+        "converged": true,
+        "reason": "two_refinements",
+        "evaluations": 72,
+        "gauss_to_de": false,
+        "distance_ratio": 0.5,
+        "error_estimate": [
+          3.550762114890027e-18,
+          5.827586677109586e-18,
+          4.931166586175095e-12,
+          8.050449196161935e-12,
+          8.051337374581635e-12,
+          4.616576218530177e-12,
+          9.459100169806334e-14
+        ]
+      },
+      {
+        "element": 2,
+        "method": "gauss",
+        "converged": true,
+        "reason": "two_refinements",
+        "evaluations": 72,
+        "gauss_to_de": false,
+        "distance_ratio": 0.5,
+        "error_estimate": [
+          1.0516761073109393e-17,
+          8.183892375085985e-18,
+          1.9186874311571955e-12,
+          1.4584777829895756e-11,
+          1.4584777829895756e-11,
+          2.007283228522283e-12,
+          1.1642792275503318e-13
+        ]
+      },
+      {
+        "element": 3,
+        "method": "gauss",
+        "converged": true,
+        "reason": "two_refinements",
+        "evaluations": 72,
+        "gauss_to_de": false,
+        "distance_ratio": 0.5,
+        "error_estimate": [
+          1.0751609713880381e-17,
+          8.131516293641283e-18,
+          5.4782844927103724e-12,
+          1.1317169423818996e-11,
+          1.1316281245399296e-11,
+          5.186734722273378e-12,
+          1.1736540612586862e-13
+        ]
+      }
+    ],
+    "de_elements": 0,
+    "seconds": 0.007653099950402975,
+    "error_scope": "quadrature estimate only; boundary discretization/FMM/algebraic errors excluded; plastic source quadrature included, support discretization/off-center yield excluded",
+    "plastic_source_reports": [
+      {
+        "point": [
+          0.5,
+          0.5
+        ],
+        "inside": true,
+        "converged": true,
+        "evaluations": 256,
+        "last_displacement_change_m": 4.4724622979866985e-20,
+        "last_stress_change_kPa": 6.933534341832008e-13,
+        "integration": "support boundary only",
+        "local_eigenstress_subtracted": [
+          [
+            -1.2820512821950365,
+            31.538461538445322,
+            0.0
+          ],
+          [
+            31.538461538445322,
+            -1.2820512821950372,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.564102564390083
+          ]
+        ]
+      }
+    ]
+  }
+]

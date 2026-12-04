@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+  File "D:\Work\excel-2d-bem\source/elastic_bem_unified\elasticbem\adaptive_support.py", line 247, in trial
+    active=[i for i,s in enumerate(state.plastic_states) if s.eqp>1e-14 or np.linalg.norm(s.plastic_strain)>1e-14]
+                                                            ^^^^^
+AttributeError: 'PlasticState' object has no attribute 'eqp'

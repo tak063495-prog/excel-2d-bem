@@ -1,5 +1,5 @@
 # 弾塑性BEMへの拡張 — Codex引継ぎ
-2026-12-04 / P0〜P5実装・回帰・回帰後静的レビュー完了。P6〜P19未完了。
+2026-12-04 / P0〜P6実装・回帰・回帰後静的レビュー完了。P7〜P19未完了。
 基準コミット: 32c8d4c77fee92391bd8721098411315ab3b1282
 対象: source/elastic_bem_unified (Python)。既存VBA/XLSM/配布ZIPは変更しない。
 
@@ -10,18 +10,19 @@ P3の現行結果: `validation/elastoplastic/P3/RESULTS.md` と `report.json`。
 P3追補（ゼロ強度平面応力の原点接線）: `validation/elastoplastic/P3/zero_strength_follow_up/RESULTS.md`。
 P4の現行結果: `validation/elastoplastic/P4/RESULTS.md` と `final_static_review.json`。最終例外処理修正後に2D再回帰・静的再レビュー済み。3D成功経路のAST同一性を記録。
 P5の現行結果: `validation/elastoplastic/P5/RESULTS.md` と `final_static_review.json`。内側Jv精度・入力検証の修正後に全2D/3D回帰と独立重力/塑性源回帰を再実行済み。
+P6の現行結果: `validation/elastoplastic/P6/RESULTS.md` と `final_static_review.json`。72チェック通過。27セル適応と81セル一様支持の比較、全履歴の全点P2独立監査、履歴・再開・棄却・キャッシュ一致を確認。静的レビューで生成幾何エラー処理を修正し、3箇所の失敗注入後に再レビュー済み。3D成功経路とP4既定演算の同一性を実行可能なAST検査で保存。
 ユーザーから2026-12-04に、各段階の実装・回帰・再静的レビュー合格後のmainマージを明示承認済み。
 その承認は未検証の後続段階を合格扱いするものではない。
 
 ## 目的
 2D/3D多領域線形弾性BEMを、重力・Mohr–Coulomb弾完全塑性・材料混在・SRMへ拡張する。製品版では体積数値積分を避け、塑性状態を局所多項式で表現しその支持セル境界から積分する。内部状態点・支持セルの存在は許容する。外周境界だけで一般の履歴依存塑性が解けるとは主張しない。体積積分は独立検証用オラクルとして残す。
-現行は多段Chebyshev FMM（等価面KIFMMではない）、一定/二次境界要素、完全接着、Gauss/DE、dense/fmm/auto。有限閉領域のみ、体積力なし。半無限・穴・摩擦接触は別工程。単位 m,kN,kPa。
-参照: ../../source/elastic_bem_unified/README_ja.md と VALIDATION_ja.md。2026-10-07記録の192 tri6・1152場節点・56遠方ペアで p4 相対演算誤差4.656e-6、p6 5.698e-8。組立+1作用23.78/27.24秒、dense26.21秒。これは総求解の高速化証明ではない。Windows Python実行は未検証。
+拡張前の基準は多段Chebyshev FMM（等価面KIFMMではない）、一定/二次境界要素、完全接着、Gauss/DE、dense/fmm/auto、体積力なし。有限閉領域のみ。重力・弾塑性・適応履歴の現状は上記P1〜P6報告を参照。半無限・穴・摩擦接触は別工程。単位 m,kN,kPa。
+参照: ../../source/elastic_bem_unified/README_ja.md と VALIDATION_ja.md。2026-10-07記録の192 tri6・1152場節点・56遠方ペアで p4 相対演算誤差4.656e-6、p6 5.698e-8。組立+1作用23.78/27.24秒、dense26.21秒。これは総求解の高速化証明ではない。当時のWindows未検証記述は、現在のP0〜P6 Windows回帰記録で更新される。
 ## 作業規約
 1. 現在のCodex作業ツリー・ブランチ・未コミット変更を確認。上書き/reset/force push禁止。PRブランチを安全に取得し既存作業と調整する。
 2. THEORY → IMPLEMENTATION_PLAN → VALIDATION_PLAN → FMM_EXTENSION → specification.yaml の順に読む。P0から順番に実行。各段階の合格記録を残し、FAIL/未判定なら修正または停止理由を記録。未完了をPASSにしない。
 3. 各Phaseで小規模独立参照、再現コマンド、入力、誤差、時間、ピークRSS、環境、SHA、失敗例を保存。既存許容値緩和禁止。新規閾値は計画値であり実測ではない。
-4. mainへのマージ、VBA移植、GPU化は別承認。必要な機能を小さなコミットで追加しDraftのまま継続。複数PCの同時編集は競合回避。
+4. mainへの段階別マージは上記ユーザー承認の範囲で、各段階の実装・回帰・再静的レビュー合格後に行う。未達はDraftを維持。VBA移植・GPU化は別承認。複数PCの同時編集は競合回避。
 ## 最初の作業
 既存verify.py / verify_fmm3d.py / verify_curved3d.pyをPython環境で実行。WindowsではBLASスレッド固定、依存バージョンとCPUを記録。既存ログに記載のvalidation/ファイルが追跡されていない場合は再生成し欠落を報告。material.py kernels/gradients、operators.py Dense/FMM.apply、model.py solve_model/decode/apply/pre、precision.py fieldsの符号・局所項を監査しP0報告を作る。既存の apply(-t,u) を無視してSomigliana式をそのままコードに転記しない。
 

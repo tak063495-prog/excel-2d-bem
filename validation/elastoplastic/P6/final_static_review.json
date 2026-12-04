@@ -1,0 +1,162 @@
+{
+  "status": "PASS",
+  "reviewed_after_regressions": true,
+  "reviewed_at": "2026-12-04T04:12:08.002678+00:00",
+  "source_sha": "ee26999cf8f669b92b1b5781e4ec9ca7dca5316b",
+  "reviewed_scope": [
+    "default P4/P5 compatibility and unchanged 3D numerical arithmetic",
+    "closed-source signs, local -P, plane-stress condensation, 2D log correction",
+    "partition containment/nonoverlap/coverage, point IDs and interface/curved geometry",
+    "trial/commit/rollback/restart and archived full-path state/work",
+    "exact model/load-prefix/field cache dependencies and bounded retention",
+    "independent P2 disagreement and failed generated geometry rejection",
+    "gate/report provenance, source canonical LF vs Git blobs and retained negative experiments"
+  ],
+  "resolved_finding": {
+    "problem": "ValueError from generated refinement/boundary/replay geometry could escape solve_path instead of returning accepted fields",
+    "fix": "translate expected generated-geometry errors to NonlinearError; original input validation remains explicit",
+    "regression": "three injected failure locations retain accepted factors, fields and state fingerprint; history12 PASS"
+  },
+  "additional_unresolved_defects_found": [],
+  "numerical_equivalence": {
+    "3D numeric AST plastic_matrices.py:constant_source_matrices": true,
+    "3D numeric AST adaptive_problem.py:_assemble": true,
+    "3D numeric AST adaptive_support.py:_fields": true,
+    "P4 physical arithmetic unchanged after inlining default source hooks": true,
+    "P4 trial unchanged from main": true,
+    "P4 commit unchanged from main": true,
+    "P4 boundary_fields unchanged from main": true,
+    "P4 sources unchanged from main": true,
+    "uncached material-path monitor numerical body unchanged": true,
+    "geometry guard successful path unchanged _replay": true,
+    "geometry guard successful path unchanged _refined_model": true
+  },
+  "report_sha256": "173222f263291812e6d7457cf4c51039f25cae79c0ec45683b0714851d13839e",
+  "source_inventory": {
+    "source/elastic_bem_unified/elasticbem/__init__.py": {
+      "sha256_raw": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c",
+      "sha256_LF": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/adaptive_boundary.py": {
+      "sha256_raw": "9d6cd3ffabcbb9c62076eb0b5b9a700d0817bcf20cc19296828914db46c2916e",
+      "sha256_LF": "9d6cd3ffabcbb9c62076eb0b5b9a700d0817bcf20cc19296828914db46c2916e",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/adaptive_geometry.py": {
+      "sha256_raw": "901d29d1c90a4c3150f53e36462dc75f6d709386c7482d2a3f67bd4652a1cf16",
+      "sha256_LF": "901d29d1c90a4c3150f53e36462dc75f6d709386c7482d2a3f67bd4652a1cf16",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/adaptive_problem.py": {
+      "sha256_raw": "e5be35648905315b6ed562a5c07873385ca09c00b6deaf9fb374890a60c77992",
+      "sha256_LF": "e5be35648905315b6ed562a5c07873385ca09c00b6deaf9fb374890a60c77992",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/adaptive_support.py": {
+      "sha256_raw": "218fe346345cfe3996385c3cf594035f672282b812073b189f09b5b1c1d985c2",
+      "sha256_LF": "218fe346345cfe3996385c3cf594035f672282b812073b189f09b5b1c1d985c2",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/analytic_sources2d.py": {
+      "sha256_raw": "4a0dd60745d0906eea33b1d579d6a25b89b0a47ff7600c2ece20920849009d31",
+      "sha256_LF": "4a0dd60745d0906eea33b1d579d6a25b89b0a47ff7600c2ece20920849009d31",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/constitutive_mc.py": {
+      "sha256_raw": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+      "sha256_LF": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/elastic_elimination.py": {
+      "sha256_raw": "fd92cada2da71646ce067b10f17907e774f3bd78bfb24c40eb2d9e3fbb8d23a1",
+      "sha256_LF": "fd92cada2da71646ce067b10f17907e774f3bd78bfb24c40eb2d9e3fbb8d23a1",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/elastoplastic.py": {
+      "sha256_raw": "dc45f32945af127ae2e0f7ddcfee7744edf104d25458b6037ead5ea8614209e0",
+      "sha256_LF": "dc45f32945af127ae2e0f7ddcfee7744edf104d25458b6037ead5ea8614209e0",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/gravity.py": {
+      "sha256_raw": "31fbf6f619ca9624ee9b71327db7fb57b6874dfd9e27a7b911574b66ce03fcbc",
+      "sha256_LF": "31fbf6f619ca9624ee9b71327db7fb57b6874dfd9e27a7b911574b66ce03fcbc",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/interior_maps.py": {
+      "sha256_raw": "8753a4024c6440a12f2eb307bfb433b369e406f373d6ce39269ec9624974fcd0",
+      "sha256_LF": "8753a4024c6440a12f2eb307bfb433b369e406f373d6ce39269ec9624974fcd0",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/io.py": {
+      "sha256_raw": "0141152c31ed9fb4f380145cb72c5477d1fe05805b262cc31231e466260f7564",
+      "sha256_LF": "0141152c31ed9fb4f380145cb72c5477d1fe05805b262cc31231e466260f7564",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/material.py": {
+      "sha256_raw": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f",
+      "sha256_LF": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/meshes.py": {
+      "sha256_raw": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265",
+      "sha256_LF": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/model.py": {
+      "sha256_raw": "b1866d58cd184b435ec93314c6f82d0f9510709ec8ec89ef0acefe61dddcf16e",
+      "sha256_LF": "b1866d58cd184b435ec93314c6f82d0f9510709ec8ec89ef0acefe61dddcf16e",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/operators.py": {
+      "sha256_raw": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74",
+      "sha256_LF": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/plastic_fields.py": {
+      "sha256_raw": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+      "sha256_LF": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/plastic_integrals.py": {
+      "sha256_raw": "0a8310038f5e401089735766a83a4259b73d691a347030642ca9971aab45b6cb",
+      "sha256_LF": "0a8310038f5e401089735766a83a4259b73d691a347030642ca9971aab45b6cb",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/plastic_matrices.py": {
+      "sha256_raw": "4355d90f3a693c1ffcf5a7ad472fc528d750e5d43fba3b7e7c1c507ad433549c",
+      "sha256_LF": "4355d90f3a693c1ffcf5a7ad472fc528d750e5d43fba3b7e7c1c507ad433549c",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/plastic_support.py": {
+      "sha256_raw": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+      "sha256_LF": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/precision.py": {
+      "sha256_raw": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+      "sha256_LF": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/rules.py": {
+      "sha256_raw": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+      "sha256_LF": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+      "matches_committed_blob": true
+    },
+    "source/elastic_bem_unified/elasticbem/tree.py": {
+      "sha256_raw": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865",
+      "sha256_LF": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865",
+      "matches_committed_blob": true
+    }
+  },
+  "successful_path_follow_up": "post-regression geometry error guards do not change successful replay/refinement AST; 3D and P4 default arithmetic proofs are executable in static_equivalence.py",
+  "confidence_scope": "no additional defect found in reviewed and tested scope; not a proof that all possible inputs or continuum models are error free",
+  "limitations": [
+    "finite independent monitors are not a rigorous continuum yield bound",
+    "perfectly plastic localization may depend on support discretization",
+    "full-path reanalysis can change old-grid approximations; immutable old versions are archived",
+    "dense full-partition unknowns and P4 memory limits remain; P7 acceleration and P8/P9 benchmarks/release are pending",
+    "3D MC hosts retain convex planar restriction; no 3D nonconvex claim",
+    "timings are execution records, not calibrated speed comparisons"
+  ]
+}
