@@ -31,6 +31,14 @@ class GravityFMM:
         # Public inputs stay in world coordinates; all kernel/moment arithmetic
         # shares the plan frame without reconstructing large world coordinates.
         self.offset=mesh.vertices[0]-self.plan.origin
+        world=np.asarray(targets);self.owned_targets=[]
+        if world.shape==mesh.x.shape and np.array_equal(world,mesh.x):
+            self.owned_targets=[(i//mesh.nfield,i%mesh.nfield) for i in range(len(world))]
+        else:
+            lookup={}
+            for i,point in enumerate(mesh.x):
+                key=tuple(point);lookup[key]=None if key in lookup else (i//mesh.nfield,i%mesh.nfield)
+            self.owned_targets=[lookup.get(tuple(point)) for point in world]
         geometry=hashlib.sha256(self.mesh.curves.tobytes()).hexdigest()
         self.engine=SourceFMM(self.plan,mat,p=p if p is not None else (8 if self.d==2 else 6),
                               mode='both',cache_mb=cache_mb,memory_mb=memory_mb,
@@ -75,14 +83,18 @@ class GravityFMM:
                 value+=trial
             self.moments[node.number]=value
 
-    def _near(self, x, e):
+    def _near(self, x, e, known=None):
         # Work in the mesh's small local frame for geometric proximity tests.
         x=x-self.offset; mesh=self.mesh; d=self.d
+        matching=known is not None and known[0]==e
+        if matching:x=mesh.x[e*mesh.nfield+known[1]]
         normal=mesh.normal[e*mesh.nfield]
         if np.all((mesh.curves[e]-x)@normal==0):
             return np.zeros(d+d*d)
-        param,distance=mesh.closest(e,x)
-        own=distance<=16*np.finfo(float).eps*mesh.scale
+        if matching:param=mesh.param_nodes[known[1]];own=True
+        else:
+            param,distance=mesh.closest(e,x)
+            own=distance<=16*np.finfo(float).eps*mesh.scale
         previous=None; consecutive=0
         for level in range(self.max_level+1):
             order=([12,20,32,48,72,112,128] if d==2 else [6,8,12,16,24,32,48])[level]
@@ -94,7 +106,7 @@ class GravityFMM:
                 s,w=mesh.integration_rule(e,x,self_param=param if own else None,level=level,order=order)
             self._budget(len(w)); self.near_evaluations+=len(w)
             y,j,n=mesh.geometry(e,s)
-            if own:y=mesh.separation(e,s,x,param);target=np.zeros(d)
+            if own and np.any(np.all(y==x,axis=1)):y=mesh.separation(e,s,x,param);target=np.zeros(d)
             else:target=x
             rn=np.einsum('qi,qi->q',y-target,n)
             U=kernels(target[None],y,self.mat,traction=False)[0][0]
@@ -127,7 +139,7 @@ class GravityFMM:
         action[:,:d]*=.5
         for a,b in self.plan.near:
             for i in a.ids:
-                for e in b.ids:action[i]+=self._near(self.plan.targets[i],e)
+                for e in b.ids:action[i]+=self._near(self.plan.targets[i],e,self.owned_targets[i])
         if d==2:
             nu=self.mat.effective_nu
             a=(3-4*nu)/(8*np.pi*self.mat.mu*(1-nu))

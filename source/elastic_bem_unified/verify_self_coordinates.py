@@ -114,10 +114,36 @@ def exact_quadratic_geometry3d():
     return dict(samples=count,maximum_relative_error_against_70_digit_geometry=maximum,rounded_world_differences_lost=lost)
 
 
+def curved_gravity3d():
+    from verify import sphere
+    mesh=sphere(0);mat=Material(dimension=3,gamma=20.)
+    direct,checks=boundary_rhs(mesh,mat)
+    op=GravityFMM(mesh,mat,mesh.x,leaf=2,theta=.1,max_points=20_000_000)
+    u,g=op.evaluate();error=float(np.linalg.norm(u-direct)/np.linalg.norm(direct));assert error<1e-8,error
+    assert np.isfinite(g).all()
+    return dict(relative_direct_fmm_displacement_error=error,direct=checks,fmm=op.report,gradient_finite=True)
+
+
+def healthy_matrices_unchanged():
+    from generate_examples import box_mesh
+    from verify import sphere
+    old=legacy_module();rows=[]
+    for d,order in ((2,0),(2,2),(3,0),(3,2)):
+        v,e,_=box_mesh(d,1,order=order);mesh=Mesh(v,e,d,order);mat=Material(dimension=d)
+        before=old['Dense'](mesh,mat);after=Dense(mesh,mat)
+        np.testing.assert_array_equal(after.Gmatrix,before.Gmatrix);np.testing.assert_array_equal(after.Hmatrix,before.Hmatrix)
+        rows.append(dict(dimension=d,order=order,geometry='box',G_H_bitwise=True))
+    mesh=sphere(0);mat=Material(dimension=3)
+    before=old['Dense'](mesh,mat);after=Dense(mesh,mat)
+    np.testing.assert_array_equal(after.Gmatrix,before.Gmatrix);np.testing.assert_array_equal(after.Hmatrix,before.Hmatrix)
+    rows.append(dict(dimension=3,order=2,geometry='curved sphere',G_H_bitwise=True))
+    return rows
+
+
 def main():
     OUT.mkdir(parents=True,exist_ok=True);cases=[];start=time.perf_counter()
     with threadpool_limits(1):
-        for name,fn in [('short straight/curved self elements',self_elements),('odd Gauss self collocation',odd_order),('short curved gravity self action',curved_gravity),('exact quadratic 3D local geometry',exact_quadratic_geometry3d)]:
+        for name,fn in [('short straight/curved self elements',self_elements),('odd Gauss self collocation',odd_order),('short curved gravity self action',curved_gravity),('exact quadratic 3D local geometry',exact_quadratic_geometry3d),('curved 3D gravity boundary self action',curved_gravity3d),('healthy matrices match committed source',healthy_matrices_unchanged)]:
             now=time.perf_counter()
             try:row=dict(test=name,status='PASS',detail=fn())
             except Exception:row=dict(test=name,status='FAIL',traceback=traceback.format_exc())

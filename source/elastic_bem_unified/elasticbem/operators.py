@@ -39,7 +39,8 @@ def blocks(mesh,targets,sources,mat):
                 if not own and mesh.closest(e,mesh.x[i])[1]>.2*mesh.element_length[e]: continue
                 param=mesh.param_nodes[i%k] if own else None
                 s,w2=mesh.integration_rule(e,mesh.x[i],self_param=param); y,j,n=mesh.geometry(e,s); N2=mesh.shape(s)
-                if own:U2,D2=kernels(np.zeros((1,d)),mesh.separation(e,s,mesh.x[i],param),mat)
+                if own and np.any(np.all(y==mesh.x[i],axis=1)):
+                    U2,D2=kernels(np.zeros((1,d)),mesh.separation(e,s,mesh.x[i],param),mat)
                 else:U2,D2=kernels(mesh.x[i:i+1],y,mat)
                 tr=np.einsum('qijk,qk->qij',D2[0],n)
                 allG[a,pos]=np.einsum('q,qab,ql->lab',w2*j,U2[0],N2); field=N2.copy()
