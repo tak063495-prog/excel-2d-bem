@@ -44,10 +44,13 @@ def main():
     a=argparse.ArgumentParser();a.add_argument('case',choices=['cylinder','strip','Case1','Case2','Case3','Case4']);a.add_argument('--out',type=Path,required=True)
     a.add_argument('--boundary-h',type=float,default=.5);a.add_argument('--grading',type=float,default=3.);a.add_argument('--support-h',type=float,default=4.)
     a.add_argument('--angular',type=int,default=16);a.add_argument('--radial',type=int,default=8);a.add_argument('--initial-strength',type=float,default=1.)
-    a.add_argument('--strengths',type=float,nargs='*',default=[]);a.add_argument('--loads',type=float,nargs='+',default=[.1,.25,.5,.75,1.])
+    a.add_argument('--strengths',type=float,nargs='*',default=[]);a.add_argument('--loads',type=float,nargs='*',default=None)
     a.add_argument('--align-supports',action='store_true');a.add_argument('--resume',type=Path);a.add_argument('--audit',action='store_true');a.add_argument('--audit-stop-on-violation',action='store_true')
     a.add_argument('--far-width',type=float,default=8.);a.add_argument('--depth',type=float,default=4.);a.add_argument('--settlement',type=float,default=.01)
-    args=a.parse_args();args.out.mkdir(parents=True,exist_ok=True);start=time.perf_counter();steps=[];accepted=None
+    args=a.parse_args()
+    if args.loads is None:args.loads=[] if args.resume is not None else [.1,.25,.5,.75,1.]
+    if not args.loads and args.resume is None:a.error('A new benchmark path requires nonempty --loads.')
+    args.out.mkdir(parents=True,exist_ok=True);start=time.perf_counter();steps=[];accepted=None
     h,g=(1000000.,1.) if args.align_supports else (args.boundary_h,args.grading)
     if args.resume is not None and not args.case.startswith('Case'):a.error('--resume currently requires an SRM Case.')
     if (args.audit or args.audit_stop_on_violation) and not args.case.startswith('Case'):a.error('--audit requires an SRM Case.')
