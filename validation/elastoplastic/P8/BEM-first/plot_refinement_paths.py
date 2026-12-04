@@ -35,7 +35,8 @@ def main():
             if result['status'] not in ('SPATIAL_GATE_UNMET_WITNESS','NO_VIOLATION_AT_SELECTED_POINTS'):continue
             frames=json.loads((path/'frames.json').read_text());x=np.arange(1,len(frames)+1)
             ax.plot(x,[100*max(f['relative_errors']) for f in frames],marker='o',label=tag)
-            ax.set_xticks(x,[f"g={f['gravity_load_factor']:g}\nF={f['strength_factor']:g}" for f in frames],fontsize=8)
+        reference_frames=json.loads((baseline/'frames.json').read_text())
+        ax.set_xticks(range(1,len(reference_frames)+1),[f"g={f['gravity_load_factor']:g}\nF={f['strength_factor']:g}" for f in reference_frames],fontsize=8)
         ax.axhline(1,color='black',ls=':',lw=1,label='1% criterion');ax.set_title(f'Case {case}');ax.set_ylabel('50-point maximum (%)');ax.grid(axis='y',alpha=.25)
         ax.legend(fontsize=8)
     fig.savefig(root/'slope_monitor_paths.png',dpi=160);plt.close(fig)

@@ -54,7 +54,7 @@ def corner_fan(specs, levels):
     return result
 
 
-def run(case, levels, out, batch=False, fixed_boundary=False,core_radius=0.,training=None,bulk_levels=1,boundary_h=.5,fan=False,linear_corner=False):
+def run(case, levels, out, batch=False, fixed_boundary=False,core_radius=0.,training=None,bulk_levels=1,boundary_h=.5,fan=False,linear_corner=False,degree_training=None):
     out.mkdir(parents=True, exist_ok=False)
     def save(name, data):
         (out/name).write_text(json.dumps(data, allow_nan=False), encoding='utf-8')
@@ -65,11 +65,27 @@ def run(case, levels, out, batch=False, fixed_boundary=False,core_radius=0.,trai
     region = model['regions'][0]
     coarse=region['plastic_support']
     specs=corner_fan(coarse,levels) if fan else corner_partition(coarse,levels,core_radius=core_radius)
-    if linear_corner:
+    marked_degree=[]
+    if degree_training:
+        source=json.loads((degree_training/'report.json').read_text(encoding='utf-8'))
+        provenance=json.loads((degree_training/'provenance.json').read_text(encoding='utf-8'))
+        base=ROOT/Path(provenance['input_folder'].replace('\\','/'))
+        for name,digest in provenance['input_hashes'].items():
+            assert hashlib.sha256((base/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==digest
+        old=json.loads((base/'input.json').read_text(encoding='utf-8'))['regions'][0]['plastic_support']
+        assert old==specs and source['case']==case and source['sample_set']=='complete'
+        assert source['replayed_frames']==len(path) and source['training_samples']==4*len(old) and source['independent_samples']==8*len(old)
+        assert source['owner_cells']==np.repeat(np.arange(len(old)),12).tolist()
+        frames=json.loads((degree_training/'frames.json').read_text(encoding='utf-8'))
+        per_cell=np.max([f['relative_errors'] for f in frames],axis=0).reshape(-1,12)
+        # Only the four standard Gauss points are used to mark supports.
+        marked_degree=[s['id'] for s,errors in zip(old,per_cell[:,:4]) if errors.max()>.01]
+    if linear_corner or degree_training:
         mixed=[]
         for s in specs:
             v=np.asarray(s['vertices'])
-            if np.linalg.norm(v-[16.,4.],axis=1).min()>1e-10:
+            marked=s['id'] in marked_degree if degree_training else np.linalg.norm(v-[16.,4.],axis=1).min()<=1e-10
+            if not marked:
                 mixed.append(s)
                 continue
             for j in range(1,len(v)-1):
@@ -104,10 +120,10 @@ def run(case, levels, out, batch=False, fixed_boundary=False,core_radius=0.,trai
     else:
         model = support_aligned_boundary(model, boundary_h, 3.)
     if batch:model['nonlinear']['batch_far_fields']=True
-    if linear_corner:model['nonlinear']['point_workers']=1
+    if linear_corner or degree_training:model['nonlinear']['point_workers']=1
     model['nonlinear']['partition_source_fallback']=True
     save('input.json', model)
-    save('partition.json', dict(levels=levels,corner_fan=fan,linear_corner=linear_corner,core_radius=core_radius,bulk_levels=bulk_levels,marked_coarse_cells=marked,
+    save('partition.json', dict(levels=levels,corner_fan=fan,linear_corner=linear_corner,marked_degree=marked_degree,core_radius=core_radius,bulk_levels=bulk_levels,marked_coarse_cells=marked,
                                 training=str(training) if training else None, **partition))
     solver = StrengthReduction(model, path[0]['strength_factor'])
     state = solver.initial_state()
@@ -140,8 +156,9 @@ if __name__ == '__main__':
     parser.add_argument('--core-radius',type=float,default=0.)
     parser.add_argument('--fan',action='store_true')
     parser.add_argument('--linear-corner',action='store_true')
+    parser.add_argument('--degree-training',type=Path,help='Promote cells selected by the four standard Gauss indicators in a completed support audit.')
     parser.add_argument('--training',type=Path)
     parser.add_argument('--bulk-levels',choices=[1,2],type=int,default=1)
     args = parser.parse_args()
     with threadpool_limits(1):
-        run(args.case,args.levels,args.out,args.batch_far_fields,args.fixed_boundary,args.core_radius,args.training,args.bulk_levels,args.boundary_h,args.fan,args.linear_corner)
+        run(args.case,args.levels,args.out,args.batch_far_fields,args.fixed_boundary,args.core_radius,args.training,args.bulk_levels,args.boundary_h,args.fan,args.linear_corner,args.degree_training)

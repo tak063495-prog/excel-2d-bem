@@ -38,7 +38,7 @@ def physical(steps):
     return {key:max(s[key] for s in steps) for key in limits}
 
 
-def compare_case(root,case,label):
+def compare_case(root,case,label,allow_short=False):
     before=root/f'Case{case}-baseline-verified'
     folder=root/f'Case{case}-{label}'
     after=folder/'holdout'
@@ -51,16 +51,23 @@ def compare_case(root,case,label):
         for name,expected in provenance['input_hashes'].items():
             assert hashlib.sha256((model_dir/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==expected
     path=lambda rows:[(f['strength_factor'],f['gravity_load_factor']) for f in rows]
-    assert path(a)==path(b) and reports[0]['points']==reports[1]['points']
+    full_count=len(a)
+    if len(b)!=len(a):
+        if not (allow_short and 0<len(b)<len(a) and (folder/'failure.json').is_file()):
+            raise ValueError('Missing frames in a comparison that requires the complete reference path.')
+        assert read(folder/'failure.json')['accepted_frames']==len(b)
+    assert path(a[:len(b)])==path(b) and reports[0]['points']==reports[1]['points']
     assert path(b)==[(f.strength_factor,f.coupled.factor) for f in verified[1:]]
     assert len(b)==reports[1]['replayed_frames'] and reports[1]['complete_accepted_path_replayed']
     assert all(r['parent_preserved'] and r['Fs'] is None for r in reports)
-    errors=[np.array([f['relative_errors'] for f in frames]) for frames in (a,b)]
-    assert all(np.isfinite(v).all() and np.all(v>=0) for v in errors)
-    assert all(abs(x.max()-r['maximum_relative_error'])<1e-12 for x,r in zip(errors,reports))
+    complete_errors=[np.array([f['relative_errors'] for f in frames]) for frames in (a,b)]
+    assert all(np.isfinite(v).all() and np.all(v>=0) for v in complete_errors)
+    assert all(abs(x.max()-r['maximum_relative_error'])<1e-12 for x,r in zip(complete_errors,reports))
+    errors=[x[:len(b)] for x in complete_errors]
     checks=read(folder/'physical.json')
     assert [(r['strength_factor'],r['gravity_load_factor']) for r in checks]==path(b)
-    return dict(case=case,load_prefix=path(b),points=len(reports[1]['points']),supports=read(folder/'partition.json')['cells'],
+    return dict(case=case,load_prefix=path(b),reference_frames=full_count,full_reference_prefix=len(b)==full_count,
+                points=len(reports[1]['points']),supports=read(folder/'partition.json')['cells'],
                 corner_before=float(errors[0][:,:3].max()),corner_after=float(errors[1][:,:3].max()),
                 all_before=float(errors[0].max()),all_after=float(errors[1].max()),
                 per_frame_before=errors[0].max(axis=1).tolist(),per_frame_after=errors[1].max(axis=1).tolist(),
@@ -119,10 +126,11 @@ def cylinder_field_difference(coarse,fine):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--case-label',default='corrected-L5')
+    p.add_argument('--include-short-prefix',action='store_true')
     p.add_argument('--cylinder',default='cylinder32-corrected');p.add_argument('--out',required=True,type=Path)
     args=p.parse_args();root=HERE/'refinement'
     gate=read(HERE.parent/'gate_status.json')
-    result=dict(cylinder=recount_cylinder(root/args.cylinder),slopes=[compare_case(root,i,args.case_label) for i in range(1,5)],
+    result=dict(cylinder=recount_cylinder(root/args.cylinder),slopes=[compare_case(root,i,args.case_label,args.include_short_prefix) for i in range(1,5)],
                 tolerance=.01,scope='Finite points and matched load prefix only.',P8=gate['status'],main_merge_allowed=gate['main_merge_allowed'])
     result['cylinder']['difference_from_accepted_768_point_baseline']=cylinder_field_difference(HERE/'B0/cylinder_incremental_dissipation',root/args.cylinder)
     args.out.write_text(json.dumps(result,indent=2,allow_nan=False),encoding='utf-8')
