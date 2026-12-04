@@ -1,0 +1,176 @@
+{
+  "status": "PASS",
+  "scope": "default arithmetic compatibility only; separate phase review required",
+  "base_sha": "b5d6176941b271d921fa3316cbaaa2b7d69a86db",
+  "preexisting_modules": [
+    {
+      "file": "source/elastic_bem_unified/elasticbem/__init__.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c",
+      "current_sha256": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/adaptive_boundary.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "9d6cd3ffabcbb9c62076eb0b5b9a700d0817bcf20cc19296828914db46c2916e",
+      "current_sha256": "9d6cd3ffabcbb9c62076eb0b5b9a700d0817bcf20cc19296828914db46c2916e"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/adaptive_geometry.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "901d29d1c90a4c3150f53e36462dc75f6d709386c7482d2a3f67bd4652a1cf16",
+      "current_sha256": "901d29d1c90a4c3150f53e36462dc75f6d709386c7482d2a3f67bd4652a1cf16"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/adaptive_problem.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "e5be35648905315b6ed562a5c07873385ca09c00b6deaf9fb374890a60c77992",
+      "current_sha256": "e5be35648905315b6ed562a5c07873385ca09c00b6deaf9fb374890a60c77992"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/adaptive_support.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "218fe346345cfe3996385c3cf594035f672282b812073b189f09b5b1c1d985c2",
+      "current_sha256": "218fe346345cfe3996385c3cf594035f672282b812073b189f09b5b1c1d985c2"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/analytic_sources2d.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "4a0dd60745d0906eea33b1d579d6a25b89b0a47ff7600c2ece20920849009d31",
+      "current_sha256": "4a0dd60745d0906eea33b1d579d6a25b89b0a47ff7600c2ece20920849009d31"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/constitutive_mc.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+      "current_sha256": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/elastic_elimination.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "fd92cada2da71646ce067b10f17907e774f3bd78bfb24c40eb2d9e3fbb8d23a1",
+      "current_sha256": "fd92cada2da71646ce067b10f17907e774f3bd78bfb24c40eb2d9e3fbb8d23a1"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/elastoplastic.py",
+      "proof": "entire default module AST identical after inlining unchanged backend validation and removing only new opt-in dispatch",
+      "baseline_sha256": "dc45f32945af127ae2e0f7ddcfee7744edf104d25458b6037ead5ea8614209e0",
+      "current_sha256": "0b0d8d4589f9b8eb98088e195d213c6d6d7a949915fc37a0925398e57c292d6f"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/gravity.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "31fbf6f619ca9624ee9b71327db7fb57b6874dfd9e27a7b911574b66ce03fcbc",
+      "current_sha256": "31fbf6f619ca9624ee9b71327db7fb57b6874dfd9e27a7b911574b66ce03fcbc"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/interior_maps.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "8753a4024c6440a12f2eb307bfb433b369e406f373d6ce39269ec9624974fcd0",
+      "current_sha256": "8753a4024c6440a12f2eb307bfb433b369e406f373d6ce39269ec9624974fcd0"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/io.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "0141152c31ed9fb4f380145cb72c5477d1fe05805b262cc31231e466260f7564",
+      "current_sha256": "0141152c31ed9fb4f380145cb72c5477d1fe05805b262cc31231e466260f7564"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/material.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f",
+      "current_sha256": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/meshes.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265",
+      "current_sha256": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/model.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "b1866d58cd184b435ec93314c6f82d0f9510709ec8ec89ef0acefe61dddcf16e",
+      "current_sha256": "b1866d58cd184b435ec93314c6f82d0f9510709ec8ec89ef0acefe61dddcf16e"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/operators.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74",
+      "current_sha256": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/plastic_fields.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+      "current_sha256": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/plastic_integrals.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "0a8310038f5e401089735766a83a4259b73d691a347030642ca9971aab45b6cb",
+      "current_sha256": "0a8310038f5e401089735766a83a4259b73d691a347030642ca9971aab45b6cb"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/plastic_matrices.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "4355d90f3a693c1ffcf5a7ad472fc528d750e5d43fba3b7e7c1c507ad433549c",
+      "current_sha256": "4355d90f3a693c1ffcf5a7ad472fc528d750e5d43fba3b7e7c1c507ad433549c"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/plastic_support.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+      "current_sha256": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/precision.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+      "current_sha256": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/rules.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+      "current_sha256": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe"
+    },
+    {
+      "file": "source/elastic_bem_unified/elasticbem/tree.py",
+      "proof": "canonical LF bytes identical",
+      "baseline_sha256": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865",
+      "current_sha256": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865"
+    }
+  ],
+  "compiled_modules": [
+    "source\\elastic_bem_unified\\elasticbem\\__init__.py",
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_boundary.py",
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_geometry.py",
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_problem.py",
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_support.py",
+    "source\\elastic_bem_unified\\elasticbem\\analytic_sources2d.py",
+    "source\\elastic_bem_unified\\elasticbem\\constant_source_action.py",
+    "source\\elastic_bem_unified\\elasticbem\\constitutive_mc.py",
+    "source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py",
+    "source\\elastic_bem_unified\\elasticbem\\elastoplastic.py",
+    "source\\elastic_bem_unified\\elasticbem\\fmm_elastoplastic.py",
+    "source\\elastic_bem_unified\\elasticbem\\gravity.py",
+    "source\\elastic_bem_unified\\elasticbem\\gravity_fmm.py",
+    "source\\elastic_bem_unified\\elasticbem\\interior_maps.py",
+    "source\\elastic_bem_unified\\elasticbem\\io.py",
+    "source\\elastic_bem_unified\\elasticbem\\material.py",
+    "source\\elastic_bem_unified\\elasticbem\\meshes.py",
+    "source\\elastic_bem_unified\\elasticbem\\model.py",
+    "source\\elastic_bem_unified\\elasticbem\\operators.py",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_fields.py",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_fmm.py",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_integrals.py",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_matrices.py",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_support.py",
+    "source\\elastic_bem_unified\\elasticbem\\precision.py",
+    "source\\elastic_bem_unified\\elasticbem\\rules.py",
+    "source\\elastic_bem_unified\\elasticbem\\source_fmm.py",
+    "source\\elastic_bem_unified\\elasticbem\\source_tree.py",
+    "source\\elastic_bem_unified\\elasticbem\\tree.py"
+  ]
+}
