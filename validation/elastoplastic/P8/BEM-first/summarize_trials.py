@@ -22,7 +22,7 @@ def summarize(root):
         for other in dict.fromkeys(others):
             summary['matched_cylinder_fields'][f'{other.name} -> {name}']=cylinder_field_difference(other,folder)
         previous=folder
-    for label in ('fixed-L3-corrected','fixed-L4-corrected','corrected-L5','adaptive','linear','fan','fan-active','adaptive-extended','trained-linear','trained-split'):
+    for label in ('fixed-L3-corrected','fixed-L4-corrected','corrected-L5','adaptive','linear','fan','fan-active','adaptive-extended','trained-linear','trained-split','trained-split-active'):
         for case in range(1,5):
             name=f'Case{case}-{label}'
             folder=root/name

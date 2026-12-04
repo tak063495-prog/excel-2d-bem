@@ -36,7 +36,9 @@ def physical(steps):
         raise ValueError('A comparison requires physically accepted steps.')
     if any(not 0<=s[k]<=limit for s in steps for k,limit in limits.items()):
         raise ValueError('Reported physical checks exceed the phase limits.')
-    return {key:max(s[key] for s in steps) for key in limits}
+    final=[s['residual_history'][-1] for s in steps]
+    if not all(0<=value<=1e-12 for value in final):raise ValueError('Nonlinear root threshold exceeded.')
+    return dict(maximum_final_nonlinear_residual=max(final),**{key:max(s[key] for s in steps) for key in limits})
 
 
 def compare_case(root,case,label,allow_short=False):

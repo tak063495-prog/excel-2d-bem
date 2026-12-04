@@ -1,0 +1,201 @@
+{
+  "geometry": {
+    "radii": [
+      1.0,
+      1.1015315495445295,
+      1.3186401568298156,
+      1.622086940961441,
+      2.0
+    ],
+    "corner_counts": [
+      41,
+      65,
+      116,
+      164
+    ],
+    "fan": {
+      "area": 158.0,
+      "cells": 471,
+      "contained": true,
+      "nonoverlapping": true
+    }
+  },
+  "integration": [
+    {
+      "mode": "auto",
+      "budget": 200000,
+      "status": [
+        "OK",
+        "OK",
+        "INVALID_INTERIOR_POINT"
+      ],
+      "maximum_stress_difference": 0.0
+    },
+    {
+      "mode": "gauss",
+      "budget": 40,
+      "status": [
+        "QUADRATURE_TOLERANCE_UNMET",
+        "OK",
+        "INVALID_INTERIOR_POINT"
+      ],
+      "maximum_stress_difference": 0.0
+    },
+    {
+      "mode": "auto",
+      "budget": 39,
+      "status": [
+        "QUADRATURE_TOLERANCE_UNMET",
+        "QUADRATURE_TOLERANCE_UNMET",
+        "INVALID_INTERIOR_POINT"
+      ],
+      "maximum_stress_difference": 0.0
+    },
+    {
+      "mode": "de",
+      "budget": 200000,
+      "status": [
+        "OK",
+        "OK",
+        "INVALID_INTERIOR_POINT"
+      ],
+      "maximum_stress_difference": 0.0
+    }
+  ],
+  "source_fallback": {
+    "methods": [
+      "analytic constant 2D matrix",
+      "analytic constant 2D matrix",
+      "analytic constant 2D matrix",
+      "batched regular 2D matrix"
+    ],
+    "stress_difference_kPa": 4.772603751926788e-11,
+    "resumed_evaluations": [
+      1184,
+      736
+    ]
+  },
+  "straight_geometry": [
+    {
+      "order": 0,
+      "point": [
+        0.31,
+        2.81
+      ],
+      "inside": true
+    },
+    {
+      "order": 0,
+      "point": [
+        1.03,
+        1.21
+      ],
+      "inside": false
+    },
+    {
+      "order": 0,
+      "point": [
+        -0.1,
+        0.4
+      ],
+      "inside": false
+    },
+    {
+      "order": 0,
+      "point": [
+        1.4,
+        0.99991
+      ],
+      "inside": true
+    },
+    {
+      "order": 2,
+      "point": [
+        0.31,
+        2.81
+      ],
+      "inside": true
+    },
+    {
+      "order": 2,
+      "point": [
+        1.03,
+        1.21
+      ],
+      "inside": false
+    },
+    {
+      "order": 2,
+      "point": [
+        -0.1,
+        0.4
+      ],
+      "inside": false
+    },
+    {
+      "order": 2,
+      "point": [
+        1.4,
+        0.99991
+      ],
+      "inside": true
+    }
+  ],
+  "linear_columns": [
+    {
+      "state": "plane_strain",
+      "gradient": false,
+      "displacement_difference_m": 6.984812619815426e-21,
+      "stress_difference_kPa": 0.0
+    },
+    {
+      "state": "plane_strain",
+      "gradient": true,
+      "displacement_difference_m": 6.984812619815426e-21,
+      "stress_difference_kPa": 1.4879486583908246e-15
+    },
+    {
+      "state": "plane_stress",
+      "gradient": false,
+      "displacement_difference_m": 1.5246593050577406e-20,
+      "stress_difference_kPa": 0.0
+    },
+    {
+      "state": "plane_stress",
+      "gradient": true,
+      "displacement_difference_m": 1.5246593050577406e-20,
+      "stress_difference_kPa": 2.9423182128026876e-16
+    }
+  ],
+  "mixed_assembly": [
+    {
+      "state": "plane_stress",
+      "maximum_coefficient_differences": {
+        "Q": 1.0924205984252922e-11,
+        "R": 1.3322676295501878e-15,
+        "S": 9.675371615003314e-12
+      },
+      "maximum_stress_difference_kPa": 1.8699047982775056e-10
+    },
+    {
+      "state": "plane_strain",
+      "maximum_coefficient_differences": {
+        "Q": 1.0429990204841033e-11,
+        "R": 1.3183898417423734e-15,
+        "S": 9.07762753854513e-12
+      },
+      "maximum_stress_difference_kPa": 5.281380782576741e-10
+    }
+  ],
+  "active_newton": {
+    "singular_direction": "active_damped",
+    "maximum_stress_difference_kPa": 0.0,
+    "accepted_directions": [
+      [
+        "active_newton",
+        0
+      ]
+    ]
+  },
+  "status": "PASS"
+}
