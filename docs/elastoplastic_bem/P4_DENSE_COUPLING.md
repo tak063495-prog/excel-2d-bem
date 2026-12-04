@@ -44,6 +44,12 @@ P2 polynomial source degrees 1/2 are available independently but are not silentl
 interpreted as P4 constitutive interpolation. Plastic FMM and hydraulic requests
 are explicitly rejected at this stage.
 
+The one-cell nonuniform mixed-material shear/compression example does not meet
+the physical force gate on its coarse boundary mesh (about 1.51% imbalance).
+It is retained as a rejection regression, not accepted as an accurate solution.
+The passing mixed-material examples exercise uniform compression with interface
+continuity; general nonuniform spatial convergence is not inferred from them.
+
 `load_steps` contains nonnegative scalar factors multiplying the original
 prescribed boundary values and gravity. Steps may decrease for unloading.
 Default nonlinear tolerance is 1e-12; configurable values cannot exceed 1e-10.

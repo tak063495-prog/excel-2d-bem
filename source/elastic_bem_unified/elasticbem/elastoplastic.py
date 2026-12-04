@@ -262,7 +262,11 @@ class DenseElastoplasticProblem:
                 if np.linalg.norm(r)<(1-1e-4*2.**(-cut))*np.linalg.norm(residual):w=candidate;break
             else:raise NonlinearError('LINE_SEARCH_UNRESOLVED','No certified residual-decreasing trial; no history committed.',dict(residual_history=history))
         candidate=CoupledState(self.signature,w[:self.n],tuple(t.state for t in trials),parent.factors+(float(factor),))
-        checks=self.certify(candidate)
+        try:checks=self.certify(candidate)
+        except NonlinearError:raise
+        except RuntimeError as exc:
+            raise NonlinearError('PHYSICAL_QUADRATURE_UNMET',f'Final physical quadrature failed: {exc}; accepted history unchanged.',
+                                 dict(residual_history=history,parent_preserved=parent.fingerprint()==before)) from exc
         if max(checks['boundary_residual'],checks['constitutive_stress_residual'],checks['local_state_residual'])>1e-8 or checks['relative_force_imbalance']>1e-7:
             raise NonlinearError('PHYSICAL_RESIDUAL_UNMET','Coupled iterate fails independent field/equilibrium checks.',checks)
         assert parent.fingerprint()==before
