@@ -1,0 +1,129 @@
+{
+  "status": "PASS",
+  "detail": {
+    "points": [
+      {
+        "cell": 0,
+        "point": [
+          1.0010562257087932,
+          0.049178738811185785
+        ],
+        "baseline": "Boundary strain-map quadrature tolerance unmet.",
+        "candidate": "PASS",
+        "methods": [
+          "de_relative",
+          "gauss"
+        ],
+        "legacy_byte_equal": false
+      },
+      {
+        "cell": 9,
+        "point": [
+          0.9914155070222197,
+          0.14706259829497237
+        ],
+        "baseline": "PASS",
+        "candidate": "PASS",
+        "methods": [
+          "de",
+          "gauss"
+        ],
+        "legacy_byte_equal": true
+      },
+      {
+        "cell": 18,
+        "point": [
+          0.972226915040177,
+          0.2435301645645845
+        ],
+        "baseline": "PASS",
+        "candidate": "PASS",
+        "methods": [
+          "de",
+          "gauss"
+        ],
+        "legacy_byte_equal": true
+      },
+      {
+        "cell": 36,
+        "point": [
+          0.9060354692577022,
+          0.428522862667056
+        ],
+        "baseline": "PASS",
+        "candidate": "PASS",
+        "methods": [
+          "de",
+          "gauss"
+        ],
+        "legacy_byte_equal": true
+      },
+      {
+        "cell": 72,
+        "point": [
+          0.6730790258441073,
+          0.7426282652512903
+        ],
+        "baseline": "Boundary strain-map quadrature tolerance unmet.",
+        "candidate": "PASS",
+        "methods": [
+          "de_relative",
+          "gauss"
+        ],
+        "legacy_byte_equal": false
+      },
+      {
+        "cell": 108,
+        "point": [
+          0.33765240222231,
+          0.9436752463930039
+        ],
+        "baseline": "Boundary strain-map quadrature tolerance unmet.",
+        "candidate": "PASS",
+        "methods": [
+          "de_relative",
+          "gauss"
+        ],
+        "legacy_byte_equal": false
+      },
+      {
+        "cell": 135,
+        "point": [
+          0.04917873881118587,
+          1.0010562257087932
+        ],
+        "baseline": "Boundary strain-map quadrature tolerance unmet.",
+        "candidate": "PASS",
+        "methods": [
+          "de_relative",
+          "gauss"
+        ],
+        "legacy_byte_equal": false
+      }
+    ],
+    "affine_strain_maximum_error": 4.955142741437657e-19,
+    "fresh_field_relative_strain_difference": 1.6743111794828616e-15,
+    "stricter_unmet_tolerance": {
+      "point": [
+        1.0010562257087932,
+        0.049178738811185785
+      ],
+      "element": 1,
+      "distance": 0.04919002700612506,
+      "element_length": 2.1654627921918745e-06,
+      "tolerance_kPa": 4.504504504504504e-16,
+      "maximum_column_stress_change_kPa": 9.428728770778955e-16,
+      "worst_column": 1,
+      "evaluations": 3944,
+      "method": "de_relative",
+      "u_scale": 2.0,
+      "t_scale": 30000.0
+    },
+    "fixture_LF_sha256": "60152bfa3d9df1ac249c6ccb207cd88313b00be5bf3c5d31562920bc082aa246",
+    "baseline_LF_sha256": "8753a4024c6440a12f2eb307bfb433b369e406f373d6ce39269ec9624974fcd0",
+    "scope": "Element-local separation and accurate reduction only after old 2D quadrature fails; no physical tolerance changes; no benchmark phase approval"
+  },
+  "seconds": 23.933160400018096,
+  "source_sha": "a23ed2968fe1ac144fef5542ae8db5b863541d17",
+  "source_LF_sha256": "030b93e8a4096bd620b794bc4c27683017b9ff197621bb57313457e71ad337ec"
+}

@@ -1,0 +1,23 @@
+{
+  "status": "PASS_WITHIN_CHANGE_SCOPE",
+  "reviewed_source_sha": "a23ed2968fe1ac144fef5542ae8db5b863541d17",
+  "source_LF_sha256": "030b93e8a4096bd620b794bc4c27683017b9ff197621bb57313457e71ad337ec",
+  "review_timing": "After standalone seven-point and six existing-case regression completed.",
+  "checked": [
+    "Existing Gauss/DE sequence, arithmetic, tolerances, consecutive-pass rule and budget are unchanged on passing elements.",
+    "Only failed 2D elements retry; source-target separation is formed in the element frame and quadrature reductions use math.fsum.",
+    "No extended precision assumption; Windows longdouble is float64 here.",
+    "Rigid displacement subtraction, traction signs, gradient index order and body-source factor remain the existing expressions.",
+    "Failed stricter tolerance remains a failure; structured report survives Python exception pickling.",
+    "Passing baseline U/T/body arrays are byte-identical; affine strain and independent fresh fields validate repaired points.",
+    "3D code path and gravity tests pass; this is not approval of the P8 benchmarks."
+  ],
+  "baseline_failed_points": 4,
+  "baseline_passed_byte_equal_points": 3,
+  "unresolved_findings_in_reviewed_scope": 0,
+  "remaining_outside_scope": [
+    "P8 cylinder spatial/work convergence",
+    "SRM Fs/mechanisms",
+    "3D footing force-balance and release gates"
+  ]
+}
