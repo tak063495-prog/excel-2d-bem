@@ -4,7 +4,7 @@ All accepted snapshots survive remeshing. Temporary replay branches are never
 published until field, yield-monitor and spatial-response checks succeed.
 """
 import copy,hashlib,json,time
-from dataclasses import dataclass
+from dataclasses import dataclass,replace
 from itertools import product
 import numpy as np
 from numpy.polynomial.legendre import leggauss
@@ -13,6 +13,7 @@ from scipy.stats import qmc
 from .adaptive_geometry import boundary_polygon,triangulate_polygon,bilinear,refine_cell
 from .adaptive_problem import AdaptiveProblem,boundary_key
 from .adaptive_boundary import align_boundary
+from .analytic_sources2d import constant_source_fields
 from .plastic_support import SupportCell
 from .precision import fields,QuadraturePolicy,json_safe
 from .constitutive_mc import PlasticState,integrate,ConstitutiveError
@@ -195,10 +196,36 @@ class AdaptiveSolver:
     def _fields(self,problem,state,points):
         regions=problem.export_regions(state);u,t=problem.boundary_fields(state);values={}
         for k,query in points.items():
-            r=regions[k];uv,sv,reports=fields(query,r['mesh'],r['mat'],u[k],t[k],self.policy)
+            r=regions[k]
+            if problem.d==2:uv,sv,reports=self._constant_fields2d(query,r,u[k],t[k])
+            else:uv,sv,reports=fields(query,r['mesh'],r['mat'],u[k],t[k],self.policy)
             if not all(c['converged'] for c in reports):raise NonlinearError('ADAPTIVE_QUADRATURE_UNMET','An adaptive field/probe was not certified.')
             values[k]=(uv,sv,reports)
         return values
+
+    def _constant_fields2d(self,query,region,u,t):
+        mesh=copy.copy(region['mesh']);sources=tuple(mesh.plastic_sources);mesh.plastic_sources=()
+        policy=replace(self.policy,displacement_tol=self.policy.displacement_tol/2,stress_tol=self.policy.stress_tol/2) if sources else self.policy
+        uv,sv,reports=fields(query,mesh,region['mat'],u,t,policy)
+        for cell,P in sources:
+            try:value=constant_source_fields(query,cell,P,region['mat'])
+            except ValueError as exc:raise NonlinearError('ADAPTIVE_SOURCE_FACE_AMBIGUITY',str(exc)) from exc
+            uv+=value.displacement;sv+=value.stress
+            for report,source_report in zip(reports,value.reports):
+                if not report['value_available']:continue
+                error=np.asarray(report['error_estimate'],float)
+                error[:2]+=source_report['displacement_roundoff_estimate_m'];error[2:]+=source_report['stress_roundoff_estimate_kPa']
+                report['error_estimate']=error.tolist()
+                report['analytic_constant_sources']=report.get('analytic_constant_sources',0)+1
+        if sources:
+            target=np.r_[np.full(2,self.policy.displacement_tol),np.full(5,self.policy.stress_tol)]
+            for report in reports:
+                report['tolerance']=target.tolist()
+                if report['value_available']:
+                    report['converged']=report['converged'] and bool(np.all(np.asarray(report['error_estimate'])<=target))
+                    if not report['converged']:report['error_code']='ADAPTIVE_FIELD_TOLERANCE_UNMET'
+                    report['error_scope']+='; exact constant 2D source primitives with floating point error estimate; support discretization excluded'
+        return uv,sv,reports
 
     def _monitor(self,problem,frames):
         # Repeated checks of precisely the same immutable path must use the
