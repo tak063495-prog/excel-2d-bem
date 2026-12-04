@@ -1,0 +1,25 @@
+{
+  "status": "UNDETERMINED",
+  "classification": "not collapse; Fs unavailable",
+  "error_code": "PHYSICAL_RESIDUAL_UNMET",
+  "detail": {
+    "boundary_residual": 5.716525904118805e-16,
+    "constitutive_stress_residual": 5.947988122585297e-16,
+    "local_state_residual": 9.36352288336006e-17,
+    "relative_force_imbalance": 1.0821360527252367e-06,
+    "force_imbalance_kN": [
+      -3.838537910297974e-05,
+      2.4845708091358887e-05
+    ],
+    "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+    "P2_full_source_fallbacks": 0,
+    "independent_P2_sample_checks": 0,
+    "maximum_independent_displacement_difference_m": 0.0,
+    "maximum_independent_stress_difference_kPa": 0.0
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\run_benchmark.py\", line 69, in main\n    trial=p.trial(f,accepted);accepted=p.commit(accepted,trial);steps.append(trial.report);write(args.out/'accepted.json',accepted.to_dict());print(json.dumps(trial.report),flush=True)\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py\", line 144, in trial\n    raise NonlinearError('PHYSICAL_RESIDUAL_UNMET','Reduced iterate fails independent physical checks.',checks)\nelasticbem.elastoplastic.NonlinearError: Reduced iterate fails independent physical checks.\n",
+  "case": "strip",
+  "seconds": 9.282150099985301,
+  "steps": [],
+  "phase_gate": "PENDING; this runner does not certify P8 completion"
+}

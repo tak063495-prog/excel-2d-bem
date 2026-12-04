@@ -1,0 +1,89 @@
+{
+  "scope": "Preliminary P8 implementation review after targeted regression; phase gate is not complete.",
+  "reviewed_head": "16990543eb361afcb0ef360d1795a9d31deffaba",
+  "candidate_regressions": {
+    "assembly": [
+      {
+        "path": "validation/elastoplastic/P8/regression/assembly/cylinder_maps_result.json",
+        "status": "PASS"
+      },
+      {
+        "path": "validation/elastoplastic/P8/regression/assembly/nonconvex_affine_result.json",
+        "status": "PASS"
+      },
+      {
+        "path": "validation/elastoplastic/P8/regression/assembly/plane_strain_mixed_result.json",
+        "status": "PASS"
+      },
+      {
+        "path": "validation/elastoplastic/P8/regression/assembly/plane_strain_scale1.7_result.json",
+        "status": "PASS"
+      },
+      {
+        "path": "validation/elastoplastic/P8/regression/assembly/plane_stress_mixed_result.json",
+        "status": "PASS"
+      },
+      {
+        "path": "validation/elastoplastic/P8/regression/assembly/plane_stress_scale1.7_result.json",
+        "status": "PASS"
+      }
+    ],
+    "history": {
+      "path": "validation/elastoplastic/P8/regression/srm_history/result.json",
+      "status": "PASS",
+      "source_sha": null
+    },
+    "spatial": {
+      "path": "validation/elastoplastic/P8/regression/spatial/report.json",
+      "status": "PASS",
+      "source_sha": "5dd193e1e96b7ef9f94babb56225e6597c1b8fd6"
+    },
+    "parallel": {
+      "path": "validation/elastoplastic/P8/regression/parallel/report.json",
+      "status": "PASS",
+      "source_sha": "d3bfaaa78a21135039c53e32336ba5f9f6444594"
+    },
+    "coupled_2d": {
+      "path": "validation/elastoplastic/P8/regression/coupled_2d/report.json",
+      "status": "PASS",
+      "source_sha": "5dd193e1e96b7ef9f94babb56225e6597c1b8fd6"
+    },
+    "continuation": {
+      "path": "validation/elastoplastic/P8/regression/continuation/report.json",
+      "status": "PASS",
+      "source_sha": "16990543eb361afcb0ef360d1795a9d31deffaba"
+    }
+  },
+  "corrected_findings": [
+    {
+      "finding": "Generic per-edge nodal BC arrays would be repeated on children without interpolation.",
+      "resolution": "Require finite constant component values and u/t types; explicit rejection regression."
+    },
+    {
+      "finding": "Zero-load cylinder relative errors divided by zero reference norms.",
+      "resolution": "Finite denominator floors; actual zero-load CLI completed with all-zero residuals."
+    },
+    {
+      "finding": "Turning-candidate exception inherited an accepted/converged label.",
+      "resolution": "Uncommitted candidate explicitly carries converged=false and no Fs conclusion."
+    }
+  ],
+  "checked_invariants": [
+    "Default Dense point certificate still delegates directly to the same fields() call.",
+    "Parallel point splits preserve matrices, accepted states and numerical certificate decisions; BLAS=1 per worker.",
+    "SRM uses fixed C/maps and temporary strength parameters restored by finally.",
+    "Independent point material histories replay frame-specific F and gravity from virgin states.",
+    "Displacement continuation uses fixed-parent trials and existing physical gates; nonincreasing F is not committed.",
+    "No phase completion from equilibrium completion or Newton/least-squares termination."
+  ],
+  "unresolved_code_findings_in_reviewed_scope": 0,
+  "phase_gate": "UNMET",
+  "remaining_required_gates": [
+    "Cylinder local stress/spatial convergence",
+    "Strip footing mechanism/limit and spatial/domain convergence",
+    "Mixed-material slope",
+    "SRM Case1-4 and independent static comparison",
+    "3D circular footing and mixed benchmark",
+    "Final frozen full regression and post-regression review"
+  ]
+}
