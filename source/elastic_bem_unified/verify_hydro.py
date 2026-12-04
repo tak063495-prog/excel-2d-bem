@@ -19,7 +19,7 @@ from elasticbem.poroelastic import (
     backward_euler_seepage,
 )
 from elasticbem.seepage import HydraulicInterface, HydraulicRegion, _RegionOperator, solve_seepage
-from generate_examples import box_mesh, region
+from generate_examples import box_mesh, region, two_material_model
 
 
 def constant(value):
@@ -155,7 +155,82 @@ def one_way(dimension):
         "effective_stress_relative": float(np.linalg.norm(effective - exact_effective) / np.linalg.norm(exact_effective)),
         "total_stress_relative": float(np.linalg.norm(total - exact_total) / np.linalg.norm(exact_total)),
         "boundary_residual": result.boundary_residual,
+        "relative_force_imbalance": result.relative_force_imbalance,
     }
+
+
+def one_way_layered():
+    """Two bonded strata, continuous pressure and piecewise saturated weight."""
+    dimension = 2
+    axis = np.array([1., 0.])
+    model = two_material_model(dimension, "plane_strain")
+    model.update(solver=dict(backend="dense"), gravity_direction=[-1., 0.],
+                 integration=dict(boundary_order=24, self_order=64))
+    for i, item in enumerate(model["regions"]):
+        item["material"]["gamma"] = 20. + 10. * i
+        item["boundary_conditions"] = []
+        vertices = np.asarray(item["vertices"])
+        for e, ids in enumerate(item["elements"]):
+            face = vertices[ids]
+            if np.allclose(face[:, 0], 1.):
+                continue
+            if np.allclose(face[:, 0], 0.):
+                kinds = ["u", "u"]
+            elif np.allclose(face[:, 0], 2.):
+                kinds = ["t", "t"]
+            else:
+                kinds = ["t", "u"]
+            item["boundary_conditions"].append(dict(elements=[e], type=kinds, values=[0., 0.]))
+    mechanics = OneWayElasticity(model)
+    regions, interfaces = [], []
+    for i, item in enumerate(mechanics.actions.regions):
+        mesh = item["mesh"]
+        conditions = insulated(mesh)
+        for e in wall(mesh, 1.):
+            del conditions[e]
+        if i == 1:
+            for e in wall(mesh, 2.):
+                conditions[e] = ("pressure", 0.)
+        regions.append(HydraulicRegion(mesh, (.02, .03)[i], conditions))
+    a, b = [item.mesh for item in regions]
+    for e in wall(a, 1.):
+        f = min(wall(b, 1.), key=lambda f: np.linalg.norm(a.curves[e].mean(axis=0) - b.curves[f].mean(axis=0)))
+        interfaces.append(HydraulicInterface((0, e), (1, f)))
+    flow = solve_seepage(regions, interfaces, vertical=axis)
+    alpha = (.7, .8)
+    pressures = []
+    for i in range(2):
+        cell = SupportCell([[i, 0.], [i + 1., 0.], [i + 1., 1.], [i, 1.]])
+        x = np.array([[i + .2, .5], [i + .8, .5]])
+        fit = np.polynomial.polynomial.polyfit(x[:, 0] - cell.center[0], flow.evaluate(i, x)[1], 1)
+        pressures.append([PressureCell(cell, {(0, 0): fit[0], (1, 0): fit[1]})])
+    response = mechanics.solve(pressures, alpha)
+    u_offset, relative_stress, relative_displacement, pressure_error = 0., 0., 0., 0.
+    dry_weights = [r["mat"].gamma for r in mechanics.actions.regions]
+    for i, item in enumerate(mechanics.actions.regions):
+        material = item["mat"]
+        modulus = material.lam + 2 * material.mu
+        z = np.array([.25, .5, .75])
+        x = np.c_[i + z, np.full(len(z), .5)]
+        u, total, effective, pressure = response.evaluate(i, x)
+        p_exact = 9.81 * (2 - x[:, 0])
+        over = sum(dry_weights[i + 1:])
+        gradient_total = material.gamma
+        gradient_effective = gradient_total - alpha[i] * 9.81
+        eff_offset = -over - gradient_total + alpha[i] * 9.81 * (2 - i)
+        expected = u_offset + (eff_offset*z + gradient_effective*z*z/2) / modulus
+        strain = np.zeros((len(z), 2, 2))
+        strain[:, 0, 0] = (eff_offset + gradient_effective*z) / modulus
+        effective_exact = material.stress(strain)
+        total_exact = effective_exact - (alpha[i] * p_exact)[:, None, None] * np.eye(3)
+        relative_stress = max(relative_stress, np.linalg.norm(total - total_exact) / np.linalg.norm(total_exact),
+                              np.linalg.norm(effective - effective_exact) / np.linalg.norm(effective_exact))
+        relative_displacement = max(relative_displacement, np.linalg.norm(u[:, 0] - expected) / np.linalg.norm(expected))
+        pressure_error = max(pressure_error, np.max(abs(pressure - p_exact)))
+        u_offset += (eff_offset + gradient_effective/2) / modulus
+    return dict(stress_relative=float(relative_stress), settlement_relative=float(relative_displacement),
+                pressure_error=float(pressure_error), boundary_residual=response.boundary_residual,
+                relative_force_imbalance=response.relative_force_imbalance)
 
 
 def transient(dimension, storage, dt):
@@ -179,6 +254,34 @@ def transient(dimension, storage, dt):
     # The exact volume integral of q - S*(p_new-p_old)/dt is 2k/gamma.
     checks["relative_mass_error"] = checks["boundary_flux_error_m3_s"] / (2 * conductivity / 9.81)
     return checks
+
+
+def temporal_order():
+    """Uniform time-varying head with impermeable walls and known production."""
+    mesh = box(2, 1)
+    cell = support(2)
+    storage, k, end = .003, .02, .8
+    flow_region = HydraulicRegion(mesh, k, insulated(mesh))
+    errors = []
+    for steps in (4, 8, 16):
+        dt = end / steps
+        h = 1.
+        max_ledger = 0.
+        for n in range(1, steps + 1):
+            now = n * dt
+            prior = h
+            source = storage * 9.81 * np.exp(now)
+            history = FluidHistoryCell(cell, lambda x: 9.81 * (prior - x[:, -1]),
+                                       constant(0.), constant(source))
+            solution = backward_euler_seepage([flow_region], (), [[history]], [storage], [0.], dt)
+            h = solution.evaluate(0, [[.5, .5]])[0][0]
+            ledger = storage * 9.81 * (h - prior) + dt * (solution.net_boundary_flux[0] - source)
+            max_ledger = max(max_ledger, abs(ledger) / (2 * dt * source))
+        errors.append(float(abs(h - np.exp(end))))
+    orders = np.log2(np.array(errors[:-1]) / errors[1:])
+    return {"head_errors": errors, "observed_orders": orders.tolist(),
+            "order_defect": float(np.max(abs(orders - 1))),
+            "relative_mass": float(max_ledger)}
 
 
 def transient_volume_oracle(dimension, shift):
@@ -255,6 +358,156 @@ def undrained_bem(alpha, dt, storage, conductivity, nu):
     }
 
 
+def terzaghi(resolution):
+    """1D independent Galerkin discretization and a Fourier-series oracle."""
+    H, S, alpha, K, load = 6., .025, .8, .08, 1.7
+    constrained = S + alpha**2 / H
+    p0 = alpha * load / (H * constrained)
+    modes = (np.arange(100) + .5) * np.pi
+    dx = 1. / resolution
+    dt = .1 / resolution
+    t0 = .05
+    grid = np.arange(resolution) * dx
+
+    def analytic(z, t):
+        coeff = (-1.)**np.arange(len(modes)) * 2 * p0 / modes
+        return np.cos(np.outer(z, modes)) @ (coeff * np.exp(-K * modes**2 * t / constrained))
+
+    def average(t):
+        return np.sum((2 * p0 / modes**2) * np.exp(-K * modes**2 * t / constrained))
+
+    measure = np.full(resolution, dx)
+    A = np.diag(H * measure)
+    Q = np.zeros_like(A)
+    M, flow = np.zeros_like(A), np.zeros_like(A)
+    for e in range(resolution):
+        ids = np.arange(e, min(e + 2, resolution))
+        local = np.ix_(ids, ids)
+        size = len(ids)
+        Q[e, ids] += alpha * dx / 2
+        M[local] += S * dx / 6 * np.array([[2., 1.], [1., 2.]])[:size, :size]
+        flow[local] += K / dx * np.array([[1., -1.], [-1., 1.]])[:size, :size]
+    stabilized = Q.T @ np.linalg.solve(A, Q)
+    problem = LinearBiotStep(A, Q, Q.T, M, flow, stabilized)
+    p = analytic(grid, t0)
+    force = -load * measure
+    u = np.linalg.solve(A, force + Q @ p)
+    start_mean = dx * (p[0] / 2 + p[1:].sum())
+    worst_root, worst_residual, worst_balance = 0., 0., 0.
+    max_pressure_error, max_settlement_error, max_outflow_error = 0., 0., 0.
+    outward = 0.
+    convergence = []
+    for step in range(1, 2 * resolution + 1):
+        answer = problem.solve(u, p, force, np.zeros(resolution), dt)
+        direct = problem.solve(u, p, force, np.zeros(resolution), dt, monolithic=True)
+        worst_root = max(worst_root, float(np.linalg.norm(answer.pressure - direct.pressure) /
+                                          np.linalg.norm(direct.pressure)))
+        worst_residual = max(worst_residual, answer.fluid_residual, answer.mechanical_residual)
+        delta_content = (Q.T @ (answer.displacement - u) + M @ (answer.pressure - p)).sum()
+        boundary_flux_weak = (flow @ answer.pressure).sum()
+        worst_balance = max(worst_balance, abs(delta_content + dt * boundary_flux_weak) /
+                            max(1e-12, abs(delta_content) + abs(dt * boundary_flux_weak)))
+        u, p = answer.displacement, answer.pressure
+        # The reaction at the drained node includes the truncated test-function
+        # storage and strain terms; recover it independently from total storage.
+        mean = dx * (p[0] / 2 + p[1:].sum())
+        outward = constrained * (start_mean - mean)
+        if step % resolution:
+            continue
+        now = t0 + step * dt
+        exact = analytic(grid, now)
+        settlement = -dx * sum(u)
+        exact_settlement = (load - alpha * average(now)) / H
+        exact_outflow = constrained * (average(t0) - average(now))
+        max_pressure_error = max(max_pressure_error, float(np.linalg.norm(p - exact) / np.linalg.norm(exact)))
+        max_settlement_error = max(max_settlement_error, abs(settlement - exact_settlement) / abs(exact_settlement))
+        max_outflow_error = max(max_outflow_error, abs(outward - exact_outflow) / abs(exact_outflow))
+        convergence.append((now, settlement, outward))
+    return dict(pressure_relative=max_pressure_error, settlement_relative=max_settlement_error,
+                outflow_relative=max_outflow_error, monolithic_relative=worst_root,
+                residual=worst_residual, relative_mass=worst_balance, history=convergence)
+
+
+def mandel_cryer(kind, resolution):
+    """Independent symmetry-reduced Galerkin and analytical pressure series."""
+    from scipy.linalg import eigh
+    from scipy.optimize import brentq
+    from scipy.special import roots_legendre
+
+    E, nu, alpha, storage, k, load = 10., .25, .85, .008, .05, 1.
+    shear = E / (2 * (1 + nu))
+    bulk = E / (3 * (1 - 2 * nu))
+    lame = bulk - 2 * shear / 3
+    H = lame + 2 * shear
+    local_storage = storage + alpha**2 / H
+    if kind == "Mandel":
+        c = alpha * (1 - lame / H)
+        C = H - lame**2 / H
+        nonlocal_storage = c**2 / C
+        initial = c * load / C / (local_storage + nonlocal_storage)
+        equation = lambda b: nonlocal_storage * np.sin(b) - (local_storage + nonlocal_storage) * b * np.cos(b)
+        shape = lambda b, r: np.cos(np.outer(r, b)) - np.cos(b)
+        weight = lambda r: np.ones_like(r)
+    else:
+        nonlocal_storage = 4 * shear * alpha**2 / (3 * H * bulk)
+        initial = alpha * load / bulk / (local_storage + nonlocal_storage)
+        equation = lambda b: (3 * nonlocal_storage * (np.sin(b) - b * np.cos(b))
+                              - (local_storage + nonlocal_storage) * b*b * np.sin(b))
+        shape = lambda b, r: np.sinc(np.outer(r, b) / np.pi) - np.sinc(b / np.pi)
+        weight = lambda r: 3 * r**2
+
+    intervals = np.arange(161) * np.pi / 2
+    modes = []
+    for a, b in zip(intervals[:-1], intervals[1:]):
+        a = max(1e-3, a)
+        if equation(a) * equation(b) < 0:
+            modes.append(brentq(equation, a, b))
+    modes = np.asarray(modes)
+    q, w = roots_legendre(256)
+    q = (q + 1.) / 2
+    w = w / 2 * weight(q)
+    shapes = shape(modes, q)
+    mean = w @ shapes
+    denominator = local_storage * (w @ (shapes**2)) + nonlocal_storage * mean**2
+    coefficients = initial * (local_storage + nonlocal_storage) * mean / denominator
+    times = np.geomspace(.003, 2., 140) * local_storage / k
+    decay = np.exp(-np.outer(times, modes**2 * k / local_storage))
+    density = shape(modes, np.array([0., .25, .5, .75]))
+    exact = (decay * coefficients) @ density.T
+
+    # Independent spatial discretization. Dirichlet data at r=1 is eliminated.
+    mass, stiffness = np.zeros((resolution, resolution)), np.zeros((resolution, resolution))
+    integral = np.zeros(resolution)
+    sizes, quadrature = roots_legendre(4)
+    dx = 1. / resolution
+    theta = (sizes + 1) / 2
+    basis = np.column_stack((1 - theta, theta))
+    for i in range(resolution):
+        weights = quadrature / 2 * dx * weight((i + theta) * dx)
+        ids = np.arange(i, min(i + 2, resolution))
+        ix = np.ix_(ids, ids)
+        v = basis[:, :len(ids)]
+        gradient = np.array([-1., 1.])[:len(ids)] / dx
+        mass[ix] += v.T @ (weights[:, None] * v)
+        stiffness[ix] += weights.sum() * np.outer(gradient, gradient)
+        integral[ids] += weights @ v
+    capacity = local_storage * mass + nonlocal_storage * np.outer(integral, integral)
+    spectrum, vectors = eigh(k * stiffness, capacity)
+    amplitude = vectors.T @ (initial * (local_storage + nonlocal_storage) * integral)
+    nodal = (np.exp(-np.outer(times, spectrum)) * amplitude) @ vectors.T
+    actual = nodal[:, [0, resolution // 4, resolution // 2, 3 * resolution // 4]]
+    peak = int(np.argmax(exact[:, 0]))
+    numerical_peak = int(np.argmax(actual[:, 0]))
+    return dict(
+        pressure_relative=float(np.linalg.norm(actual - exact) / np.linalg.norm(exact)),
+        peak_error=float(abs(actual[numerical_peak, 0] - exact[peak, 0]) / exact[peak, 0]),
+        peak_time_error=float(abs(times[numerical_peak] - times[peak]) / times[peak]),
+        initial_pressure=float(initial), reference_peak_pressure=float(exact[peak, 0]),
+        reference_peak_time=float(times[peak]), overshoot=float(exact[peak, 0] / initial - 1),
+        overshoot_missing=float(exact[peak, 0] <= initial or actual[numerical_peak, 0] <= initial),
+    )
+
+
 def block_case(coupling, dt, constrained_storage):
     A = np.array([[4., -1., 0.], [-1., 4., -1.], [0., -1., 3.]])
     Q = coupling * np.array([[1., 0.], [.3, .5], [0., -1.]])
@@ -285,7 +538,7 @@ def block_case(coupling, dt, constrained_storage):
 
 def main():
     report = {
-        "baseline_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        "baseline_sha": subprocess.check_output(["git", "rev-parse", "origin/main"], text=True).strip(),
         "platform": platform.platform(), "python": platform.python_version(),
         "numpy": np.__version__, "scipy": scipy.__version__, "threads": 1,
         "checks": {}, "release_gates": {
@@ -320,7 +573,8 @@ def main():
                     run(f"P10-{d}D-{n}-{case}", steady, exact, d, n, case)
             run(f"P11-{d}D-column", one_way,
                 dict(pressure_error_kPa=9.81e-8, settlement_relative=.02,
-                     effective_stress_relative=.03, total_stress_relative=.03, boundary_residual=1e-8), d)
+                     effective_stress_relative=.03, total_stress_relative=.03, boundary_residual=1e-8,
+                     relative_force_imbalance=1e-7), d)
             for storage in (.0, .003):
                 for dt in (.1, 1., 10.):
                     run(f"P12-{d}D-S{storage}-dt{dt}", transient,
@@ -329,6 +583,10 @@ def main():
             for shift in (0., 0.01, 1., 10.):
                 run(f"P12-{d}D-independent-volume-shift{shift}", transient_volume_oracle,
                     {"relative_action_error": 1e-8}, d, shift)
+        run("P11-2D-bonded-two-strata", one_way_layered,
+            dict(stress_relative=.03, settlement_relative=.02, pressure_error=9.81e-8, boundary_residual=1e-8,
+                 relative_force_imbalance=1e-7))
+        run("P12-1D-time-order", temporal_order, dict(order_defect=.1, relative_mass=1e-7))
         for coupling in (0., .7):
             for dt in (.01, .1, 1.):
                 for storage in (.0, .01):
@@ -336,6 +594,15 @@ def main():
                         dict(pressure_relative=1e-6, displacement_relative=1e-6,
                              physical_fluid_residual=1e-8, physical_mechanical_residual=1e-8,
                              global_relative_mass=1e-7), coupling, dt, storage)
+        for n in (16, 32, 64):
+            run(f"P13-Terzaghi-independent-1D-n{n}", terzaghi,
+                dict(pressure_relative=.02, settlement_relative=.02, outflow_relative=.02,
+                     monolithic_relative=1e-6, residual=1e-8, relative_mass=1e-7), n)
+        for reference in ("Mandel", "Cryer"):
+            for n in (32, 64, 128):
+                run(f"P14-independent-{reference}-n{n}", mandel_cryer,
+                    dict(pressure_relative=.03, peak_error=.03, peak_time_error=.05,
+                         overshoot_missing=0.), reference, n)
         for alpha, dt, storage, conductivity, nu in (
                 (0., 1., .001, .02, .3), (.7, 1., .001, .02, .3),
                 (.7, .1, .0003, .002, .45)):
@@ -343,6 +610,20 @@ def main():
                 dict(pressure_error_kPa=1e-5, strain_relative_error=.02,
                      monolithic_pressure_relative=1e-6, physical_residual=1e-8,
                      relative_mass_error=1e-7), alpha, dt, storage, conductivity, nu)
+    import hashlib
+    root = Path(__file__).parent
+    report["source_sha256"] = {
+        name: hashlib.sha256((root / name).read_bytes()).hexdigest()
+        for name in ("elasticbem/seepage.py", "elasticbem/poroelastic.py", "elasticbem/hydro_bem.py", "verify_hydro.py")
+    }
+    steady_checks = [v for k, v in report["checks"].items() if k.startswith("P10-")]
+    if len(steady_checks) == 24:
+        report["release_gates"]["P10"] = (
+            "PASS" if all(case["status"] == "PASS" for case in steady_checks) else "FAIL")
+    p14_checks = [v for k, v in report["checks"].items() if k.startswith("P14-")]
+    if p14_checks:
+        report["release_gates"]["P14"] = (
+            "UNDETERMINED" if all(test["status"] == "PASS" for test in p14_checks) else "FAIL")
     report["peak_rss_kib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     output = Path(sys.argv[1])
     output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")

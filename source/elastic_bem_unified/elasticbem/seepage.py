@@ -248,6 +248,7 @@ class SeepageResult:
     _sources: tuple
     _vertical: np.ndarray
     _gamma_w: float
+    _reference_head: tuple
 
     @property
     def pressure(self):
@@ -264,10 +265,11 @@ class SeepageResult:
         if any(min(op.mesh.closest(e, x)[1] for e in range(op.mesh.ne))
                 <= 1e-12 * op.mesh.scale or not op.mesh.inside(x) for x in local):
             raise ValueError("Evaluation requires strictly interior points of the selected region")
-        h, j = self.head[region], self.flux[region]
+        reference = self._reference_head[region]
+        h, j = self.head[region] - reference, self.flux[region]
         sources = self._sources[region]
         double, single = op.boundary_rows(local)
-        head = -double @ h - single @ j / op.k + op.source_action(local, sources)
+        head = reference - double @ h - single @ j / op.k + op.source_action(local, sources)
         double, single = op.boundary_rows(local, gradient=True)
         flux = np.einsum("ijk,j->ik", op.k * double, h)
         flux += np.einsum("ijk,j->ik", single, j) - op.k * op.source_action(local, sources, gradient=True)
@@ -275,7 +277,7 @@ class SeepageResult:
 
 
 def solve_seepage(regions, interfaces=(), *, gamma_w=9.81, vertical=None,
-                  gauge_head=0.0, sources=None):
+                  gauge_head=0.0, sources=None, _reference_head=None):
     """Solve head/pressure/outward-flux BCs; gauge each pure-Neumann component.
 
     Sources are per-region sequences of (SupportCell, vectorized source function).
@@ -290,7 +292,8 @@ def solve_seepage(regions, interfaces=(), *, gamma_w=9.81, vertical=None,
     if not np.isfinite(gamma_w) or gamma_w <= 0 or not np.isfinite(gauge_head):
         raise ValueError("Positive finite water unit weight and finite gauge required")
     sources = tuple(tuple(items) for items in sources) if sources is not None else ((),) * len(ops)
-    if len(sources) != len(ops):
+    references = (0.,) * len(ops) if _reference_head is None else tuple(_reference_head)
+    if len(sources) != len(ops) or len(references) != len(ops):
         raise ValueError("Sources must be supplied per region")
     offsets = np.r_[0, np.cumsum([len(op.mesh.x) for op in ops])]
     count = offsets[-1]
@@ -321,7 +324,7 @@ def solve_seepage(regions, interfaces=(), *, gamma_w=9.81, vertical=None,
         double, single = op.boundary_rows(op.mesh.x, collocate=True)
         matrix[rows, rows] = double
         matrix[rows, count + offsets[r]:count + offsets[r + 1]] = single / op.k
-        source_rhs[rows] = op.source_action(op.mesh.x, sources[r])
+        source_rhs[rows] = op.source_action(op.mesh.x, sources[r]) + double.sum(axis=1) * references[r]
         for panel, (kind, value) in op.region.boundary.items():
             ids = indices(r, panel)
             xyz = op.region.mesh.x[op.panel(panel)]
@@ -408,8 +411,10 @@ def solve_seepage(regions, interfaces=(), *, gamma_w=9.81, vertical=None,
             raise ValueError("Hydraulic gauge did not remove all null modes")
     data = x / scale
     residual = float(np.max(np.abs(scaled @ x - scaled_rhs)) / max(1., np.max(np.abs(scaled_rhs))))
+    if not np.isfinite(residual) or residual > 1e-8:
+        raise RuntimeError(f"Hydraulic boundary residual exceeds 1e-8: {residual:.6g}")
     head = tuple(np.split(data[:count], offsets[1:-1]))
     flux = tuple(np.split(data[count:], offsets[1:-1]))
     return SeepageResult(head, flux, residual, tuple(float(op.area @ j) for op, j in zip(ops, flux)),
                          tuple(float(area[i] @ data[count + i] + area[j] @ data[count + j])
-                               for i, j in pairs), ops, sources, axis, gamma_w)
+                               for i, j in pairs), ops, sources, axis, gamma_w, references)

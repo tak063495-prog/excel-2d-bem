@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 from scipy.linalg import lu_factor, lu_solve
 
-from .gravity import boundary_rhs
+from .gravity import boundary_rhs, measure
 from .model import BoundaryActions
 from .plastic_integrals import source_displacement, source_fields
 from .plastic_support import PolynomialStress, validate_supports
@@ -34,6 +34,8 @@ class OneWayResult:
     displacement: tuple
     traction: tuple
     boundary_residual: float
+    relative_force_imbalance: float
+    net_force: np.ndarray
     _actions: BoundaryActions
     _pressure: tuple
     _alpha: tuple
@@ -122,9 +124,25 @@ class OneWayElasticity:
         if not np.isfinite(residual) or residual > 1e-8:
             raise RuntimeError("Mechanical boundary residual exceeds 1e-8")
         u, t = actions.decode(x)
-        return OneWayResult(tuple(a + b for a, b in zip(u, actions.u0)),
-                            tuple(a + b for a, b in zip(t, actions.t0)),
-                            float(residual), actions, tuple(represented), tuple(alpha))
+        displacement = tuple(a + b for a, b in zip(u, actions.u0))
+        traction = tuple(a + b for a, b in zip(t, actions.t0))
+        net_force = np.zeros(actions.d)
+        force_scale = 0.
+        for region, tractions in zip(actions.regions, traction):
+            mesh = region["mesh"]
+            body_force = region["mat"].body_force * measure(mesh)
+            force_scale += np.linalg.norm(body_force)
+            net_force += body_force
+            param, weights = mesh.regular_rule(32 if actions.d == 2 else 16)
+            basis = mesh.shape(param)
+            for e in range(mesh.ne):
+                area = mesh.geometry(e, param)[1] * weights
+                face = basis @ tractions[e * mesh.nfield:(e + 1) * mesh.nfield]
+                net_force += area @ face
+                force_scale += area @ np.linalg.norm(face, axis=1)
+        relative_force = float(np.linalg.norm(net_force) / max(1e-10, force_scale))
+        return OneWayResult(displacement, traction, float(residual), relative_force,
+                            net_force, actions, tuple(represented), tuple(alpha))
 
 
 @dataclass(frozen=True)
@@ -151,7 +169,7 @@ def backward_euler_seepage(regions, interfaces, history, storage, alpha, dt, *,
     if any(r.storage_rate != 0 for r in regions):
         raise ValueError("History determines the BE storage rate")
     axis = _unit_vertical(regions[0].mesh.dimension, vertical)
-    shifted, sources = [], []
+    shifted, sources, references = [], [], []
     for region, cells, s, a in zip(regions, history, storage, alpha):
         cells = tuple(cells)
         if s > 0 and not cells:
@@ -183,10 +201,16 @@ def backward_euler_seepage(regions, interfaces, history, storage, alpha, dt, *,
             source = _finite_vector(item.fluid_source(points), len(points))
             return rate * (old + gamma_w * (points @ axis)) - (a / dt) * strain + source
 
-        sources.append(tuple((item.cell, lambda points, item=item, rate=rate, a=a:
-                              rhs(points, item, rate, a)) for item in cells))
+        # Use the exact BIE for a constant reference head. Only the source
+        # remainder is quadrature-integrated, preserving hydrostatic states.
+        reference = float(rhs(cells[0].cell.center[None], cells[0], rate, a)[0]
+                          / shifted[-1].storage_rate) if rate else 0.
+        references.append(reference)
+        constant_source = shifted[-1].storage_rate * reference
+        sources.append(tuple((item.cell, lambda points, item=item, rate=rate, a=a, c=constant_source:
+                              rhs(points, item, rate, a) - c) for item in cells))
     return solve_seepage(shifted, interfaces, gamma_w=gamma_w, vertical=axis,
-                         gauge_head=gauge_head, sources=sources)
+                         gauge_head=gauge_head, sources=sources, _reference_head=references)
 
 
 @dataclass(frozen=True)

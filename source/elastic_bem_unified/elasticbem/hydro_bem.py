@@ -92,6 +92,25 @@ class FixedStressBEM:
             self.cells.append(tuple(_AffineCell(cell) for cell in cells))
             mat = mechanical["mat"]
             bulk.append(mat.E / (3 * (1 - 2 * mat.nu)))
+        neighbors = [set() for _ in self.regions]
+        for interface in self.interfaces:
+            a, _ = interface.first
+            b, _ = interface.second
+            if not 0 <= a < count or not 0 <= b < count or a == b:
+                raise ValueError("Hydraulic interface requires valid distinct regions")
+            neighbors[a].add(b)
+            neighbors[b].add(a)
+        pending = set(range(count))
+        while pending:
+            root = pending.pop()
+            component = [root]
+            for current in component:
+                for connected in sorted(neighbors[current] & pending):
+                    pending.remove(connected)
+                    component.append(connected)
+            if not any(self.storage[r] > 0 or any(bc[0] in ("head", "pressure")
+                       for bc in self.regions[r].boundary.values()) for r in component):
+                raise ValueError("Closed zero-storage Biot component requires a coupled null-space treatment")
         self.L = (self.alpha**2 / np.array(bulk) if stabilization is None
                   else _finite_vector(stabilization, count).copy())
         if np.any(self.L < 0):
