@@ -9,7 +9,6 @@ from contextlib import contextmanager
 from dataclasses import dataclass,replace
 import hashlib,json
 import numpy as np
-from .benchmark_problem import BenchmarkProblem
 from .constitutive_mc import PlasticState
 from .elastoplastic import CoupledState,NonlinearError
 

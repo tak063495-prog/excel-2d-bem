@@ -9,7 +9,6 @@ import hashlib,json,time
 import numpy as np
 from scipy.spatial import ConvexHull
 from .model import build,BoundaryActions
-from .material import Material
 from .precision import fields,json_safe
 from .gravity import boundary_rhs,measure
 from .operators import available_memory

@@ -66,6 +66,19 @@ def main(root):
         if run:timings.append((label,run['seconds'],meta['seconds'],run['process_peak_bytes']))
     write(root/'report.json',dict(R0_R3=output,minimum_design_holdout_separation_m=distance,
           holdout_points=len(points),P8='UNMET',adoption='Experimental; finite samples only. Timing is one cold trial per layout.'))
+    lines=['# Case3 の応力点再配置','',
+           '境界2058自由度、144支持、144状態点、P0の576係数を固定した。設計には基準配置の576点を使い、全配置を同じ1423点で独立に評価した。','',
+           '| 配置 | 受理段階 | 固定50点の最大 | 独立1152点の最大 | 同・面積重み付きRMS | 新規221点の最大 | 降伏超過の最大（正規化） |',
+           '|---|---:|---:|---:|---:|---:|---:|']
+    for label,row in output.items():
+        if 'fixed50' in row:
+            independent=row['established_independent']
+            lines.append(f"| {label} | {len(row['path'])} | {row['fixed50']:.2%} | {independent['maximum']:.2%} | {independent['weighted_rms']:.2%} | {row['new_seed']['maximum']:.2%} | {row['yield_condition']['relative_excess']:.2%} |")
+    lines+=['','R0は元の配置、R1は状態点のみ移動、R2は支持と状態点を移動、R3は設計点の構成誤差の勾配を使った異方性配置である。全試行で元の材料・境界・荷重経路を維持した。','',
+            '1%の空間基準を超える配置は採用を保留する。安全率は未確定。独立誤差は受理した荷重段階ごとに再生し、面積重みは元の支持の面積で固定した。','',
+            '![凹角周辺の支持と状態点、同じ点と色域で比較した独立誤差](corner_layouts.png)','',
+            '[距離別統計・累積散逸・物理残差](report.json) · [各配置1回の計測](raw_timings.csv) · [設計点・独立点の固定条件](frozen.json)','']
+    (root/'RESULTS.md').write_text('\n'.join(lines),encoding='utf-8',newline='\n')
     with (root/'raw_timings.csv').open('w',encoding='utf-8',newline='') as f:
         w=csv.writer(f);w.writerow(['layout','layout_setup_and_solve_s','independent_audit_s','solver_process_peak_bytes']);w.writerows(timings)
 
