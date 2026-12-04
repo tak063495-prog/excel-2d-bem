@@ -80,6 +80,29 @@ class Mesh:
         relative=self.curves[e]-self.curves[e,0]
         if self.dimension==2: return (geom_line(s,self.order)[1]@relative)[:,None,:]
         return np.einsum('qak,kd->qad',geom_tri(s,self.order)[1],relative)
+    def separation(self,e,s,x,self_param=None):
+        """Source minus target before adding any element origin.
+
+        For a self point, the exact linear/quadratic Taylor identity avoids
+        subtracting rounded positions or nearly equal shape functions. A
+        small natural-coordinate offset can otherwise disappear when a very
+        short element is added to the mesh's much larger coordinate frame.
+        """
+        shape=geom_line if self.dimension==2 else geom_tri
+        N=shape(s,self.order)[0];relative=self.curves[e]-self.curves[e,0]
+        if self_param is not None:
+            st=np.asarray(self_param);delta=np.asarray(s)-st
+            if self.dimension==2:
+                b=relative[-1]/2;a=relative[-1]/2-relative[1] if self.order==2 else np.zeros(2)
+                return delta[:,0,None]*(b+2*st[0]*a)+delta[:,0,None]**2*a
+            da=delta[:,0,None];db=delta[:,1,None]
+            if self.order==0:return da*relative[1]+db*relative[2]
+            aa=2*relative[1]-4*relative[3];bb=2*relative[2]-4*relative[5]
+            ab=4*(relative[4]-relative[3]-relative[5])
+            Ja=-relative[1]+4*relative[3]+2*st[0]*aa+st[1]*ab
+            Jb=-relative[2]+4*relative[5]+st[0]*ab+2*st[1]*bb
+            return da*Ja+db*Jb+da*da*aa+da*db*ab+db*db*bb
+        return (self.curves[e,0]-np.asarray(x))+N@relative
     def recentered(self):
         """Private computational frame; preserve public vertices/x and numbering.
 

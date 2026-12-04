@@ -93,9 +93,12 @@ class GravityFMM:
             else:
                 s,w=mesh.integration_rule(e,x,self_param=param if own else None,level=level,order=order)
             self._budget(len(w)); self.near_evaluations+=len(w)
-            y,j,n=mesh.geometry(e,s); rn=np.einsum('qi,qi->q',y-x,n)
-            U=kernels(x[None],y,self.mat,traction=False)[0][0]
-            du=gradients(x,y,n,self.mat,traction=False)[0]
+            y,j,n=mesh.geometry(e,s)
+            if own:y=mesh.separation(e,s,x,param);target=np.zeros(d)
+            else:target=x
+            rn=np.einsum('qi,qi->q',y-target,n)
+            U=kernels(target[None],y,self.mat,traction=False)[0][0]
+            du=gradients(target,y,n,self.mat,traction=False)[0]
             u=.5*np.einsum('q,qij,j->i',w*j*rn,U,self.mat.body_force)
             grad=np.einsum('q,qijl,j->il',w*j*rn,du,self.mat.body_force)
             trial=np.r_[u,grad.ravel()]
