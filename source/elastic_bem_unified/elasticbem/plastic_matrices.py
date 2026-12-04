@@ -25,12 +25,12 @@ def constant_source_matrices(points,cell,mat,components,gradient=False,rtol=1e-1
         on_surface=min(distance for st,distance in closest)<=cell.scale*1e-10
         if gradient and on_surface:raise ValueError('Source-face strain needs an explicit side.')
         inside=mesh.inside(x) if gradient else False;previous=None;consecutive=0;count=0
-        for level in range(7):
+        for level in range(9):
             value=np.zeros((d,count_basis));grad=np.zeros((d,d,count_basis))
-            order=([12,20,32,48,72,112,128] if d==2 else [6,8,12,16,24,32,48])[level]
+            order=([12,20,32,48,72,112,128,192,256] if d==2 else [6,8,12,16,24,32,48,64,80])[level]
             for e,(st,distance) in enumerate(closest):
                 own=distance<=cell.scale*1e-10
-                if own and d==3:s,w=_weak_face_rule(st,[32,48,80,128,192,256,384][level])
+                if own and d==3:s,w=_weak_face_rule(st,[32,48,80,128,192,256,384,512,768][level])
                 else:s,w=mesh.integration_rule(e,x,self_param=st if own else None,level=level,order=order)
                 keep=w>0;s,w=s[keep],w[keep];count+=len(w)
                 if count>max_points:raise RuntimeError('Constant-source matrix quadrature budget exceeded.')
@@ -53,7 +53,7 @@ def constant_source_matrices(points,cell,mat,components,gradient=False,rtol=1e-1
                 consecutive=consecutive+1 if passed else 0
                 if consecutive>=2:break
             previous=(value.copy(),None if stress is None else stress.copy())
-        else:raise RuntimeError('Constant-source matrix quadrature tolerance unmet.')
+        else:raise RuntimeError(f'Constant-source matrix quadrature tolerance unmet: point={world.tolist()}, cell={cell.vertices.tolist()}, displacement_change={du.tolist()}, displacement_target={(u_atol+rtol*np.linalg.norm(value,axis=0)).tolist()}, stress_change={ds.tolist() if gradient else None}, evaluations={count}, consecutive={consecutive}.')
         uu.append(value);ee.append(strain);reports.append(dict(converged=True,evaluations=count,
                     displacement_last_change_m=du.tolist(),stress_last_change_kPa=ds.tolist() if gradient else None))
     return np.asarray(uu).reshape(-1,d,count_basis),np.asarray(ee).reshape(-1,d,d,count_basis),reports

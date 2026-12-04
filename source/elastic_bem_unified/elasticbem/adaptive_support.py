@@ -11,7 +11,8 @@ from numpy.polynomial.legendre import leggauss
 from scipy.spatial import ConvexHull
 from scipy.stats import qmc
 from .adaptive_geometry import boundary_polygon,triangulate_polygon,bilinear,refine_cell
-from .adaptive_problem import AdaptiveProblem
+from .adaptive_problem import AdaptiveProblem,boundary_key
+from .adaptive_boundary import align_boundary
 from .plastic_support import SupportCell
 from .precision import fields,QuadraturePolicy,json_safe
 from .constitutive_mc import PlasticState,integrate,ConstitutiveError
@@ -32,8 +33,10 @@ class AdaptiveConfig:
     yield_tolerance: float=.01
     response_tolerance: float=.01
     stress_tol: float=1e-4
+    align_boundary: bool=True
     def __post_init__(self):
         if not isinstance(self.enabled,bool):raise ValueError('Adaptive enabled must be boolean.')
+        if not isinstance(self.align_boundary,bool):raise ValueError('Adaptive align_boundary must be boolean.')
         for name,minimum in [('max_levels',0),('max_cells',1),('monitor_order',2),('audit_samples',4),('response_samples',8)]:
             value=getattr(self,name)
             if not isinstance(value,int) or isinstance(value,bool) or value<minimum:raise ValueError('Invalid adaptive '+name)
@@ -174,13 +177,15 @@ class AdaptiveSolver:
         if not isinstance(state,AdaptiveState):raise ValueError('AdaptiveState required.')
         if state.base_signature!=self.signature:raise ValueError('Adaptive state belongs to another model/configuration.')
         if self.problem.signature==state.current.signature:return self.problem
-        return AdaptiveProblem(state.model,self.bundle)
+        bundle=self.bundle if boundary_key(state.model)==self.bundle.signature else None
+        return AdaptiveProblem(state.model,bundle)
 
     def _work_increment(self,problem,old,new):
         return sum(cell.measure*float(np.sum(b.stress*(b.plastic_strain-a.plastic_strain))) for a,b,(_,cell,p) in zip(old.plastic_states,new.plastic_states,problem.bindings))
 
-    def _replay(self,model,factors):
-        problem=AdaptiveProblem(model,self.bundle);frames=[problem.initial_state()];work=[0.];steps=[]
+    def _replay(self,model,factors,bundle):
+        bundle=bundle if boundary_key(model)==bundle.signature else None
+        problem=AdaptiveProblem(model,bundle);frames=[problem.initial_state()];work=[0.];steps=[]
         for factor in factors:
             self._progress(stage='replaying',cells=problem.m,factor=float(factor))
             trial=problem.trial(factor,frames[-1]);state=problem.commit(frames[-1],trial)
@@ -205,7 +210,7 @@ class AdaptiveSolver:
                 cell=problem.bindings[i][1];a=_sample_cell(cell,order=self.config.monitor_order);b=_sample_cell(cell,count=self.config.audit_samples)
                 query.extend(np.vstack([a,b]));owner.extend([i]*(len(a)+len(b)));train.extend([True]*len(a)+[False]*len(b))
             points[k]=np.array(query);owners[k]=owner;training[k]=train
-        indicator=np.zeros(problem.m);coarse=0.;audit=0.;uniform=True;failed=[];yield_max=0.;consistency_max=0.
+        indicator=np.zeros(problem.m);coarse=0.;audit=0.;uniform=True;failed=[];yield_max=0.;consistency_max=0.;axis_scores=np.zeros((problem.m,problem.d))
         histories={k:[PlasticState() for _ in query] for k,query in points.items()};invalid={k:set() for k in points}
         # Off-center constitutive consistency is stronger than yield alone:
         # an inadmissibly extended plastic support may have f<0 everywhere.
@@ -216,6 +221,12 @@ class AdaptiveSolver:
                 for i in problem.region_cells[k]:
                     local=np.array([s for s,owner in zip(stress,owners[k]) if owner==i]);scale=max(1.,problem.bindings[i][2].c,np.linalg.norm(local.mean(axis=0)))
                     if np.max(np.linalg.norm(local-local.mean(axis=0),axis=(1,2)))/scale>1e-5:uniform=False
+                    cell=problem.bindings[i][1];positions=np.array([p for p,owner in zip(points[k],owners[k]) if owner==i])
+                    g=np.linalg.lstsq((positions-cell.center)/cell.scale,(local-local.mean(axis=0)).reshape(len(local),9),rcond=None)[0]
+                    if problem.d==2 and len(cell.vertices)==4:
+                        v=cell.vertices;directions=np.array([(v[1]-v[0]+v[2]-v[3])/2,(v[3]-v[0]+v[2]-v[1])/2])/cell.scale
+                    else:directions=np.diag(np.ptp(cell.vertices,axis=0)/cell.scale)
+                    axis_scores[i]=np.maximum(axis_scores[i],np.linalg.norm(directions@g,axis=1)/scale)
                 for number,(s,report,i,is_training) in enumerate(zip(stress,reports,owners[k],training[k])):
                     p=problem.bindings[i][2];principal=np.linalg.eigvalsh(s)[::-1];scale=max(1.,p.c,np.linalg.norm(s))
                     residual=max(0.,float(max(p.yield_normals@principal-p.intercept)))
@@ -237,6 +248,7 @@ class AdaptiveSolver:
                               maximum_yield_violation=yield_max,maximum_constitutive_path_residual=consistency_max,
                               evaluated_points=sum(len(p) for p in points.values()),replayed_monitor_steps=len(frames)-1,failed_material_returns=failed,
                               uniform_stress_within_quadrature=uniform,includes_constitutive_path_residual=True,
+                              axis_scores=axis_scores.tolist(),
                               scope='finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound')
 
     def _response(self,problem,state,work):
@@ -252,7 +264,7 @@ class AdaptiveSolver:
     def _difference(self,a,b):
         return {name:float(np.linalg.norm(np.asarray(a[name])-b[name])/max(np.linalg.norm(b[name]),floor)) for name,floor in [('u',1e-12),('stress',1.),('work',1e-10),('boundary_work',1e-10)]}
 
-    def _refined_model(self,problem,ids,uniform_verification=False):
+    def _refined_model(self,problem,ids,uniform_verification=False,axis_scores=None):
         model=copy.deepcopy(problem.model);selected=set(ids);record=[];total=problem.m
         for k,spec in enumerate(model['regions']):
             if not problem.region_cells[k]:continue
@@ -272,6 +284,7 @@ class AdaptiveSolver:
                     lower=cell.vertices.min(axis=0);upper=cell.vertices.max(axis=0)
                     if len(cell.vertices)==8 and all(np.min(abs(cell.vertices[:,a,None]-[lower[a],upper[a]]),axis=1).max()<1e-12*cell.scale for a in range(3)):
                         axis=int(np.argmax(upper-lower))
+                if axis is not None and axis_scores is not None and max(axis_scores[i])>1e-5:axis=int(np.argmax(axis_scores[i]))
                 children=refine_cell(cell,axis);total+=len(children)-1
                 if total>self.config.max_cells:raise NonlinearError('ADAPTIVE_LIMIT','Maximum support count reached.')
                 point=problem._cell_points([i])[0];central=int(np.argmin([np.linalg.norm(c.center-point) for c in children]));level=old.get('level',0)+1
@@ -283,6 +296,9 @@ class AdaptiveSolver:
             spec['plastic_support']=supports
         all_ids=[s['id'] for r in model['regions'] for s in r.get('plastic_support',[])]
         if len(all_ids)!=len(set(all_ids)):raise NonlinearError('ADAPTIVE_POINT_ID_COLLISION','Refined material-point IDs collide; history unchanged.')
+        if self.config.align_boundary:model,boundary_changed=align_boundary(model)
+        else:boundary_changed=False
+        record.append(dict(boundary_mesh_refined=boundary_changed))
         return model,record
 
     def trial(self,factor,parent):
@@ -297,10 +313,10 @@ class AdaptiveSolver:
             bad=np.flatnonzero(indicator>self.config.yield_tolerance).tolist()
             if not bad and not active:break
             current_response=self._response(problem,state,work[-1]) if response is None else response
-            selected=bad or active;model,refinement=self._refined_model(problem,selected,not bad and monitor['uniform_stress_within_quadrature'])
+            selected=bad or active;model,refinement=self._refined_model(problem,selected,not bad and monitor['uniform_stress_within_quadrature'],monitor['axis_scores'])
             self._progress(stage='refining',iteration=iteration,cells=problem.m,selected=len(selected),monitor=monitor,
                            target_cells=sum(len(r.get('plastic_support',[])) for r in model['regions']))
-            fine,new_frames,new_work,replay_steps=self._replay(model,state.factors)
+            fine,new_frames,new_work,replay_steps=self._replay(model,state.factors,problem.boundary_bundle)
             fine_indicator,fine_monitor=self._monitor(fine,new_frames);fine_response=self._response(fine,new_frames[-1],new_work[-1])
             difference=self._difference(current_response,fine_response)
             self._progress(stage='checked',iteration=iteration,cells=fine.m,monitor=fine_monitor,response_difference=difference)
@@ -328,11 +344,11 @@ class AdaptiveSolver:
     def commit(self,parent,trial):
         if parent.fingerprint()!=trial.parent_fingerprint or not trial.report['converged']:raise ValueError('Stale or failed adaptive trial.')
         if trial.candidate.base_signature!=self.signature or trial.problem.signature!=trial.candidate.current.signature:raise ValueError('Adaptive trial context mismatch.')
-        self.problem=trial.problem;return trial.candidate
+        self.problem=trial.problem;self.bundle=trial.problem.boundary_bundle;return trial.candidate
 
     def restore(self,data):
         if data.get('version')!=1 or data.get('base_signature')!=self.signature:raise ValueError('Adaptive checkpoint model/configuration mismatch.')
-        model=data['model'];problem=AdaptiveProblem(model,self.bundle);frames=[]
+        model=data['model'];bundle=self.bundle if boundary_key(model)==self.bundle.signature else None;problem=AdaptiveProblem(model,bundle);frames=[]
         for raw in data['frames']:
             frame=CoupledState(raw['signature'],raw['boundary_unknown'],tuple(PlasticState.from_dict(s) for s in raw['plastic_states']),tuple(raw['factors']))
             if frame.fingerprint()!=raw['fingerprint'] or frame.signature!=problem.signature:raise ValueError('Adaptive frame checksum mismatch.')
@@ -341,7 +357,7 @@ class AdaptiveSolver:
         if state.fingerprint()!=data.get('fingerprint') or len(frames)!=len(state.factors)+1 or len(state.work)!=len(frames):raise ValueError('Adaptive history checksum/length mismatch.')
         for j,frame in enumerate(frames):
             if len(frame.factors)!=j or frame.factors!=state.factors[:j] or any(s.step!=j for s in frame.plastic_states):raise ValueError('Adaptive history counters disagree.')
-        problem.restore(frames[-1].to_dict());self.problem=problem;return state
+        problem.restore(frames[-1].to_dict());self.problem=problem;self.bundle=problem.boundary_bundle;return state
 
     def solve_path(self,factors,parent=None):
         accepted=self.initial_state() if parent is None else parent;steps=[];failure=None;start=time.perf_counter()
