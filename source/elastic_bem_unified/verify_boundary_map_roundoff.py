@@ -1,4 +1,4 @@
-"""P8 near-boundary map regression: failed old columns, affine and fresh fields."""
+"""Near-boundary map regression: failed old columns, affine and fresh fields."""
 import hashlib,importlib.util,json,pickle,subprocess,time,traceback
 from pathlib import Path
 import numpy as np
@@ -6,24 +6,23 @@ from threadpoolctl import threadpool_limits
 from elasticbem.meshes import Mesh
 from elasticbem.material import Material
 from elasticbem.interior_maps import BoundaryStrainMap
-from elasticbem.plastic_support import SupportCell
 from elasticbem.precision import fields,QuadraturePolicy
 from elasticbem.elastoplastic import _elastic_strain
 
 REPO=Path(__file__).resolve().parents[2]
-ROOT=REPO/'validation/elastoplastic/P8'
-OUT=ROOT/'regression/boundary_map_roundoff'
+ROOT=REPO/'validation/interior_map_roundoff'
+OUT=ROOT/'regression'
 
 
 def run():
-    fixture=ROOT/'cylinder_radial_refine9_aligned_coef1e-7/input.json'
-    model=json.loads(fixture.read_text(encoding='utf-8'));r=model['regions'][0]
+    fixture=ROOT/'fixture.json'
+    model=json.loads(fixture.read_text(encoding='utf-8'));r=model
     mesh=Mesh(r['vertices'],r['elements'],2,2,model['integration']);mat=Material(E=30000.,nu=.3,dimension=2,state='plane_strain')
-    snapshot=ROOT/'reference/legacy_interior_map_2574355.py'
+    snapshot=ROOT/'reference/baseline_map_c3191ef.py'
     spec=importlib.util.spec_from_file_location('elasticbem._legacy_p8_map',snapshot);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     points=[];maps=[];rows=[]
-    for i in [0,9,18,36,72,108,135]:
-        item=r['plastic_support'][i];x=np.asarray(item.get('history_point',SupportCell(item['vertices'],'cylinder').center));points.append(x)
+    for item in model['points']:
+        i=item['cell'];x=np.asarray(item['point']);points.append(x)
         row=dict(cell=i,point=x.tolist())
         try:
             old=module.BoundaryStrainMap([x],mesh,mat,mesh.scale,30000.);row['baseline']='PASS'
@@ -52,7 +51,7 @@ def run():
     return dict(points=rows,affine_strain_maximum_error=affine,fresh_field_relative_strain_difference=difference,
                 stricter_unmet_tolerance=strict_failure,fixture_LF_sha256=hashlib.sha256(fixture.read_bytes().replace(b'\r\n',b'\n')).hexdigest(),
                 baseline_LF_sha256=hashlib.sha256(snapshot.read_bytes()).hexdigest(),
-                scope='Element-local separation and accurate reduction only after old 2D quadrature fails; no physical tolerance changes; no P8 phase pass')
+                scope='Element-local separation and accurate reduction only after old 2D quadrature fails; no physical tolerance changes; no benchmark phase approval')
 
 
 def main():
