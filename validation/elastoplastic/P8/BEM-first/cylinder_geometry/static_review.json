@@ -1,0 +1,36 @@
+{
+  "status": "REVIEWED_AFTER_REGRESSION",
+  "source_LF_sha256": {
+    "cylinder_geometry_audit.py": "1dbba39df50753e35883c107546d97f665463d0cb1f8d3ccc1bb489e36bf7efc",
+    "curved_pressure_control.py": "4660d5194e9b5db94253b7cf89a0d5e6ab8a0b8ab14c10efc7d99fe733512a30",
+    "verify_curved_sources.py": "577721e73dd741208be72565fe4cae26787867ec14a38cc5a4be374d725acdf4",
+    "curved_source_matrices.py": "6ba22db744b2ad9a888665e4ce76a01a23758bb169c47077b6a9e54e43c92867",
+    "curved_cylinder_trial.py": "6bf3a03e26b8972caa5cc64cacd4b9869907b7200119ff6a854bc4f5dd25183b",
+    "postprocess_curved_cylinder.py": "0c6d73025b03603cc01c81766e30fd4fd7aaa38a6f3bfb72e89b60cccc7c391e",
+    "verify_cylinder_controls.py": "8b1b87fa5ee65f4cd2a962d66f9c87b3d8338e6656efe201d35480d1d794f53e"
+  },
+  "checks": [
+    "Same normal-pressure correction in RHS, fields and force.",
+    "Positive radial/angular volume Jacobian and full curved-support coverage.",
+    "P0-P2 independent volume and manufactured stress comparisons.",
+    "Original general source evaluation recertifies accepted nonlinear states.",
+    "Strict force failures preserved; original controls remain immutable.",
+    "Fixed-boundary radial controls preserve material, loading and boundary data."
+  ],
+  "corrected_findings": [
+    "Reject non-quadratic boundary inputs and boolean pressure.",
+    "Pressure quadrature estimates now enforced instead of merely recorded.",
+    "Postprocessor verifies history fingerprints and original material conditions."
+  ],
+  "regressions": [
+    "C2/post_trial_regression.json PASS",
+    "C3/source_regression.json PASS_CURVED_SOURCE_PROTOTYPE",
+    "C3/matrix_regression.json PASS"
+  ],
+  "limitations": [
+    "Curved boundary prototype not adopted into production/FMM.",
+    "Area and factor-wise convergence of nonlinear solutions remain unresolved.",
+    "Earlier C0/C2 helper hashes are retrospective review hashes, not complete execution-time provenance."
+  ],
+  "static_analysis": "pyflakes clean"
+}
