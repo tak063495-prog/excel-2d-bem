@@ -1,5 +1,5 @@
 """Shared physical-tolerance Gauss -> DE interior evaluation, retains failures."""
-from dataclasses import dataclass
+from dataclasses import dataclass,replace
 import time,warnings
 import numpy as np
 from .material import kernels,gradients
@@ -28,6 +28,9 @@ def json_safe(v):
 
 def fields(points,mesh,mat,u,t,policy=None):
     policy=policy or QuadraturePolicy(); points=np.asarray(points,float); d=mesh.dimension; k=mesh.nfield
+    requested_policy=policy
+    sources=tuple((cell,P) for cell,P in getattr(mesh,'plastic_sources',()) if any(np.any(v) for v in P.effective(mat).coefficients.values()))
+    if sources:policy=replace(policy,displacement_tol=policy.displacement_tol/2,stress_tol=policy.stress_tol/2)
     if points.ndim!=2 or points.shape[1]!=d or not np.isfinite(points).all(): raise ValueError('Invalid finite interior point array.')
     if np.asarray(u).shape!=mesh.x.shape or np.asarray(t).shape!=mesh.x.shape or not np.isfinite(u).all() or not np.isfinite(t).all(): raise ValueError('Invalid finite boundary fields.')
     world_points=points
@@ -78,4 +81,8 @@ def fields(points,mesh,mat,u,t,policy=None):
         if unavailable: uv[:]=np.nan; stress[:]=np.nan
         report=dict(converged=bool(good),error_code='OK' if good else 'QUADRATURE_TOLERANCE_UNMET',value_available=not unavailable,point=world_point.tolist(),error_estimate=error.tolist(),tolerance=target.tolist(),element_reports=details,de_elements=sum(a['method']=='de' for a in details),seconds=time.perf_counter()-start,error_scope='quadrature estimate only; boundary discretization/FMM/algebraic errors excluded'); reports.append(report); outu.append(uv); outs.append(stress)
         if not good: warnings.warn('QUADRATURE_TOLERANCE_UNMET: computed values retained.',RuntimeWarning)
-    return np.array(outu),np.array(outs),reports
+    outu=np.array(outu);outs=np.array(outs)
+    if sources:
+        from .plastic_fields import augment
+        return augment(world_points,mat,outu,outs,reports,sources,requested_policy)
+    return outu,outs,reports

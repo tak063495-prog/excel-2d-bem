@@ -77,6 +77,10 @@ def build(model):
     return regions,pairs,paired
 
 def solve_model(model):
+    specifications=model.get('regions')
+    if isinstance(specifications,list) and any(spec.get('material',{}).get('model','elastic')=='mohr_coulomb' for spec in specifications if isinstance(spec,dict)):
+        from .elastoplastic import solve_elastoplastic
+        return solve_elastoplastic(model)
     start=time.perf_counter(); regions,pairs,paired=build(model); d=model['dimension']; offsets=np.r_[0,np.cumsum([d*len(r['mesh'].x) for r in regions])]; n=int(offsets[-1]); groups=[]; cursor=0
     for k,r in enumerate(regions):
         for i in range(len(r['mesh'].x)):

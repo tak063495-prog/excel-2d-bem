@@ -1,0 +1,17 @@
+Process 9836: "D:\Work\excel-2d-bem\.venv\Scripts\python.exe" -u source/elastic_bem_unified/verify_elastoplastic.py
+Python v3.13.14 (C:\Users\link_\AppData\Local\Programs\Python\Python313\python.exe)
+
+Thread 22392 (active): "MainThread"
+    kernels (elasticbem\material.py:41)
+    blocks (elasticbem\operators.py:26)
+    Dense.__init__ (elasticbem\operators.py:37)
+    __init__ (__init__)
+    choose_operator (elasticbem\operators.py:160)
+    build (elasticbem\model.py:76)
+    DenseElastoplasticProblem.__init__ (elasticbem\elastoplastic.py:78)
+    __init__ (__init__)
+    main.<locals>.volume_comparison (verify_elastoplastic.py:183)
+    main.<locals>.<lambda> (verify_elastoplastic.py:291)
+    main.<locals>.check (verify_elastoplastic.py:155)
+    main (verify_elastoplastic.py:291)
+    <module> (verify_elastoplastic.py:305)

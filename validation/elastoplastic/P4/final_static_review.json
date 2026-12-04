@@ -1,0 +1,81 @@
+{
+  "phase": "P4 final post-regression static review",
+  "status": "PASS",
+  "reviewed_at": "2026-12-04T00:39:11.922705+00:00",
+  "source_sha": "65a2df69f2e215cae1de9571f63388fcb5635365",
+  "source_hashes": {
+    "source\\elastic_bem_unified\\elasticbem\\constitutive_mc.py": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+    "source\\elastic_bem_unified\\elasticbem\\elastoplastic.py": "6bf450d0a6df4efec5b863e48c5df615da0ffe3ec16895ade96f4f5bad162d28",
+    "source\\elastic_bem_unified\\elasticbem\\gravity.py": "1bc77ac90e44218c4770795b2f4b92afb2ca6ab4a28ed3f901dd35e8f760c27a",
+    "source\\elastic_bem_unified\\elasticbem\\io.py": "786ffcfffabb6c2d3af723a76d9e3d0b7616a558036cf3e7e2838a4c3058a516",
+    "source\\elastic_bem_unified\\elasticbem\\material.py": "847af952762016b08b70127cee71c7e6e87ed16483b479589af7b7780159d7a0",
+    "source\\elastic_bem_unified\\elasticbem\\meshes.py": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265",
+    "source\\elastic_bem_unified\\elasticbem\\model.py": "dc22c59eccb7b03231cfe3b736ca810ca91cfbb9e156a608528efa1d8f0ffbae",
+    "source\\elastic_bem_unified\\elasticbem\\operators.py": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_fields.py": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_integrals.py": "ac31c742b0021c45004846ce4127bf5aac54d3d9c8a51909529914b3cda5fcdc",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_support.py": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+    "source\\elastic_bem_unified\\elasticbem\\precision.py": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+    "source\\elastic_bem_unified\\elasticbem\\rules.py": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+    "source\\elastic_bem_unified\\elasticbem\\tree.py": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865",
+    "source\\elastic_bem_unified\\elasticbem\\__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c"
+  },
+  "regressions": {
+    "report.json": {
+      "status": "PASS",
+      "case_count": 12,
+      "source_sha": "c79079382bc87463aa8220b4aaa3219b8c9b173f"
+    },
+    "post_static_fix/report.json": {
+      "status": "PASS",
+      "case_count": 10,
+      "source_sha": "65a2df69f2e215cae1de9571f63388fcb5635365"
+    },
+    "elastic_regression/report.json": {
+      "status": "PASS",
+      "case_count": 4,
+      "source_sha": "d84a2b54122ed1e3e00df3a09f585bb490a2e5fd"
+    },
+    "verify_gravity/report.json": {
+      "status": "PASS",
+      "case_count": 18,
+      "source_sha": "d84a2b54122ed1e3e00df3a09f585bb490a2e5fd"
+    },
+    "verify_plastic_integrals/report.json": {
+      "status": "PASS",
+      "case_count": 40,
+      "source_sha": "c79079382bc87463aa8220b4aaa3219b8c9b173f"
+    },
+    "cell_audit/report.json": {
+      "status": "PASS",
+      "case_count": 3,
+      "source_sha": "65a2df69f2e215cae1de9571f63388fcb5635365"
+    },
+    "fault_audit/report.json": {
+      "status": "PASS",
+      "case_count": 0,
+      "source_sha": "65a2df69f2e215cae1de9571f63388fcb5635365"
+    }
+  },
+  "final_change_scope": "Only late certify RuntimeError conversion; full successful numerical path AST is identical to the complete 2D/3D run.",
+  "ast_successful_path_equivalence": true,
+  "numerical_modules_unchanged_except_exception_wrapper": true,
+  "review_focus": [
+    "boundary/plastic source signs and local self term",
+    "full 3D constitutive strain in both 2D states",
+    "mixed-material interface shared unknowns",
+    "trial parent fingerprint and late failure rollback",
+    "restart checksum/signature and fresh physical checks",
+    "saved gravity factor and source reconstruction",
+    "source-face unavailable stress and quadrature error budgets",
+    "dense memory guard and unsupported combinations"
+  ],
+  "unresolved_findings_in_P4_scope": [],
+  "limitations": [
+    "fixed cell-center collocation; no off-center yield guarantee",
+    "planar convex full MC support partitions",
+    "coarse nonuniform mixed example fails force gate and is rejected",
+    "no plastic FMM/hydro/SRM certification",
+    "shared-machine single-run timing; no speed advantage claim"
+  ]
+}

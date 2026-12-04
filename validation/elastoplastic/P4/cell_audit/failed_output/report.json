@@ -1,0 +1,427 @@
+{
+  "dimension": 2,
+  "linear_solver": {
+    "dimension": 2,
+    "converged": false,
+    "error_code": "NONLINEAR_LIMIT",
+    "backend": "dense",
+    "coupling": "monolithic boundary unknowns and cell eigenstress",
+    "steps": [
+      {
+        "converged": true,
+        "factor": 0.0,
+        "iterations": 0,
+        "residual_history": [
+          0.0
+        ],
+        "seconds": 0.03625310002826154,
+        "parent_preserved": true,
+        "boundary_residual": 0.0,
+        "constitutive_stress_residual": 0.0,
+        "local_state_residual": 0.0,
+        "relative_force_imbalance": 0.0,
+        "force_imbalance_kN": [
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "failure": {
+      "code": "NONLINEAR_LIMIT",
+      "message": "Coupled Newton limit; accepted history unchanged.",
+      "requested_factor": 1.0,
+      "last_accepted_factor": 0.0,
+      "accepted_history_preserved": true,
+      "detail": {
+        "residual_history": [
+          0.00690648717593679,
+          7.046146490884879e-07
+        ],
+        "parent_preserved": true
+      },
+      "classification": "UNDETERMINED; not collapse"
+    },
+    "accepted_factors": [
+      0.0
+    ],
+    "last_accepted_factor": 0.0,
+    "assembly_seconds": 0.40019730012863874,
+    "fixed_cells": 1,
+    "DOF": 48,
+    "plastic_unknowns": 4,
+    "interface_field_nodes": 3,
+    "interface_displacement_jump_max": 0.0,
+    "interface_traction_imbalance_max": 0.0,
+    "true_relative_residual": 0.0,
+    "accuracy_scope": "fixed-cell center collocation; off-center yielding/discretization needs spatial convergence"
+  },
+  "regions": [
+    {
+      "name": "left",
+      "material": {
+        "E": 30000,
+        "nu": 0.15,
+        "model": "mohr_coulomb",
+        "c": 10.0,
+        "phi_deg": 5.0,
+        "psi_deg": 0.0
+      },
+      "element_order": 2,
+      "elements": 4,
+      "field_nodes": 12,
+      "selection": {
+        "selected": "dense",
+        "dense_estimated_seconds": 0.008806188125163317,
+        "fmm_estimated_seconds": 0.01222848903838694,
+        "dense_estimated_MB": 0.466552734375,
+        "fmm_estimated_MB": 0.501708984375,
+        "expected_iterations": 120,
+        "selection_seconds": 0.011810899944975972,
+        "assembly_seconds": 0.007246699882671237,
+        "prototype_mode": "real_hierarchy_surrogate",
+        "estimate_is_guarantee": false,
+        "model_memory_budget_MB": 20298.69375,
+        "remaining_model_memory_budget_MB": 20298.227197265624
+      },
+      "operator": {
+        "backend": "dense",
+        "elements": 4,
+        "field_nodes": 12,
+        "matrix_MB": 0.0087890625
+      },
+      "resultant_traction_kN": [
+        0.0,
+        0.0
+      ],
+      "resultant_units": "kN/m of out-of-plane length",
+      "resultant_body_force_kN": [
+        0.0,
+        -0.0
+      ],
+      "equilibrium_imbalance_kN": [
+        0.0,
+        0.0
+      ],
+      "plastic_source_count": 1,
+      "plastic_states": [
+        {
+          "version": 1,
+          "strain": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "plastic_strain": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "stress": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "equivalent_plastic_strain": 0.0,
+          "step": 1
+        }
+      ],
+      "load_factor": 0.0,
+      "interior_reports": [
+        {
+          "converged": true,
+          "error_code": "OK",
+          "value_available": true,
+          "point": [
+            0.5,
+            0.5
+          ],
+          "error_estimate": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tolerance": [
+            1e-08,
+            1e-08,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ],
+          "element_reports": [
+            {
+              "element": 0,
+              "method": "gauss",
+              "converged": true,
+              "reason": "two_refinements",
+              "evaluations": 40,
+              "gauss_to_de": false,
+              "distance_ratio": 0.5,
+              "error_estimate": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "element": 1,
+              "method": "gauss",
+              "converged": true,
+              "reason": "two_refinements",
+              "evaluations": 40,
+              "gauss_to_de": false,
+              "distance_ratio": 0.5,
+              "error_estimate": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "element": 2,
+              "method": "gauss",
+              "converged": true,
+              "reason": "two_refinements",
+              "evaluations": 40,
+              "gauss_to_de": false,
+              "distance_ratio": 0.5,
+              "error_estimate": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "element": 3,
+              "method": "gauss",
+              "converged": true,
+              "reason": "two_refinements",
+              "evaluations": 40,
+              "gauss_to_de": false,
+              "distance_ratio": 0.5,
+              "error_estimate": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "de_elements": 0,
+          "seconds": 0.004480800125747919,
+          "error_scope": "quadrature estimate only; boundary discretization/FMM/algebraic errors excluded"
+        }
+      ]
+    },
+    {
+      "name": "right",
+      "material": {
+        "E": 60000,
+        "nu": 0.2713624310270756
+      },
+      "element_order": 2,
+      "elements": 4,
+      "field_nodes": 12,
+      "selection": {
+        "selected": "dense",
+        "dense_estimated_seconds": 0.010046588256955147,
+        "fmm_estimated_seconds": 0.012757987831571697,
+        "dense_estimated_MB": 0.466552734375,
+        "fmm_estimated_MB": 0.501708984375,
+        "expected_iterations": 120,
+        "selection_seconds": 0.013392499880865216,
+        "assembly_seconds": 0.007872699992731214,
+        "prototype_mode": "real_hierarchy_surrogate",
+        "estimate_is_guarantee": false,
+        "model_memory_budget_MB": 20298.69375,
+        "remaining_model_memory_budget_MB": 20297.76064453125
+      },
+      "operator": {
+        "backend": "dense",
+        "elements": 4,
+        "field_nodes": 12,
+        "matrix_MB": 0.0087890625
+      },
+      "resultant_traction_kN": [
+        0.0,
+        0.0
+      ],
+      "resultant_units": "kN/m of out-of-plane length",
+      "resultant_body_force_kN": [
+        0.0,
+        -0.0
+      ],
+      "equilibrium_imbalance_kN": [
+        0.0,
+        0.0
+      ],
+      "plastic_source_count": 0,
+      "plastic_states": [],
+      "load_factor": 0.0,
+      "interior_reports": [
+        {
+          "converged": true,
+          "error_code": "OK",
+          "value_available": true,
+          "point": [
+            1.5,
+            0.5
+          ],
+          "error_estimate": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tolerance": [
+            1e-08,
+            1e-08,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001
+          ],
+          "element_reports": [
+            {
+              "element": 0,
+              "method": "gauss",
+              "converged": true,
+              "reason": "two_refinements",
+              "evaluations": 40,
+              "gauss_to_de": false,
+              "distance_ratio": 0.5,
+              "error_estimate": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "element": 1,
+              "method": "gauss",
+              "converged": true,
+              "reason": "two_refinements",
+              "evaluations": 40,
+              "gauss_to_de": false,
+              "distance_ratio": 0.5,
+              "error_estimate": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "element": 2,
+              "method": "gauss",
+              "converged": true,
+              "reason": "two_refinements",
+              "evaluations": 40,
+              "gauss_to_de": false,
+              "distance_ratio": 0.5,
+              "error_estimate": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "element": 3,
+              "method": "gauss",
+              "converged": true,
+              "reason": "two_refinements",
+              "evaluations": 40,
+              "gauss_to_de": false,
+              "distance_ratio": 0.5,
+              "error_estimate": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "de_elements": 0,
+          "seconds": 0.0043027999345213175,
+          "error_scope": "quadrature estimate only; boundary discretization/FMM/algebraic errors excluded"
+        }
+      ]
+    }
+  ],
+  "all_requested_checks_passed": false,
+  "accuracy_scope": "quadrature and algebraic residual only; discretization/FMM errors require convergence studies"
+}

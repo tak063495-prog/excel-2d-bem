@@ -30,6 +30,16 @@ def save(model,out):
         rr=dict(name=r['name'],material=r['spec']['material'],element_order=mesh.order,elements=mesh.ne,field_nodes=len(mesh.x),selection=r['selection'],operator=r['op'].stats(),resultant_traction_kN=force.tolist(),resultant_units='kN/m of out-of-plane length' if d==2 else 'kN'); points=r['spec'].get('interior_points',[])
         body=r['mat'].body_force*measure(mesh)
         rr.update(resultant_body_force_kN=body.tolist(),equilibrium_imbalance_kN=(force+body).tolist())
+        if 'coupled_history' in r:
+            sources=r['plastic_sources'];arrays[prefix+'plastic_source_count']=np.array(len(sources))
+            arrays['load_factor']=np.array(r['load_factor']);arrays['plastic_history_json']=np.array(json.dumps(r['coupled_history'].to_dict()))
+            for j,(cell,P) in enumerate(sources):
+                key=prefix+f'plastic_source_{j}_'
+                arrays[key+'vertices']=cell.vertices;arrays[key+'center']=P.center
+                arrays[key+'P']=P.coefficients[(0,)*d]
+            rr['plastic_source_count']=len(sources)
+            rr['plastic_states']=[s.to_dict() for s in r['plastic_states']]
+            rr['load_factor']=r['load_factor']
         if points:
             uv,sv,pr=fields(points,mesh,r['mat'],u,t,policy); arrays.update({prefix+'interior_points':np.asarray(points),prefix+'interior_u':uv,prefix+'interior_stress':sv}); names=['sxx','syy','szz','sxy','syz','szx']
             with open(out/(r['name']+'_interior.csv'),'w',newline='',encoding='utf-8') as f:
@@ -39,5 +49,7 @@ def save(model,out):
             for i,p in enumerate(pr):
                 if not p['converged']: print(f"ERROR: {r['name']} interior point {i}: {p['error_code']}; available values retained.",file=sys.stderr)
         reports.append(rr)
-    if not linear['converged']: print('ERROR: LINEAR_SOLVE_TOLERANCE_UNMET; iterate retained.',file=sys.stderr)
+    if not linear['converged']:
+        code=linear.get('error_code','LINEAR_SOLVE_TOLERANCE_UNMET');retained='last accepted history retained' if 'coupling' in linear else 'iterate retained'
+        print(f'ERROR: {code}; {retained}.',file=sys.stderr)
     np.savez_compressed(out/'solution.npz',**arrays); report=dict(dimension=d,linear_solver=linear,regions=reports,all_requested_checks_passed=bool(good),accuracy_scope='quadrature and algebraic residual only; discretization/FMM errors require convergence studies'); (out/'report.json').write_text(json.dumps(json_safe(report),ensure_ascii=False,indent=2,allow_nan=False),encoding='utf-8'); print(json.dumps(dict(output=str(out),converged=bool(good),linear_solver=linear),ensure_ascii=False)); return 0 if good else 2
