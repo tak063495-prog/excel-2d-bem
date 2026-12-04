@@ -201,6 +201,13 @@ class AdaptiveSolver:
         return values
 
     def _monitor(self,problem,frames):
+        # Repeated checks of precisely the same immutable path must use the
+        # same certified fields. Keep only one complete monitor result per
+        # private problem; never reuse it for a new load or sampling policy.
+        cache_key=(problem.signature,tuple(f.fingerprint() for f in frames),
+                   canonical(vars(self.config)),canonical(vars(self.policy)))
+        cached=getattr(problem,'_adaptive_monitor_cache',None)
+        if cached is not None and cached[0]==cache_key:return cached[1].copy(),copy.deepcopy(cached[2])
         points={};owners={};training={}
         for k,r in enumerate(problem.regions):
             ids=problem.region_cells[k]
@@ -244,12 +251,14 @@ class AdaptiveSolver:
                     yield_max=max(yield_max,(residual+uncertainty)/scale);consistency_max=max(consistency_max,(consistency+uncertainty)/scale)
                     if is_training:coarse=max(coarse,error)
                     else:audit=max(audit,error)
-        return indicator,dict(maximum_training_yield_indicator=coarse,maximum_independent_yield_indicator=audit,
+        report=dict(maximum_training_yield_indicator=coarse,maximum_independent_yield_indicator=audit,
                               maximum_yield_violation=yield_max,maximum_constitutive_path_residual=consistency_max,
                               evaluated_points=sum(len(p) for p in points.values()),replayed_monitor_steps=len(frames)-1,failed_material_returns=failed,
                               uniform_stress_within_quadrature=uniform,includes_constitutive_path_residual=True,
                               axis_scores=axis_scores.tolist(),
                               scope='finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound')
+        problem._adaptive_monitor_cache=(cache_key,indicator.copy(),copy.deepcopy(report))
+        return indicator,report
 
     def _response(self,problem,state,work):
         values=self._fields(problem,state,self.probes);u,t=problem.boundary_fields(state);boundary_work=0.

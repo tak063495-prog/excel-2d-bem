@@ -8,6 +8,7 @@ from elasticbem.adaptive_support import AdaptiveSolver
 from elasticbem.elastoplastic import NonlinearError
 from elasticbem.io import save
 from verify_elastoplastic import affine_model
+from verify_gravity import column_model
 
 ROOT=Path(__file__).resolve().parent;REPO=ROOT.parents[1];OUT=REPO/'validation/elastoplastic/P6/history'
 
@@ -25,6 +26,12 @@ def run():
         assert len(trial.report['spatial_iterations'])==1
     assert solver.initial_state().fingerprint()==original
     cases.append(dict(test='plastic loading, unloading and reloading preserve all accepted parents',status='PASS'))
+    a,b=solver._monitor(solver.problem,state.frames)
+    with patch.object(solver,'_fields',side_effect=AssertionError('Identical monitor unnecessarily reintegrated.')):
+        c,d=solver._monitor(solver.problem,state.frames)
+    np.testing.assert_array_equal(a,c);assert b==d;c[:]=123.;d['evaluated_points']=-1
+    e,f=solver._monitor(solver.problem,state.frames);np.testing.assert_array_equal(a,e);assert b==f
+    cases.append(dict(test='identical-path monitor cache is deterministic and returns isolated copies',status='PASS'))
     serialized=state.to_dict();(OUT/'checkpoint.json').write_text(json.dumps(serialized,indent=2),encoding='utf-8')
     resumed=AdaptiveSolver(model);restored=resumed.restore(serialized);assert restored.fingerprint()==state.fingerprint()
     left=solver.trial(.35,state);right=resumed.trial(.35,restored)
@@ -46,6 +53,29 @@ def run():
     _,_,_,report=failed.solve_path([.25])
     assert report['error_code']=='ADAPTIVE_LIMIT' and virgin.fingerprint()==fp and report['accepted_factors']==[]
     cases.append(dict(test='support budget failure retains virgin state and is not collapse',status='PASS'))
+    missed=column_model(2,'plane_strain');missed['regions'][0]['material'].update(model='mohr_coulomb',c=2.,phi_deg=0.,psi_deg=0.)
+    missed['adaptive_support']=dict(enabled=True,max_cells=1,audit_samples=4,response_samples=8)
+    watch=AdaptiveSolver(missed);initial=watch.initial_state();fixed=watch.problem.trial(.5,initial.current)
+    assert all(s.equivalent_plastic_strain<1e-14 for s in fixed.candidate.plastic_states)
+    indicators,monitor=watch._monitor(watch.problem,initial.frames+(fixed.candidate,))
+    assert max(indicators)>.01 and monitor['maximum_independent_yield_indicator']>.01
+    _,_,_,rejected=watch.solve_path([.5]);assert rejected['error_code']=='ADAPTIVE_LIMIT' and rejected['accepted_factors']==[]
+    cases.append(dict(test='independent off-center monitor rejects a center-elastic missed plastic zone',status='PASS',monitor=monitor))
+    # Force a source-only subdivision after unloading. Replaying just the
+    # current load as virgin material would lose plastic strain in new points.
+    source_only=copy.deepcopy(model);source_only['adaptive_support']['align_boundary']=False
+    replay=AdaptiveSolver(source_only);refined,records=replay._refined_model(solver.problem,[0])
+    fine,frames,work,_=replay._replay(refined,state.factors,solver.problem.boundary_bundle)
+    assert fine.A is solver.problem.A and frames[-1].factors==state.factors
+    central=next(j for j,s in enumerate(refined['regions'][0]['plastic_support']) if s['id']==state.model['regions'][0]['plastic_support'][0]['id'])
+    np.testing.assert_allclose(fine._cell_points([central])[0],solver.problem._cell_points([0])[0],atol=1e-13,rtol=0)
+    for frame,old_frame in zip(frames,state.frames):
+        for s in frame.plastic_states:
+            assert s.step==old_frame.plastic_states[0].step
+            np.testing.assert_allclose(s.plastic_strain,old_frame.plastic_states[0].plastic_strain,atol=1e-11,rtol=1e-7)
+    np.testing.assert_allclose(work,state.work,atol=1e-9,rtol=1e-7)
+    assert len(frames[-1].plastic_states)==3 and all(np.linalg.norm(s.plastic_strain)>0 for s in frames[2].plastic_states)
+    cases.append(dict(test='new points replay all accepted loads and unloading, old ID/location retained, unchanged elastic LU reused',status='PASS'))
     # Exercise the real writer with a previously computed solve result. This
     # avoids running the same nonlinear path solely for I/O verification.
     regions=solver.problem.export_regions(state.current);u,t=solver.problem.boundary_fields(state.current)
