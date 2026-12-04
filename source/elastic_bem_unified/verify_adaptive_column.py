@@ -6,13 +6,14 @@ return, BEM kernel or plastic-source integration.
 """
 import argparse,copy,json,time,traceback
 from pathlib import Path
+from unittest.mock import patch
 import numpy as np
 from scipy.integrate import quad
 from threadpoolctl import threadpool_limits
 from elasticbem.adaptive_support import AdaptiveSolver,AdaptiveState,canonical
 from elasticbem.adaptive_problem import AdaptiveProblem
 from elasticbem.adaptive_boundary import align_boundary
-from elasticbem.elastoplastic import CoupledState
+from elasticbem.elastoplastic import CoupledState,DenseElastoplasticProblem
 from elasticbem.constitutive_mc import PlasticState
 from verify_gravity import column_model
 
@@ -65,9 +66,14 @@ def audit_history():
         assert np.linalg.norm(problem.regions[0]['mesh'].x[node]-location)<1e-12
         exact_top=exact(location[None],current.factors)[0][0,0];errors['top_displacement']=float(abs(u[0][node,0]-exact_top)/max(abs(exact_top),1e-12))
         assert max(errors.values())<=.01,errors
+        # Recheck every published point by the original full P2 integration,
+        # independently of the accelerated residual and its sampled checks.
+        with patch.object(problem,'_certify_source_displacement',DenseElastoplasticProblem._certify_source_displacement.__get__(problem)),patch.object(problem,'_certify_source_stress',DenseElastoplasticProblem._certify_source_stress.__get__(problem)):
+            legacy=DenseElastoplasticProblem.certify(problem,current)
+        assert max(legacy['boundary_residual'],legacy['constitutive_stress_residual'],legacy['local_state_residual'])<=1e-8 and legacy['relative_force_imbalance']<=1e-7,legacy
         assert all(b.equivalent_plastic_strain>=a.equivalent_plastic_strain for a,b in zip(frames[j-1].plastic_states,current.plastic_states))
         assert state.work[j]>=state.work[j-1]-1e-12
-        records.append(dict(factors=list(current.factors),analytic_relative_errors=errors))
+        records.append(dict(factors=list(current.factors),analytic_relative_errors=errors,full_P2_physical_checks=legacy))
     ids={s['id'] for r in state.model['regions'] for s in r.get('plastic_support',[])};archive_error=0.
     for archive in data['archives']:
         old_ids={s['id'] for r in archive['model']['regions'] for s in r.get('plastic_support',[])};assert old_ids<=ids

@@ -48,8 +48,29 @@ child's parameter interval. Interface cuts propagate to the other material.
 Curved elastic neighbour geometry is preserved. A changed boundary invalidates
 the fixed elastic LU bundle; support-only changes reuse it. The local source
 term remains in all stress/strain maps. Batched constant source maps integrate
-all tensor bases on closed support surfaces with two consecutive quadrature
-refinement checks and the original displacement/stress tolerances.
+all tensor bases on closed support surfaces. Constant 2D sources use exact
+line antiderivatives and their target derivatives, with floating point error
+estimates and the local `-P` stress term. Matrix assembly falls back to numerical
+integration when those estimates exceed the original matrix tolerances. Stress
+on a source face still requires an explicit side. Self-face displacement uses
+finite logarithmic endpoint limits; no segment is deleted around the target.
+The remaining numerical integrals require two consecutive refinement checks
+with the original displacement and stress tolerances. Independent adaptive
+line integration, refined volume integration, displacement finite differences,
+P2 comparisons and thin-strip subdivision tests cover these expressions.
+The 2D physical residual is recomputed at every boundary/material point using
+the exact primitives. Each support is additionally compared with independent
+P2 numerical integration at its own/nearest material point and representative
+boundary/exterior points. Disagreement rejects the candidate. P2 evaluates all
+points when the analytic floating point estimate cannot meet the original
+source tolerance. The report records comparison counts, differences and full
+fallbacks. The P4/P5 defaults and the 3D physical source path remain numerical.
+
+The 2D known gravity vector also integrates the straight-face Kelvin primitive
+exactly, retaining its separate logarithmic area correction. Independent box
+volume integration, arbitrary gravity direction, translation and a complete
+plastic loading/unloading comparison cover this acceleration. Curved elastic
+neighbours and all 3D gravity sources use P1 numerical integration.
 
 `AdaptiveSolver.trial` computes a private candidate;
 `commit(parent, trial)` validates its parent fingerprint. Checkpoints include
@@ -59,6 +80,16 @@ prefixes, material counters and final physical equilibrium. Failed quadrature,
 nonlinear iteration, support budget or memory checks preserve the last accepted
 state and fields, and are classified UNDETERMINED, never collapse.
 
+One private verification grid and its replay prefix may be reused only when
+the full model and bitwise load prefix match. A changed model/path releases
+that cache. Per grid, numeric monitor fields for at most 16 old frames and
+100,000 point-frames may be retained; large element diagnostics are discarded.
+The constitutive history is still replayed at every monitor. Cache reuse is
+verified against fresh replay and fresh field integration with bitwise checks.
+Earlier frames are recomputed on a new grid, and may differ from their old-grid
+versions; the old versions survive in immutable archives. This is full-path
+reanalysis, not a claim of bitwise state transfer between different meshes.
+
 NPZ files additionally carry `adaptive_history_json`,
 `region_i_plastic_state_points` and `region_i_plastic_point_ids`. The existing
 saved source representation supports independent `evaluate_fields.py` calls.
@@ -66,8 +97,11 @@ saved source representation supports independent `evaluate_fields.py` calls.
 Validation entry points are `verify_adaptive_geometry.py`,
 `verify_adaptive_matrices.py`, `verify_adaptive_boundary.py`,
 `verify_adaptive_history.py`, `verify_adaptive_patches.py`, and
-`verify_adaptive_column.py`. Results belong to
+`verify_adaptive_column.py`, plus `verify_analytic_sources2d.py`. Results belong to
 `validation/elastoplastic/P6`. The column reference is independently derived
 from one-dimensional equilibrium, zero lateral strain and Tresca clipping;
 it does not call the production return map or source kernels. Its uniform
 support comparison uses the same boundary interpolation and quadrature rules.
+`verify_adaptive_column.py --audit-history --out <result-directory>` checks
+every earlier frame on the final grid, the top displacement/load curve, retained
+old IDs and archived work, in addition to the current-load comparisons.
