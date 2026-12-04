@@ -94,7 +94,10 @@ class ReducedElastoplasticProblem(DenseElastoplasticProblem):
         else:
             # The inverse action is a nonsymmetric GMRES solve; no explicit
             # A, inverse, Schur matrix or CG iteration is constructed here.
-            def jv(v):return v-B@(self.L@self.elastic_inverse(self.Q@v,rtol)+self.R@v)
+            # Keep a consistent high-accuracy linear action for Krylov. The
+            # looser outer residual inverse is not accurate enough to solve
+            # this tangent system to 1e-9 (notably in gravity columns).
+            def jv(v):return v-B@(self.L@self.elastic_inverse(self.Q@v,1e-13)+self.R@v)
             J=LinearOperator((self.np,self.np),matvec=jv,dtype=float)
         return p-update,trials,z,J
 

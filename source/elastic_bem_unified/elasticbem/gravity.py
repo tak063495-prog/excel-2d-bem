@@ -11,13 +11,13 @@ from .rules import triangle_self
 def integrand(x,y,n,mat,gradient=False):
     r=y-x
     rn=np.einsum('qi,qi->q',r,n)
-    U,_=kernels(x[None],y,mat)
+    U,_=kernels(x[None],y,mat,traction=False)
     displacement=.5*rn[:,None]*np.einsum('qij,j->qi',U[0],mat.body_force)
     if mat.dimension==2:
         a=(3-4*mat.effective_nu)/(8*np.pi*mat.mu*(1-mat.effective_nu))
         displacement+=.25*a*rn[:,None]*mat.body_force
     if not gradient: return displacement
-    dU,_=gradients(x,y,n,mat)
+    dU,_=gradients(x,y,n,mat,traction=False)
     grad=rn[:,None,None]*np.einsum('qijl,j->qil',dU,mat.body_force)
     return displacement,grad
 

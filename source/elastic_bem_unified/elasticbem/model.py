@@ -113,7 +113,15 @@ class BoundaryActions:
                 B=np.block([[oa.diagH[i],-oa.diagG[i]*scale],[ob.diagH[j],ob.diagG[j]*scale]])
             self.local_preconditioners.append((rows,c,np.linalg.pinv(B,rcond=1e-12)))
 
+    def _vector(self,z):
+        if np.iscomplexobj(z):raise ValueError('Real finite boundary unknowns required.')
+        value=np.asarray(z,float)
+        if value.shape not in ((self.n,),(self.n,1)) or not np.isfinite(value).all():
+            raise ValueError('Finite boundary vector must match the fixed unknown count.')
+        return value.reshape(self.n)
+
     def decode(self,z):
+        z=self._vector(z)
         d=self.d;uu=[np.zeros_like(v) for v in self.u0];tt=[np.zeros_like(v) for v in self.t0]
         for kind,nodes,c,scale in self.groups:
             if kind=='external':
@@ -124,11 +132,17 @@ class BoundaryActions:
         return uu,tt
 
     def apply(self,uu,tt):
+        uu,tt=list(uu),list(tt)
+        if len(uu)!=len(self.regions) or len(tt)!=len(self.regions):raise ValueError('Fields required for every fixed region.')
+        for r,u,t in zip(self.regions,uu,tt):
+            if np.iscomplexobj(u) or np.iscomplexobj(t) or np.asarray(u).shape!=r['mesh'].x.shape or np.asarray(t).shape!=r['mesh'].x.shape or not np.isfinite(u).all() or not np.isfinite(t).all():
+                raise ValueError('Finite real boundary fields must match each fixed mesh.')
         return np.concatenate([r['op'].apply(-t,u).ravel() for r,u,t in zip(self.regions,uu,tt)])
 
     def matvec(self,z):return self.apply(*self.decode(z))
 
     def pre(self,v):
+        v=self._vector(v)
         out=np.zeros(self.n)
         for rows,c,inv in self.local_preconditioners:out[c:c+len(rows)]=inv@v[rows]
         return out
