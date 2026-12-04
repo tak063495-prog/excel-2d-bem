@@ -1,0 +1,27 @@
+{
+  "source_sha256": "847af952762016b08b70127cee71c7e6e87ed16483b479589af7b7780159d7a0",
+  "candidate_sha256": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f",
+  "replacements": [
+    [
+      "def kernels(x,y,mat):",
+      "def kernels(x,y,mat,*,traction=True):"
+    ],
+    [
+      "    D=(1-2*nu)*",
+      "    if not traction:return U,None\n    D=(1-2*nu)*"
+    ],
+    [
+      "def gradients(x,y,n,mat):",
+      "def gradients(x,y,n,mat,*,traction=True):"
+    ],
+    [
+      "dT=np.empty_like(dU)",
+      "dT=np.empty_like(dU) if traction else None"
+    ],
+    [
+      "        dF=alpha*",
+      "        if not traction:continue\n        dF=alpha*"
+    ]
+  ],
+  "scope": "ephemeral candidate; production source unchanged"
+}

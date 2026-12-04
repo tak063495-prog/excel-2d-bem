@@ -1,0 +1,118 @@
+{
+  "phase": "P5 fixed boundary action extraction",
+  "status": "PASS",
+  "cases": [
+    {
+      "test": "block_model_plane_strain_order0",
+      "status": "PASS",
+      "random_vectors": 8,
+      "DOF": 16,
+      "seconds": 0.023296700092032552
+    },
+    {
+      "test": "two_material_model_plane_strain_order0",
+      "status": "PASS",
+      "random_vectors": 8,
+      "DOF": 32,
+      "seconds": 0.03532849997282028
+    },
+    {
+      "test": "block_model_plane_strain_order2",
+      "status": "PASS",
+      "random_vectors": 8,
+      "DOF": 48,
+      "seconds": 0.07304689986631274
+    },
+    {
+      "test": "two_material_model_plane_strain_order2",
+      "status": "PASS",
+      "random_vectors": 8,
+      "DOF": 96,
+      "seconds": 0.14385290001519024
+    },
+    {
+      "test": "block_model_plane_stress_order0",
+      "status": "PASS",
+      "random_vectors": 8,
+      "DOF": 16,
+      "seconds": 0.021466200007125735
+    },
+    {
+      "test": "two_material_model_plane_stress_order0",
+      "status": "PASS",
+      "random_vectors": 8,
+      "DOF": 32,
+      "seconds": 0.040312299970537424
+    },
+    {
+      "test": "block_model_plane_stress_order2",
+      "status": "PASS",
+      "random_vectors": 8,
+      "DOF": 48,
+      "seconds": 0.08117499994114041
+    },
+    {
+      "test": "two_material_model_plane_stress_order2",
+      "status": "PASS",
+      "random_vectors": 8,
+      "DOF": 96,
+      "seconds": 0.1446559999603778
+    },
+    {
+      "test": "block_model_three_dimensional_order0",
+      "status": "PASS",
+      "random_vectors": 8,
+      "DOF": 36,
+      "seconds": 0.2812622000928968
+    },
+    {
+      "test": "two_material_model_three_dimensional_order0",
+      "status": "PASS",
+      "random_vectors": 8,
+      "DOF": 72,
+      "seconds": 0.5348616999108344
+    },
+    {
+      "test": "block_model_three_dimensional_order2",
+      "status": "PASS",
+      "random_vectors": 8,
+      "DOF": 216,
+      "seconds": 1.5799796001520008
+    },
+    {
+      "test": "two_material_model_three_dimensional_order2",
+      "status": "PASS",
+      "random_vectors": 8,
+      "DOF": 432,
+      "seconds": 3.0937264999374747
+    }
+  ],
+  "reference_sha": "a8a6e3516f5ba084adfe74bcb7476d087145caab",
+  "reference_model_source_sha256": "dc22c59eccb7b03231cfe3b736ca810ca91cfbb9e156a608528efa1d8f0ffbae",
+  "factory_input_isolated": true,
+  "verified_at": "2026-12-04T01:09:38.240923+00:00",
+  "source_sha": "442bbb22ba5d7139c42544c46556f805e197406e",
+  "source_hashes": {
+    "source\\elastic_bem_unified\\elasticbem\\constitutive_mc.py": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+    "source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py": "fd92cada2da71646ce067b10f17907e774f3bd78bfb24c40eb2d9e3fbb8d23a1",
+    "source\\elastic_bem_unified\\elasticbem\\elastoplastic.py": "4b3ec9a5f39540e633aa25b5eaec1eae9e3361e491c403ee7b9976812fedd739",
+    "source\\elastic_bem_unified\\elasticbem\\gravity.py": "31fbf6f619ca9624ee9b71327db7fb57b6874dfd9e27a7b911574b66ce03fcbc",
+    "source\\elastic_bem_unified\\elasticbem\\io.py": "786ffcfffabb6c2d3af723a76d9e3d0b7616a558036cf3e7e2838a4c3058a516",
+    "source\\elastic_bem_unified\\elasticbem\\material.py": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f",
+    "source\\elastic_bem_unified\\elasticbem\\meshes.py": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265",
+    "source\\elastic_bem_unified\\elasticbem\\model.py": "6e4872fbf4b57031bcc69b8ff9a70896bbe5a41e20754cc229e44ce57d62564a",
+    "source\\elastic_bem_unified\\elasticbem\\operators.py": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_fields.py": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_integrals.py": "0a8310038f5e401089735766a83a4259b73d691a347030642ca9971aab45b6cb",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_support.py": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+    "source\\elastic_bem_unified\\elasticbem\\precision.py": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+    "source\\elastic_bem_unified\\elasticbem\\rules.py": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+    "source\\elastic_bem_unified\\elasticbem\\tree.py": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865",
+    "source\\elastic_bem_unified\\elasticbem\\__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c"
+  },
+  "environment": {
+    "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "peak_rss_bytes": 89899008
+}

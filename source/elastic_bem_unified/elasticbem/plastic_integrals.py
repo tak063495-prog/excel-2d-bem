@@ -42,7 +42,7 @@ class SourceFields:
 
 def _integrands(x,y,n,p,mat,origin,q0,qjac,gradient=True):
     d=mat.dimension; rn=np.einsum('qi,qi->q',y-x,n)
-    U,_=kernels(x[None],y,mat); U=U[0]
+    U,_=kernels(x[None],y,mat,traction=False); U=U[0]
     P=p.evaluate(y,origin)[:,:d,:d]; traction=np.einsum('qij,qj->qi',P,n)
     q1=(y-x)@qjac.T
     volume_u=rn[:,None]*(np.einsum('qij,j->qi',U,q0)/2+np.einsum('qij,qj->qi',U,q1)/3)
@@ -51,7 +51,7 @@ def _integrands(x,y,n,p,mat,origin,q0,qjac,gradient=True):
         volume_u+=a*rn[:,None]*(q0/4+q1/9)
     displacement=np.einsum('qij,qj->qi',U,traction)-volume_u
     if not gradient: return displacement
-    dU,_=gradients(x,y,n,mat)
+    dU,_=gradients(x,y,n,mat,traction=False)
     volume_grad=rn[:,None,None]*(np.einsum('qijl,j->qil',dU,q0)+.5*np.einsum('qijl,qj->qil',dU,q1))
     return displacement,np.einsum('qijl,qj->qil',dU,traction)-volume_grad
 

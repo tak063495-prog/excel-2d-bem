@@ -1,0 +1,14 @@
+Process 6700: "D:\Work\excel-2d-bem\.venv\Scripts\python.exe" -u source/elastic_bem_unified/verify_elastic_elimination.py
+Python v3.13.14 (C:\Users\link_\AppData\Local\Programs\Python\Python313\python.exe)
+
+Thread 13164 (active): "MainThread"
+    einsum (numpy\_core\einsumfunc.py:1608)
+    Mesh.geometry (elasticbem\meshes.py:77)
+    source_displacement (elasticbem\plastic_integrals.py:88)
+    DenseElastoplasticProblem.certify (elasticbem\elastoplastic.py:290)
+    DenseElastoplasticProblem.trial (elasticbem\elastoplastic.py:250)
+    comparison (verify_elastic_elimination.py:25)
+    main.<locals>.<lambda> (verify_elastic_elimination.py:123)
+    main.<locals>.check (verify_elastic_elimination.py:111)
+    main (verify_elastic_elimination.py:123)
+    <module> (verify_elastic_elimination.py:133)
