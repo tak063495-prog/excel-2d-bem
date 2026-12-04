@@ -206,24 +206,34 @@ class _RegionOperator:
             offset = support.mesh.vertices[0] - self.origin
             for i, x in enumerate(points):
                 target = x - offset
+                relative = target
+                planes = support.equations
+                outside = np.max(planes[:, :-1] @ relative + planes[:, -1]) > 1e-12 * support.scale
+                pole = support.center - support.mesh.vertices[0] if outside else target
                 for e in range(mesh.ne):
-                    param, distance = mesh.closest(e, target)
+                    _, distance = mesh.closest(e, pole)
                     if distance < 1e-13 * mesh.scale and mesh.planar[e]:
                         continue  # r·n vanishes on this radial face
-                    s, w = mesh.integration_rule(e, target, order=24)
-                    _, jac, normal = mesh.geometry(e, s)
-                    delta = mesh.separation(e, s, target)
-                    distance = np.linalg.norm(delta, axis=1)
-                    radii = distance[:, None] * radius
-                    val, deriv = _kernel(self.d, radii, self.length, self.shift)
-                    xyz = x + self.origin + delta[:, None, :] * radius[None, :, None]
-                    data = _finite_vector(source(xyz.reshape(-1, self.d)), radii.size).reshape(radii.shape)
-                    angular = w * jac * np.einsum("ij,ij->i", delta, normal)
-                    radial = data * (rw * radius**(self.d - 1))
-                    if gradient:
-                        result[i] += ((radial * -deriv).sum(axis=1) * angular) @ (delta / distance[:, None])
-                    else:
-                        result[i] += angular @ (radial * val).sum(axis=1)
+                    s, w = mesh.integration_rule(e, pole, order=24,
+                                                 level=max(2, mesh.boundary_de_level))
+                    for start in range(0, len(s), 128):
+                        end = start + 128
+                        params = s[start:end]
+                        _, jac, normal = mesh.geometry(e, params)
+                        delta = mesh.separation(e, params, pole)
+                        ray = delta[:, None, :] * radius[None, :, None]
+                        separation = ray + (pole - target)
+                        radii = np.linalg.norm(separation, axis=2)
+                        val, deriv = _kernel(self.d, radii, self.length, self.shift)
+                        xyz = ray + ((pole + offset) + self.origin)
+                        data = _finite_vector(source(xyz.reshape(-1, self.d)), radii.size).reshape(radii.shape)
+                        angular = w[start:end] * jac * np.einsum("ij,ij->i", delta, normal)
+                        radial = data * (rw * radius**(self.d - 1))
+                        if gradient:
+                            factors = angular[:, None] * radial * (-deriv / radii)
+                            result[i] += np.einsum("ij,ijk->k", factors, separation)
+                        else:
+                            result[i] += angular @ (radial * val).sum(axis=1)
         return result / self.k
 
 
