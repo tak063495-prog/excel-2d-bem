@@ -1,0 +1,24 @@
+{
+  "status": "PASS_TARGETED_REVIEW",
+  "source_hashes": {
+    "source/elastic_bem_unified/elasticbem/srm_acceptance.py": "73d57fe16e48b90cd46d549a0cc713b8fd6577ff6989c91a1491a3b6854b977f",
+    "validation/elastoplastic/P8/BEM-first/assess_srm_v2.py": "47eb52676263701e08dad1a560b56251c3d39eea07faedb89d83dd70535f0755",
+    "validation/elastoplastic/P8/BEM-first/verify_srm_acceptance_v2.py": "0af6e82d593c4af798137bde6f581e2a6ea09377683d8c25f1e7afdd862dd9dd"
+  },
+  "reviewed": [
+    "Decimal reference-distance classification uses the policy thresholds and reports signed differences against both paper values.",
+    "Fs remains null unless confirmed-limit, original-model, connected-history, strict physical, independent diagnostic and convergence evidence are present.",
+    "At least three distinct confirmed discretizations and the final 2% difference are checked. Nonmonotonic evidence remains unresolved.",
+    "Large off-node maxima are diagnostic. Mechanism-controlling unresolved violations and missing area/holdout diagnostics prevent admission.",
+    "Associated flow, hardening and changed reduction contracts cannot pass as original SRM. Sensitivity profiles require strict recertification.",
+    "Increment convergence and qualitative mechanism confirmations are explicit reviewer inputs requiring supporting evidence. The evaluator does not independently establish global stability."
+  ],
+  "tests": {
+    "boundary_and_rejection": "4ece3ce775df84a8a77fab67e7de6469bede7fecc3e688bf0d28ba1e543d1018",
+    "normal_CLI": "047d25598a6d72fb914e47bfa00e6b077b6b748c18d3b5b4112a6b515bbe991f",
+    "pyflakes": "PASS",
+    "compile": "PASS"
+  },
+  "unchanged_legacy_gate_hash": "b391ed30f843bfe1b1b2b8d89ece5d7a218fef45e23c9cf832e19bfc37ef0008",
+  "overall_P8": "UNMET"
+}
