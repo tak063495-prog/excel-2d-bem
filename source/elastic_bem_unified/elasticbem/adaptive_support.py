@@ -195,7 +195,9 @@ class AdaptiveSolver:
             # before constructing a different model or a different load path.
             self._replay_cache=None;cached=None
             bundle=bundle if boundary_key(model)==bundle.signature else None
-            problem=AdaptiveProblem(model,bundle);frames=[problem.initial_state()];work=[0.];steps=[]
+            try:problem=AdaptiveProblem(model,bundle)
+            except ValueError as exc:raise NonlinearError('ADAPTIVE_REPLAY_GEOMETRY_UNMET',f'Candidate adaptive model could not be built: {exc}; accepted history unchanged.') from exc
+            frames=[problem.initial_state()];work=[0.];steps=[]
         for factor in factors[len(frames)-1:]:
             self._progress(stage='replaying',cells=problem.m,factor=float(factor))
             trial=problem.trial(factor,frames[-1]);state=problem.commit(frames[-1],trial)
@@ -348,7 +350,9 @@ class AdaptiveSolver:
                     if len(cell.vertices)==8 and all(np.min(abs(cell.vertices[:,a,None]-[lower[a],upper[a]]),axis=1).max()<1e-12*cell.scale for a in range(3)):
                         axis=int(np.argmax(upper-lower))
                 if axis is not None and axis_scores is not None and max(axis_scores[i])>1e-5:axis=int(np.argmax(axis_scores[i]))
-                children=refine_cell(cell,axis);total+=len(children)-1
+                try:children=refine_cell(cell,axis)
+                except ValueError as exc:raise NonlinearError('ADAPTIVE_GEOMETRY_UNMET',f'Adaptive support subdivision failed: {exc}; accepted history unchanged.') from exc
+                total+=len(children)-1
                 if total>self.config.max_cells:raise NonlinearError('ADAPTIVE_LIMIT','Maximum support count reached.')
                 point=problem._cell_points([i])[0];central=int(np.argmin([np.linalg.norm(c.center-point) for c in children]));level=old.get('level',0)+1
                 for number,child in enumerate(children):
@@ -359,7 +363,9 @@ class AdaptiveSolver:
             spec['plastic_support']=supports
         all_ids=[s['id'] for r in model['regions'] for s in r.get('plastic_support',[])]
         if len(all_ids)!=len(set(all_ids)):raise NonlinearError('ADAPTIVE_POINT_ID_COLLISION','Refined material-point IDs collide; history unchanged.')
-        if self.config.align_boundary:model,boundary_changed=align_boundary(model)
+        if self.config.align_boundary:
+            try:model,boundary_changed=align_boundary(model)
+            except ValueError as exc:raise NonlinearError('ADAPTIVE_GEOMETRY_UNMET',f'Adaptive boundary subdivision failed: {exc}; accepted history unchanged.') from exc
         else:boundary_changed=False
         record.append(dict(boundary_mesh_refined=boundary_changed))
         return model,record

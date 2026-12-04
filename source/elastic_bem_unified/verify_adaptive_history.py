@@ -65,6 +65,12 @@ def run():
     assert failed_reference['error_code']=='INDEPENDENT_SOURCE_UNMET' and failed_reference['accepted_factors']==list(state.factors)
     assert state.fingerprint()==before and failed_reference['failure']['accepted_history_preserved']
     cases.append(dict(test='independent P2 disagreement rejects physical candidate and retains accepted state',status='PASS'))
+    for target,code in [('elasticbem.adaptive_support.refine_cell','ADAPTIVE_GEOMETRY_UNMET'),('elasticbem.adaptive_support.align_boundary','ADAPTIVE_GEOMETRY_UNMET'),('elasticbem.adaptive_support.AdaptiveProblem','ADAPTIVE_REPLAY_GEOMETRY_UNMET')]:
+        with patch(target,side_effect=ValueError('injected candidate geometry failure')):
+            _,_,_,geometry_failure=solver.solve_path([.4],state)
+        assert geometry_failure['error_code']==code and geometry_failure['accepted_factors']==list(state.factors)
+        assert state.fingerprint()==before and geometry_failure['failure']['accepted_history_preserved']
+    cases.append(dict(test='generated support/boundary/replay geometry errors retain accepted fields and history',status='PASS'))
     limited=copy.deepcopy(model);limited['adaptive_support']['max_cells']=1
     failed=AdaptiveSolver(limited);virgin=failed.initial_state();fp=virgin.fingerprint()
     _,_,_,report=failed.solve_path([.25])
