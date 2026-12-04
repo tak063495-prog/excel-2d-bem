@@ -16,6 +16,9 @@ from elasticbem.meshes import Mesh
 from elasticbem.plastic_support import SupportCell
 from elasticbem.plastic_matrices import constant_source_matrices,_far_matrix_rules,_numerical_matrices
 from elasticbem.constitutive_mc import tensor
+from elasticbem.linear_source_matrices import linear_source_columns
+from elasticbem.polynomial_state import PolynomialPatch
+from elasticbem.plastic_integrals import source_displacement,source_fields
 from elasticbem.precision import fields, QuadraturePolicy,_straight_query
 
 
@@ -147,12 +150,66 @@ def straight_geometry():
     return report
 
 
+def linear_columns():
+    cell=SupportCell([[13.,2.],[14.1,2.2],[13.4,3.]])
+    patch=PolynomialPatch(cell,1)
+    rng=np.random.default_rng(7253)
+    basis=[patch.polynomial(np.stack([tensor(np.r_[v,0.,0.]) for v in rng.normal(size=(3,4))])) for _ in range(3)]
+    reports=[]
+    for state in ('plane_strain','plane_stress'):
+        mat=Material(E=30000.,nu=.3,dimension=2,state=state)
+        for gradient in (False,True):
+            points=np.vstack(([15.,4.],patch.points[0],[13.57,2.103],cell.vertices[0] if not gradient else patch.points.mean(axis=0)))
+            u,eps,checks=linear_source_columns(points,cell,basis,mat,gradient)
+            assert {r['method'] for r in checks}=={'linear source regular rules','linear source scalar fallback'}
+            du=ds=0.
+            for j,p in enumerate(basis):
+                if gradient:
+                    independent=source_fields(points,cell,p,mat)
+                    displ=independent.displacement
+                    ds=max(ds,float(np.linalg.norm(mat.stress(independent.strain-eps[:,:,:,j]),axis=(1,2)).max()))
+                else:displ=source_displacement(points,cell,p,mat,max_level=8)[0]
+                du=max(du,float(np.linalg.norm(displ-u[:,:,j],axis=1).max()))
+            assert du<1e-13 and ds<1e-8
+            reports.append(dict(state=state,gradient=gradient,displacement_difference_m=du,stress_difference_kPa=ds))
+    return reports
+
+
+def mixed_assembly():
+    from copy import deepcopy
+    from elasticbem.polynomial_state import triangular_state_model
+    from elasticbem.parallel_benchmark import benchmark_problem
+    from verify_elastoplastic import affine_model
+    rows=[]
+    for state in ('plane_stress','plane_strain'):
+        model,_=affine_model(2,state)
+        model=triangular_state_model(model,1)
+        model['regions'][0]['plastic_support'][0]['degree']=0
+        model['nonlinear']=dict(method='reduced_lu',point_workers=1,max_unknowns=2000)
+        fast=deepcopy(model);fast['nonlinear']['partition_source_fallback']=True
+        reference,batched=benchmark_problem(model),benchmark_problem(fast)
+        differences={}
+        for k in ('Q','R','S'):
+            original,current=getattr(reference,k),getattr(batched,k)
+            np.testing.assert_allclose(original,current,rtol=1e-9,atol=1e-11)
+            differences[k]=float(np.max(np.abs(original-current)))
+        states=[]
+        for solver in (reference,batched):
+            virgin=solver.initial_state();trial=solver.trial(.5,virgin)
+            states.append(solver.commit(virgin,trial))
+            assert trial.report['converged'] and trial.report['parent_preserved']
+        difference=max(np.linalg.norm(a.stress-b.stress) for a,b in zip(states[0].plastic_states,states[1].plastic_states))
+        assert difference<1e-8
+        rows.append(dict(state=state,maximum_coefficient_differences=differences,maximum_stress_difference_kPa=difference))
+    return rows
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out',required=True,type=Path)
     args=parser.parse_args()
     with threadpool_limits(1):
-        report=dict(geometry=geometry(),integration=integration(),source_fallback=source_fallback(),straight_geometry=straight_geometry(),status='PASS')
+        report=dict(geometry=geometry(),integration=integration(),source_fallback=source_fallback(),straight_geometry=straight_geometry(),linear_columns=linear_columns(),mixed_assembly=mixed_assembly(),status='PASS')
     args.out.parent.mkdir(parents=True,exist_ok=True)
     args.out.write_text(json.dumps(report,indent=2,allow_nan=False),encoding='utf-8')
     print(json.dumps(report))

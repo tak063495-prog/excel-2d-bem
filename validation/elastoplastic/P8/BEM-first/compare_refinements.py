@@ -106,6 +106,17 @@ def recount_cylinder(folder):
                 maximum_physical_checks=physical(report['steps']+[report['increment_comparison']['large_increment_physical_checks']]))
 
 
+def cylinder_field_difference(coarse,fine):
+    a,b=[read(folder/'report.json')['detail'] for folder in (coarse,fine)]
+    assert a['points']==b['points']
+    result={}
+    for key in ('displacement','stress'):
+        first,second=(np.array(d[key]) for d in (a,b))
+        assert np.isfinite(first).all() and np.isfinite(second).all() and np.linalg.norm(second)>0
+        result[key]=float(np.linalg.norm(first-second)/np.linalg.norm(second))
+    return result
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--case-label',default='corrected-L5')
     p.add_argument('--cylinder',default='cylinder32-corrected');p.add_argument('--out',required=True,type=Path)
@@ -113,4 +124,5 @@ if __name__=='__main__':
     gate=read(HERE.parent/'gate_status.json')
     result=dict(cylinder=recount_cylinder(root/args.cylinder),slopes=[compare_case(root,i,args.case_label) for i in range(1,5)],
                 tolerance=.01,scope='Finite points and matched load prefix only.',P8=gate['status'],main_merge_allowed=gate['main_merge_allowed'])
+    result['cylinder']['difference_from_accepted_768_point_baseline']=cylinder_field_difference(HERE/'B0/cylinder_incremental_dissipation',root/args.cylinder)
     args.out.write_text(json.dumps(result,indent=2,allow_nan=False),encoding='utf-8')

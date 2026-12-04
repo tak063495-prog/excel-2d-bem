@@ -14,7 +14,8 @@ from elasticbem.constitutive_mc import MCParameters,PlasticState,integrate
 from elasticbem.elastoplastic import CoupledState,_elastic_strain
 from elasticbem.plastic_support import SupportCell,PolynomialStress
 from elasticbem.adaptive_support import AdaptiveConfig,AdaptiveSolver,_sample_cell
-from elasticbem.precision import QuadraturePolicy
+from elasticbem.precision import QuadraturePolicy,fields
+from elasticbem.polynomial_state import PolynomialPatch
 from elasticbem.strength_reduction import SRMFrame,SRMState
 from plot_cases import decode
 
@@ -22,7 +23,11 @@ from plot_cases import decode
 def compact_fields(evaluator,query,mesh,mat,u,t):
     displacement=[];stress=[];errors=[]
     for start in range(0,len(query),32):
-        uv,sv,reports=evaluator._constant_fields2d(query[start:start+32],dict(mesh=mesh,mat=mat),u,t)
+        block=query[start:start+32]
+        if any(P.degree for _,P in mesh.plastic_sources):
+            uv,sv,reports=fields(block,mesh,mat,u,t,evaluator.policy)
+        else:
+            uv,sv,reports=evaluator._constant_fields2d(block,dict(mesh=mesh,mat=mat),u,t)
         if not all(r['converged'] for r in reports):raise RuntimeError('Field quadrature was not certified.')
         displacement.extend(uv);stress.extend(sv);errors.extend(r['error_estimate'] for r in reports)
     return np.array(displacement),np.array(stress),errors
@@ -63,20 +68,26 @@ def main():
                 reference=json.loads((root/f'B1/Case{case}_corner_witness/frames.json').read_text(encoding='utf-8'))
                 actual=[(f['strength_factor'],f['coupled']['factors'][-1]) for f in data['frames'][1:len(reference)+1]]
                 if actual!=[(r['strength_factor'],r['gravity_load_factor']) for r in reference]:raise ValueError('Different load prefix.')
-            assert len(model['regions'])==1 and all(s.get('degree',0)==0 for s in spec['plastic_support']) and model.get('gravity_direction',[0.,-1.])==[0.,-1.]
+            assert len(model['regions'])==1 and model.get('gravity_direction',[0.,-1.])==[0.,-1.]
             identity=copy.deepcopy(model);identity.pop('load_steps',None);identity.pop('nonlinear',None);signature=hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+            cells=[SupportCell(s['vertices']) for s in spec['plastic_support']]
+            patches=[PolynomialPatch(c,s.get('degree',0)) for c,s in zip(cells,spec['plastic_support'])]
+            offsets=np.r_[0,np.cumsum([len(p.points) for p in patches])]
+            if any(p.degree for p in patches):
+                identity=dict(model=signature,polynomial_state_scheme=1,points=np.concatenate([p.points for p in patches]).tolist())
+                signature=hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(',',':')).encode()).hexdigest()
             saved=[]
             for i,f in enumerate(data['frames']):
                 c=f['coupled'];state=CoupledState(c['signature'],c['boundary_unknown'],tuple(PlasticState.from_dict(s) for s in c['plastic_states']),tuple(c['factors']))
                 assert state.signature==signature and state.fingerprint()==c['fingerprint'] and len(state.factors)==i
-                assert len(state.plastic_states)==len(spec['plastic_support']) and all(s.step==i for s in state.plastic_states)
+                assert len(state.plastic_states)==offsets[-1] and all(s.step==i for s in state.plastic_states)
                 if i:assert state.factors[:-1]==saved[-1].factors
                 saved.append(state)
             srm=SRMState(data['signature'],tuple(SRMFrame(f['strength_factor'],f['kind'],s) for f,s in zip(data['frames'],saved)))
             if srm.fingerprint()!=data['fingerprint']:raise ValueError('SRM load or strength history fingerprint mismatch.')
             if args.reference_prefix:
                 data['frames']=data['frames'][:len(reference)+1];saved=saved[:len(reference)+1]
-            before=[s.fingerprint() for s in saved];mesh=Mesh(spec['vertices'],spec['elements'],2,2,model.get('integration'));cells=[SupportCell(s['vertices']) for s in spec['plastic_support']];owners=[]
+            before=[s.fingerprint() for s in saved];mesh=Mesh(spec['vertices'],spec['elements'],2,2,model.get('integration'));owners=[]
             training=[]
             if args.support_samples:
                 config=AdaptiveConfig();samples=[]
@@ -94,14 +105,17 @@ def main():
             with threadpool_limits(1):
                 for step,(f,state) in enumerate(zip(data['frames'][1:],saved[1:]),1):
                     F=f['strength_factor'];par=MCParameters(m['E'],m['nu'],m['c']/F,float(np.rad2deg(np.arctan(np.tan(np.deg2rad(m['phi_deg']))/F))),m.get('psi_deg',0.));sources=[]
-                    for cell,gps in zip(cells,state.plastic_states):
-                        P=base.elastic.stress(gps.plastic_strain)
-                        if np.any(P):sources.append((cell,PolynomialStress(cell.center,{(0,0):P})))
+                    polynomials=[]
+                    for k,patch in enumerate(patches):
+                        nodal=np.stack([base.elastic.stress(gps.plastic_strain) for gps in state.plastic_states[offsets[k]:offsets[k+1]]])
+                        polynomial=patch.polynomial(nodal)
+                        polynomials.append(polynomial)
+                        if np.any(nodal):sources.append((patch.cell,polynomial))
                     mesh.plastic_sources=tuple(sources);u,t=decode(mesh,spec,f);mat=Material(E=m['E'],nu=m['nu'],gamma=m['gamma']*state.factor,dimension=2,state=model['state'],log_reference=m.get('log_reference',mesh.scale))
                     uv,stress,estimates=compact_fields(evaluator,queries,mesh,mat,u,t)
                     errors=[]
                     for number,(s,owner,estimate) in enumerate(zip(stress,owners,estimates)):
-                        P=base.elastic.stress(state.plastic_states[owner].plastic_strain);strain=_elastic_strain(s+P,par.elastic);trial=integrate(strain[:2,:2],par,history[number],model['state']);history[number]=trial.state
+                        P=polynomials[owner].evaluate(queries[number:number+1])[0];strain=_elastic_strain(s+P,par.elastic);trial=integrate(strain[:2,:2],par,history[number],model['state']);history[number]=trial.state
                         scale=max(1.,par.c,np.linalg.norm(s));yield_error=max(0.,float(max(par.yield_normals@np.linalg.eigvalsh(s)[::-1]-par.intercept)));consistency=float(np.linalg.norm(trial.state.stress-s));uncertainty=max(np.linalg.norm(n) for n in par.yield_normals)*np.linalg.norm(estimate[2:]);error=float((max(yield_error,consistency)+uncertainty)/scale);errors.append(error);maximum=max(maximum,error)
                     frames.append(dict(step=step,strength_factor=F,gravity_load_factor=state.factor,relative_errors=errors,displacement=uv.tolist(),stress=stress.tolist(),independent_plastic_strain=[s.plastic_strain.tolist() for s in history]));write('frames.json',frames)
                     if max(errors)>.01 and not (args.holdout or args.support_samples):break

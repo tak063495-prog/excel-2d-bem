@@ -11,6 +11,8 @@ from .elastoplastic import DenseElastoplasticProblem
 from .polynomial_state import PolynomialPatch
 from .plastic_integrals import source_fields,source_displacement
 from .constitutive_mc import tensor
+from .plastic_matrices import constant_source_matrices
+from .linear_source_matrices import linear_source_columns
 
 
 class PolynomialBenchmarkProblem(BenchmarkProblem):
@@ -36,6 +38,25 @@ class PolynomialBenchmarkProblem(BenchmarkProblem):
         self.Q=np.zeros((self.n,self.np));self.R=np.zeros((self.ne,self.np));offsets=np.r_[0,np.cumsum([r['mesh'].x.size for r in self.regions])]
         for k,patch,source_ids in self.polynomial_groups:
             r=self.regions[k];target_ids=self.region_cells[k];points=self._cell_points(target_ids)
+            if self.model.get('nonlinear',{}).get('partition_source_fallback') and patch.degree<=1:
+                if patch.degree==0:
+                    def columns(x,gradient):
+                        return constant_source_matrices(x,patch.cell,r['mat'],self.pindices,gradient=gradient,partition_fallback=True)
+                else:
+                    basis=[]
+                    for j in range(len(source_ids)):
+                        for index in self.pindices:
+                            values=np.zeros((len(source_ids),3,3));values[j]=tensor(np.eye(6)[index])*r['mat'].E
+                            basis.append(patch.polynomial(values))
+                    def columns(x,gradient):return linear_source_columns(x,patch.cell,basis,r['mat'],gradient)
+                cols=slice(source_ids[0]*self.kp,(source_ids[-1]+1)*self.kp)
+                u,_,checks=columns(r['mesh'].x,False)
+                self.Q[offsets[k]:offsets[k+1],cols]=u.reshape(-1,u.shape[-1])/self.length
+                self.source_reports.extend(checks)
+                _,eps,checks=columns(points,True)
+                for local,i in enumerate(target_ids):self.R[i*self.ke:(i+1)*self.ke,cols]=eps[local,[0,1,0],[0,1,1]]
+                self.source_reports.extend(checks)
+                continue
             for j,source in enumerate(source_ids):
                 for c,index in enumerate(self.pindices):
                     values=np.zeros((len(source_ids),3,3));values[j]=tensor(np.eye(6)[index])*r['mat'].E;P=patch.polynomial(values);column=source*self.kp+c

@@ -54,7 +54,7 @@ def corner_fan(specs, levels):
     return result
 
 
-def run(case, levels, out, batch=False, fixed_boundary=False,core_radius=0.,training=None,bulk_levels=1,boundary_h=.5,fan=False):
+def run(case, levels, out, batch=False, fixed_boundary=False,core_radius=0.,training=None,bulk_levels=1,boundary_h=.5,fan=False,linear_corner=False):
     out.mkdir(parents=True, exist_ok=False)
     def save(name, data):
         (out/name).write_text(json.dumps(data, allow_nan=False), encoding='utf-8')
@@ -65,6 +65,16 @@ def run(case, levels, out, batch=False, fixed_boundary=False,core_radius=0.,trai
     region = model['regions'][0]
     coarse=region['plastic_support']
     specs=corner_fan(coarse,levels) if fan else corner_partition(coarse,levels,core_radius=core_radius)
+    if linear_corner:
+        mixed=[]
+        for s in specs:
+            v=np.asarray(s['vertices'])
+            if np.linalg.norm(v-[16.,4.],axis=1).min()>1e-10:
+                mixed.append(s)
+                continue
+            for j in range(1,len(v)-1):
+                mixed.append(dict(id=f"{s['id']}/p1:{j}",vertices=v[[0,j,j+1]].tolist(),degree=1))
+        specs=mixed
     marked=[]
     if training is not None:
         audit=json.loads((training/'report.json').read_text(encoding='utf-8'))
@@ -94,9 +104,10 @@ def run(case, levels, out, batch=False, fixed_boundary=False,core_radius=0.,trai
     else:
         model = support_aligned_boundary(model, boundary_h, 3.)
     if batch:model['nonlinear']['batch_far_fields']=True
+    if linear_corner:model['nonlinear']['point_workers']=1
     model['nonlinear']['partition_source_fallback']=True
     save('input.json', model)
-    save('partition.json', dict(levels=levels,corner_fan=fan,core_radius=core_radius,bulk_levels=bulk_levels,marked_coarse_cells=marked,
+    save('partition.json', dict(levels=levels,corner_fan=fan,linear_corner=linear_corner,core_radius=core_radius,bulk_levels=bulk_levels,marked_coarse_cells=marked,
                                 training=str(training) if training else None, **partition))
     solver = StrengthReduction(model, path[0]['strength_factor'])
     state = solver.initial_state()
@@ -128,8 +139,9 @@ if __name__ == '__main__':
     parser.add_argument('--boundary-h',type=float,default=.5)
     parser.add_argument('--core-radius',type=float,default=0.)
     parser.add_argument('--fan',action='store_true')
+    parser.add_argument('--linear-corner',action='store_true')
     parser.add_argument('--training',type=Path)
     parser.add_argument('--bulk-levels',choices=[1,2],type=int,default=1)
     args = parser.parse_args()
     with threadpool_limits(1):
-        run(args.case,args.levels,args.out,args.batch_far_fields,args.fixed_boundary,args.core_radius,args.training,args.bulk_levels,args.boundary_h,args.fan)
+        run(args.case,args.levels,args.out,args.batch_far_fields,args.fixed_boundary,args.core_radius,args.training,args.bulk_levels,args.boundary_h,args.fan,args.linear_corner)
