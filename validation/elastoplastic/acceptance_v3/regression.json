@@ -1,0 +1,183 @@
+{
+  "status": "PASS",
+  "tests": [
+    {
+      "test": "stress_L2 boundary",
+      "status": "PASS"
+    },
+    {
+      "test": "displacement_L2 boundary",
+      "status": "PASS"
+    },
+    {
+      "test": "plastic_radius boundary",
+      "status": "PASS"
+    },
+    {
+      "test": "dissipation boundary",
+      "status": "PASS"
+    },
+    {
+      "test": "refinement_response boundary",
+      "status": "PASS"
+    },
+    {
+      "test": "fixed25 only",
+      "status": "PASS",
+      "reasons": [
+        "FROZEN_AREA_WEIGHTED_L2_REQUIRED"
+      ]
+    },
+    {
+      "test": "missing weights",
+      "status": "PASS",
+      "reasons": [
+        "POSITIVE_AREA_WEIGHTS_REQUIRED"
+      ]
+    },
+    {
+      "test": "unfrozen points",
+      "status": "PASS",
+      "reasons": [
+        "FROZEN_AREA_WEIGHTED_L2_REQUIRED"
+      ]
+    },
+    {
+      "test": "unverified quadrature",
+      "status": "PASS",
+      "reasons": [
+        "L2_QUADRATURE_CONVERGENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "invalid metric type",
+      "status": "PASS",
+      "reasons": [
+        "MISSING_OUTPUT_ERRORS"
+      ]
+    },
+    {
+      "test": "negative error",
+      "status": "PASS",
+      "reasons": [
+        "MISSING_OUTPUT_ERRORS"
+      ]
+    },
+    {
+      "test": "NaN error",
+      "status": "PASS",
+      "reasons": [
+        "MISSING_OUTPUT_ERRORS"
+      ]
+    },
+    {
+      "test": "infinite error",
+      "status": "PASS",
+      "reasons": [
+        "MISSING_OUTPUT_ERRORS"
+      ]
+    },
+    {
+      "test": "oversized integer",
+      "status": "PASS",
+      "reasons": [
+        "MISSING_OUTPUT_ERRORS"
+      ]
+    },
+    {
+      "test": "string error",
+      "status": "PASS",
+      "reasons": [
+        "MISSING_OUTPUT_ERRORS"
+      ]
+    },
+    {
+      "test": "invalid levels",
+      "status": "PASS",
+      "reasons": [
+        "RADIAL_REFINEMENT_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "duplicate levels",
+      "status": "PASS",
+      "reasons": [
+        "RADIAL_REFINEMENT_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "relaxed residual profile",
+      "status": "PASS",
+      "reasons": [
+        "SENSITIVITY_PROFILE_IS_NOT_ADOPTED"
+      ]
+    },
+    {
+      "test": "strict force violation",
+      "status": "PASS",
+      "reasons": [
+        "STRICT_PHYSICAL_GATE_UNMET"
+      ]
+    },
+    {
+      "test": "constitutive violation",
+      "status": "PASS",
+      "reasons": [
+        "STRICT_PHYSICAL_GATE_UNMET"
+      ]
+    },
+    {
+      "test": "missing history",
+      "status": "PASS",
+      "reasons": [
+        "MISSING_PHYSICAL_HISTORY"
+      ]
+    },
+    {
+      "test": "unknown reference conditions",
+      "status": "PASS",
+      "reasons": [
+        "REFERENCE_CONDITIONS_VERIFIED_REQUIRED"
+      ]
+    },
+    {
+      "test": "two angular levels",
+      "status": "PASS",
+      "reasons": [
+        "ANGULAR_REFINEMENT_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "factor mismatch",
+      "status": "PASS",
+      "reasons": [
+        "RADIAL_REFINEMENT_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "unreviewed nonmonotonicity",
+      "status": "PASS",
+      "reasons": [
+        "RADIAL_NONMONOTONIC_ASSESSMENT_REQUIRED"
+      ]
+    },
+    {
+      "test": "controlling violation",
+      "status": "PASS",
+      "reasons": [
+        "INDEPENDENT_POINT_DIAGNOSIS_UNRESOLVED"
+      ]
+    }
+  ],
+  "protected_hashes": {
+    "docs\\elastoplastic_bem\\specification.yaml": "a571a640e4af3e6e81856b131a115cabeed7d0e14f1b15960f4cb1c0cdd4c485",
+    "validation\\elastoplastic\\P8\\gate_status.json": "b391ed30f843bfe1b1b2b8d89ece5d7a218fef45e23c9cf832e19bfc37ef0008"
+  },
+  "policy_hash": "66c0256f6f7887ba1955a05f47cf8a17ddcffbfe5624c07cefacbaf7689720ec",
+  "implemented_assessments": [
+    "P8/cylinder",
+    "P8/SRM via v2"
+  ],
+  "future_feature_assessments": "NOT_RUN",
+  "dependencies_activated": false
+}
