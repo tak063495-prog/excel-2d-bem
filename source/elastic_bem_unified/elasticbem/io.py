@@ -40,6 +40,12 @@ def save(model,out):
             rr['plastic_source_count']=len(sources)
             rr['plastic_states']=[s.to_dict() for s in r['plastic_states']]
             rr['load_factor']=r['load_factor']
+        if 'adaptive_history' in r:
+            arrays['adaptive_history_json']=np.array(json.dumps(r['adaptive_history'].to_dict()))
+            arrays[prefix+'plastic_state_points']=r['adaptive_points']
+            arrays[prefix+'plastic_point_ids']=np.array(r['adaptive_point_ids'],dtype=str)
+            rr['adaptive_material_point_ids']=r['adaptive_point_ids']
+            rr['accepted_partition_history_versions']=len(r['adaptive_history'].archives)
         if points:
             uv,sv,pr=fields(points,mesh,r['mat'],u,t,policy); arrays.update({prefix+'interior_points':np.asarray(points),prefix+'interior_u':uv,prefix+'interior_stress':sv}); names=['sxx','syy','szz','sxy','syz','szx']
             with open(out/(r['name']+'_interior.csv'),'w',newline='',encoding='utf-8') as f:

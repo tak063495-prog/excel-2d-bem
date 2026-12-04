@@ -1,0 +1,2343 @@
+{
+  "status": "PASS",
+  "reference": "independent 1D equilibrium/Tresca clipping and scalar quadrature",
+  "records": [
+    {
+      "factor": 0.5,
+      "cells": 15,
+      "analytic_relative_errors": {
+        "u": 0.0001656167544469487,
+        "stress": 0.0035550062233524475,
+        "plastic_work": 0.00015241561815802876
+      },
+      "report": {
+        "converged": true,
+        "factor": 0.5,
+        "fixed_cells": 15,
+        "spatial_iterations": [
+          {
+            "iteration": 0,
+            "cells": 1,
+            "refined_cells": 3,
+            "refinement": [
+              {
+                "point_id": "column:0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "boundary_mesh_refined": true
+              }
+            ],
+            "monitor": {
+              "maximum_training_yield_indicator": 0.05494476219793568,
+              "maximum_independent_yield_indicator": 0.12981786539858262,
+              "maximum_yield_violation": 0.12981786539858262,
+              "maximum_constitutive_path_residual": 0.105995843238145,
+              "evaluated_points": 12,
+              "replayed_monitor_steps": 1,
+              "failed_material_returns": [],
+              "uniform_stress_within_quadrature": false,
+              "includes_constitutive_path_residual": true,
+              "axis_scores": [
+                [
+                  1.9999999999811442,
+                  2.4103213310775307e-11
+                ]
+              ],
+              "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+            },
+            "refined_monitor": {
+              "maximum_training_yield_indicator": 0.048673173509876565,
+              "maximum_independent_yield_indicator": 0.0820956500685059,
+              "maximum_yield_violation": 0.07131856793537626,
+              "maximum_constitutive_path_residual": 0.0820956500685059,
+              "evaluated_points": 36,
+              "replayed_monitor_steps": 1,
+              "failed_material_returns": [],
+              "uniform_stress_within_quadrature": false,
+              "includes_constitutive_path_residual": true,
+              "axis_scores": [
+                [
+                  0.37681329522625123,
+                  1.9579715452445014e-11
+                ],
+                [
+                  0.6666666666587627,
+                  1.2458879049776371e-11
+                ],
+                [
+                  1.9488935171085675,
+                  1.3131632522880224e-11
+                ]
+              ],
+              "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+            },
+            "response_difference": {
+              "u": 0.06273012125319644,
+              "stress": 0.09140597680714638,
+              "work": 1.0,
+              "boundary_work": 0.0
+            },
+            "replayed_factors": [
+              0.5
+            ]
+          },
+          {
+            "iteration": 1,
+            "cells": 3,
+            "refined_cells": 5,
+            "refinement": [
+              {
+                "point_id": "column:0/s1c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "boundary_mesh_refined": true
+              }
+            ],
+            "monitor": {
+              "maximum_training_yield_indicator": 0.048673173509876565,
+              "maximum_independent_yield_indicator": 0.0820956500685059,
+              "maximum_yield_violation": 0.07131856793537626,
+              "maximum_constitutive_path_residual": 0.0820956500685059,
+              "evaluated_points": 36,
+              "replayed_monitor_steps": 1,
+              "failed_material_returns": [],
+              "uniform_stress_within_quadrature": false,
+              "includes_constitutive_path_residual": true,
+              "axis_scores": [
+                [
+                  0.37681329522625123,
+                  1.9579715452445014e-11
+                ],
+                [
+                  0.6666666666587627,
+                  1.2458879049776371e-11
+                ],
+                [
+                  1.9488935171085675,
+                  1.3131632522880224e-11
+                ]
+              ],
+              "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+            },
+            "refined_monitor": {
+              "maximum_training_yield_indicator": 0.02056001051452949,
+              "maximum_independent_yield_indicator": 0.031523715204518764,
+              "maximum_yield_violation": 0.031523715204518764,
+              "maximum_constitutive_path_residual": 0.025739005701176744,
+              "evaluated_points": 60,
+              "replayed_monitor_steps": 1,
+              "failed_material_returns": [],
+              "uniform_stress_within_quadrature": false,
+              "includes_constitutive_path_residual": true,
+              "axis_scores": [
+                [
+                  0.10662540795259237,
+                  1.9127158486459387e-11
+                ],
+                [
+                  0.12560443174176922,
+                  2.6436834562493857e-11
+                ],
+                [
+                  0.1521443663813467,
+                  2.7257729084580024e-11
+                ],
+                [
+                  0.6666666666603812,
+                  1.2304716554912368e-11
+                ],
+                [
+                  1.948893517109311,
+                  1.2943686649564935e-11
+                ]
+              ],
+              "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+            },
+            "response_difference": {
+              "u": 0.008240995193225123,
+              "stress": 0.06188111700114859,
+              "work": 9.417534651931682e-12,
+              "boundary_work": 0.0
+            },
+            "replayed_factors": [
+              0.5
+            ]
+          },
+          {
+            "iteration": 2,
+            "cells": 5,
+            "refined_cells": 11,
+            "refinement": [
+              {
+                "point_id": "column:0/s1c0/s2c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "boundary_mesh_refined": true
+              }
+            ],
+            "monitor": {
+              "maximum_training_yield_indicator": 0.02056001051452949,
+              "maximum_independent_yield_indicator": 0.031523715204518764,
+              "maximum_yield_violation": 0.031523715204518764,
+              "maximum_constitutive_path_residual": 0.025739005701176744,
+              "evaluated_points": 60,
+              "replayed_monitor_steps": 1,
+              "failed_material_returns": [],
+              "uniform_stress_within_quadrature": false,
+              "includes_constitutive_path_residual": true,
+              "axis_scores": [
+                [
+                  0.10662540795259237,
+                  1.9127158486459387e-11
+                ],
+                [
+                  0.12560443174176922,
+                  2.6436834562493857e-11
+                ],
+                [
+                  0.1521443663813467,
+                  2.7257729084580024e-11
+                ],
+                [
+                  0.6666666666603812,
+                  1.2304716554912368e-11
+                ],
+                [
+                  1.948893517109311,
+                  1.2943686649564935e-11
+                ]
+              ],
+              "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+            },
+            "refined_monitor": {
+              "maximum_training_yield_indicator": 0.007051078754205533,
+              "maximum_independent_yield_indicator": 0.010980036652125751,
+              "maximum_yield_violation": 0.010980036652125751,
+              "maximum_constitutive_path_residual": 0.009386921162587547,
+              "evaluated_points": 132,
+              "replayed_monitor_steps": 1,
+              "failed_material_returns": [],
+              "uniform_stress_within_quadrature": false,
+              "includes_constitutive_path_residual": true,
+              "axis_scores": [
+                [
+                  0.033823116277363535,
+                  1.7743822707457532e-11
+                ],
+                [
+                  0.035541802650603964,
+                  1.975807440424945e-11
+                ],
+                [
+                  0.037436633540290386,
+                  1.9494471456950853e-11
+                ],
+                [
+                  0.03953461624159266,
+                  1.687193889848786e-11
+                ],
+                [
+                  0.04186814391464291,
+                  8.728410156119831e-12
+                ],
+                [
+                  0.044476240706963543,
+                  1.461557254672095e-11
+                ],
+                [
+                  0.047406080694543044,
+                  2.674508831876966e-11
+                ],
+                [
+                  0.05071478879361278,
+                  2.095283984666949e-11
+                ],
+                [
+                  0.05405405405225356,
+                  1.6374813194522598e-11
+                ],
+                [
+                  0.6666666666594516,
+                  1.2508222711549983e-11
+                ],
+                [
+                  1.948893517109413,
+                  1.2449581826666375e-11
+                ]
+              ],
+              "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+            },
+            "response_difference": {
+              "u": 0.001513444501748918,
+              "stress": 0.00876757915001993,
+              "work": 0.012195121933302166,
+              "boundary_work": 0.0
+            },
+            "replayed_factors": [
+              0.5
+            ]
+          },
+          {
+            "iteration": 3,
+            "cells": 11,
+            "refined_cells": 15,
+            "refinement": [
+              {
+                "point_id": "column:0/s1c0/s2c2/s3c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "boundary_mesh_refined": true
+              }
+            ],
+            "monitor": {
+              "maximum_training_yield_indicator": 0.007051078754205533,
+              "maximum_independent_yield_indicator": 0.010980036652125751,
+              "maximum_yield_violation": 0.010980036652125751,
+              "maximum_constitutive_path_residual": 0.009386921162587547,
+              "evaluated_points": 132,
+              "replayed_monitor_steps": 1,
+              "failed_material_returns": [],
+              "uniform_stress_within_quadrature": false,
+              "includes_constitutive_path_residual": true,
+              "axis_scores": [
+                [
+                  0.033823116277363535,
+                  1.7743822707457532e-11
+                ],
+                [
+                  0.035541802650603964,
+                  1.975807440424945e-11
+                ],
+                [
+                  0.037436633540290386,
+                  1.9494471456950853e-11
+                ],
+                [
+                  0.03953461624159266,
+                  1.687193889848786e-11
+                ],
+                [
+                  0.04186814391464291,
+                  8.728410156119831e-12
+                ],
+                [
+                  0.044476240706963543,
+                  1.461557254672095e-11
+                ],
+                [
+                  0.047406080694543044,
+                  2.674508831876966e-11
+                ],
+                [
+                  0.05071478879361278,
+                  2.095283984666949e-11
+                ],
+                [
+                  0.05405405405225356,
+                  1.6374813194522598e-11
+                ],
+                [
+                  0.6666666666594516,
+                  1.2508222711549983e-11
+                ],
+                [
+                  1.948893517109413,
+                  1.2449581826666375e-11
+                ]
+              ],
+              "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+            },
+            "refined_monitor": {
+              "maximum_training_yield_indicator": 0.0061948707964808785,
+              "maximum_independent_yield_indicator": 0.009656447704159904,
+              "maximum_yield_violation": 0.009656447704159904,
+              "maximum_constitutive_path_residual": 0.008208087272266013,
+              "evaluated_points": 180,
+              "replayed_monitor_steps": 1,
+              "failed_material_returns": [],
+              "uniform_stress_within_quadrature": false,
+              "includes_constitutive_path_residual": true,
+              "axis_scores": [
+                [
+                  0.03382311627736201,
+                  1.773405379092714e-11
+                ],
+                [
+                  0.03554180265060215,
+                  1.9752490700075137e-11
+                ],
+                [
+                  0.03743663354028923,
+                  1.9487020945997916e-11
+                ],
+                [
+                  0.039534616241597015,
+                  1.6843486759569182e-11
+                ],
+                [
+                  0.04186814391467169,
+                  8.585231923497434e-12
+                ],
+                [
+                  0.04447624070700859,
+                  1.4087310230949e-11
+                ],
+                [
+                  0.015463472719804297,
+                  2.781855194062996e-11
+                ],
+                [
+                  0.01580202689820653,
+                  2.8412297667918915e-11
+                ],
+                [
+                  0.01615458040713204,
+                  2.633671324694564e-11
+                ],
+                [
+                  0.01652193125836892,
+                  2.340890368186371e-11
+                ],
+                [
+                  0.01690492959784536,
+                  2.0779421852271056e-11
+                ],
+                [
+                  0.017304480571498963,
+                  1.8837473219879775e-11
+                ],
+                [
+                  0.05405405405219336,
+                  1.6993267386973062e-11
+                ],
+                [
+                  0.6666666666594451,
+                  1.2596736946369235e-11
+                ],
+                [
+                  1.9488935171094397,
+                  1.243477398961698e-11
+                ]
+              ],
+              "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+            },
+            "response_difference": {
+              "u": 3.095275848430347e-14,
+              "stress": 3.4505712543948276e-14,
+              "work": 1.8185745726068813e-13,
+              "boundary_work": 0.0
+            },
+            "replayed_factors": [
+              0.5
+            ]
+          }
+        ],
+        "monitor": {
+          "maximum_training_yield_indicator": 0.0061948707964808785,
+          "maximum_independent_yield_indicator": 0.009656447704159904,
+          "maximum_yield_violation": 0.009656447704159904,
+          "maximum_constitutive_path_residual": 0.008208087272266013,
+          "evaluated_points": 180,
+          "replayed_monitor_steps": 1,
+          "failed_material_returns": [],
+          "uniform_stress_within_quadrature": false,
+          "includes_constitutive_path_residual": true,
+          "axis_scores": [
+            [
+              0.03382311627736201,
+              1.773405379092714e-11
+            ],
+            [
+              0.03554180265060215,
+              1.9752490700075137e-11
+            ],
+            [
+              0.03743663354028923,
+              1.9487020945997916e-11
+            ],
+            [
+              0.039534616241597015,
+              1.6843486759569182e-11
+            ],
+            [
+              0.04186814391467169,
+              8.585231923497434e-12
+            ],
+            [
+              0.04447624070700859,
+              1.4087310230949e-11
+            ],
+            [
+              0.015463472719804297,
+              2.781855194062996e-11
+            ],
+            [
+              0.01580202689820653,
+              2.8412297667918915e-11
+            ],
+            [
+              0.01615458040713204,
+              2.633671324694564e-11
+            ],
+            [
+              0.01652193125836892,
+              2.340890368186371e-11
+            ],
+            [
+              0.01690492959784536,
+              2.0779421852271056e-11
+            ],
+            [
+              0.017304480571498963,
+              1.8837473219879775e-11
+            ],
+            [
+              0.05405405405219336,
+              1.6993267386973062e-11
+            ],
+            [
+              0.6666666666594451,
+              1.2596736946369235e-11
+            ],
+            [
+              1.9488935171094397,
+              1.243477398961698e-11
+            ]
+          ],
+          "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+        },
+        "parent_preserved": true,
+        "history_method": "full load-path replay; previous accepted snapshots retained",
+        "accepted_history_replayed": [],
+        "plastic_work_estimate": 4.799268405032843e-05,
+        "current_physical_checks": {
+          "boundary_residual": 2.63083183701072e-16,
+          "constitutive_stress_residual": 2.9582051746806822e-15,
+          "local_state_residual": 1.92154508252869e-16,
+          "relative_force_imbalance": 3.3157810773175574e-12,
+          "force_imbalance_kN": [
+            8.22311108095164e-11,
+            2.464172103379909e-16
+          ],
+          "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+          "P2_full_source_fallbacks": 0,
+          "independent_P2_sample_checks": 71,
+          "maximum_independent_displacement_difference_m": 5.909172890589215e-16,
+          "maximum_independent_stress_difference_kPa": 2.436321253022758e-15
+        }
+      }
+    },
+    {
+      "factor": 0.2,
+      "cells": 27,
+      "analytic_relative_errors": {
+        "u": 2.727252581178425e-05,
+        "stress": 0.006844084088846192,
+        "plastic_work": 0.00015241561823553222
+      },
+      "report": {
+        "converged": true,
+        "factor": 0.2,
+        "fixed_cells": 27,
+        "spatial_iterations": [
+          {
+            "iteration": 0,
+            "cells": 15,
+            "refined_cells": 27,
+            "refinement": [
+              {
+                "point_id": "column:0/s1c0/s2c0/s3c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s3c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s3c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s3c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "boundary_mesh_refined": true
+              }
+            ],
+            "monitor": {
+              "maximum_training_yield_indicator": 0.012073080668542093,
+              "maximum_independent_yield_indicator": 0.01908490841586454,
+              "maximum_yield_violation": 0.009656447704159904,
+              "maximum_constitutive_path_residual": 0.01908490841586454,
+              "evaluated_points": 180,
+              "replayed_monitor_steps": 2,
+              "failed_material_returns": [],
+              "uniform_stress_within_quadrature": false,
+              "includes_constitutive_path_residual": true,
+              "axis_scores": [
+                [
+                  0.03382311627736201,
+                  1.773405379092714e-11
+                ],
+                [
+                  0.03554180265060215,
+                  1.9752490700075137e-11
+                ],
+                [
+                  0.03743663354028923,
+                  1.9487020945997916e-11
+                ],
+                [
+                  0.039534616241597015,
+                  1.6843486759569182e-11
+                ],
+                [
+                  0.04186814391467169,
+                  8.585231923497434e-12
+                ],
+                [
+                  0.04447624070700859,
+                  1.4087310230949e-11
+                ],
+                [
+                  0.015463472719804297,
+                  2.788295172959243e-11
+                ],
+                [
+                  0.01580202689820653,
+                  2.884637157392128e-11
+                ],
+                [
+                  0.01615458040713204,
+                  2.6848669843267722e-11
+                ],
+                [
+                  0.01652193125836892,
+                  2.3842953643282365e-11
+                ],
+                [
+                  0.01690492959784536,
+                  2.1105366995789227e-11
+                ],
+                [
+                  0.017304480571498963,
+                  1.9099600774727535e-11
+                ],
+                [
+                  0.05405405405219336,
+                  1.7161664121632356e-11
+                ],
+                [
+                  0.666666666659458,
+                  1.2605000127842807e-11
+                ],
+                [
+                  1.9488935171094397,
+                  1.243477398961698e-11
+                ]
+              ],
+              "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+            },
+            "refined_monitor": {
+              "maximum_training_yield_indicator": 0.004969919445360326,
+              "maximum_independent_yield_indicator": 0.00782508886957556,
+              "maximum_yield_violation": 0.0038027945291541783,
+              "maximum_constitutive_path_residual": 0.00782508886957556,
+              "evaluated_points": 324,
+              "replayed_monitor_steps": 2,
+              "failed_material_returns": [],
+              "uniform_stress_within_quadrature": false,
+              "includes_constitutive_path_residual": true,
+              "axis_scores": [
+                [
+                  0.011095114458180058,
+                  1.5658816248996253e-11
+                ],
+                [
+                  0.01127437209245773,
+                  1.754488817480786e-11
+                ],
+                [
+                  0.011459305794543208,
+                  1.8665056191149815e-11
+                ],
+                [
+                  0.011650178196069632,
+                  1.9353689453693153e-11
+                ],
+                [
+                  0.01184726755019691,
+                  1.9741656289967434e-11
+                ],
+                [
+                  0.012050868830119838,
+                  1.9899121405014793e-11
+                ],
+                [
+                  0.01226129491175628,
+                  1.9875064084493133e-11
+                ],
+                [
+                  0.012478877846733495,
+                  1.9695087496878684e-11
+                ],
+                [
+                  0.012703970232011101,
+                  1.93557732367966e-11
+                ],
+                [
+                  0.012936946682583645,
+                  1.8811198442545752e-11
+                ],
+                [
+                  0.013178205413773826,
+                  1.795686135908389e-11
+                ],
+                [
+                  0.013428169939473518,
+                  1.6603288161094834e-11
+                ],
+                [
+                  0.013687290892366177,
+                  1.4498800339190033e-11
+                ],
+                [
+                  0.013956047971554426,
+                  1.155538630744311e-11
+                ],
+                [
+                  0.014234952022070297,
+                  8.597385096378468e-12
+                ],
+                [
+                  0.014524547249337905,
+                  8.1990346624232e-12
+                ],
+                [
+                  0.014825413569015336,
+                  1.284356426071727e-11
+                ],
+                [
+                  0.015138169089174857,
+                  2.054603983523539e-11
+                ],
+                [
+                  0.015463472719883655,
+                  2.619750653328858e-11
+                ],
+                [
+                  0.015802026898256914,
+                  2.793511161952827e-11
+                ],
+                [
+                  0.016154580407140025,
+                  2.6299933793925854e-11
+                ],
+                [
+                  0.016521931258360087,
+                  2.346679116155894e-11
+                ],
+                [
+                  0.01690492959783226,
+                  2.0840479300005972e-11
+                ],
+                [
+                  0.01730448057148496,
+                  1.8908595881684518e-11
+                ],
+                [
+                  0.05405405405215427,
+                  1.7034160370352256e-11
+                ],
+                [
+                  0.6666666666593646,
+                  1.2541500236086778e-11
+                ],
+                [
+                  1.9488935171094326,
+                  1.2396601660588484e-11
+                ]
+              ],
+              "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+            },
+            "response_difference": {
+              "u": 0.0002316029119651806,
+              "stress": 0.01124120202901197,
+              "work": 7.7091748186602e-14,
+              "boundary_work": 0.0
+            },
+            "replayed_factors": [
+              0.5,
+              0.2
+            ]
+          },
+          {
+            "iteration": 1,
+            "cells": 27,
+            "refined_cells": 75,
+            "refinement": [
+              {
+                "point_id": "column:0/s1c0/s2c0/s3c0/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s3c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s3c0/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s3c2/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s3c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s3c2/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s3c0/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s3c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s3c0/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s3c2/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s3c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s3c2/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c2/s3c0/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c2/s3c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c2/s3c0/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c2/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c2/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "boundary_mesh_refined": true
+              }
+            ],
+            "monitor": {
+              "maximum_training_yield_indicator": 0.004969919445360326,
+              "maximum_independent_yield_indicator": 0.00782508886957556,
+              "maximum_yield_violation": 0.0038027945291541783,
+              "maximum_constitutive_path_residual": 0.00782508886957556,
+              "evaluated_points": 324,
+              "replayed_monitor_steps": 2,
+              "failed_material_returns": [],
+              "uniform_stress_within_quadrature": false,
+              "includes_constitutive_path_residual": true,
+              "axis_scores": [
+                [
+                  0.011095114458180058,
+                  1.5658816248996253e-11
+                ],
+                [
+                  0.01127437209245773,
+                  1.754488817480786e-11
+                ],
+                [
+                  0.011459305794543208,
+                  1.8665056191149815e-11
+                ],
+                [
+                  0.011650178196069632,
+                  1.9353689453693153e-11
+                ],
+                [
+                  0.01184726755019691,
+                  1.9741656289967434e-11
+                ],
+                [
+                  0.012050868830119838,
+                  1.9899121405014793e-11
+                ],
+                [
+                  0.01226129491175628,
+                  1.9875064084493133e-11
+                ],
+                [
+                  0.012478877846733495,
+                  1.9695087496878684e-11
+                ],
+                [
+                  0.012703970232011101,
+                  1.93557732367966e-11
+                ],
+                [
+                  0.012936946682583645,
+                  1.8811198442545752e-11
+                ],
+                [
+                  0.013178205413773826,
+                  1.795686135908389e-11
+                ],
+                [
+                  0.013428169939473518,
+                  1.6603288161094834e-11
+                ],
+                [
+                  0.013687290892366177,
+                  1.4498800339190033e-11
+                ],
+                [
+                  0.013956047971554426,
+                  1.155538630744311e-11
+                ],
+                [
+                  0.014234952022070297,
+                  8.597385096378468e-12
+                ],
+                [
+                  0.014524547249337905,
+                  8.1990346624232e-12
+                ],
+                [
+                  0.014825413569015336,
+                  1.284356426071727e-11
+                ],
+                [
+                  0.015138169089174857,
+                  2.054603983523539e-11
+                ],
+                [
+                  0.015463472719883655,
+                  2.619750653328858e-11
+                ],
+                [
+                  0.015802026898256914,
+                  2.793511161952827e-11
+                ],
+                [
+                  0.016154580407140025,
+                  2.6299933793925854e-11
+                ],
+                [
+                  0.016521931258360087,
+                  2.346679116155894e-11
+                ],
+                [
+                  0.01690492959783226,
+                  2.0840479300005972e-11
+                ],
+                [
+                  0.01730448057148496,
+                  1.8908595881684518e-11
+                ],
+                [
+                  0.05405405405215427,
+                  1.7034160370352256e-11
+                ],
+                [
+                  0.6666666666593646,
+                  1.2541500236086778e-11
+                ],
+                [
+                  1.9488935171094326,
+                  1.2396601660588484e-11
+                ]
+              ],
+              "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+            },
+            "refined_monitor": {
+              "maximum_training_yield_indicator": 0.0016695291846091972,
+              "maximum_independent_yield_indicator": 0.0028012647770459553,
+              "maximum_yield_violation": 0.0013723338703359115,
+              "maximum_constitutive_path_residual": 0.0028012647770459553,
+              "evaluated_points": 900,
+              "replayed_monitor_steps": 2,
+              "failed_material_returns": [],
+              "uniform_stress_within_quadrature": false,
+              "includes_constitutive_path_residual": true,
+              "axis_scores": [
+                [
+                  0.003678859996783223,
+                  1.4494030105792444e-11
+                ],
+                [
+                  0.0036983714860608077,
+                  1.5414085700891376e-11
+                ],
+                [
+                  0.0037180839763324377,
+                  1.6176435853032905e-11
+                ],
+                [
+                  0.003738000470984968,
+                  1.681461459312115e-11
+                ],
+                [
+                  0.003758124030821057,
+                  1.735326679287e-11
+                ],
+                [
+                  0.0037784577753584504,
+                  1.781275330734242e-11
+                ],
+                [
+                  0.0037990048841570366,
+                  1.820714875977425e-11
+                ],
+                [
+                  0.0038197685981836505,
+                  1.8547189900532404e-11
+                ],
+                [
+                  0.003840752221212549,
+                  1.8839145984646556e-11
+                ],
+                [
+                  0.0038619591212528796,
+                  1.9088247742735855e-11
+                ],
+                [
+                  0.003883392732026466,
+                  1.929841256462205e-11
+                ],
+                [
+                  0.003905056554461021,
+                  1.9472736831577996e-11
+                ],
+                [
+                  0.003926954158246034,
+                  1.9614350153488013e-11
+                ],
+                [
+                  0.003949089183401828,
+                  1.9725556505690027e-11
+                ],
+                [
+                  0.003971465341911574,
+                  1.9809240116357353e-11
+                ],
+                [
+                  0.0039940864193735905,
+                  1.986745215148279e-11
+                ],
+                [
+                  0.004016956276710249,
+                  1.9901933295100562e-11
+                ],
+                [
+                  0.004040078851906507,
+                  1.9914518438498872e-11
+                ],
+                [
+                  0.004063458161802359,
+                  1.9906360397209818e-11
+                ],
+                [
+                  0.0040870983039227905,
+                  1.9878862140074425e-11
+                ],
+                [
+                  0.004111003458358079,
+                  1.9831691567375604e-11
+                ],
+                [
+                  0.004135177889679193,
+                  1.9765188800336816e-11
+                ],
+                [
+                  0.004159625948916945,
+                  1.9679163031227976e-11
+                ],
+                [
+                  0.0041843520755777035,
+                  1.9572728304178427e-11
+                ],
+                [
+                  0.004209360799706746,
+                  1.9443517281839325e-11
+                ],
+                [
+                  0.0042346567440129145,
+                  1.929021979831617e-11
+                ],
+                [
+                  0.004260244626030657,
+                  1.9109701677267957e-11
+                ],
+                [
+                  0.0042861292603482105,
+                  1.8897816923570066e-11
+                ],
+                [
+                  0.004312315560873641,
+                  1.864982734424206e-11
+                ],
+                [
+                  0.004338808543170813,
+                  1.835997015219562e-11
+                ],
+                [
+                  0.004365613326836548,
+                  1.8021084658043618e-11
+                ],
+                [
+                  0.0043927351379413,
+                  1.762451373606458e-11
+                ],
+                [
+                  0.004420179311524977,
+                  1.7161397461587478e-11
+                ],
+                [
+                  0.004447951294149055,
+                  1.662021687817958e-11
+                ],
+                [
+                  0.004476056646510616,
+                  1.5990032606975376e-11
+                ],
+                [
+                  0.0045045010461080845,
+                  1.5260298743010812e-11
+                ],
+                [
+                  0.004533290289974685,
+                  1.442218026757451e-11
+                ],
+                [
+                  0.004562430297471077,
+                  1.3471676505640889e-11
+                ],
+                [
+                  0.004591927113131625,
+                  1.2412129540835019e-11
+                ],
+                [
+                  0.004621786909582651,
+                  1.1262393213957972e-11
+                ],
+                [
+                  0.004652015990515721,
+                  1.0058381250194046e-11
+                ],
+                [
+                  0.0046826207937250754,
+                  8.864902836260327e-12
+                ],
+                [
+                  0.004713607894207158,
+                  7.777013467085583e-12
+                ],
+                [
+                  0.004744984007324645,
+                  6.922839481484605e-12
+                ],
+                [
+                  0.004776755992028803,
+                  6.454483926395145e-12
+                ],
+                [
+                  0.004808930854149416,
+                  6.527577667026129e-12
+                ],
+                [
+                  0.004841515749730938,
+                  7.267912316659976e-12
+                ],
+                [
+                  0.0048745179884511,
+                  8.732917347346338e-12
+                ],
+                [
+                  0.004907945037070833,
+                  1.0875891649166414e-11
+                ],
+                [
+                  0.0049418045229750315,
+                  1.3548885369347556e-11
+                ],
+                [
+                  0.004976104237737095,
+                  1.6519659159178228e-11
+                ],
+                [
+                  0.005010852140774361,
+                  1.9512313460641057e-11
+                ],
+                [
+                  0.005046056363036109,
+                  2.227333213268898e-11
+                ],
+                [
+                  0.00508172521074998,
+                  2.460979088231732e-11
+                ],
+                [
+                  0.00511786716920851,
+                  2.640718671592345e-11
+                ],
+                [
+                  0.00515449090660245,
+                  2.779427920231543e-11
+                ],
+                [
+                  0.005191605277898332,
+                  2.8626919449867915e-11
+                ],
+                [
+                  0.0052292193287417025,
+                  2.8926944398942677e-11
+                ],
+                [
+                  0.005267342299400365,
+                  2.8785210086547806e-11
+                ],
+                [
+                  0.005305983628732286,
+                  2.829852165846667e-11
+                ],
+                [
+                  0.005345152958166782,
+                  2.7563030197362817e-11
+                ],
+                [
+                  0.005384860135705055,
+                  2.666460417528414e-11
+                ],
+                [
+                  0.005425115219917203,
+                  2.5676758708386085e-11
+                ],
+                [
+                  0.005465928483939308,
+                  2.4660103717726804e-11
+                ],
+                [
+                  0.005507310419452288,
+                  2.3661673267361494e-11
+                ],
+                [
+                  0.005549271740632819,
+                  2.2714886540961727e-11
+                ],
+                [
+                  0.0055918233880686554,
+                  2.1842938053158832e-11
+                ],
+                [
+                  0.005634976532614382,
+                  2.1057767228197902e-11
+                ],
+                [
+                  0.005678742579185482,
+                  2.036288715674057e-11
+                ],
+                [
+                  0.005723133170463873,
+                  1.975251810943824e-11
+                ],
+                [
+                  0.005768160190499655,
+                  1.9216524666907683e-11
+                ],
+                [
+                  0.00581383576818629,
+                  1.8740114426305936e-11
+                ],
+                [
+                  0.054054054052187994,
+                  1.7343831442558462e-11
+                ],
+                [
+                  0.6666666666594563,
+                  1.2649462723379324e-11
+                ],
+                [
+                  1.9488935171094621,
+                  1.2410841327943371e-11
+                ]
+              ],
+              "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+            },
+            "response_difference": {
+              "u": 3.093820052226683e-05,
+              "stress": 0.003753798446181835,
+              "work": 5.352652332880068e-13,
+              "boundary_work": 0.0
+            },
+            "replayed_factors": [
+              0.5,
+              0.2
+            ]
+          }
+        ],
+        "monitor": {
+          "maximum_training_yield_indicator": 0.004969919445360326,
+          "maximum_independent_yield_indicator": 0.00782508886957556,
+          "maximum_yield_violation": 0.0038027945291541783,
+          "maximum_constitutive_path_residual": 0.00782508886957556,
+          "evaluated_points": 324,
+          "replayed_monitor_steps": 2,
+          "failed_material_returns": [],
+          "uniform_stress_within_quadrature": false,
+          "includes_constitutive_path_residual": true,
+          "axis_scores": [
+            [
+              0.011095114458180058,
+              1.5658816248996253e-11
+            ],
+            [
+              0.01127437209245773,
+              1.754488817480786e-11
+            ],
+            [
+              0.011459305794543208,
+              1.8665056191149815e-11
+            ],
+            [
+              0.011650178196069632,
+              1.9353689453693153e-11
+            ],
+            [
+              0.01184726755019691,
+              1.9741656289967434e-11
+            ],
+            [
+              0.012050868830119838,
+              1.9899121405014793e-11
+            ],
+            [
+              0.01226129491175628,
+              1.9875064084493133e-11
+            ],
+            [
+              0.012478877846733495,
+              1.9695087496878684e-11
+            ],
+            [
+              0.012703970232011101,
+              1.93557732367966e-11
+            ],
+            [
+              0.012936946682583645,
+              1.8811198442545752e-11
+            ],
+            [
+              0.013178205413773826,
+              1.795686135908389e-11
+            ],
+            [
+              0.013428169939473518,
+              1.6603288161094834e-11
+            ],
+            [
+              0.013687290892366177,
+              1.4498800339190033e-11
+            ],
+            [
+              0.013956047971554426,
+              1.155538630744311e-11
+            ],
+            [
+              0.014234952022070297,
+              8.597385096378468e-12
+            ],
+            [
+              0.014524547249337905,
+              8.1990346624232e-12
+            ],
+            [
+              0.014825413569015336,
+              1.284356426071727e-11
+            ],
+            [
+              0.015138169089174857,
+              2.054603983523539e-11
+            ],
+            [
+              0.015463472719883655,
+              2.619750653328858e-11
+            ],
+            [
+              0.015802026898256914,
+              2.793511161952827e-11
+            ],
+            [
+              0.016154580407140025,
+              2.6299933793925854e-11
+            ],
+            [
+              0.016521931258360087,
+              2.346679116155894e-11
+            ],
+            [
+              0.01690492959783226,
+              2.0840479300005972e-11
+            ],
+            [
+              0.01730448057148496,
+              1.8908595881684518e-11
+            ],
+            [
+              0.05405405405215427,
+              1.7034160370352256e-11
+            ],
+            [
+              0.6666666666593646,
+              1.2541500236086778e-11
+            ],
+            [
+              1.9488935171094326,
+              1.2396601660588484e-11
+            ]
+          ],
+          "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+        },
+        "parent_preserved": true,
+        "history_method": "full load-path replay; previous accepted snapshots retained",
+        "accepted_history_replayed": [
+          0.5
+        ],
+        "plastic_work_estimate": 4.799268405032473e-05,
+        "current_physical_checks": {
+          "boundary_residual": 2.8534945809345877e-16,
+          "constitutive_stress_residual": 2.172894531834272e-15,
+          "local_state_residual": 1.666670949951248e-16,
+          "relative_force_imbalance": 3.2266553594960436e-12,
+          "force_imbalance_kN": [
+            3.3003821897636954e-11,
+            -2.0269281625722669e-16
+          ],
+          "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+          "P2_full_source_fallbacks": 0,
+          "independent_P2_sample_checks": 143,
+          "maximum_independent_displacement_difference_m": 6.168466616402811e-16,
+          "maximum_independent_stress_difference_kPa": 3.892443753068921e-15
+        }
+      }
+    },
+    {
+      "factor": 0.5,
+      "cells": 27,
+      "analytic_relative_errors": {
+        "u": 1.1998357576841102e-05,
+        "stress": 0.003039444504363818,
+        "plastic_work": 0.00015241561823652026
+      },
+      "report": {
+        "converged": true,
+        "factor": 0.5,
+        "fixed_cells": 27,
+        "spatial_iterations": [
+          {
+            "iteration": 0,
+            "cells": 27,
+            "refined_cells": 75,
+            "refinement": [
+              {
+                "point_id": "column:0/s1c0/s2c0/s3c0/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s3c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s3c0/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s3c2/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s3c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c0/s3c2/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s3c0/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s3c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s3c0/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s3c2/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s3c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s3c2/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c2/s3c0/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c2/s3c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c2/s3c0/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c2/s4c0",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "point_id": "column:0/s1c0/s2c2/s4c2",
+                "axis": 0,
+                "children": 3,
+                "retained_child": 1
+              },
+              {
+                "boundary_mesh_refined": true
+              }
+            ],
+            "monitor": {
+              "maximum_training_yield_indicator": 0.004969919445360326,
+              "maximum_independent_yield_indicator": 0.00782508886957556,
+              "maximum_yield_violation": 0.0038027945291543895,
+              "maximum_constitutive_path_residual": 0.00782508886957556,
+              "evaluated_points": 324,
+              "replayed_monitor_steps": 3,
+              "failed_material_returns": [],
+              "uniform_stress_within_quadrature": false,
+              "includes_constitutive_path_residual": true,
+              "axis_scores": [
+                [
+                  0.011095114458180058,
+                  1.5658822036441302e-11
+                ],
+                [
+                  0.01127437209245773,
+                  1.754488817480786e-11
+                ],
+                [
+                  0.011459305794543236,
+                  1.8665060326475803e-11
+                ],
+                [
+                  0.011650178196069632,
+                  1.9353713028965788e-11
+                ],
+                [
+                  0.011847267550196975,
+                  1.9741656289967434e-11
+                ],
+                [
+                  0.012050868830119838,
+                  1.9899121405014793e-11
+                ],
+                [
+                  0.01226129491175628,
+                  1.9875101093408898e-11
+                ],
+                [
+                  0.012478877846733495,
+                  1.9695090483624955e-11
+                ],
+                [
+                  0.012703970232011101,
+                  1.93557732367966e-11
+                ],
+                [
+                  0.012936946682583645,
+                  1.88112155456551e-11
+                ],
+                [
+                  0.013178205413773826,
+                  1.795686135908389e-11
+                ],
+                [
+                  0.013428169939473572,
+                  1.660329331079215e-11
+                ],
+                [
+                  0.013687290892366177,
+                  1.4498805088858961e-11
+                ],
+                [
+                  0.013956047971554426,
+                  1.1555393292243219e-11
+                ],
+                [
+                  0.014234952022070297,
+                  8.597417589589523e-12
+                ],
+                [
+                  0.014524547249337905,
+                  8.1990346624232e-12
+                ],
+                [
+                  0.014825413569015336,
+                  1.2843616372243024e-11
+                ],
+                [
+                  0.015138169089174857,
+                  2.0546042089206375e-11
+                ],
+                [
+                  0.015463472719883655,
+                  2.619750653328858e-11
+                ],
+                [
+                  0.01580202689825696,
+                  2.793511161952827e-11
+                ],
+                [
+                  0.016154580407140032,
+                  2.6299933793925854e-11
+                ],
+                [
+                  0.01652193125836015,
+                  2.346679116155894e-11
+                ],
+                [
+                  0.0169049295978323,
+                  2.0840479300005972e-11
+                ],
+                [
+                  0.01730448057148496,
+                  1.8908595881684518e-11
+                ],
+                [
+                  0.05405405405215427,
+                  1.7034160370352256e-11
+                ],
+                [
+                  0.6666666666593646,
+                  1.2541500236086778e-11
+                ],
+                [
+                  1.9488935171094326,
+                  1.2396807715126923e-11
+                ]
+              ],
+              "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+            },
+            "refined_monitor": {
+              "maximum_training_yield_indicator": 0.0016695291846091972,
+              "maximum_independent_yield_indicator": 0.0028012647770459553,
+              "maximum_yield_violation": 0.0013723338703359126,
+              "maximum_constitutive_path_residual": 0.0028012647770459553,
+              "evaluated_points": 900,
+              "replayed_monitor_steps": 3,
+              "failed_material_returns": [],
+              "uniform_stress_within_quadrature": false,
+              "includes_constitutive_path_residual": true,
+              "axis_scores": [
+                [
+                  0.0036788599967832957,
+                  1.4494030105792444e-11
+                ],
+                [
+                  0.0036983714860608077,
+                  1.541415208986835e-11
+                ],
+                [
+                  0.0037180839763324377,
+                  1.6176435853032905e-11
+                ],
+                [
+                  0.003738000470984968,
+                  1.6814627521299197e-11
+                ],
+                [
+                  0.003758124030821057,
+                  1.7353267012619137e-11
+                ],
+                [
+                  0.003778457775358495,
+                  1.781275639359406e-11
+                ],
+                [
+                  0.0037990048841570366,
+                  1.8207170807850945e-11
+                ],
+                [
+                  0.003819768598183682,
+                  1.8547189900532404e-11
+                ],
+                [
+                  0.003840752221212549,
+                  1.8839145984646556e-11
+                ],
+                [
+                  0.0038619591212528796,
+                  1.908828534230898e-11
+                ],
+                [
+                  0.0038833927320265234,
+                  1.929841256462205e-11
+                ],
+                [
+                  0.003905056554461021,
+                  1.9472738728321167e-11
+                ],
+                [
+                  0.003926954158246034,
+                  1.9614350153488013e-11
+                ],
+                [
+                  0.003949089183401828,
+                  1.9725556505690027e-11
+                ],
+                [
+                  0.003971465341911574,
+                  1.980924038407894e-11
+                ],
+                [
+                  0.0039940864193735905,
+                  1.986745215148279e-11
+                ],
+                [
+                  0.004016956276710249,
+                  1.9901933295100562e-11
+                ],
+                [
+                  0.004040078851906507,
+                  1.9914518438498872e-11
+                ],
+                [
+                  0.004063458161802411,
+                  1.9906360397209818e-11
+                ],
+                [
+                  0.00408709830392288,
+                  1.9878862140074425e-11
+                ],
+                [
+                  0.0041110034583582014,
+                  1.983173485773811e-11
+                ],
+                [
+                  0.004135177889679274,
+                  1.9765188800336816e-11
+                ],
+                [
+                  0.004159625948917052,
+                  1.9679163031227976e-11
+                ],
+                [
+                  0.004184352075577742,
+                  1.9572728304178427e-11
+                ],
+                [
+                  0.0042093607997067605,
+                  1.9443523206148722e-11
+                ],
+                [
+                  0.0042346567440129145,
+                  1.929021979831617e-11
+                ],
+                [
+                  0.004260244626030657,
+                  1.9109701677267957e-11
+                ],
+                [
+                  0.0042861292603482105,
+                  1.8897816923570066e-11
+                ],
+                [
+                  0.004312315560873811,
+                  1.864982734424206e-11
+                ],
+                [
+                  0.004338808543170813,
+                  1.835997015219562e-11
+                ],
+                [
+                  0.004365613326836548,
+                  1.8021087207478627e-11
+                ],
+                [
+                  0.0043927351379413,
+                  1.76245148147592e-11
+                ],
+                [
+                  0.004420179311525018,
+                  1.7161397461587478e-11
+                ],
+                [
+                  0.004447951294149089,
+                  1.662021687817958e-11
+                ],
+                [
+                  0.004476056646510616,
+                  1.5990032606975376e-11
+                ],
+                [
+                  0.004504501046108155,
+                  1.526033898229187e-11
+                ],
+                [
+                  0.004533290289974697,
+                  1.442218026757451e-11
+                ],
+                [
+                  0.0045624302974710965,
+                  1.3471676505640889e-11
+                ],
+                [
+                  0.004591927113131713,
+                  1.2412134446758995e-11
+                ],
+                [
+                  0.004621786909582667,
+                  1.1262393213957972e-11
+                ],
+                [
+                  0.004652015990515758,
+                  1.0058381250194046e-11
+                ],
+                [
+                  0.0046826207937250754,
+                  8.864904678556779e-12
+                ],
+                [
+                  0.004713607894207158,
+                  7.777013467085583e-12
+                ],
+                [
+                  0.004744984007324721,
+                  6.922839481484605e-12
+                ],
+                [
+                  0.004776755992028823,
+                  6.454483926395145e-12
+                ],
+                [
+                  0.004808930854149416,
+                  6.527577667026129e-12
+                ],
+                [
+                  0.004841515749730938,
+                  7.267912316659976e-12
+                ],
+                [
+                  0.0048745179884511,
+                  8.732917347346338e-12
+                ],
+                [
+                  0.004907945037070833,
+                  1.0875891649166414e-11
+                ],
+                [
+                  0.0049418045229750315,
+                  1.3548885369347556e-11
+                ],
+                [
+                  0.004976104237737096,
+                  1.6519659159178228e-11
+                ],
+                [
+                  0.005010852140774361,
+                  1.9512313460641057e-11
+                ],
+                [
+                  0.005046056363036109,
+                  2.2273356179390462e-11
+                ],
+                [
+                  0.005081725210750091,
+                  2.460979088231732e-11
+                ],
+                [
+                  0.0051178671692085394,
+                  2.6407217009838126e-11
+                ],
+                [
+                  0.005154490906602563,
+                  2.779427920231543e-11
+                ],
+                [
+                  0.005191605277898332,
+                  2.8626919449867915e-11
+                ],
+                [
+                  0.0052292193287417025,
+                  2.8926944398942677e-11
+                ],
+                [
+                  0.005267342299400448,
+                  2.8785210086547806e-11
+                ],
+                [
+                  0.005305983628732286,
+                  2.829852165846667e-11
+                ],
+                [
+                  0.005345152958166782,
+                  2.7563030197362817e-11
+                ],
+                [
+                  0.005384860135705055,
+                  2.666460417528414e-11
+                ],
+                [
+                  0.005425115219917231,
+                  2.5676758708386085e-11
+                ],
+                [
+                  0.005465928483939358,
+                  2.4660103717726804e-11
+                ],
+                [
+                  0.005507310419452296,
+                  2.3661673267361494e-11
+                ],
+                [
+                  0.005549271740632819,
+                  2.2714886540961727e-11
+                ],
+                [
+                  0.0055918233880686554,
+                  2.1842938053158832e-11
+                ],
+                [
+                  0.005634976532614382,
+                  2.1057767228197902e-11
+                ],
+                [
+                  0.005678742579185482,
+                  2.036288715674057e-11
+                ],
+                [
+                  0.0057231331704639815,
+                  1.975251810943824e-11
+                ],
+                [
+                  0.00576816019049968,
+                  1.9216524666907683e-11
+                ],
+                [
+                  0.00581383576818629,
+                  1.8740114426305936e-11
+                ],
+                [
+                  0.054054054052187994,
+                  1.7343831442558462e-11
+                ],
+                [
+                  0.6666666666594563,
+                  1.2649462723379324e-11
+                ],
+                [
+                  1.9488935171094621,
+                  1.2410841327943371e-11
+                ]
+              ],
+              "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+            },
+            "response_difference": {
+              "u": 1.3580032693670449e-05,
+              "stress": 0.0016269443183028268,
+              "work": 5.352652332880068e-13,
+              "boundary_work": 0.0
+            },
+            "replayed_factors": [
+              0.5,
+              0.2,
+              0.5
+            ]
+          }
+        ],
+        "monitor": {
+          "maximum_training_yield_indicator": 0.004969919445360326,
+          "maximum_independent_yield_indicator": 0.00782508886957556,
+          "maximum_yield_violation": 0.0038027945291543895,
+          "maximum_constitutive_path_residual": 0.00782508886957556,
+          "evaluated_points": 324,
+          "replayed_monitor_steps": 3,
+          "failed_material_returns": [],
+          "uniform_stress_within_quadrature": false,
+          "includes_constitutive_path_residual": true,
+          "axis_scores": [
+            [
+              0.011095114458180058,
+              1.5658822036441302e-11
+            ],
+            [
+              0.01127437209245773,
+              1.754488817480786e-11
+            ],
+            [
+              0.011459305794543236,
+              1.8665060326475803e-11
+            ],
+            [
+              0.011650178196069632,
+              1.9353713028965788e-11
+            ],
+            [
+              0.011847267550196975,
+              1.9741656289967434e-11
+            ],
+            [
+              0.012050868830119838,
+              1.9899121405014793e-11
+            ],
+            [
+              0.01226129491175628,
+              1.9875101093408898e-11
+            ],
+            [
+              0.012478877846733495,
+              1.9695090483624955e-11
+            ],
+            [
+              0.012703970232011101,
+              1.93557732367966e-11
+            ],
+            [
+              0.012936946682583645,
+              1.88112155456551e-11
+            ],
+            [
+              0.013178205413773826,
+              1.795686135908389e-11
+            ],
+            [
+              0.013428169939473572,
+              1.660329331079215e-11
+            ],
+            [
+              0.013687290892366177,
+              1.4498805088858961e-11
+            ],
+            [
+              0.013956047971554426,
+              1.1555393292243219e-11
+            ],
+            [
+              0.014234952022070297,
+              8.597417589589523e-12
+            ],
+            [
+              0.014524547249337905,
+              8.1990346624232e-12
+            ],
+            [
+              0.014825413569015336,
+              1.2843616372243024e-11
+            ],
+            [
+              0.015138169089174857,
+              2.0546042089206375e-11
+            ],
+            [
+              0.015463472719883655,
+              2.619750653328858e-11
+            ],
+            [
+              0.01580202689825696,
+              2.793511161952827e-11
+            ],
+            [
+              0.016154580407140032,
+              2.6299933793925854e-11
+            ],
+            [
+              0.01652193125836015,
+              2.346679116155894e-11
+            ],
+            [
+              0.0169049295978323,
+              2.0840479300005972e-11
+            ],
+            [
+              0.01730448057148496,
+              1.8908595881684518e-11
+            ],
+            [
+              0.05405405405215427,
+              1.7034160370352256e-11
+            ],
+            [
+              0.6666666666593646,
+              1.2541500236086778e-11
+            ],
+            [
+              1.9488935171094326,
+              1.2396807715126923e-11
+            ]
+          ],
+          "scope": "finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound"
+        },
+        "parent_preserved": true,
+        "history_method": "full load-path replay; previous accepted snapshots retained",
+        "accepted_history_replayed": [],
+        "plastic_work_estimate": 4.799268405032473e-05,
+        "current_physical_checks": {
+          "boundary_residual": 2.943769912445872e-16,
+          "constitutive_stress_residual": 3.71731360715761e-15,
+          "local_state_residual": 1.9877948098408363e-16,
+          "relative_force_imbalance": 3.3281010107325546e-12,
+          "force_imbalance_kN": [
+            8.253664418589324e-11,
+            1.07332030197188e-15
+          ],
+          "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+          "P2_full_source_fallbacks": 0,
+          "independent_P2_sample_checks": 143,
+          "maximum_independent_displacement_difference_m": 6.168466616402811e-16,
+          "maximum_independent_stress_difference_kPa": 3.892443753068921e-15
+        }
+      }
+    }
+  ],
+  "uniform_cells": 81,
+  "adaptive_vs_uniform": {
+    "u": 6.131693401193997e-13,
+    "stress": 6.882947312272336e-13,
+    "plastic_work": 1.01913596778448e-12
+  },
+  "uniform_vs_analytic": {
+    "u": 1.199835716823334e-05,
+    "stress": 0.0030394445043803696,
+    "plastic_work": 0.00015241561721753962
+  },
+  "restart_bitwise_equal": true,
+  "seconds": 903.1453354000114
+}

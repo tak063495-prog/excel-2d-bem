@@ -1,0 +1,1628 @@
+{
+  "phase": "P5",
+  "scope": "2D only",
+  "status": "PASS",
+  "cases": [
+    {
+      "test": "uniform plane_strain",
+      "status": "PASS",
+      "detail": {
+        "full_assembly_seconds": 0.3217693001497537,
+        "source_reuse": false,
+        "results": [
+          {
+            "method": "reduced_lu",
+            "assembly_seconds": 0.3079389000777155,
+            "maximum_relative_difference": {
+              "boundary": 1.6952698534050734e-15,
+              "stress": 5.193939887542114e-16,
+              "history": 1.3415378231185658e-16
+            },
+            "tangent_directional_relative_error": 1.517334985112635e-12,
+            "steps": [
+              {
+                "converged": true,
+                "factor": 0.25,
+                "iterations": 1,
+                "residual_history": [
+                  0.0008205128205108867,
+                  1.0842021724855044e-19
+                ],
+                "seconds": 0.05443749995902181,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 3.360648169208433e-14,
+                "constitutive_stress_residual": 2.357437110397411e-15,
+                "local_state_residual": 2.3030614409005905e-16,
+                "relative_force_imbalance": 6.094025283033396e-17,
+                "force_imbalance_kN": [
+                  7.105427357601002e-15,
+                  -1.7763568394002505e-15
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.5,
+                "iterations": 1,
+                "residual_history": [
+                  0.00115384615384422,
+                  4.336808689942018e-19
+                ],
+                "seconds": 0.05292839999310672,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 1.396936461831777e-13,
+                "constitutive_stress_residual": 2.660644254973915e-15,
+                "local_state_residual": 2.435506579714401e-16,
+                "relative_force_imbalance": 1.5441644073999517e-16,
+                "force_imbalance_kN": [
+                  2.842170943040401e-14,
+                  -1.7763568394002505e-14
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.0,
+                "iterations": 1,
+                "residual_history": [
+                  0.0023076923076884403,
+                  8.673617379884035e-19
+                ],
+                "seconds": 0.05287860007956624,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 1.8973877356163352e-13,
+                "constitutive_stress_residual": 2.3323387605213706e-15,
+                "local_state_residual": 2.454775808747883e-16,
+                "relative_force_imbalance": 1.0275276453579867e-16,
+                "force_imbalance_kN": [
+                  4.263256414560601e-14,
+                  1.7763568394002505e-15
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.6,
+                "iterations": 1,
+                "residual_history": [
+                  0.0011794871794840868,
+                  1.0842021724855044e-19
+                ],
+                "seconds": 0.05294860014691949,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 2.9265617297350085e-13,
+                "constitutive_stress_residual": 2.2176091445156784e-15,
+                "local_state_residual": 2.704043256391539e-16,
+                "relative_force_imbalance": 3.825233034145037e-17,
+                "force_imbalance_kN": [
+                  7.105427357601002e-15,
+                  5.329070518200751e-15
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.1,
+                "iterations": 1,
+                "residual_history": [
+                  0.0016410256410217734,
+                  8.673617379884035e-19
+                ],
+                "seconds": 0.05304730008356273,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 1.9421127977153993e-13,
+                "constitutive_stress_residual": 2.4399835221325967e-15,
+                "local_state_residual": 1.5764629553695426e-16,
+                "relative_force_imbalance": 9.375974547875426e-17,
+                "force_imbalance_kN": [
+                  4.263256414560601e-14,
+                  1.7763568394002505e-15
+                ]
+              }
+            ],
+            "elastic_inverse_calls": 4,
+            "factorizations": 1,
+            "inner_rtol_values": [
+              1e-13
+            ]
+          },
+          {
+            "method": "reduced_matrix_free",
+            "assembly_seconds": 0.3047658000141382,
+            "maximum_relative_difference": {
+              "boundary": 1.2462831673181778e-13,
+              "stress": 4.279331489228308e-15,
+              "history": 1.955810948514975e-14
+            },
+            "tangent_directional_relative_error": 2.3385244815723048e-12,
+            "steps": [
+              {
+                "converged": true,
+                "factor": 0.25,
+                "iterations": 1,
+                "residual_history": [
+                  0.0008205128205108869,
+                  5.055431442392566e-17,
+                  4.735930614688244e-17
+                ],
+                "seconds": 0.06258290004916489,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 3.848115074554482e-14,
+                "constitutive_stress_residual": 1.794837116994743e-14,
+                "local_state_residual": 2.3661706993309175e-16,
+                "relative_force_imbalance": 2.8244073745235865e-15,
+                "force_imbalance_kN": [
+                  3.090860900556436e-13,
+                  -1.4033219031261979e-13
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.5,
+                "iterations": 1,
+                "residual_history": [
+                  0.0011538461538442202,
+                  3.3203691532368573e-16,
+                  3.3209112543231e-16
+                ],
+                "seconds": 0.06185070006176829,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 1.530175014525349e-13,
+                "constitutive_stress_residual": 7.089343989352299e-14,
+                "local_state_residual": 3.4206538091219733e-16,
+                "relative_force_imbalance": 8.688984628449156e-15,
+                "force_imbalance_kN": [
+                  1.2150280781497713e-12,
+                  -1.4424017535930034e-12
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.0,
+                "iterations": 1,
+                "residual_history": [
+                  0.0023076923076884403,
+                  1.06994491391732e-15,
+                  6.642906710818686e-16
+                ],
+                "seconds": 0.0626876000314951,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 2.009721901777425e-13,
+                "constitutive_stress_residual": 7.351239514182274e-14,
+                "local_state_residual": 3.513369014055092e-16,
+                "relative_force_imbalance": 1.0074305518761834e-15,
+                "force_imbalance_kN": [
+                  -3.268496584496461e-13,
+                  2.611244553918368e-13
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.6,
+                "iterations": 1,
+                "residual_history": [
+                  0.0011794871794840868,
+                  4.7271214720367993e-17,
+                  2.6454533008646308e-17
+                ],
+                "seconds": 0.06143460003659129,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 2.9279297845765036e-13,
+                "constitutive_stress_residual": 8.16043339900927e-15,
+                "local_state_residual": 7.170177462060795e-17,
+                "relative_force_imbalance": 4.026442544870287e-15,
+                "force_imbalance_kN": [
+                  3.126388037344441e-13,
+                  -8.810729923425242e-13
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.1,
+                "iterations": 1,
+                "residual_history": [
+                  0.001641025641021775,
+                  3.789286592836838e-16,
+                  1.5043305143236374e-16
+                ],
+                "seconds": 0.06394559983164072,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 1.9625476325356088e-13,
+                "constitutive_stress_residual": 1.6179388470662824e-14,
+                "local_state_residual": 2.244884232505288e-16,
+                "relative_force_imbalance": 9.055584721146142e-16,
+                "force_imbalance_kN": [
+                  0.0,
+                  4.121147867408581e-13
+                ]
+              }
+            ],
+            "elastic_inverse_calls": 53,
+            "factorizations": 0,
+            "inner_rtol_values": [
+              1e-13,
+              1e-06
+            ]
+          }
+        ]
+      },
+      "seconds": 2.1209376000333577
+    },
+    {
+      "test": "mixed plane_strain",
+      "status": "PASS",
+      "detail": {
+        "full_assembly_seconds": 0.4597160001285374,
+        "source_reuse": false,
+        "results": [
+          {
+            "method": "reduced_lu",
+            "assembly_seconds": 0.4577246999833733,
+            "maximum_relative_difference": {
+              "boundary": 6.008303682522449e-16,
+              "stress": 8.512071220721622e-16,
+              "history": 7.449006471912478e-16
+            },
+            "tangent_directional_relative_error": 6.744262409553158e-12,
+            "steps": [
+              {
+                "converged": true,
+                "factor": 0.2,
+                "iterations": 1,
+                "residual_history": [
+                  0.0010151590135941695,
+                  3.2526065174565133e-19
+                ],
+                "seconds": 0.05266240006312728,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 1.3880301745694125e-12,
+                "constitutive_stress_residual": 3.2509902378053392e-15,
+                "local_state_residual": 1.9536448790159184e-16,
+                "relative_force_imbalance": 1.2066357858275703e-13,
+                "force_imbalance_kN": [
+                  4.5218939703772776e-11,
+                  2.0996759428662695e-14
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.5,
+                "iterations": 1,
+                "residual_history": [
+                  0.002206739867604679,
+                  8.673617379884035e-19
+                ],
+                "seconds": 0.05264450004324317,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 1.6696285074981822e-12,
+                "constitutive_stress_residual": 3.1873023435671587e-15,
+                "local_state_residual": 2.884352949920322e-16,
+                "relative_force_imbalance": 1.609739410382716e-13,
+                "force_imbalance_kN": [
+                  1.4216539057088085e-10,
+                  7.18202802853462e-14
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.0,
+                "iterations": 1,
+                "residual_history": [
+                  0.0036778997793411325,
+                  1.734723475976807e-18
+                ],
+                "seconds": 0.05250989994965494,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 1.7541044671035296e-12,
+                "constitutive_stress_residual": 2.892554144243743e-15,
+                "local_state_residual": 1.3947231510710924e-16,
+                "relative_force_imbalance": 1.7547381168055955e-13,
+                "force_imbalance_kN": [
+                  3.036575435544364e-10,
+                  8.443191653341321e-14
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.7,
+                "iterations": 0,
+                "residual_history": [
+                  0.0
+                ],
+                "seconds": 0.04980580019764602,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 2.1822908193826044e-12,
+                "constitutive_stress_residual": 1.9779138228363832e-15,
+                "local_state_residual": 4.8542660707984356e-17,
+                "relative_force_imbalance": 2.865005837892578e-13,
+                "force_imbalance_kN": [
+                  3.0047431209823117e-10,
+                  4.788945774952901e-14
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.1,
+                "iterations": 1,
+                "residual_history": [
+                  0.0007355799558682267,
+                  3.469446951953614e-18
+                ],
+                "seconds": 0.052965300157666206,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 1.761378256680942e-12,
+                "constitutive_stress_residual": 2.8871359014207055e-15,
+                "local_state_residual": 1.1299780997781384e-16,
+                "relative_force_imbalance": 1.768457428027536e-13,
+                "force_imbalance_kN": [
+                  3.360014488862362e-10,
+                  1.3622092210368618e-13
+                ]
+              }
+            ],
+            "elastic_inverse_calls": 4,
+            "factorizations": 1,
+            "inner_rtol_values": [
+              1e-13
+            ]
+          },
+          {
+            "method": "reduced_matrix_free",
+            "assembly_seconds": 0.4637164000887424,
+            "maximum_relative_difference": {
+              "boundary": 1.0801307025810571e-13,
+              "stress": 1.6152564586412254e-14,
+              "history": 1.9452742145144752e-14
+            },
+            "tangent_directional_relative_error": 4.163286969509328e-11,
+            "steps": [
+              {
+                "converged": true,
+                "factor": 0.2,
+                "iterations": 3,
+                "residual_history": [
+                  0.001015158359798992,
+                  1.8179070228330207e-11,
+                  7.434707382071928e-10,
+                  5.030698080332741e-16,
+                  1.0733601507606494e-17
+                ],
+                "seconds": 0.23115219990722835,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 22,
+                "boundary_residual": 1.3809021481539784e-12,
+                "constitutive_stress_residual": 5.7869692945238905e-15,
+                "local_state_residual": 4.3684827533740143e-17,
+                "relative_force_imbalance": 1.0981764438191062e-13,
+                "force_imbalance_kN": [
+                  4.1097791836364195e-11,
+                  2.1579362689289603e-12
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.5,
+                "iterations": 3,
+                "residual_history": [
+                  0.0022067381881039996,
+                  7.957994831685189e-11,
+                  1.8680455869234808e-09,
+                  1.2598429244281562e-15,
+                  1.207801220148852e-16
+                ],
+                "seconds": 0.23213990009389818,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 22,
+                "boundary_residual": 1.6769683390219272e-12,
+                "constitutive_stress_residual": 2.055332329997239e-14,
+                "local_state_residual": 5.2466875915073764e-17,
+                "relative_force_imbalance": 1.533593062948321e-13,
+                "force_imbalance_kN": [
+                  1.3534418030758388e-10,
+                  5.1066151838567835e-12
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.0,
+                "iterations": 3,
+                "residual_history": [
+                  0.00367789643568584,
+                  1.6195430586896098e-10,
+                  3.76110317803352e-09,
+                  2.5431046157819992e-15,
+                  1.3392270607151778e-16
+                ],
+                "seconds": 0.22968129999935627,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 22,
+                "boundary_residual": 1.7519814565222981e-12,
+                "constitutive_stress_residual": 9.58159952344475e-15,
+                "local_state_residual": 1.394723151071103e-16,
+                "relative_force_imbalance": 1.696314142154205e-13,
+                "force_imbalance_kN": [
+                  2.9331204132176936e-10,
+                  1.174961223012776e-11
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.7,
+                "iterations": 0,
+                "residual_history": [
+                  0.0,
+                  0.0
+                ],
+                "seconds": 0.06522889994084835,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 2,
+                "boundary_residual": 2.183775323704554e-12,
+                "constitutive_stress_residual": 2.308470192763523e-15,
+                "local_state_residual": 1.8887571210999515e-30,
+                "relative_force_imbalance": 2.8135244741707564e-13,
+                "force_imbalance_kN": [
+                  2.950741873064544e-10,
+                  7.27932118559435e-13
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.1,
+                "iterations": 3,
+                "residual_history": [
+                  0.0007355764281813896,
+                  3.979862012865043e-11,
+                  4.140413056678838e-09,
+                  2.867497905789662e-15,
+                  1.3877787807814457e-16
+                ],
+                "seconds": 0.23640930000692606,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 22,
+                "boundary_residual": 1.758672972285781e-12,
+                "constitutive_stress_residual": 1.1400688092007856e-14,
+                "local_state_residual": 1.2674614822834647e-16,
+                "relative_force_imbalance": 1.7322655014452673e-13,
+                "force_imbalance_kN": [
+                  3.291233952040784e-10,
+                  1.066042297985301e-12
+                ]
+              }
+            ],
+            "elastic_inverse_calls": 98,
+            "factorizations": 0,
+            "inner_rtol_values": [
+              1e-13,
+              1.8179070228330208e-13,
+              3.9798620128650433e-13,
+              7.957994831685189e-13,
+              1.6195430586896098e-12,
+              7.434707382071929e-12,
+              1.868045586923481e-11,
+              3.7611031780335204e-11,
+              4.1404130566788376e-11,
+              1e-06
+            ]
+          }
+        ]
+      },
+      "seconds": 3.277268499834463
+    },
+    {
+      "test": "two cells plane_strain",
+      "status": "PASS",
+      "detail": {
+        "full_assembly_seconds": 0.5897287002298981,
+        "source_reuse": false,
+        "results": [
+          {
+            "method": "reduced_lu",
+            "assembly_seconds": 0.5902341001201421,
+            "maximum_relative_difference": {
+              "boundary": 1.2280627632317178e-15,
+              "stress": 4.569771015902454e-16,
+              "history": 5.115758907612034e-16
+            },
+            "tangent_directional_relative_error": 1.3300481974357323e-10,
+            "steps": [
+              {
+                "converged": true,
+                "factor": 0.25,
+                "iterations": 1,
+                "residual_history": [
+                  0.0008205128205191405,
+                  5.421010862427522e-19
+                ],
+                "seconds": 0.09964799997396767,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 2.258975582254749e-14,
+                "constitutive_stress_residual": 6.213051013227013e-16,
+                "local_state_residual": 3.5596188624319265e-16,
+                "relative_force_imbalance": 1.1916163935146453e-16,
+                "force_imbalance_kN": [
+                  7.105427357601002e-15,
+                  -1.2434497875801753e-14
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.5,
+                "iterations": 1,
+                "residual_history": [
+                  0.0011538461538524733,
+                  2.710505431213761e-19
+                ],
+                "seconds": 0.10012830002233386,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 9.399127429532016e-14,
+                "constitutive_stress_residual": 3.7384545110409823e-16,
+                "local_state_residual": 3.616935924674646e-16,
+                "relative_force_imbalance": 5.240352087443073e-17,
+                "force_imbalance_kN": [
+                  7.105427357601002e-15,
+                  -8.881784197001252e-15
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.0,
+                "iterations": 1,
+                "residual_history": [
+                  0.002307692307704948,
+                  1.734723475976807e-18
+                ],
+                "seconds": 0.0994874001480639,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 1.2765924515770068e-13,
+                "constitutive_stress_residual": 2.8915792507184943e-16,
+                "local_state_residual": 2.583080271946709e-16,
+                "relative_force_imbalance": 1.1478148968725443e-16,
+                "force_imbalance_kN": [
+                  4.263256414560601e-14,
+                  -2.1316282072803006e-14
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.6,
+                "iterations": 1,
+                "residual_history": [
+                  0.001179487179497292,
+                  4.336808689942018e-19
+                ],
+                "seconds": 0.09983600000850856,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 1.9693221781521436e-13,
+                "constitutive_stress_residual": 5.170488498736292e-16,
+                "local_state_residual": 1.5853858881306535e-16,
+                "relative_force_imbalance": 4.327757148885605e-17,
+                "force_imbalance_kN": [
+                  7.105427357601002e-15,
+                  7.105427357601002e-15
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.1,
+                "iterations": 1,
+                "residual_history": [
+                  0.001641025641038281,
+                  8.673617379884035e-19
+                ],
+                "seconds": 0.10125779989175498,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 1.3065119515901676e-13,
+                "constitutive_stress_residual": 4.787420348295989e-16,
+                "local_state_residual": 3.075337635497065e-16,
+                "relative_force_imbalance": 1.0618040390038337e-16,
+                "force_imbalance_kN": [
+                  1.4210854715202004e-14,
+                  -4.618527782440651e-14
+                ]
+              }
+            ],
+            "elastic_inverse_calls": 7,
+            "factorizations": 1,
+            "inner_rtol_values": [
+              1e-13
+            ]
+          },
+          {
+            "method": "reduced_matrix_free",
+            "assembly_seconds": 0.6011738998349756,
+            "maximum_relative_difference": {
+              "boundary": 4.557373129666239e-11,
+              "stress": 8.462969634919497e-15,
+              "history": 8.354372368027228e-15
+            },
+            "tangent_directional_relative_error": 1.3028042546737374e-10,
+            "steps": [
+              {
+                "converged": true,
+                "factor": 0.25,
+                "iterations": 1,
+                "residual_history": [
+                  0.0008205128205191407,
+                  1.5953692766813507e-14,
+                  2.2598839032744733e-17
+                ],
+                "seconds": 0.11329280002973974,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 2.7029564902029738e-14,
+                "constitutive_stress_residual": 1.1247599194890498e-14,
+                "local_state_residual": 5.846531127585673e-16,
+                "relative_force_imbalance": 1.2231170175682887e-14,
+                "force_imbalance_kN": [
+                  -1.3002932064409833e-12,
+                  6.856737400084967e-13
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.5,
+                "iterations": 1,
+                "residual_history": [
+                  0.0011538461538487244,
+                  3.080283424161667e-14,
+                  1.7189402028508494e-14
+                ],
+                "seconds": 0.11773769999854267,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 2.8872048210215072e-12,
+                "constitutive_stress_residual": 5.721421676846032e-12,
+                "local_state_residual": 1.9953813886552934e-16,
+                "relative_force_imbalance": 7.434370508056643e-15,
+                "force_imbalance_kN": [
+                  -1.0516032489249483e-12,
+                  1.2239098623467726e-12
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.0,
+                "iterations": 1,
+                "residual_history": [
+                  0.002307692307695925,
+                  1.0721789124937264e-13,
+                  4.50718021932639e-14
+                ],
+                "seconds": 0.11581180011853576,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 3.698651455373087e-12,
+                "constitutive_stress_residual": 7.576762170731248e-12,
+                "local_state_residual": 2.7245069015500505e-16,
+                "relative_force_imbalance": 5.339670046276411e-15,
+                "force_imbalance_kN": [
+                  -8.952838470577262e-13,
+                  2.028599510595086e-12
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.6,
+                "iterations": 1,
+                "residual_history": [
+                  0.0011794871795168397,
+                  2.9556055953366966e-13,
+                  8.601143885664242e-14
+                ],
+                "seconds": 0.11229610000737011,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 1.1073106986359146e-11,
+                "constitutive_stress_residual": 2.4100272860679303e-11,
+                "local_state_residual": 1.5303845698032173e-16,
+                "relative_force_imbalance": 5.904380704292462e-15,
+                "force_imbalance_kN": [
+                  -9.023892744153272e-13,
+                  1.0320633236915455e-12
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.1,
+                "iterations": 1,
+                "residual_history": [
+                  0.0016410256410240975,
+                  1.8123062729344386e-13,
+                  6.509197477896911e-14
+                ],
+                "seconds": 0.11256929999217391,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 4.872421133574353e-12,
+                "constitutive_stress_residual": 9.961709558878157e-12,
+                "local_state_residual": 4.582978427344116e-16,
+                "relative_force_imbalance": 1.210318899426313e-14,
+                "force_imbalance_kN": [
+                  -4.590106073010247e-12,
+                  3.0446756227320293e-12
+                ]
+              }
+            ],
+            "elastic_inverse_calls": 53,
+            "factorizations": 0,
+            "inner_rtol_values": [
+              1e-13,
+              1e-06
+            ]
+          }
+        ]
+      },
+      "seconds": 3.9874065998010337
+    },
+    {
+      "test": "uniform plane_stress",
+      "status": "PASS",
+      "detail": {
+        "full_assembly_seconds": 0.3165900001768023,
+        "source_reuse": false,
+        "results": [
+          {
+            "method": "reduced_lu",
+            "assembly_seconds": 0.3180323999840766,
+            "maximum_relative_difference": {
+              "boundary": 7.500120849290789e-15,
+              "stress": 1.0658141036401504e-15,
+              "history": 3.4487879834608514e-16
+            },
+            "tangent_directional_relative_error": 1.5345266224170566e-12,
+            "steps": [
+              {
+                "converged": true,
+                "factor": 0.25,
+                "iterations": 1,
+                "residual_history": [
+                  0.0008205128205138278,
+                  5.421010862427522e-19
+                ],
+                "seconds": 0.05887759989127517,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 4.302164355761114e-13,
+                "constitutive_stress_residual": 2.267900593509556e-15,
+                "local_state_residual": 5.273267194922012e-16,
+                "relative_force_imbalance": 3.76822190061598e-16,
+                "force_imbalance_kN": [
+                  -2.1316282072803006e-14,
+                  0.0
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.5,
+                "iterations": 1,
+                "residual_history": [
+                  0.0011538461538471607,
+                  7.589415207398531e-19
+                ],
+                "seconds": 0.05844439985230565,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 6.195305456319422e-13,
+                "constitutive_stress_residual": 2.2574413497869078e-15,
+                "local_state_residual": 1.0621069129169846e-15,
+                "relative_force_imbalance": 7.595094053379181e-16,
+                "force_imbalance_kN": [
+                  -4.263256414560601e-14,
+                  -5.329070518200751e-15
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.0,
+                "iterations": 1,
+                "residual_history": [
+                  0.0023076923076943224,
+                  1.0842021724855044e-18
+                ],
+                "seconds": 0.05862059979699552,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 7.142326490596134e-13,
+                "constitutive_stress_residual": 4.252139690516479e-15,
+                "local_state_residual": 3.670928549214479e-15,
+                "relative_force_imbalance": 1.8551026109716834e-15,
+                "force_imbalance_kN": [
+                  -1.0480505352461478e-13,
+                  5.329070518200751e-15
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.6,
+                "iterations": 1,
+                "residual_history": [
+                  0.0011794871794887905,
+                  4.336808689942018e-19
+                ],
+                "seconds": 0.060416100081056356,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 8.571041603848643e-13,
+                "constitutive_stress_residual": 2.015597594235568e-15,
+                "local_state_residual": 1.5203165631859586e-15,
+                "relative_force_imbalance": 6.778727590377255e-16,
+                "force_imbalance_kN": [
+                  -3.730349362740526e-14,
+                  -8.881784197001252e-15
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.1,
+                "iterations": 1,
+                "residual_history": [
+                  0.0016410256410276571,
+                  1.734723475976807e-18
+                ],
+                "seconds": 0.05898269987665117,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 7.227650050010985e-13,
+                "constitutive_stress_residual": 5.70097090810905e-15,
+                "local_state_residual": 3.1404989201599335e-15,
+                "relative_force_imbalance": 1.7003456166245067e-15,
+                "force_imbalance_kN": [
+                  -9.592326932761353e-14,
+                  7.105427357601002e-15
+                ]
+              }
+            ],
+            "elastic_inverse_calls": 5,
+            "factorizations": 1,
+            "inner_rtol_values": [
+              1e-13
+            ]
+          },
+          {
+            "method": "reduced_matrix_free",
+            "assembly_seconds": 0.36007359996438026,
+            "maximum_relative_difference": {
+              "boundary": 6.700691609471895e-13,
+              "stress": 3.4261129972154538e-15,
+              "history": 2.84640776774964e-15
+            },
+            "tangent_directional_relative_error": 1.5344621529157726e-12,
+            "steps": [
+              {
+                "converged": true,
+                "factor": 0.25,
+                "iterations": 1,
+                "residual_history": [
+                  0.0008205128205138282,
+                  7.497258022737263e-17,
+                  7.497258022737263e-17
+                ],
+                "seconds": 0.07178260013461113,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 4.2101443110896336e-13,
+                "constitutive_stress_residual": 1.203763255389527e-13,
+                "local_state_residual": 4.373771479125255e-16,
+                "relative_force_imbalance": 3.909964022565369e-14,
+                "force_imbalance_kN": [
+                  9.094947017729282e-13,
+                  -2.0161650127192843e-12
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.5,
+                "iterations": 1,
+                "residual_history": [
+                  0.0011538461538471616,
+                  1.1622647289044608e-16,
+                  1.1644331332494318e-16
+                ],
+                "seconds": 0.07242859993129969,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 6.121183629652292e-13,
+                "constitutive_stress_residual": 2.087209837567315e-13,
+                "local_state_residual": 5.634860374059478e-16,
+                "relative_force_imbalance": 2.065134200910688e-15,
+                "force_imbalance_kN": [
+                  -1.7763568394002505e-14,
+                  1.1546319456101628e-13
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.0,
+                "iterations": 1,
+                "residual_history": [
+                  0.0023076923076943224,
+                  2.3158558404290375e-16,
+                  2.3158558404290375e-16
+                ],
+                "seconds": 0.07639930001460016,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 7.066918417710076e-13,
+                "constitutive_stress_residual": 4.121265109120641e-13,
+                "local_state_residual": 1.4210854715201993e-15,
+                "relative_force_imbalance": 3.665417750413644e-15,
+                "force_imbalance_kN": [
+                  -9.414691248821327e-14,
+                  1.8474111129762605e-13
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.6,
+                "iterations": 1,
+                "residual_history": [
+                  0.0011794871794887922,
+                  1.0104764247564901e-16,
+                  1.0018028073766061e-16
+                ],
+                "seconds": 0.07434350019320846,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 8.622302303235839e-13,
+                "constitutive_stress_residual": 1.5497563075501403e-13,
+                "local_state_residual": 1.598721155460223e-15,
+                "relative_force_imbalance": 5.005123787662792e-15,
+                "force_imbalance_kN": [
+                  2.469136006766348e-13,
+                  1.3855583347321954e-13
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.1,
+                "iterations": 1,
+                "residual_history": [
+                  0.0016410256410276563,
+                  1.496198998029996e-16,
+                  1.496198998029996e-16
+                ],
+                "seconds": 0.07347099995240569,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 7.181856373679354e-13,
+                "constitutive_stress_residual": 2.434362084309713e-13,
+                "local_state_residual": 2.118636011849972e-15,
+                "relative_force_imbalance": 1.486684392525325e-14,
+                "force_imbalance_kN": [
+                  -1.9895196601282805e-13,
+                  8.171241461241152e-13
+                ]
+              }
+            ],
+            "elastic_inverse_calls": 53,
+            "factorizations": 0,
+            "inner_rtol_values": [
+              1e-13,
+              1e-06
+            ]
+          }
+        ]
+      },
+      "seconds": 2.3446198001038283
+    },
+    {
+      "test": "mixed plane_stress",
+      "status": "PASS",
+      "detail": {
+        "full_assembly_seconds": 0.47548569994978607,
+        "source_reuse": false,
+        "results": [
+          {
+            "method": "reduced_lu",
+            "assembly_seconds": 0.4907379001379013,
+            "maximum_relative_difference": {
+              "boundary": 6.764694726685256e-16,
+              "stress": 2.0645526563745585e-15,
+              "history": 3.0854872895755935e-16
+            },
+            "tangent_directional_relative_error": 5.215973359825402e-11,
+            "steps": [
+              {
+                "converged": true,
+                "factor": 0.2,
+                "iterations": 1,
+                "residual_history": [
+                  0.001755064798837758,
+                  8.673617379884035e-19
+                ],
+                "seconds": 0.05807569995522499,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 2.4693115904761896e-12,
+                "constitutive_stress_residual": 8.715446590884317e-15,
+                "local_state_residual": 3.6745752658077994e-16,
+                "relative_force_imbalance": 9.850763188515342e-13,
+                "force_imbalance_kN": [
+                  1.0535217143115005e-10,
+                  -8.536642743502709e-15
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.5,
+                "iterations": 1,
+                "residual_history": [
+                  0.0035602094241655173,
+                  2.456336752261179e-19
+                ],
+                "seconds": 0.05809510010294616,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 2.8382250922940615e-12,
+                "constitutive_stress_residual": 2.059696912339348e-14,
+                "local_state_residual": 1.3600097814716952e-15,
+                "relative_force_imbalance": 2.9744959754385245e-12,
+                "force_imbalance_kN": [
+                  3.1811708822715445e-10,
+                  -2.1743078801874793e-14
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.0,
+                "iterations": 1,
+                "residual_history": [
+                  0.0059336823736091966,
+                  3.469446951953614e-18
+                ],
+                "seconds": 0.058559699915349483,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 2.9528986215035513e-12,
+                "constitutive_stress_residual": 3.8535816043090165e-14,
+                "local_state_residual": 4.4379267805285444e-15,
+                "relative_force_imbalance": 6.290117895642155e-12,
+                "force_imbalance_kN": [
+                  6.727169932219113e-10,
+                  -4.952482624760034e-14
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.7,
+                "iterations": 1,
+                "residual_history": [
+                  0.002422546941616392,
+                  2.0202166301936877e-20
+                ],
+                "seconds": 0.057565500028431416,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 3.0637318059669967e-12,
+                "constitutive_stress_residual": 3.387743437155934e-14,
+                "local_state_residual": 7.430013998714263e-16,
+                "relative_force_imbalance": 5.869425153594055e-12,
+                "force_imbalance_kN": [
+                  5.270770486731635e-10,
+                  -3.1900573141530166e-14
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.1,
+                "iterations": 1,
+                "residual_history": [
+                  0.003609283416338231,
+                  1.4453986161854502e-20
+                ],
+                "seconds": 0.05772519996389747,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 2.9628994843507424e-12,
+                "constitutive_stress_residual": 3.7882495964996756e-14,
+                "local_state_residual": 2.579963542901674e-15,
+                "relative_force_imbalance": 6.953501395933316e-12,
+                "force_imbalance_kN": [
+                  7.436646853875573e-10,
+                  -6.570841265723058e-14
+                ]
+              }
+            ],
+            "elastic_inverse_calls": 5,
+            "factorizations": 1,
+            "inner_rtol_values": [
+              1e-13
+            ]
+          },
+          {
+            "method": "reduced_matrix_free",
+            "assembly_seconds": 0.4684937000274658,
+            "maximum_relative_difference": {
+              "boundary": 6.150517284748907e-13,
+              "stress": 8.551618384510343e-14,
+              "history": 4.3818730385384117e-13
+            },
+            "tangent_directional_relative_error": 6.520665665518768e-11,
+            "steps": [
+              {
+                "converged": true,
+                "factor": 0.2,
+                "iterations": 3,
+                "residual_history": [
+                  0.00175506437468248,
+                  6.073335966083615e-10,
+                  1.8318070151013277e-10,
+                  2.252538433555884e-15,
+                  2.3891479072890576e-15
+                ],
+                "seconds": 0.2146635998506099,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 19,
+                "boundary_residual": 2.2177391886904584e-12,
+                "constitutive_stress_residual": 2.669937491979634e-12,
+                "local_state_residual": 6.43889002029055e-16,
+                "relative_force_imbalance": 9.867831921889504e-13,
+                "force_imbalance_kN": [
+                  1.0553335982876888e-10,
+                  5.35583013722214e-13
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.5,
+                "iterations": 3,
+                "residual_history": [
+                  0.003560209798020954,
+                  1.9101824722672633e-10,
+                  3.26100337705304e-10,
+                  7.260827570735125e-16,
+                  3.472593302120606e-16
+                ],
+                "seconds": 0.24047189997509122,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 21,
+                "boundary_residual": 2.828982109428415e-12,
+                "constitutive_stress_residual": 4.92100600007675e-13,
+                "local_state_residual": 9.658335030422643e-16,
+                "relative_force_imbalance": 2.9796464583999582e-12,
+                "force_imbalance_kN": [
+                  3.1866775884736853e-10,
+                  3.2445669772634154e-13
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.0,
+                "iterations": 3,
+                "residual_history": [
+                  0.005933683213495096,
+                  4.705772230217953e-10,
+                  7.810645741290756e-10,
+                  1.8530316170384253e-14,
+                  8.951173136040325e-16
+                ],
+                "seconds": 0.24889830010943115,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 22,
+                "boundary_residual": 2.93420132691455e-12,
+                "constitutive_stress_residual": 1.2276744962156674e-12,
+                "local_state_residual": 1.6177510960440262e-15,
+                "relative_force_imbalance": 6.289887151525564e-12,
+                "force_imbalance_kN": [
+                  6.726921242261596e-10,
+                  5.097579030533491e-13
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.7,
+                "iterations": 3,
+                "residual_history": [
+                  0.002422546058480182,
+                  5.860604484347887e-10,
+                  8.098873238715498e-10,
+                  4.810388198883686e-15,
+                  8.954642582992278e-15
+                ],
+                "seconds": 0.24752349988557398,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 22,
+                "boundary_residual": 2.821951272234763e-12,
+                "constitutive_stress_residual": 1.1471236898701291e-11,
+                "local_state_residual": 3.1300092343558997e-15,
+                "relative_force_imbalance": 5.873151011868178e-12,
+                "force_imbalance_kN": [
+                  5.274110037589708e-10,
+                  8.149585123529419e-13
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.1,
+                "iterations": 3,
+                "residual_history": [
+                  0.003609284411650022,
+                  5.74203518066696e-10,
+                  8.517720313794275e-10,
+                  7.431555371084642e-15,
+                  1.3964523981613297e-14
+                ],
+                "seconds": 0.23933429992757738,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 21,
+                "boundary_residual": 2.7048815951049844e-12,
+                "constitutive_stress_residual": 1.4918325244434373e-11,
+                "local_state_residual": 1.605314885787945e-15,
+                "relative_force_imbalance": 6.975245801029936e-12,
+                "force_imbalance_kN": [
+                  7.453060391071631e-10,
+                  -3.1942252159376084e-11
+                ]
+              }
+            ],
+            "elastic_inverse_calls": 153,
+            "factorizations": 0,
+            "inner_rtol_values": [
+              1e-13,
+              1.831807015101328e-12,
+              1.9101824722672635e-12,
+              3.26100337705304e-12,
+              4.705772230217953e-12,
+              5.74203518066696e-12,
+              5.860604484347887e-12,
+              6.0733359660836156e-12,
+              6.438955688081727e-12,
+              7.810645741290755e-12,
+              8.098873238715499e-12,
+              8.517720313794275e-12,
+              8.98214272057607e-12,
+              1e-06
+            ]
+          }
+        ]
+      },
+      "seconds": 3.9915618000086397
+    },
+    {
+      "test": "two cells plane_stress",
+      "status": "PASS",
+      "detail": {
+        "full_assembly_seconds": 0.6230646001640707,
+        "source_reuse": false,
+        "results": [
+          {
+            "method": "reduced_lu",
+            "assembly_seconds": 0.6871582998428494,
+            "maximum_relative_difference": {
+              "boundary": 1.0271921577746868e-14,
+              "stress": 2.389843709073907e-15,
+              "history": 1.2876884117949922e-15
+            },
+            "tangent_directional_relative_error": 6.256037258637321e-10,
+            "steps": [
+              {
+                "converged": true,
+                "factor": 0.25,
+                "iterations": 1,
+                "residual_history": [
+                  0.0008205128205211595,
+                  3.2526065174565133e-19
+                ],
+                "seconds": 0.1113882998470217,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 5.372683382270284e-13,
+                "constitutive_stress_residual": 1.5358040586646542e-15,
+                "local_state_residual": 7.270053689609711e-16,
+                "relative_force_imbalance": 1.2947314097870732e-16,
+                "force_imbalance_kN": [
+                  -7.105427357601002e-15,
+                  -1.7763568394002505e-15
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.5,
+                "iterations": 1,
+                "residual_history": [
+                  0.0011538461538544928,
+                  3.2526065174565133e-19
+                ],
+                "seconds": 0.11301729991100729,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 7.736667461063314e-13,
+                "constitutive_stress_residual": 2.3347438521339313e-15,
+                "local_state_residual": 3.1505304854807195e-15,
+                "relative_force_imbalance": 2.53169801795552e-16,
+                "force_imbalance_kN": [
+                  -1.2434497875801753e-14,
+                  -7.105427357601002e-15
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.0,
+                "iterations": 1,
+                "residual_history": [
+                  0.0023076923077089842,
+                  1.734723475976807e-18
+                ],
+                "seconds": 0.11258820001967251,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 8.919358753773003e-13,
+                "constitutive_stress_residual": 3.811930990216247e-15,
+                "local_state_residual": 3.4102466032855697e-15,
+                "relative_force_imbalance": 3.278449302789272e-16,
+                "force_imbalance_kN": [
+                  -5.329070518200751e-15,
+                  1.7763568394002505e-14
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.6,
+                "iterations": 1,
+                "residual_history": [
+                  0.0011794871795005224,
+                  8.673617379884035e-19
+                ],
+                "seconds": 0.11268329992890358,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 1.070319841939741e-12,
+                "constitutive_stress_residual": 2.0543626366667618e-15,
+                "local_state_residual": 1.5441282608742405e-15,
+                "relative_force_imbalance": 1.5700924588000266e-16,
+                "force_imbalance_kN": [
+                  -7.105427357601002e-15,
+                  5.329070518200751e-15
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.1,
+                "iterations": 1,
+                "residual_history": [
+                  0.0016410256410423186,
+                  1.734723475976807e-18
+                ],
+                "seconds": 0.11460680002346635,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 0,
+                "boundary_residual": 9.026833847341142e-13,
+                "constitutive_stress_residual": 4.4195244103039225e-15,
+                "local_state_residual": 2.0586780256513843e-15,
+                "relative_force_imbalance": 3.278449302748581e-16,
+                "force_imbalance_kN": [
+                  -5.329070518200751e-15,
+                  1.7763568394002505e-14
+                ]
+              }
+            ],
+            "elastic_inverse_calls": 9,
+            "factorizations": 1,
+            "inner_rtol_values": [
+              1e-13
+            ]
+          },
+          {
+            "method": "reduced_matrix_free",
+            "assembly_seconds": 0.6263051000423729,
+            "maximum_relative_difference": {
+              "boundary": 5.7531968682074036e-11,
+              "stress": 7.0586439755635125e-15,
+              "history": 8.091909059819545e-15
+            },
+            "tangent_directional_relative_error": 6.264580270271861e-10,
+            "steps": [
+              {
+                "converged": true,
+                "factor": 0.25,
+                "iterations": 1,
+                "residual_history": [
+                  0.0008205128205211587,
+                  6.619894519707681e-15,
+                  2.729207918689136e-15
+                ],
+                "seconds": 0.129115300020203,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 1.229298043765837e-12,
+                "constitutive_stress_residual": 4.495953997609152e-12,
+                "local_state_residual": 6.342862616064738e-16,
+                "relative_force_imbalance": 4.0822403924524255e-15,
+                "force_imbalance_kN": [
+                  -8.881784197001252e-14,
+                  -2.1316282072803006e-13
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.5,
+                "iterations": 1,
+                "residual_history": [
+                  0.0011538461538514973,
+                  5.867376896839804e-15,
+                  7.2177507026705e-15
+                ],
+                "seconds": 0.13181909988634288,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 1.8536437137342955e-12,
+                "constitutive_stress_residual": 1.3082511966833317e-11,
+                "local_state_residual": 1.5644299148406062e-15,
+                "relative_force_imbalance": 1.9175219788827283e-14,
+                "force_imbalance_kN": [
+                  -3.3928415632544784e-13,
+                  -1.0302869668521453e-12
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.0,
+                "iterations": 1,
+                "residual_history": [
+                  0.0023076923077017778,
+                  1.729649409809575e-14,
+                  1.604445742930949e-14
+                ],
+                "seconds": 0.12774630007334054,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 2.0482309612597733e-12,
+                "constitutive_stress_residual": 2.9095404228744873e-11,
+                "local_state_residual": 1.538370149106849e-15,
+                "relative_force_imbalance": 2.8951074445826714e-16,
+                "force_imbalance_kN": [
+                  -1.2434497875801753e-14,
+                  1.0658141036401503e-14
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 0.6,
+                "iterations": 1,
+                "residual_history": [
+                  0.001179487179516135,
+                  5.794518510848778e-14,
+                  2.5606470069328147e-14
+                ],
+                "seconds": 0.13066069991327822,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 3.472093443549122e-12,
+                "constitutive_stress_residual": 4.0412340636654195e-11,
+                "local_state_residual": 1.9152553900923262e-15,
+                "relative_force_imbalance": 9.930136613986048e-17,
+                "force_imbalance_kN": [
+                  -1.7763568394002505e-15,
+                  5.329070518200751e-15
+                ]
+              },
+              {
+                "converged": true,
+                "factor": 1.1,
+                "iterations": 1,
+                "residual_history": [
+                  0.0016410256410309982,
+                  2.4065818782226245e-14,
+                  1.7965663678953803e-14
+                ],
+                "seconds": 0.13333200011402369,
+                "parent_preserved": true,
+                "elastic_inverse_calls": 7,
+                "boundary_residual": 1.9426477818248814e-12,
+                "constitutive_stress_residual": 3.1535971986083e-11,
+                "local_state_residual": 2.162855789913094e-15,
+                "relative_force_imbalance": 2.895107444535075e-16,
+                "force_imbalance_kN": [
+                  1.5987211554602254e-14,
+                  3.552713678800501e-15
+                ]
+              }
+            ],
+            "elastic_inverse_calls": 53,
+            "factorizations": 0,
+            "inner_rtol_values": [
+              1e-13,
+              1e-06
+            ]
+          }
+        ]
+      },
+      "seconds": 4.456452999962494
+    },
+    {
+      "test": "failures and output",
+      "status": "PASS",
+      "detail": [
+        {
+          "method": "reduced_lu",
+          "rollback": true,
+          "stale_rejected": true,
+          "saved_restart": true
+        },
+        {
+          "method": "reduced_matrix_free",
+          "rollback": true,
+          "stale_rejected": true,
+          "saved_restart": true
+        }
+      ],
+      "seconds": 1.864500500028953
+    },
+    {
+      "test": "cache and input",
+      "status": "PASS",
+      "detail": "source-copy/signature validation and cross-method accepted-history restore passed",
+      "seconds": 0.5894452000502497
+    }
+  ],
+  "source_sha": "e047137a289833025dfcaec44a74c7e17611cffe",
+  "verified_at": "2026-12-04T03:44:24.117566+00:00",
+  "source_hashes": {
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_boundary.py": "9d6cd3ffabcbb9c62076eb0b5b9a700d0817bcf20cc19296828914db46c2916e",
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_geometry.py": "901d29d1c90a4c3150f53e36462dc75f6d709386c7482d2a3f67bd4652a1cf16",
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_problem.py": "e5be35648905315b6ed562a5c07873385ca09c00b6deaf9fb374890a60c77992",
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_support.py": "e86f452edadfff02c08bda087b720c6ef2bfd57e737de6da173d6c49202a6f88",
+    "source\\elastic_bem_unified\\elasticbem\\analytic_sources2d.py": "4a0dd60745d0906eea33b1d579d6a25b89b0a47ff7600c2ece20920849009d31",
+    "source\\elastic_bem_unified\\elasticbem\\constitutive_mc.py": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+    "source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py": "fd92cada2da71646ce067b10f17907e774f3bd78bfb24c40eb2d9e3fbb8d23a1",
+    "source\\elastic_bem_unified\\elasticbem\\elastoplastic.py": "dc45f32945af127ae2e0f7ddcfee7744edf104d25458b6037ead5ea8614209e0",
+    "source\\elastic_bem_unified\\elasticbem\\gravity.py": "31fbf6f619ca9624ee9b71327db7fb57b6874dfd9e27a7b911574b66ce03fcbc",
+    "source\\elastic_bem_unified\\elasticbem\\interior_maps.py": "8753a4024c6440a12f2eb307bfb433b369e406f373d6ce39269ec9624974fcd0",
+    "source\\elastic_bem_unified\\elasticbem\\io.py": "0141152c31ed9fb4f380145cb72c5477d1fe05805b262cc31231e466260f7564",
+    "source\\elastic_bem_unified\\elasticbem\\material.py": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f",
+    "source\\elastic_bem_unified\\elasticbem\\meshes.py": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265",
+    "source\\elastic_bem_unified\\elasticbem\\model.py": "b1866d58cd184b435ec93314c6f82d0f9510709ec8ec89ef0acefe61dddcf16e",
+    "source\\elastic_bem_unified\\elasticbem\\operators.py": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_fields.py": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_integrals.py": "0a8310038f5e401089735766a83a4259b73d691a347030642ca9971aab45b6cb",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_matrices.py": "4355d90f3a693c1ffcf5a7ad472fc528d750e5d43fba3b7e7c1c507ad433549c",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_support.py": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+    "source\\elastic_bem_unified\\elasticbem\\precision.py": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+    "source\\elastic_bem_unified\\elasticbem\\rules.py": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+    "source\\elastic_bem_unified\\elasticbem\\tree.py": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865",
+    "source\\elastic_bem_unified\\elasticbem\\__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c"
+  },
+  "environment": {
+    "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "blas": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll",
+        "version": "0.3.34.106.0",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\scipy.libs\\libscipy_openblas-197ee2fc9b4d071f7e048078cac74115.dll",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  "peak_rss_bytes": 86011904
+}

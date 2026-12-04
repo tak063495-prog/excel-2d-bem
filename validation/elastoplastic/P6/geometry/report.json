@@ -1,0 +1,149 @@
+{
+  "phase": "P6 geometry",
+  "status": "PASS",
+  "cases": [
+    {
+      "test": "tri",
+      "status": "PASS",
+      "detail": {
+        "children": 4,
+        "measure": 0.5,
+        "random_points": 2000,
+        "central_point_retained": true
+      },
+      "seconds": 0.021980399964377284
+    },
+    {
+      "test": "quad",
+      "status": "PASS",
+      "detail": {
+        "children": 9,
+        "measure": 1.0,
+        "random_points": 2000,
+        "central_point_retained": true
+      },
+      "seconds": 0.046427300199866295
+    },
+    {
+      "test": "quad strip",
+      "status": "PASS",
+      "detail": {
+        "children": 3,
+        "measure": 1.0,
+        "random_points": 2000,
+        "central_point_retained": true
+      },
+      "seconds": 0.01045819977298379
+    },
+    {
+      "test": "tet",
+      "status": "PASS",
+      "detail": {
+        "children": 13,
+        "measure": 0.16666666666666666,
+        "random_points": 2000,
+        "central_point_retained": true
+      },
+      "seconds": 0.13865390000864863
+    },
+    {
+      "test": "hex",
+      "status": "PASS",
+      "detail": {
+        "children": 27,
+        "measure": 1.0,
+        "random_points": 2000,
+        "central_point_retained": true
+      },
+      "seconds": 0.41732470015995204
+    },
+    {
+      "test": "hex strip",
+      "status": "PASS",
+      "detail": {
+        "children": 3,
+        "measure": 1.0,
+        "random_points": 2000,
+        "central_point_retained": true
+      },
+      "seconds": 0.031758599914610386
+    },
+    {
+      "test": "skew hex",
+      "status": "PASS",
+      "detail": {
+        "children": 37,
+        "measure": 0.9999999999999999,
+        "random_points": 2000,
+        "central_point_retained": true
+      },
+      "seconds": 0.7607543000485748
+    },
+    {
+      "test": "translated quad",
+      "status": "PASS",
+      "detail": {
+        "children": 9,
+        "measure": 1.0,
+        "random_points": 2000,
+        "central_point_retained": true
+      },
+      "seconds": 0.04470510012470186
+    },
+    {
+      "test": "nonconvex polygons and input guards",
+      "status": "PASS",
+      "detail": {
+        "slope_partitions": [
+          {
+            "area": 158.0,
+            "cells": 4,
+            "contained": true,
+            "nonoverlapping": true
+          },
+          {
+            "area": 158.0,
+            "cells": 4,
+            "contained": true,
+            "nonoverlapping": true
+          }
+        ],
+        "notch_crossing_rejected": true,
+        "invalid_polygons_rejected": true,
+        "collinear_boundary_removed": true
+      },
+      "seconds": 0.035175600089132786
+    }
+  ],
+  "verified_at": "2026-12-04T03:52:04.761378+00:00",
+  "source_sha": "e047137a289833025dfcaec44a74c7e17611cffe",
+  "source_hashes": {
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_boundary.py": "9d6cd3ffabcbb9c62076eb0b5b9a700d0817bcf20cc19296828914db46c2916e",
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_geometry.py": "901d29d1c90a4c3150f53e36462dc75f6d709386c7482d2a3f67bd4652a1cf16",
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_problem.py": "e5be35648905315b6ed562a5c07873385ca09c00b6deaf9fb374890a60c77992",
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_support.py": "e86f452edadfff02c08bda087b720c6ef2bfd57e737de6da173d6c49202a6f88",
+    "source\\elastic_bem_unified\\elasticbem\\analytic_sources2d.py": "4a0dd60745d0906eea33b1d579d6a25b89b0a47ff7600c2ece20920849009d31",
+    "source\\elastic_bem_unified\\elasticbem\\constitutive_mc.py": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+    "source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py": "fd92cada2da71646ce067b10f17907e774f3bd78bfb24c40eb2d9e3fbb8d23a1",
+    "source\\elastic_bem_unified\\elasticbem\\elastoplastic.py": "dc45f32945af127ae2e0f7ddcfee7744edf104d25458b6037ead5ea8614209e0",
+    "source\\elastic_bem_unified\\elasticbem\\gravity.py": "31fbf6f619ca9624ee9b71327db7fb57b6874dfd9e27a7b911574b66ce03fcbc",
+    "source\\elastic_bem_unified\\elasticbem\\interior_maps.py": "8753a4024c6440a12f2eb307bfb433b369e406f373d6ce39269ec9624974fcd0",
+    "source\\elastic_bem_unified\\elasticbem\\io.py": "0141152c31ed9fb4f380145cb72c5477d1fe05805b262cc31231e466260f7564",
+    "source\\elastic_bem_unified\\elasticbem\\material.py": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f",
+    "source\\elastic_bem_unified\\elasticbem\\meshes.py": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265",
+    "source\\elastic_bem_unified\\elasticbem\\model.py": "b1866d58cd184b435ec93314c6f82d0f9510709ec8ec89ef0acefe61dddcf16e",
+    "source\\elastic_bem_unified\\elasticbem\\operators.py": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_fields.py": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_integrals.py": "0a8310038f5e401089735766a83a4259b73d691a347030642ca9971aab45b6cb",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_matrices.py": "4355d90f3a693c1ffcf5a7ad472fc528d750e5d43fba3b7e7c1c507ad433549c",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_support.py": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+    "source\\elastic_bem_unified\\elasticbem\\precision.py": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+    "source\\elastic_bem_unified\\elasticbem\\rules.py": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+    "source\\elastic_bem_unified\\elasticbem\\tree.py": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865",
+    "source\\elastic_bem_unified\\elasticbem\\__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c"
+  },
+  "environment": {
+    "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0"
+  }
+}
