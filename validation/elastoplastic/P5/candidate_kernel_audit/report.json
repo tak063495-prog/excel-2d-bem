@@ -1,0 +1,104 @@
+{
+  "phase": "P5 unused traction kernel omission",
+  "status": "PASS",
+  "cases": [
+    {
+      "test": "plane_strain_nu-0.5",
+      "status": "PASS",
+      "bitwise_equal": true,
+      "seconds": 0.0018152000848203897
+    },
+    {
+      "test": "plane_strain_nu0.0",
+      "status": "PASS",
+      "bitwise_equal": true,
+      "seconds": 0.0008783999364823103
+    },
+    {
+      "test": "plane_strain_nu0.3",
+      "status": "PASS",
+      "bitwise_equal": true,
+      "seconds": 0.0007903000805526972
+    },
+    {
+      "test": "plane_strain_nu0.49",
+      "status": "PASS",
+      "bitwise_equal": true,
+      "seconds": 0.0007851000409573317
+    },
+    {
+      "test": "plane_stress_nu-0.5",
+      "status": "PASS",
+      "bitwise_equal": true,
+      "seconds": 0.0007319999858736992
+    },
+    {
+      "test": "plane_stress_nu0.0",
+      "status": "PASS",
+      "bitwise_equal": true,
+      "seconds": 0.0007227000314742327
+    },
+    {
+      "test": "plane_stress_nu0.3",
+      "status": "PASS",
+      "bitwise_equal": true,
+      "seconds": 0.00067689991556108
+    },
+    {
+      "test": "plane_stress_nu0.49",
+      "status": "PASS",
+      "bitwise_equal": true,
+      "seconds": 0.0006790999323129654
+    },
+    {
+      "test": "three_dimensional_nu-0.5",
+      "status": "PASS",
+      "bitwise_equal": true,
+      "seconds": 0.0010639999527484179
+    },
+    {
+      "test": "three_dimensional_nu0.0",
+      "status": "PASS",
+      "bitwise_equal": true,
+      "seconds": 0.0010211002081632614
+    },
+    {
+      "test": "three_dimensional_nu0.3",
+      "status": "PASS",
+      "bitwise_equal": true,
+      "seconds": 0.0009115999564528465
+    },
+    {
+      "test": "three_dimensional_nu0.49",
+      "status": "PASS",
+      "bitwise_equal": true,
+      "seconds": 0.0008882000111043453
+    }
+  ],
+  "reference_sha": "a8a6e3516f5ba084adfe74bcb7476d087145caab",
+  "reference_source_sha256": "847af952762016b08b70127cee71c7e6e87ed16483b479589af7b7780159d7a0",
+  "verified_at": "2026-12-04T01:00:32.770544+00:00",
+  "source_sha": "4d87436c6cdcf38dc70bbd2a8b2efb54775a7cb6",
+  "source_hashes": {
+    "source\\elastic_bem_unified\\elasticbem\\constitutive_mc.py": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+    "source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py": "f939b4fa63cdb1adeef76cf0e588ee51ed05ff64c63be466255a805ed5d95deb",
+    "source\\elastic_bem_unified\\elasticbem\\elastoplastic.py": "4b3ec9a5f39540e633aa25b5eaec1eae9e3361e491c403ee7b9976812fedd739",
+    "source\\elastic_bem_unified\\elasticbem\\gravity.py": "1bc77ac90e44218c4770795b2f4b92afb2ca6ab4a28ed3f901dd35e8f760c27a",
+    "source\\elastic_bem_unified\\elasticbem\\io.py": "786ffcfffabb6c2d3af723a76d9e3d0b7616a558036cf3e7e2838a4c3058a516",
+    "source\\elastic_bem_unified\\elasticbem\\material.py": "847af952762016b08b70127cee71c7e6e87ed16483b479589af7b7780159d7a0",
+    "source\\elastic_bem_unified\\elasticbem\\meshes.py": "9c44d6c8eab567f11d7fadc6272112902de541a9550932a1840265863c690265",
+    "source\\elastic_bem_unified\\elasticbem\\model.py": "f6ffe59b629b39214352746dc1ca34c36ab6bd16c097b2727af1d351c2970278",
+    "source\\elastic_bem_unified\\elasticbem\\operators.py": "9e168df9ae9ab16757d03319417122881145ce6895f13082b45b17220b827d74",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_fields.py": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_integrals.py": "ac31c742b0021c45004846ce4127bf5aac54d3d9c8a51909529914b3cda5fcdc",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_support.py": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+    "source\\elastic_bem_unified\\elasticbem\\precision.py": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+    "source\\elastic_bem_unified\\elasticbem\\rules.py": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+    "source\\elastic_bem_unified\\elasticbem\\tree.py": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865",
+    "source\\elastic_bem_unified\\elasticbem\\__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c"
+  },
+  "environment": {
+    "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0"
+  }
+}

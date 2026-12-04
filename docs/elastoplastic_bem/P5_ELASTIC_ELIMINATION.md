@@ -2,10 +2,16 @@
 
 `BoundaryActions` in `elasticbem.model` exposes the existing bonded multi-region
 unknown map: `decode`, `apply`, `matvec`, `pre`, `operator` and `preconditioner`.
-`from_model` builds an isolated fixed model. The old `solve_model` result and
+`from_model` builds an isolated fixed elastic model. Coupled problems pass their
+already built elastic regions directly. The old `solve_model` result and
 default elastic behavior are preserved. Boundary residual sign remains H u-G t.
 The small local preconditioner pseudoinverses are unchanged; a global explicit
 inverse is never constructed.
+
+Unknown vectors must be finite real arrays with the fixed unknown count (a
+single-column vector is also accepted). `apply` expects one NumPy displacement
+and traction array per fixed region. Extra unknowns, missing region fields and
+nonfinite data are rejected instead of being silently truncated.
 
 MC input can select `nonlinear.method`:
 
@@ -29,6 +35,11 @@ Failure to solve an inner system is an explicit failed trial and does not commit
 history or imply collapse. Restart and late-quadrature rollback use the same
 versioned accepted states as P4, including cross-method restart.
 
+Jv itself always uses 1e-13 elastic inverse actions. Reusing the looser outer
+residual tolerance inside this Krylov action can make it inconsistent with the
+1e-9 tangent solve tolerance; a gravity-column regression exposed that failure.
+Only residual evaluation uses adaptive inverse accuracy.
+
 `ReducedElastoplasticProblem(model, fixed_sources=previous_problem)` can reuse
 copies of fixed Q/R maps. A full fixed-model signature must match, except load
 steps and nonlinear controls; incompatible caches are rejected. It retains no
@@ -40,6 +51,13 @@ Matrix-free here refers to the global boundary block and reduced Jacobian.
 This phase still uses dense per-region boundary operators and explicit L/Q/R
 maps. Plastic FMM is P7; no full memory or time scaling advantage is inferred.
 The conservative P4 dense memory/unknown guards remain in force.
+
+Plastic/gravity potentials use only Kelvin displacement and its gradient.
+`kernels` and `gradients` now accept keyword-only `traction=False` to omit the
+unused traction kernel/gradient, returning None for that component. Defaults
+preserve the old outputs. Displacement and gradient arrays are checked bitwise
+against committed pre-P5 functions, and P1/P2 independent regressions are rerun.
+Quadrature refinement, point budgets and all physical tolerances are unchanged.
 
 Validation includes same-increment/history full vs reduced solutions, mixed
 elastic/MC interfaces, multiple cells, directional tangents, immutable rejected
