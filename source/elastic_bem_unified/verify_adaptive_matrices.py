@@ -4,12 +4,13 @@ from pathlib import Path
 from datetime import datetime,timezone
 from itertools import product
 import numpy as np
+from scipy.integrate import quad_vec
 from threadpoolctl import threadpool_limits
 from elasticbem import Material,Mesh,fields,QuadraturePolicy
 from elasticbem.constitutive_mc import tensor
 from elasticbem.elastoplastic import _elastic_strain
 from elasticbem.interior_maps import BoundaryStrainMap
-from elasticbem.plastic_matrices import constant_source_matrices
+from elasticbem.plastic_matrices import constant_source_matrices,_line_kelvin_integral
 from elasticbem.plastic_support import SupportCell,PolynomialStress
 from elasticbem.plastic_integrals import source_fields,source_displacement
 from generate_examples import region
@@ -53,6 +54,35 @@ def source_case(vertices,state):
     else:raise AssertionError('Source matrix budget bypassed.')
     return dict(relative_displacement_difference=maximum_u,relative_strain_difference=maximum_e,components=len(components),face_displacement_checked=True)
 
+def logarithmic_self():
+    maximum=0.;cases=0
+    for state in ['plane_strain','plane_stress']:
+        mat=Material(dimension=2,state=state,log_reference=.37)
+        for angle in [0.,.47,1.13]:
+            tangent=np.array([np.cos(angle),np.sin(angle)])
+            for length in [1/243,1.,10.]:
+                a=np.zeros(2);b=a+length*tangent
+                for fraction in [0.,.137,.5,1.]:
+                    x=a+fraction*length*tangent
+                    def independent(z):
+                        r=a-x+z*tangent;radius=np.linalg.norm(r)
+                        if radius==0:return np.zeros((2,2))
+                        return (-(3-4*mat.effective_nu)*np.log(radius/mat.log_reference)*np.eye(2)+np.outer(r,r)/radius**2)/(8*np.pi*mat.mu*(1-mat.effective_nu))
+                    reference,error=quad_vec(independent,0,length,points=[fraction*length] if 0<fraction<1 else None,epsabs=1e-18,epsrel=1e-12,limit=1000)
+                    value=_line_kelvin_integral(x,a,b,mat)
+                    relative=np.linalg.norm(value-reference)/max(np.linalg.norm(reference),1e-15)
+                    assert relative<1e-10,(state,angle,length,fraction,relative,error)
+                    maximum=max(maximum,float(relative));cases+=1
+        width=1/243;cell=SupportCell([[0,0],[width,0],[width,1],[0,1]])
+        points=np.array([[0,.5],[width,.5],[width/2,0],[width/2,1]])
+        whole,_,reports=constant_source_matrices(points,cell,mat,[0,1,2,3]);parts=[]
+        for lo,hi in [(0,1/3),(1/3,2/3),(2/3,1)]:
+            child=SupportCell([[0,lo],[width,lo],[width,hi],[0,hi]])
+            parts.append(constant_source_matrices(points,child,mat,[0,1,2,3])[0])
+        np.testing.assert_allclose(whole,sum(parts),atol=1e-12,rtol=1e-10)
+    return dict(independent_adaptive_line_integrals=cases,maximum_relative_difference=maximum,thin_strip_split_invariance=True)
+
+
 def main():
     OUT.mkdir(parents=True,exist_ok=True);cases=[]
     def check(name,fn):
@@ -61,6 +91,7 @@ def main():
         except Exception:row=dict(test=name,status='FAIL',traceback=traceback.format_exc())
         row['seconds']=time.perf_counter()-start;cases.append(row);print(json.dumps(row),flush=True)
     with threadpool_limits(1):
+        check('analytic 2D logarithmic self and thin-strip subdivision',logarithmic_self)
         for d,state in [(2,'plane_strain'),(2,'plane_stress'),(3,'three_dimensional')]:
             for gamma in [0.,20.]:check(f'boundary map {state} gamma{gamma}',lambda d=d,s=state,g=gamma:boundary_case(d,s,g))
         for state in ['plane_strain','plane_stress']:

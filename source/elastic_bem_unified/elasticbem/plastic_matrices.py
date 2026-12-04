@@ -4,10 +4,28 @@ Production integration remains on the closed support boundary. No volume
 quadrature or approximation of the local self term is introduced.
 """
 import numpy as np
+from scipy.special import xlogy
 from .material import kernels,gradients
 from .plastic_integrals import _weak_face_rule
 from .plastic_support import PolynomialStress
 from .constitutive_mc import tensor
+
+
+def _line_kelvin_integral(x,a,b,mat):
+    """Exact constant-density 2D single layer, including its logarithmic self.
+
+    Integrate log(sqrt(s*s+h*h)) and rr/r**2 in tangent/normal coordinates.
+    xlogy defines the finite endpoint limit 0*log(0)=0. No small segment is
+    deleted around the target, unlike a truncated self DE rule.
+    """
+    edge=b-a;length=np.linalg.norm(edge);t=edge/length;n=np.array([t[1],-t[0]])
+    start=(a-x)@t;end=start+length;h=(a-x)@n;distance=abs(h)
+    radii=np.hypot([start,end],distance);angles=np.arctan2([start,end],distance)
+    primitive=xlogy([start,end],radii/mat.log_reference)-[start,end]+distance*angles
+    log_integral=primitive[1]-primitive[0];normal_integral=distance*(angles[1]-angles[0])
+    cross_integral=h*(np.log(radii[1])-np.log(radii[0])) if h!=0 else 0.
+    dyad=(length-normal_integral)*np.outer(t,t)+normal_integral*np.outer(n,n)+cross_integral*(np.outer(t,n)+np.outer(n,t))
+    return (-(3-4*mat.effective_nu)*log_integral*np.eye(2)+dyad)/(8*np.pi*mat.mu*(1-mat.effective_nu))
 
 
 def constant_source_matrices(points,cell,mat,components,gradient=False,rtol=1e-10,
@@ -30,6 +48,10 @@ def constant_source_matrices(points,cell,mat,components,gradient=False,rtol=1e-1
             order=([12,20,32,48,72,112,128,192,256] if d==2 else [6,8,12,16,24,32,48,64,80])[level]
             for e,(st,distance) in enumerate(closest):
                 own=distance<=cell.scale*1e-10
+                if own and d==2:
+                    a,b=mesh.curves[e][[0,-1]];edge=b-a;n=np.array([edge[1],-edge[0]])/np.linalg.norm(edge)
+                    value+=_line_kelvin_integral(x,a,b,mat)@np.einsum('kij,j->ik',basis[:,:2,:2],n)
+                    continue
                 if own and d==3:s,w=_weak_face_rule(st,[32,48,80,128,192,256,384,512,768][level])
                 else:s,w=mesh.integration_rule(e,x,self_param=st if own else None,level=level,order=order)
                 keep=w>0;s,w=s[keep],w[keep];count+=len(w)
