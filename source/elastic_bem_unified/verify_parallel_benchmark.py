@@ -45,11 +45,13 @@ def compare_problem(state):
 
 
 def compare_3d_fields():
-    model,_=affine_model(3,'three_dimensional');model['regions'][0]['material']['model']='elastic';model['regions'][0].pop('plastic_support')
+    model,epsilon=affine_model(3,'three_dimensional');model['regions'][0]['material']['model']='elastic';model['regions'][0].pop('plastic_support')
     from elasticbem.model import build
-    regions,_,_=build(model);r=regions[0];mesh=r['mesh'];u=np.tile([.001,-.002,.003],(len(mesh.x),1));t=np.zeros_like(u)
+    regions,_,_=build(model);r=regions[0];mesh=r['mesh'];u=mesh.x@epsilon.T;expected_stress=r['mat'].stress(epsilon);t=mesh.normal@expected_stress.T
     query=np.array([[.2,.3,.4],[.6,.4,.3],[.7,.6,.2],[.3,.7,.8]])
     a=fields(query,mesh,r['mat'],u,t);b=parallel_fields(query,4,mesh,r['mat'],u,t)
+    np.testing.assert_allclose(a[0],query@epsilon.T,atol=1e-9,rtol=1e-8)
+    np.testing.assert_allclose(a[1],np.broadcast_to(expected_stress,a[1].shape),atol=1e-6,rtol=1e-8)
     assert a[0].tobytes()==b[0].tobytes() and a[1].tobytes()==b[1].tobytes()
     numerical=lambda reports:[{k:v for k,v in r.items() if k!='seconds'} for r in reports]
     assert numerical(a[2])==numerical(b[2])
