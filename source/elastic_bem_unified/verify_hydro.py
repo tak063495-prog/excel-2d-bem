@@ -15,7 +15,7 @@ from elasticbem import Mesh
 from elasticbem.hydro_bem import FixedStressBEM
 from elasticbem.plastic_support import SupportCell
 from elasticbem.poroelastic import (
-    FluidHistoryCell, LinearBiotStep, OneWayElasticity, PressureCell,
+    FluidHistoryCell, LinearBiotStep, LoadControlledPlate, OneWayElasticity, PressureCell,
     backward_euler_seepage,
 )
 from elasticbem.seepage import HydraulicInterface, HydraulicRegion, _RegionOperator, solve_seepage
@@ -159,10 +159,10 @@ def one_way(dimension):
     }
 
 
-def one_way_layered(dimension=2, head_drop=0.):
+def one_way_layered(dimension=2, head_drop=0., boundary_resolution=1, support_divisions=1):
     """Two bonded strata, continuous pressure and piecewise saturated weight."""
     axis = np.eye(dimension)[0]
-    model = two_material_model(dimension, "plane_strain")
+    model = two_material_model(dimension, "plane_strain", n=boundary_resolution)
     model.update(solver=dict(backend="dense"), gravity_direction=(-axis).tolist(),
                  integration=dict(boundary_order=24, self_order=64))
     for i, item in enumerate(model["regions"]):
@@ -209,10 +209,17 @@ def one_way_layered(dimension=2, head_drop=0.):
         return 9.81 * (head - x)
     pressures = []
     for i in range(2):
-        cell = SupportCell(support(dimension).vertices + i * axis)
-        x = np.array([[i + z] + [.5] * (dimension - 1) for z in (.2, .8)])
-        fit = np.polynomial.polynomial.polyfit(x[:, 0] - cell.center[0], flow.evaluate(i, x)[1], 1)
-        pressures.append([PressureCell(cell, {(0,) * dimension: fit[0], (1,) + (0,) * (dimension - 1): fit[1]})])
+        partition = []
+        for j in range(support_divisions):
+            vertices = support(dimension).vertices.copy()
+            vertices[:, 0] = i + (j + vertices[:, 0]) / support_divisions
+            cell = SupportCell(vertices)
+            probes = np.array([[i + (j + z) / support_divisions] + [.5] * (dimension - 1)
+                               for z in (.2, .8)])
+            fit = np.polynomial.polynomial.polyfit(probes[:, 0] - cell.center[0], flow.evaluate(i, probes)[1], 1)
+            partition.append(PressureCell(cell, {(0,) * dimension: fit[0],
+                                                  (1,) + (0,) * (dimension - 1): fit[1]}))
+        pressures.append(partition)
     response = mechanics.solve(pressures, alpha)
     u_offset, relative_stress, relative_displacement, pressure_error = 0., 0., 0., 0.
     dry_weights = [r["mat"].gamma for r in mechanics.actions.regions]
@@ -234,6 +241,7 @@ def one_way_layered(dimension=2, head_drop=0.):
             force[ids] += weight * jacobian * (-mat.gamma * shape + alpha[region_index] * pore * grad)
     fem = np.r_[0., np.linalg.solve(stiffness[1:, 1:], force[1:])]
     fem_error = 0.
+    fem_stress_error = 0.
     for i, item in enumerate(mechanics.actions.regions):
         material = item["mat"]
         modulus = material.lam + 2 * material.mu
@@ -243,6 +251,17 @@ def one_way_layered(dimension=2, head_drop=0.):
         reference = fem[np.rint(x[:, 0] * 8).astype(int)]
         fem_error = max(fem_error, np.linalg.norm(u[:, 0] - reference) / np.linalg.norm(reference))
         p_exact = exact_pore(i, x[:, 0])
+        fem_strain = np.zeros((len(z), dimension, dimension))
+        for j, point in enumerate(x[:, 0]):
+            element = min(int(point * 4), 7)
+            ids = np.arange(2 * element, 2 * element + 3)
+            natural = (point - nodes[ids[1]]) * 8
+            derivative = 8 * np.array([natural - .5, -2 * natural, natural + .5])
+            fem_strain[j, 0, 0] = derivative @ fem[ids]
+        fem_effective = material.stress(fem_strain)
+        fem_total = fem_effective - (alpha[i] * p_exact)[:, None, None] * np.eye(3)
+        fem_stress_error = max(fem_stress_error, np.linalg.norm(total - fem_total) / np.linalg.norm(fem_total),
+                               np.linalg.norm(effective - fem_effective) / np.linalg.norm(fem_effective))
         over = sum(dry_weights[i + 1:])
         gradient_total = material.gamma
         gradient_effective = gradient_total - alpha[i] * 9.81 * (1 + discharge / (.02, .03)[i])
@@ -257,7 +276,7 @@ def one_way_layered(dimension=2, head_drop=0.):
         relative_displacement = max(relative_displacement, np.linalg.norm(u[:, 0] - expected) / np.linalg.norm(expected))
         pressure_error = max(pressure_error, np.max(abs(pressure - p_exact)))
         u_offset += (eff_offset + gradient_effective/2) / modulus
-    return dict(fem_settlement_relative=float(fem_error), stress_relative=float(relative_stress), settlement_relative=float(relative_displacement),
+    return dict(fem_settlement_relative=float(fem_error), fem_stress_relative=float(fem_stress_error), stress_relative=float(relative_stress), settlement_relative=float(relative_displacement),
                 pressure_error=float(pressure_error), boundary_residual=response.boundary_residual,
                 relative_force_imbalance=response.relative_force_imbalance)
 
@@ -479,6 +498,23 @@ def terzaghi(resolution):
                 residual=worst_residual, relative_mass=worst_balance, history=convergence)
 
 
+def rigid_plate():
+    spec, faces = region("plate", 2)
+    kinds = (["u", "t"], ["t", "t"], ["t", "u"], ["t", "u"])
+    spec["boundary_conditions"] = [
+        dict(elements=panels, type=kind, values=[0., 0.]) for panels, kind in zip(faces, kinds)]
+    model = dict(dimension=2, regions=[spec], solver=dict(backend="dense"))
+    plate = LoadControlledPlate(model, 0, faces[3], 1, -1.)
+    answer = plate.solve([[]], [0.])
+    axial = answer.displacement[0][plate.weights != 0, 1]
+    mat = plate.actions.regions[0]["mat"]
+    exact = -(1 - mat.nu**2) / mat.E
+    return dict(settlement_relative=float(np.max(abs(axial / exact - 1))),
+                resultant_error=float(abs(plate.weights @ answer.traction[0][:, 1] + 1.)),
+                force_imbalance=answer.relative_force_imbalance,
+                boundary_residual=answer.boundary_residual)
+
+
 def mandel_cryer(kind, resolution):
     """Independent symmetry-reduced Galerkin and analytical pressure series."""
     from scipy.linalg import eigh
@@ -635,14 +671,19 @@ def main():
                 run(f"P12-{d}D-independent-volume-shift{shift}", transient_volume_oracle,
                     {"relative_action_error": 1e-8}, d, shift)
         run("P11-2D-bonded-two-strata", one_way_layered,
-            dict(stress_relative=.03, settlement_relative=.02, pressure_error=9.81e-8, boundary_residual=1e-8,
+            dict(stress_relative=.03, fem_stress_relative=.03, settlement_relative=.02, pressure_error=9.81e-8, boundary_residual=1e-8,
                  relative_force_imbalance=1e-7))
         run("P11-3D-bonded-two-strata", one_way_layered,
-            dict(stress_relative=.03, settlement_relative=.02, fem_settlement_relative=.02,
+            dict(stress_relative=.03, fem_stress_relative=.03, settlement_relative=.02, fem_settlement_relative=.02,
                  pressure_error=9.81e-8, boundary_residual=1e-8, relative_force_imbalance=1e-7), 3)
+        for boundary, supports in ((2, 1), (4, 1), (1, 3), (1, 5)):
+            run(f"P11-refine-boundary{boundary}-supports{supports}", one_way_layered,
+                dict(stress_relative=.03, fem_stress_relative=.03, settlement_relative=.02, fem_settlement_relative=.02,
+                     pressure_error=9.81e-8, boundary_residual=1e-8, relative_force_imbalance=1e-7),
+                2, .01, boundary, supports)
         for dim in (2, 3):
             run(f"P11-{dim}D-flowing-strata", one_way_layered,
-                dict(stress_relative=.03, settlement_relative=.02, fem_settlement_relative=.02,
+                dict(stress_relative=.03, fem_stress_relative=.03, settlement_relative=.02, fem_settlement_relative=.02,
                      pressure_error=9.81e-8, boundary_residual=1e-8, relative_force_imbalance=1e-7), dim, .01)
         for divisions in (1, 2, 4):
             for step in (.025, .05, .1):
@@ -660,6 +701,8 @@ def main():
             run(f"P13-Terzaghi-independent-1D-n{n}", terzaghi,
                 dict(pressure_relative=.02, settlement_relative=.02, outflow_relative=.02,
                      monolithic_relative=1e-6, residual=1e-8, relative_mass=1e-7), n)
+        run("P14-rigid-plate", rigid_plate, dict(settlement_relative=1e-6, resultant_error=1e-8,
+                                                force_imbalance=1e-7, boundary_residual=1e-8))
         for reference in ("Mandel", "Cryer"):
             for n in (32, 64, 128):
                 run(f"P14-independent-{reference}-n{n}", mandel_cryer,
@@ -682,6 +725,14 @@ def main():
     if len(steady_checks) == 24:
         report["release_gates"]["P10"] = (
             "PASS" if all(case["status"] == "PASS" for case in steady_checks) else "FAIL")
+    required_p11 = {
+        "P11-2D-column", "P11-3D-column", "P11-2D-bonded-two-strata", "P11-3D-bonded-two-strata",
+        "P11-2D-flowing-strata", "P11-3D-flowing-strata",
+        *(f"P11-refine-boundary{b}-supports{c}" for b, c in ((2, 1), (4, 1), (1, 3), (1, 5))),
+    }
+    if required_p11 <= report["checks"].keys():
+        report["release_gates"]["P11"] = (
+            "PASS" if all(report["checks"][k]["status"] == "PASS" for k in required_p11) else "FAIL")
     p14_checks = [v for k, v in report["checks"].items() if k.startswith("P14-")]
     if p14_checks:
         report["release_gates"]["P14"] = (

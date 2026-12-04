@@ -295,3 +295,96 @@ class LinearBiotStep:
         if not np.isfinite(records[-1]).all() or max(records[-1]) > tolerance:
             raise RuntimeError(f"Biot increment rejected after {len(records)} iterations: {records[-1]}")
         return CoupledStep(u.copy(), p.copy(), len(records), *records[-1], tuple(records))
+
+
+class LoadControlledPlate:
+    """Single frictionless rigid plate with unknown normal displacement.
+
+    The supplied model prescribes zero plate displacement in the selected axis
+    and zero tangential traction. A scalar resultant replaces the prescribed
+    displacement. Superposition is valid for the supported linear elastic model.
+    """
+
+    def __init__(self, model, region, panels, axis, resultant):
+        from copy import deepcopy
+        self.base = OneWayElasticity(model)
+        self.actions = self.base.actions
+        self.region = region
+        self.axis = axis
+        panels = tuple(panels)
+        if (not 0 <= region < len(self.actions.regions) or not 0 <= axis < self.actions.d
+                or not panels or len(set(panels)) != len(panels) or not np.isfinite(resultant)):
+            raise ValueError("Invalid plate region, panels, axis or resultant")
+        self.resultant = resultant
+        host = self.actions.regions[region]
+        mesh = host["mesh"]
+        self.weights = np.zeros(len(mesh.x))
+        s, w = mesh.regular_rule()
+        if any(not isinstance(e, (int, np.integer)) or not 0 <= e < mesh.ne for e in panels):
+            raise ValueError("Invalid plate panel")
+        normal = mesh.normal[panels[0] * mesh.nfield]
+        if abs(abs(normal[axis]) - 1) > 1e-10:
+            raise ValueError("Plate must be normal to the specified axis")
+        elevation = mesh.x[panels[0] * mesh.nfield, axis]
+        expected_mask = np.arange(self.actions.d) == axis
+        for panel in panels:
+            cols = slice(panel * mesh.nfield, (panel + 1) * mesh.nfield)
+            if (np.max(abs(mesh.curves[panel][:, axis] - elevation)) > 1e-10 * mesh.scale
+                    or np.max(np.abs(mesh.normal[cols] - normal)) > 1e-10
+                    or not np.all(host["mask"][cols] == expected_mask)
+                    or np.any(host["values"][cols])):
+                raise ValueError("Plate requires coplanar zero normal displacement and zero shear BCs")
+            self.weights[cols] = (w * mesh.geometry(panel, s)[1]) @ mesh.shape(s)
+        unit_model = deepcopy(model)
+        conditions = []
+        for bc in unit_model["regions"][region]["boundary_conditions"]:
+            for panel in bc["elements"]:
+                item = dict(bc, elements=[panel])
+                if panel in panels:
+                    values = np.asarray(bc["values"], float).copy()
+                    values[..., axis] = 1.
+                    item["values"] = values.tolist()
+                conditions.append(item)
+        unit_model["regions"][region]["boundary_conditions"] = conditions
+        zero = [[] for _ in self.actions.regions]
+        alpha = np.zeros(len(zero))
+        origin = self.base.solve(zero, alpha)
+        unit = OneWayElasticity(unit_model).solve(zero, alpha)
+        self.du = tuple(u - v for u, v in zip(unit.displacement, origin.displacement))
+        self.dt = tuple(t - v for t, v in zip(unit.traction, origin.traction))
+        zeros = tuple(np.zeros_like(v) for v in self.du)
+        hu = self.actions.apply(self.du, zeros)
+        minus_gt = self.actions.apply(zeros, self.dt)
+        self.unit_residual = np.linalg.norm(hu + minus_gt) / max(
+            1e-12, np.linalg.norm(hu) + np.linalg.norm(minus_gt))
+        if self.unit_residual > 1e-8:
+            raise RuntimeError("Unit-load plate field failed independent boundary audit")
+        self.stiffness = self.weights @ self.dt[region][:, axis]
+        if not np.isfinite(self.stiffness) or self.stiffness <= 0:
+            raise ValueError("Plate reaction must constrain rigid motion")
+
+    def solve(self, pressure, alpha):
+        initial = self.base.solve(pressure, alpha)
+        reaction = self.weights @ initial.traction[self.region][:, self.axis]
+        travel = (self.resultant - reaction) / self.stiffness
+        u = tuple(x + travel * du for x, du in zip(initial.displacement, self.du))
+        t = tuple(x + travel * dt for x, dt in zip(initial.traction, self.dt))
+        residual = self.weights @ t[self.region][:, self.axis] - self.resultant
+        if abs(residual) > 1e-8 * max(1e-10, abs(self.resultant), abs(reaction)):
+            raise RuntimeError("Plate resultant residual exceeds tolerance")
+        net = np.zeros(self.actions.d)
+        scale = 0.
+        for r, traction in zip(self.actions.regions, t):
+            mesh = r["mesh"]
+            body = r["mat"].body_force * measure(mesh)
+            net += body
+            scale += np.linalg.norm(body)
+            s, w = mesh.regular_rule(32 if self.actions.d == 2 else 16)
+            for panel in range(mesh.ne):
+                values = mesh.shape(s) @ traction[panel * mesh.nfield:(panel + 1) * mesh.nfield]
+                area = w * mesh.geometry(panel, s)[1]
+                net += area @ values
+                scale += area @ np.linalg.norm(values, axis=1)
+        return replace(initial, displacement=u, traction=t, net_force=net,
+                       boundary_residual=max(initial.boundary_residual, self.unit_residual),
+                       relative_force_imbalance=float(np.linalg.norm(net) / max(1e-10, scale)))
