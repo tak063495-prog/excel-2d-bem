@@ -1,6 +1,6 @@
 {
-  "scope": "Preliminary P8 implementation review after targeted regression, including validation-only static references and restart safety. Mandatory benchmark gates remain unmet; not final phase approval.",
-  "reviewed_head": "fd5dc8d65e60e1ba8a24fc77a9646798ac76a344",
+  "scope": "Preliminary P8 targeted post-regression review, including history-work correction. Mandatory benchmark gates and corrected full BEM dissipation replay remain incomplete; no phase approval.",
+  "reviewed_head": "0192ca5c0588d56aef012bea354ff6f84e995cac",
   "candidate_regressions": {
     "assembly": [
       {
@@ -186,6 +186,22 @@
       "path": "validation/elastoplastic/P8/regression/restart_invalid_type/report.json",
       "expected": "UNDETERMINED ValueError, no accepted checkpoint",
       "observed": "matched"
+    },
+    "benchmark_history": {
+      "path": "validation/elastoplastic/P8/regression/benchmark_history/report.json",
+      "status": "PASS"
+    },
+    "benchmark_frames_zero": {
+      "path": "validation/elastoplastic/P8/regression/benchmark_frames_zero/audit.json",
+      "status": "PASS"
+    },
+    "independent_radial_FE": {
+      "path": "validation/elastoplastic/P8/probes/independent_radial_FE/report.json",
+      "status": "PASS_REFERENCE_CROSSCHECK_ONLY"
+    },
+    "radial_potential": {
+      "path": "validation/elastoplastic/P8/probes/independent_radial_FE/potential_audit.json",
+      "status": "PASS"
     }
   },
   "corrected_findings": [
@@ -216,6 +232,10 @@
     {
       "finding": "A failed first resumed trial did not preserve its parent checkpoint in the result folder.",
       "resolution": "Preserve raw parent.json, source hash and invocation metadata before restoration; actual CLI resume and malformed JSON type were checked."
+    },
+    {
+      "finding": "Endpoint sigma_final:total epsilon_p was labeled as plastic work without preserving all intermediate benchmark states.",
+      "resolution": "Preserve old endpoint measurements with definition audits; add sigma_new:delta_epsilon_p accumulation and full fixed-support frame persistence. Rotating-flow exact multiplier test, elastic unload and actual zero-load CLI pass. Corrected full BEM dissipation benchmark replay is explicitly NOT complete."
     }
   ],
   "checked_invariants": [
@@ -230,10 +250,15 @@
     "Independent slope geometry, body force and weak assembly pass affine energy and nonlinear directional derivative checks; the exact MC point integrator is shared explicitly.",
     "Validation-only reference checkpoints replay all material histories from virgin states; a turning candidate is uncommitted and carries no Fs.",
     "Recorded Case3 same-displacement BEM/FEM discrepancies remain numerical gate failures, regardless of root residual success.",
-    "Final CLI wording correction changes no executable AST; numerical controls are deliberately excluded from model identity, and physical replay protects restart validity.",
+    "Earlier CLI wording-only change preserved its executable AST. Subsequent provenance I/O has separate actual resume and malformed-checkpoint checks; model identity excludes numerical controls and restored histories are physically recertified.",
     "Experimental strength derivative is restricted to fixed psi=0 and non-plane-stress states; it differentiates active principal yield equations with fixed trial axes. It is not used by the production BEM controller.",
     "Experimental FEM reports distinguish physically restored prefix frames from newly accepted frames; failed target trials accepted zero new frames.",
-    "CLI reads a resume input once, preserves its raw bytes and provenance, rejects non-object JSON before solver initialization, and restores rather than silently starting a new history."
+    "CLI reads a resume input once, preserves its raw bytes and provenance, rejects non-object JSON before solver initialization, and restores rather than silently starting a new history.",
+    "Plastic work uses full tensor contraction including physical shear, fixed support measures and accepted old/new GPS; the helper does not mutate either history and rejects length mismatch.",
+    "New work accumulation and serialization are diagnostics after existing trial/commit physical gates; nonlinear residuals, material updates and tolerances are unchanged.",
+    "Independent radial weak form uses associated Tresca only. Incremental potential gradient/tangent match finite differences; actual incremental and endpoint work coincide only on its verified coaxial monotone path.",
+    "Old BEM work values are endpoint indicators and cannot establish cumulative-dissipation convergence.",
+    "Frozen ba7efd7 cylinder768 full loads and changed increments passed physical gates; updated work-history code still requires its own full BEM replay."
   ],
   "unresolved_code_findings_in_reviewed_scope": 0,
   "phase_gate": "UNMET",
@@ -246,7 +271,7 @@
     "Final frozen full regression and post-regression review"
   ],
   "reviewed_source_LF_sha256": {
-    "source/elastic_bem_unified/run_benchmark.py": "fc03b051b4fc78b00440eb0d81662d9771586596f62329dd11d2b188a3089040",
+    "source/elastic_bem_unified/run_benchmark.py": "46732cd22740f86be1af7288c41521719556efb631a47c3461751d5085e219be",
     "source/elastic_bem_unified/elasticbem/benchmark_problem.py": "a3b865fbc68d1cdd12b2353b95b2a963b3330011510b8fac4ee3d67c0af68481",
     "source/elastic_bem_unified/elasticbem/foundation_benchmarks.py": "25ee1131d513a07ff19feadb138f6557b2cb66054bd06c04049d75d01540ce24",
     "validation/elastoplastic/P8/reference/linear_tetra.py": "db991886dd0734e110eda78b086376139d30e6b656455d57d1d2e27f42d0f5f6",
@@ -257,18 +282,24 @@
     "source/elastic_bem_unified/elasticbem/interior_maps.py": "030b93e8a4096bd620b794bc4c27683017b9ff197621bb57313457e71ad337ec",
     "validation/elastoplastic/P8/reference/analytic_strength.py": "8e239352b9fefbb54a9cb77d5125629ff77ffb9c093708bda092f78aed01fdbb",
     "validation/elastoplastic/P8/reference/run_analytic_strength.py": "8bae62aa96f3fe7686818e9e6f6b3bc6f6ea02aa89279fd5b36d490efbea96dd",
-    "source/elastic_bem_unified/verify_srm_strength_derivative.py": "ac38f57034810e3ba134b47a1f1bf0a52f214cd41a8a286fd7c81ab9bfba229b"
+    "source/elastic_bem_unified/verify_srm_strength_derivative.py": "ac38f57034810e3ba134b47a1f1bf0a52f214cd41a8a286fd7c81ab9bfba229b",
+    "source/elastic_bem_unified/elasticbem/benchmark_history.py": "70212d37075dd6fd3acb0ef9ce6d89e137f89c02b8c8bec2ef8819be0451f202",
+    "source/elastic_bem_unified/verify_benchmark_history.py": "71753bbc6ae798012e1eda75e9cc64204df8abe6c388e2633cfae9ce1e884d65",
+    "validation/elastoplastic/P8/probe_scripts/p8_radial_refinement.py": "199982729b763de6634ade59de52edf50fadb6d4704bcd26c78b99c719c59cd8",
+    "validation/elastoplastic/P8/reference/radial_tresca.py": "f960b38793b26d39eb33c576d3a986e3301b8ffa61ad28dfbc0a8c9728b4fc79",
+    "validation/elastoplastic/P8/reference/run_radial_reference.py": "d12ca0df0083ed1715843a9b167a763c7da9544dc05c05d9383afba5296aa5c2"
   },
   "known_unresolved_numerical_findings": [
-    "Cylinder stress improves to 0.537%, but work error 1.65% and spatial stress difference 3.81% remain above 1%; finer radial replay pending.",
     "BEM Case3 support h=2 differs from independent FEM h=.5 by 2.46-3.68% in F at common control displacements; BEM finer replay pending.",
     "3D footing elastic global force imbalance 0.00267 exceeds 1e-7 despite reaction within 0.293% of independently refined FEM.",
     "Strip limit/domain/mechanism, mixed slope spatial convergence, and Case1-4 Fs/mechanisms have not been established.",
-    "Fine radial9 cylinder failed map quadrature before nonlinear calculation; prerequisite arithmetic fix merged in PR13, full fine replay still needed.",
     "Case3 BEM support h=1 accepts gravity .75 at F=.7, then line search stalls near 1.60e-5 at full gravity.",
     "Independent FEM Case2 displacement branch at h=1 reaches Newton limit; Case4 first control step line search fails. Neither defines Fs/brackets.",
     "Smaller Case3 gravity step .75->.8 also stalls at about4.18e-6; not solved by step size alone.",
-    "Experimental exact active-set strength derivative agrees with independent point/global finite differences, but Case2/4 same control targets still accept zero new frames. Derivative consistency does not establish root existence or stability."
+    "Experimental exact active-set strength derivative agrees with independent point/global finite differences, but Case2/4 same control targets still accept zero new frames. Derivative consistency does not establish root existence or stability.",
+    "Cylinder768 sampled stress/displacement and radius errors .536%/.250%/.102% pass their target, but its1.699% endpoint work discrepancy is not an incremental-dissipation measure. Corrected full BEM work replay is pending.",
+    "Case3 h1 source remains unresolved even for gravity .75->.8. No Fs or stability conclusion.",
+    "Full P8 frozen regression/review and 3D mixed benchmark have not been completed."
   ],
   "prerequisite_arithmetic_repair": {
     "PR": 13,
