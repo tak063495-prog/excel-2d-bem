@@ -159,12 +159,11 @@ def one_way(dimension):
     }
 
 
-def one_way_layered():
+def one_way_layered(dimension=2):
     """Two bonded strata, continuous pressure and piecewise saturated weight."""
-    dimension = 2
-    axis = np.array([1., 0.])
+    axis = np.eye(dimension)[0]
     model = two_material_model(dimension, "plane_strain")
-    model.update(solver=dict(backend="dense"), gravity_direction=[-1., 0.],
+    model.update(solver=dict(backend="dense"), gravity_direction=(-axis).tolist(),
                  integration=dict(boundary_order=24, self_order=64))
     for i, item in enumerate(model["regions"]):
         item["material"]["gamma"] = 20. + 10. * i
@@ -175,12 +174,15 @@ def one_way_layered():
             if np.allclose(face[:, 0], 1.):
                 continue
             if np.allclose(face[:, 0], 0.):
-                kinds = ["u", "u"]
+                kinds = ["u"] * dimension
             elif np.allclose(face[:, 0], 2.):
-                kinds = ["t", "t"]
+                kinds = ["t"] * dimension
             else:
-                kinds = ["t", "u"]
-            item["boundary_conditions"].append(dict(elements=[e], type=kinds, values=[0., 0.]))
+                kinds = ["t"] * dimension
+                for j in range(1, dimension):
+                    if np.allclose(face[:, j], 0.) or np.allclose(face[:, j], 1.):
+                        kinds[j] = "u"
+            item["boundary_conditions"].append(dict(elements=[e], type=kinds, values=[0.] * dimension))
     mechanics = OneWayElasticity(model)
     regions, interfaces = [], []
     for i, item in enumerate(mechanics.actions.regions):
@@ -200,26 +202,46 @@ def one_way_layered():
     alpha = (.7, .8)
     pressures = []
     for i in range(2):
-        cell = SupportCell([[i, 0.], [i + 1., 0.], [i + 1., 1.], [i, 1.]])
-        x = np.array([[i + .2, .5], [i + .8, .5]])
+        cell = SupportCell(support(dimension).vertices + i * axis)
+        x = np.array([[i + z] + [.5] * (dimension - 1) for z in (.2, .8)])
         fit = np.polynomial.polynomial.polyfit(x[:, 0] - cell.center[0], flow.evaluate(i, x)[1], 1)
-        pressures.append([PressureCell(cell, {(0, 0): fit[0], (1, 0): fit[1]})])
+        pressures.append([PressureCell(cell, {(0,) * dimension: fit[0], (1,) + (0,) * (dimension - 1): fit[1]})])
     response = mechanics.solve(pressures, alpha)
     u_offset, relative_stress, relative_displacement, pressure_error = 0., 0., 0., 0.
     dry_weights = [r["mat"].gamma for r in mechanics.actions.regions]
+    # Independent constrained-column FEM: quadratic displacement, shared interface node.
+    nodes = np.linspace(0., 2., 17)
+    stiffness = np.zeros((17, 17))
+    force = np.zeros(17)
+    quadrature, weights = np.polynomial.legendre.leggauss(3)
+    for e in range(8):
+        ids = np.arange(2 * e, 2 * e + 3)
+        region_index = e // 4
+        mat = mechanics.actions.regions[region_index]["mat"]
+        jacobian = (nodes[ids[-1]] - nodes[ids[0]]) / 2
+        for t, weight in zip(quadrature, weights):
+            shape = np.array([t*(t-1)/2, 1-t*t, t*(t+1)/2])
+            grad = np.array([t-.5, -2*t, t+.5]) / jacobian
+            pore = 9.81 * (2 - shape @ nodes[ids])
+            stiffness[np.ix_(ids, ids)] += weight * jacobian * (mat.lam + 2*mat.mu) * np.outer(grad, grad)
+            force[ids] += weight * jacobian * (-mat.gamma * shape + alpha[region_index] * pore * grad)
+    fem = np.r_[0., np.linalg.solve(stiffness[1:, 1:], force[1:])]
+    fem_error = 0.
     for i, item in enumerate(mechanics.actions.regions):
         material = item["mat"]
         modulus = material.lam + 2 * material.mu
         z = np.array([.25, .5, .75])
-        x = np.c_[i + z, np.full(len(z), .5)]
+        x = np.column_stack([i + z] + [np.full(len(z), .5)] * (dimension - 1))
         u, total, effective, pressure = response.evaluate(i, x)
+        reference = fem[np.rint(x[:, 0] * 8).astype(int)]
+        fem_error = max(fem_error, np.linalg.norm(u[:, 0] - reference) / np.linalg.norm(reference))
         p_exact = 9.81 * (2 - x[:, 0])
         over = sum(dry_weights[i + 1:])
         gradient_total = material.gamma
         gradient_effective = gradient_total - alpha[i] * 9.81
         eff_offset = -over - gradient_total + alpha[i] * 9.81 * (2 - i)
         expected = u_offset + (eff_offset*z + gradient_effective*z*z/2) / modulus
-        strain = np.zeros((len(z), 2, 2))
+        strain = np.zeros((len(z), dimension, dimension))
         strain[:, 0, 0] = (eff_offset + gradient_effective*z) / modulus
         effective_exact = material.stress(strain)
         total_exact = effective_exact - (alpha[i] * p_exact)[:, None, None] * np.eye(3)
@@ -228,7 +250,7 @@ def one_way_layered():
         relative_displacement = max(relative_displacement, np.linalg.norm(u[:, 0] - expected) / np.linalg.norm(expected))
         pressure_error = max(pressure_error, np.max(abs(pressure - p_exact)))
         u_offset += (eff_offset + gradient_effective/2) / modulus
-    return dict(stress_relative=float(relative_stress), settlement_relative=float(relative_displacement),
+    return dict(fem_settlement_relative=float(fem_error), stress_relative=float(relative_stress), settlement_relative=float(relative_displacement),
                 pressure_error=float(pressure_error), boundary_residual=response.boundary_residual,
                 relative_force_imbalance=response.relative_force_imbalance)
 
@@ -254,6 +276,28 @@ def transient(dimension, storage, dt):
     # The exact volume integral of q - S*(p_new-p_old)/dt is 2k/gamma.
     checks["relative_mass_error"] = checks["boundary_flux_error_m3_s"] / (2 * conductivity / 9.81)
     return checks
+
+
+def drained_diffusion(resolution, dt):
+    """Single-drain cosine mode with an independent BE amplitude and flux."""
+    mesh = box(2, resolution)
+    conductivity, storage = .02, .001
+    wavenumber = np.pi / 2
+    bc = insulated(mesh)
+    for panel in wall(mesh, 1.):
+        bc[panel] = ("pressure", 0.)
+    old = lambda x: 9.81 * (1 - x[:, 0]) + np.cos(wavenumber * x[:, 0])
+    hist = FluidHistoryCell(support(2), old, constant(0.), constant(0.))
+    solution = backward_euler_seepage([HydraulicRegion(mesh, conductivity, bc)], (),
+                                      [[hist]], [storage], [0.], dt, vertical=[1., 0.])
+    points = np.column_stack([np.linspace(.03, .97, 15), np.full(15, .5)])
+    computed = solution.evaluate(0, points)[1] - 9.81 * (1 - points[:, 0])
+    rate = conductivity * wavenumber**2 / (9.81 * storage)
+    amplitude = 1 / (1 + dt * rate)
+    expected = amplitude * np.cos(wavenumber * points[:, 0])
+    drainage = storage * (1 - amplitude) / wavenumber
+    return dict(pressure_relative=float(np.linalg.norm(computed - expected) / np.linalg.norm(expected)),
+                drainage_relative=float(abs(dt * solution.net_boundary_flux[0] - drainage) / drainage))
 
 
 def temporal_order():
@@ -586,6 +630,13 @@ def main():
         run("P11-2D-bonded-two-strata", one_way_layered,
             dict(stress_relative=.03, settlement_relative=.02, pressure_error=9.81e-8, boundary_residual=1e-8,
                  relative_force_imbalance=1e-7))
+        run("P11-3D-bonded-two-strata", one_way_layered,
+            dict(stress_relative=.03, settlement_relative=.02, fem_settlement_relative=.02,
+                 pressure_error=9.81e-8, boundary_residual=1e-8, relative_force_imbalance=1e-7), 3)
+        for divisions in (1, 2, 4):
+            for step in (.025, .05, .1):
+                run(f"P12-drained-mode-n{divisions}-dt{step}", drained_diffusion,
+                    dict(pressure_relative=.02, drainage_relative=.02), divisions, step)
         run("P12-1D-time-order", temporal_order, dict(order_defect=.1, relative_mass=1e-7))
         for coupling in (0., .7):
             for dt in (.01, .1, 1.):
