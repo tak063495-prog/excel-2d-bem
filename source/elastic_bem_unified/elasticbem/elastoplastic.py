@@ -75,7 +75,7 @@ class DenseElastoplasticProblem:
             if spec['material'].get('model','elastic') not in ('elastic','mohr_coulomb'):raise ValueError('Unsupported material model.')
             if spec['material'].get('hydraulic_active',False):raise ValueError('Hydraulic materials are not implemented in P4.')
             spec['material']['model']='elastic'
-        self.regions,self.pairs,self.paired=build(elastic_model)
+        self.regions,self.pairs,self.paired=self._build_boundary(elastic_model)
         self.length=max(r['mesh'].scale for r in self.regions)
         self.n=sum(self.d*len(r['mesh'].x) for r in self.regions)
         self.pindices=[0,1,2,3] if self.d==2 else list(range(6))
@@ -89,24 +89,9 @@ class DenseElastoplasticProblem:
                 continue
             if not supports:raise ValueError('P4 MC regions require a full fixed support partition.')
             parameters=MCParameters(material['E'],material['nu'],material['c'],material['phi_deg'],material.get('psi_deg',0.),material.get('tensile_strength'))
-            mesh=r['mesh'];origin=mesh.vertices[0];local=mesh.vertices-origin
-            hull=ConvexHull(local);tol=1e-10*mesh.scale
-            if not all(mesh.planar):raise ValueError('P4 MC hosts must have planar faces.')
-            for curve in mesh.curves:
-                distances=(curve-origin)@hull.equations[:,:self.d].T+hull.equations[:,self.d]
-                if np.min(np.max(abs(distances),axis=0))>tol:
-                    raise ValueError('P4 MC host must be convex; general sparse/adaptive containment is pending.')
-            if abs(measure(mesh)-hull.volume)>1e-10*max(hull.volume,mesh.scale**self.d):raise ValueError('MC host boundary does not match its convex hull.')
-            cells=[]
-            for support in supports:
-                if support.get('degree',0)!=0:raise ValueError('P4 constitutive coupling uses constant cell states; higher source degrees are available separately in P2.')
-                cell=SupportCell(support['vertices'],r['name'])
-                if cell.dimension!=self.d or np.max((cell.vertices-origin)@hull.equations[:,:self.d].T+hull.equations[:,self.d])>tol:
-                    raise ValueError('Plastic support crosses its host material boundary.')
-                self.region_cells[index].append(len(self.bindings));self.bindings.append((index,cell,parameters));cells.append(cell)
-            validate_supports(cells)
-            if abs(sum(c.measure for c in cells)-hull.volume)>1e-10*max(hull.volume,mesh.scale**self.d):
-                raise ValueError('P4 fixed cells must cover the whole MC region; sparse adaptive support is P6.')
+            cells=self._support_cells(r,supports)
+            for cell in cells:
+                self.region_cells[index].append(len(self.bindings));self.bindings.append((index,cell,parameters))
         self.m=len(self.bindings);self.np=self.m*self.kp;self.ne=self.m*self.ke
         controls=model.get('nonlinear',{});maximum=controls.get('max_unknowns',2000)
         if not isinstance(maximum,int) or maximum<1 or self.n+self.np>maximum:raise MemoryError('P4 dense coupled unknown limit exceeded.')
@@ -121,6 +106,31 @@ class DenseElastoplasticProblem:
         identity=copy.deepcopy(model);identity.pop('load_steps',None);identity.pop('nonlinear',None)
         self.signature=hashlib.sha256(json.dumps(json_safe(identity),sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
+    def _build_boundary(self,model):return build(model)
+
+    def _cell_points(self,ids):return np.array([self.bindings[i][1].center for i in ids])
+
+    def _support_cells(self,r,supports):
+        mesh=r['mesh'];origin=mesh.vertices[0];local=mesh.vertices-origin
+        hull=ConvexHull(local);tol=1e-10*mesh.scale
+        if not all(mesh.planar):raise ValueError('P4 MC hosts must have planar faces.')
+        for curve in mesh.curves:
+            distances=(curve-origin)@hull.equations[:,:self.d].T+hull.equations[:,self.d]
+            if np.min(np.max(abs(distances),axis=0))>tol:
+                raise ValueError('P4 MC host must be convex; general sparse/adaptive containment is pending.')
+        if abs(measure(mesh)-hull.volume)>1e-10*max(hull.volume,mesh.scale**self.d):raise ValueError('MC host boundary does not match its convex hull.')
+        cells=[]
+        for support in supports:
+            if support.get('degree',0)!=0:raise ValueError('P4 constitutive coupling uses constant cell states; higher source degrees are available separately in P2.')
+            cell=SupportCell(support['vertices'],r['name'])
+            if cell.dimension!=self.d or np.max((cell.vertices-origin)@hull.equations[:,:self.d].T+hull.equations[:,self.d])>tol:
+                raise ValueError('Plastic support crosses its host material boundary.')
+            cells.append(cell)
+        validate_supports(cells)
+        if abs(sum(c.measure for c in cells)-hull.volume)>1e-10*max(hull.volume,mesh.scale**self.d):
+            raise ValueError('P4 fixed cells must cover the whole MC region; sparse adaptive support is P6.')
+        return cells
+
     def _groups(self):
         self.actions=BoundaryActions(self.regions,self.pairs,self.paired)
         self.groups=self.actions.groups;self.u0=self.actions.u0;self.t0=self.actions.t0
@@ -134,7 +144,7 @@ class DenseElastoplasticProblem:
         for k,r in enumerate(self.regions):
             ids=self.region_cells[k]
             if not ids:continue
-            points=np.array([self.bindings[i][1].center for i in ids])
+            points=self._cell_points(ids)
             material=r['mat'] if gravity else replace(r['mat'],gamma=0.)
             _,stress,reports=fields(points,r['mesh'],material,uu[k],tt[k])
             if not all(p['converged'] for p in reports):raise NonlinearError('BOUNDARY_STRAIN_QUADRATURE','Uncertified fixed-cell boundary strain map.')
@@ -158,7 +168,7 @@ class DenseElastoplasticProblem:
         self.Q=np.zeros((self.n,self.np));self.R=np.zeros((self.ne,self.np))
         row_offsets=np.r_[0,np.cumsum([r['mesh'].x.size for r in self.regions])]
         for source,(k,cell,parameters) in enumerate(self.bindings):
-            r=self.regions[k];ids=self.region_cells[k];points=np.array([self.bindings[i][1].center for i in ids])
+            r=self.regions[k];ids=self.region_cells[k];points=self._cell_points(ids)
             rows=slice(row_offsets[k],row_offsets[k+1])
             for component,full_index in enumerate(self.pindices):
                 P=tensor(np.eye(6)[full_index])*parameters.E
@@ -294,7 +304,7 @@ class DenseElastoplasticProblem:
             boundary=max(boundary,float(np.linalg.norm(left-body-source)/scale))
             ids=self.region_cells[k]
             if ids:
-                points=np.array([self.bindings[i][1].center for i in ids])
+                points=self._cell_points(ids)
                 _,stress,reports=fields(points,mesh,mat,uu[k],tt[k])
                 if not all(p['converged'] for p in reports):raise NonlinearError('POINT_QUADRATURE_UNMET','Final boundary field was not certified.')
                 for cell,P in sources:stress+=source_fields(points,cell,P,mat).stress
@@ -348,6 +358,12 @@ class DenseElastoplasticProblem:
 def solve_elastoplastic(model):
     factors=model.get('load_steps',[1.])
     if not isinstance(factors,(list,tuple)) or not factors or any(not np.isscalar(v) or not np.isfinite(v) or v<0 for v in factors):raise ValueError('Nonempty finite nonnegative load_steps required.')
+    adaptive=model.get('adaptive_support')
+    if adaptive is not None:
+        if not isinstance(adaptive,dict) or not isinstance(adaptive.get('enabled',True),bool):raise ValueError('adaptive_support requires an object and boolean enabled flag.')
+        if adaptive.get('enabled',True):
+            from .adaptive_support import AdaptiveSolver
+            return AdaptiveSolver(model).solve_path(factors)
     method=model.get('nonlinear',{}).get('method','monolithic')
     if method=='monolithic':problem=DenseElastoplasticProblem(model)
     elif method in ('reduced_lu','reduced_matrix_free'):
