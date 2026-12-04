@@ -24,7 +24,7 @@ def canonical(value):return json.dumps(json_safe(value),sort_keys=True,separator
 @dataclass(frozen=True)
 class AdaptiveConfig:
     enabled: bool=True
-    max_levels: int=4
+    max_levels: int=8
     max_cells: int=256
     monitor_order: int=2
     audit_samples: int=8
@@ -205,7 +205,7 @@ class AdaptiveSolver:
                 cell=problem.bindings[i][1];a=_sample_cell(cell,order=self.config.monitor_order);b=_sample_cell(cell,count=self.config.audit_samples)
                 query.extend(np.vstack([a,b]));owner.extend([i]*(len(a)+len(b)));train.extend([True]*len(a)+[False]*len(b))
             points[k]=np.array(query);owners[k]=owner;training[k]=train
-        indicator=np.zeros(problem.m);coarse=0.;audit=0.;uniform=True;failed=[]
+        indicator=np.zeros(problem.m);coarse=0.;audit=0.;uniform=True;failed=[];yield_max=0.;consistency_max=0.
         histories={k:[PlasticState() for _ in query] for k,query in points.items()};invalid={k:set() for k in points}
         # Off-center constitutive consistency is stronger than yield alone:
         # an inadmissibly extended plastic support may have f<0 everywhere.
@@ -230,9 +230,11 @@ class AdaptiveSolver:
                             invalid[k].add(number);failed.append(dict(frame=frame.step if hasattr(frame,'step') else len(frame.factors),cell=i,point=points[k][number].tolist(),code=exc.code))
                     uncertainty=max(np.linalg.norm(n) for n in p.yield_normals)*np.linalg.norm(report['error_estimate'][problem.d:])
                     error=(max(residual,consistency)+uncertainty)/scale;indicator[i]=max(indicator[i],error)
+                    yield_max=max(yield_max,(residual+uncertainty)/scale);consistency_max=max(consistency_max,(consistency+uncertainty)/scale)
                     if is_training:coarse=max(coarse,error)
                     else:audit=max(audit,error)
         return indicator,dict(maximum_training_yield_indicator=coarse,maximum_independent_yield_indicator=audit,
+                              maximum_yield_violation=yield_max,maximum_constitutive_path_residual=consistency_max,
                               evaluated_points=sum(len(p) for p in points.values()),replayed_monitor_steps=len(frames)-1,failed_material_returns=failed,
                               uniform_stress_within_quadrature=uniform,includes_constitutive_path_residual=True,
                               scope='finite interior yield/constitutive-path samples plus quadrature uncertainty; no rigorous continuum upper bound')
@@ -260,13 +262,16 @@ class AdaptiveSolver:
                 if i not in selected:supports.append(old);continue
                 if old.get('level',0)>=self.config.max_levels:raise NonlinearError('ADAPTIVE_LIMIT','Maximum support refinement level reached.')
                 cell=problem.bindings[i][1]
-                # A strip split is sufficient for uniform states and retains
-                # the old centroid. Other cases refine all natural directions.
-                axis=0 if uniform_verification and len(selected)==problem.m and problem.m==1 else None
-                if cell.dimension==2 and len(cell.vertices)==3:axis=None
+                # Longest-direction trisection grades the grid without an
+                # unnecessary factor-nine expansion of every flagged quad.
+                axis=None
+                if cell.dimension==2 and len(cell.vertices)==4:
+                    v=cell.vertices;lengths=[np.linalg.norm(v[1]-v[0])+np.linalg.norm(v[2]-v[3]),np.linalg.norm(v[3]-v[0])+np.linalg.norm(v[2]-v[1])]
+                    axis=int(np.argmax(lengths))
                 if cell.dimension==3:
                     lower=cell.vertices.min(axis=0);upper=cell.vertices.max(axis=0)
-                    if not(len(cell.vertices)==8 and all(np.min(abs(cell.vertices[:,a,None]-[lower[a],upper[a]]),axis=1).max()<1e-12*cell.scale for a in range(3))):axis=None
+                    if len(cell.vertices)==8 and all(np.min(abs(cell.vertices[:,a,None]-[lower[a],upper[a]]),axis=1).max()<1e-12*cell.scale for a in range(3)):
+                        axis=int(np.argmax(upper-lower))
                 children=refine_cell(cell,axis);total+=len(children)-1
                 if total>self.config.max_cells:raise NonlinearError('ADAPTIVE_LIMIT','Maximum support count reached.')
                 point=problem._cell_points([i])[0];central=int(np.argmin([np.linalg.norm(c.center-point) for c in children]));level=old.get('level',0)+1

@@ -82,6 +82,13 @@ class AdaptiveProblem(ReducedElastoplasticProblem):
             out[ids]=self._strain_maps[k].apply(uu[k],tt[k],gravity).reshape(len(ids),self.ke)
         return out.ravel()
 
+    def sources(self,state,k):
+        # An exactly zero potential contributes neither displacement nor stress.
+        # Keep its material state/point in the ledger, but avoid quadrature of
+        # identically zero sources during physical certification and export.
+        return [(cell,P) for cell,P in super().sources(state,k)
+                if any(np.any(value) for value in P.effective(self.regions[k]['mat']).coefficients.values())]
+
     def _assemble_sources(self):
         self.Q=np.zeros((self.n,self.np));self.R=np.zeros((self.ne,self.np))
         offsets=np.r_[0,np.cumsum([r['mesh'].x.size for r in self.regions])]
