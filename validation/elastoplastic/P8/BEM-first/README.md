@@ -1,5 +1,7 @@
 # P8 BEM優先の実装・検証記録
 
+円筒の累積散逸、斜面の独立50点での比較、境界ひずみ写像の修正後回帰は[細分試験の記録](refinement/README.md)にまとめた。
+
 PR #12 の [改訂計画](../../../../docs/elastoplastic_bem/P8_BEM_FIRST_PLAN.md) に従う。P8全体は未達。Draftを維持し、mainマージ・P9移行を行わない。Fsは全Caseで未確定。旧記録は保存し、今回の結果はこのディレクトリに分離した。
 
 ## B0/B1：実際のBEM SRM試行

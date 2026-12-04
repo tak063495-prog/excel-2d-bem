@@ -1,6 +1,7 @@
 # P8 ベンチマーク / SRM（実装・検証中）
 
 **P8 gate は未達。PR #12 は Draft、main へマージしない。**
+円筒の増分散逸と斜面の支持点外の空間誤差は、[分割別の実測と回帰記録](../../validation/elastoplastic/P8/BEM-first/refinement/README.md)を参照。
 P7、短要素の自己積分精度修正、境界ひずみマップの丸め誤差修正（PR #13）は main に反映済み。
 Case1〜4 は確定済みマニフェストを使い、参照 Fs に合わせた入力変更は行わない。
 
