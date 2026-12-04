@@ -30,7 +30,8 @@ def line_potential(points,a,b,mat):
     derivative=tangent[:,:,:,None]*t+normal[:,:,:,None]*n
     condition=1+length/np.maximum(radii.min(axis=1),np.sqrt(np.finfo(float).tiny))
     bound=128*np.finfo(float).eps*coefficient*(kappa*(1+np.sum(abs(logs),axis=1))+4+condition)
-    return U,derivative,bound*length,bound
+    displacement_bound=128*np.finfo(float).eps*coefficient*(kappa*np.sum(abs(primitive),axis=1)+abs(length-normal_integral)+abs(normal_integral)+2*abs(cross_integral))
+    return U,derivative,displacement_bound,bound
 
 
 def constant_source_fields(points,cell,polynomial,mat):

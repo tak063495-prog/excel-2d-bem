@@ -9,6 +9,7 @@ from .material import kernels,gradients
 from .plastic_integrals import _weak_face_rule
 from .plastic_support import PolynomialStress
 from .constitutive_mc import tensor
+from .analytic_sources2d import line_potential
 
 
 def _line_kelvin_integral(x,a,b,mat):
@@ -37,6 +38,9 @@ def constant_source_matrices(points,cell,mat,components,gradient=False,rtol=1e-1
     if not np.isfinite([rtol,u_atol,stress_atol]).all() or not 0<rtol<1 or min(u_atol,stress_atol)<=0 or not isinstance(max_points,int) or isinstance(max_points,bool) or max_points<1:
         raise ValueError('Invalid source-matrix quadrature controls.')
     basis=np.array([PolynomialStress(cell.center,{(0,)*d:tensor(np.eye(6)[j])*mat.E}).effective(mat).coefficients[(0,)*d] for j in components])
+    if d==2:
+        analytic=_analytic_matrices2d(points,cell,mat,basis,gradient,rtol,u_atol,stress_atol,max_points)
+        if analytic is not None:return analytic
     mesh=cell.mesh.recentered();origin=cell.vertices[0];count_basis=len(basis);uu=[];ee=[];reports=[]
     for world in points:
         x=world-origin;closest=[mesh.closest(e,x) for e in range(mesh.ne)]
@@ -79,3 +83,26 @@ def constant_source_matrices(points,cell,mat,components,gradient=False,rtol=1e-1
         uu.append(value);ee.append(strain);reports.append(dict(converged=True,evaluations=count,
                     displacement_last_change_m=du.tolist(),stress_last_change_kPa=ds.tolist() if gradient else None))
     return np.asarray(uu).reshape(-1,d,count_basis),np.asarray(ee).reshape(-1,d,d,count_basis),reports
+
+
+def _analytic_matrices2d(points,cell,mat,basis,gradient,rtol,u_atol,stress_atol,max_points):
+    if cell.mesh.ne>max_points:raise RuntimeError('Constant-source matrix evaluation budget exceeded.')
+    local=points-cell.vertices[0];vertices=cell.vertices-cell.vertices[0];n=len(points);k=len(basis)
+    value=np.zeros((n,2,k));grad=np.zeros((n,2,2,k));ue=np.zeros((n,k));se=np.zeros((n,k))
+    for a,b in zip(vertices,np.roll(vertices,-1,axis=0)):
+        edge=b-a;length=np.linalg.norm(edge);t=edge/length;normal=np.array([t[1],-t[0]])
+        nearest=a+np.clip((local-a)@t,0,length)[:,None]*t
+        if gradient and np.any(np.linalg.norm(local-nearest,axis=1)<=cell.scale*1e-10):raise ValueError('Source-face strain needs an explicit side.')
+        U,DU,ub,gb=line_potential(local,a,b,mat);traction=np.einsum('kij,j->ik',basis[:,:2,:2],normal)
+        value+=np.einsum('qij,jk->qik',U,traction)
+        if gradient:grad+=np.einsum('qijl,jk->qilk',DU,traction)
+        ue+=ub[:,None]*np.linalg.norm(traction,axis=0);se+=gb[:,None]*np.linalg.norm(traction,axis=0)
+    strain=(grad+grad.transpose(0,2,1,3))/2
+    inside=np.all(local@cell.equations[:,:2].T+cell.equations[:,2]<0,axis=1)
+    stress=mat.stress(np.moveaxis(strain,-1,1))-inside[:,None,None,None]*basis[None]
+    se=se*(2*mat.mu+3*abs(mat.lam))+128*np.finfo(float).eps*inside[:,None]*np.linalg.norm(basis,axis=(1,2))
+    if not np.all(ue<=u_atol+rtol*np.linalg.norm(value,axis=1)):return None
+    if gradient and not np.all(se<=stress_atol+rtol*np.linalg.norm(stress,axis=(2,3))):return None
+    reports=[dict(converged=True,method='analytic constant 2D matrix',evaluations=cell.mesh.ne,
+                  displacement_roundoff_estimate_m=a.tolist(),stress_roundoff_estimate_kPa=b.tolist() if gradient else None) for a,b in zip(ue,se)]
+    return value,strain,reports
