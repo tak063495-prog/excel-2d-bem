@@ -1,0 +1,64 @@
+{
+  "status": "UNDETERMINED",
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem-p8-coefficients\\p8_homotopy_runner.py\", line 39, in main\n    x,tr,z,history=solve(p,parent,f,x);row=dict(target=f,residual_history=history,classification='UNCOMMITTED_INITIAL_GUESS_ONLY; same fixed parent at factor .75');rows.append(row);print(json.dumps(row),flush=True)\n                   ~~~~~^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem-p8-coefficients\\p8_homotopy_runner.py\", line 21, in solve\n    else:raise RuntimeError('HOMOTOPY_LINE_SEARCH')\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: HOMOTOPY_LINE_SEARCH\n",
+  "steps": [
+    {
+      "target": 0.76,
+      "residual_history": [
+        5.955564285548865e-07,
+        4.7720188670307305e-11,
+        1.317136232980437e-18
+      ],
+      "classification": "UNCOMMITTED_INITIAL_GUESS_ONLY; same fixed parent at factor .75"
+    },
+    {
+      "target": 0.77,
+      "residual_history": [
+        4.38983451815231e-06,
+        2.509784843454972e-09,
+        3.4887169515036495e-15
+      ],
+      "classification": "UNCOMMITTED_INITIAL_GUESS_ONLY; same fixed parent at factor .75"
+    },
+    {
+      "target": 0.78,
+      "residual_history": [
+        4.389742929359794e-06,
+        2.4204265653920054e-09,
+        3.1744965271925107e-15
+      ],
+      "classification": "UNCOMMITTED_INITIAL_GUESS_ONLY; same fixed parent at factor .75"
+    },
+    {
+      "target": 0.79,
+      "residual_history": [
+        4.3896560969433775e-06,
+        2.797894549487196e-09,
+        4.229279551353979e-15
+      ],
+      "classification": "UNCOMMITTED_INITIAL_GUESS_ONLY; same fixed parent at factor .75"
+    },
+    {
+      "target": 0.8,
+      "residual_history": [
+        4.389556524327298e-06,
+        6.477239687775909e-09,
+        2.2870906015402814e-14
+      ],
+      "classification": "UNCOMMITTED_INITIAL_GUESS_ONLY; same fixed parent at factor .75"
+    },
+    {
+      "target": 0.825,
+      "residual_history": [
+        1.0973333077373223e-05,
+        1.080186250576949e-05,
+        1.0791313765499645e-05,
+        1.0788679164516678e-05,
+        4.627420425197696e-09,
+        1.1294025610564251e-14
+      ],
+      "classification": "UNCOMMITTED_INITIAL_GUESS_ONLY; same fixed parent at factor .75"
+    }
+  ],
+  "seconds": 557.4882855999749
+}

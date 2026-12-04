@@ -1,0 +1,15 @@
+{
+  "status": "UNDETERMINED",
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\validation\\elastoplastic\\P8\\reference\\run_slope.py\", line 65, in main\n    state, report = problem.trial(F, 1., state)\n                    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\validation\\elastoplastic\\P8\\reference\\slope_fem.py\", line 96, in trial\n    else:raise RuntimeError('FEM_LINE_SEARCH_UNDETERMINED')\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: FEM_LINE_SEARCH_UNDETERMINED\n",
+  "Fs": null,
+  "seconds": 204.94351859996095,
+  "accepted_frames": 8,
+  "source_hashes": {
+    "slope_fem": "5b586a500c59377de6ee01e20e6e1ee4003dcf4826bbc9faef5a9c35578abddd",
+    "constitutive_mc": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+    "slope_history": "0148bfec60e0a4c2b48b2212d56a986080995e31a4e5a0f7f97d0b3876bbcb36"
+  },
+  "case": "Case2",
+  "grid_h": 1.0,
+  "scope": "Independent P2 triangular global assembly; shared exact MC point law; not Fs certification"
+}

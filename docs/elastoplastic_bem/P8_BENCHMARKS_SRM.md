@@ -20,6 +20,21 @@ Case1〜4 は確定済みマニフェストを使い、参照 Fs に合わせた
   BLAS は各プロセス1。既定は1。2D行列/履歴、非零3D場、SRM監視・再開の同値性を確認。
 - `slope_benchmarks.py`: 面積100+58、E比1:2、異なるc/phiを持つ追加の複数材料斜面。
   公開参照 Fs は仮定しない。元のCase1〜4とは別ケース。
+- `foundation_benchmarks.py`: 有限・多角形断面の1/4円形基礎。粗滑条件を明示し、
+  閉じた二次三角形境界と完全被覆tet支持を作る。実円・半無限体への収束は別のgate。
+- `P8/reference/linear_tetra.py`: BEMの核・材料・組立を使わない独立P2 tet弾性参照。
+  同じ有限多角形領域でパンチ縁を細分化し、独立な反力収束を測る。
+- `P8/reference/slope_fem.py`: 独立P2三角形の静的SRM参照。形状・体積力・弱形式組立・
+  制御方程式はBEMと別実装。局所MC積分則は検証済みP3を共用し、独立構成則とは呼ばない。
+- `P8/reference/slope_history.py` / `run_slope.py`: 各受理段階を保存し、再開時は処女状態から
+  全段階の局所履歴・平衡・合力を再検証。履歴指紋とコードハッシュの欠落・不一致を棄却。
+
+細かい円筒では、単位pの係数丸め上界が1e-8を越えると全評価点が数値積分へ戻る。
+`BenchmarkProblem`だけに明示的な`source_coefficient_stress_atol`を追加した（既定1e-8は不変）。
+円筒の候補では1e-7を指定し、独立P2係数積分との差は最大9.0e-11 kPa。
+CLIでは`--source-coefficient-stress-atol 1e-7`と明示する。省略時は入力署名も従来どおり。
+これは係数評価の予算であり、受理時の物理残差を緩めない。故意にR/Sを破壊した候補は
+新鮮な物理証明で棄却される（構成則誤差8.7%）。
 
 既存 Dense には内点証明の private フックのみを追加し、既定は同じ `fields()` を直接呼ぶ。
 物理基準は境界・構成・局所残差1e-8、合力1e-7を維持。Newton停止も最小二乗法停止も崩壊ではない。
@@ -42,17 +57,31 @@ Case1〜4 は確定済みマニフェストを使い、参照 Fs に合わせた
 | 円筒 angular16/radial8 | 応力1.88%、変位1.13% | 空間gate未達 |
 | 円筒 angular16/radial16 | 応力4.28%、変位0.167%、塑性域半径0.683%、塑性仕事0.0818% | 応力収束は未達・非単調 |
 | 同円筒の増分比較 | 境界/応力/塑性履歴の相対差は最大2.69e-7 | 時間増分誤差は小さい |
+| 円筒、内側4リングの半径方向3分割、384点 | 応力0.537%、変位0.247%、塑性域半径0.683%、塑性仕事1.65% | 全段階の物理基準内、仕事・空間収束は未達 |
+| 同円筒と旧radial16の差 | 変位0.0795%、応力3.81%。増分変更による履歴差は最大3.73e-8 | 粗い解との一致だけで収束と扱わない |
 | 帯基礎、支持h=2、境界h=.1交点整合 | q/cは1.65→3.83→5.59→6.92→8.13、全試行が物理基準内 | 限界plateau・機構・空間収束未達 |
-| 複数材料斜面 | 完全被覆、全重量3160、93組の界面点整合 | 入力検証、平衡は別測定 |
+| 複数材料斜面、支持h=4、境界h=.5 | 完全被覆、全重量3160、F=.4で重力1まで受理 | Fs・空間収束未確定 |
+| 3D基礎の弾性境界40/160面 | 合力不釣合い0.00852/0.00267 | 1e-7 gate未達。MC荷重枝は未実行 |
+| 同じ有限3D領域の独立P2 tet参照 | 縁細分化反力20.7679→20.6846 kN、差0.40%。BEM160面反力20.6240 kN | 反力差0.293%でも合力gateを代替しない |
+| Case3独立P2 FEM、h=2/1/.5 | 同一最終制御変位-.236691 mでF=1.204182/1.185849/1.176038 | 細かい2メッシュ差0.834%、Fsは未確定 |
+| 同一変位のBEM対FEM h=.5 | Fの差3.01%/2.46%/3.68% | BEM支持h=2の空間gate未達 |
 
 円筒の粗い結果が偶然近いことを収束と扱わない。塑性域とバッファの半径・角度両方向を細分化し、
-旧256点を保持した768点で同一の全荷重経路を処女状態から再生中。最終塑性状態の補間は行わない。
+旧256点を保持した768点では塑性段階のNewton/最小二乗等が未解決だった。
+残差Jacobianは方向差分と約1e-11で一致するが、これは安定性・崩壊の証明ではない。
+半径方向のみを細分化した384点は最終荷重まで通過。さらに9分割した768点を比較中。
+どちらも同一の全荷重経路を処女状態から再生し、最終塑性状態の補間は行わない。
 Case3の変位枝は実装済みドライバでも旧チェックポイントから再現し、試作解との差は最大2.3e-16。
+独立FEMとの比較で同じ変位のFに差が残ったため、BEM支持h=1も測定中。
+独立参照の平衡枝と増分変位・全ひずみの図は
+`validation/elastoplastic/P8/probes/Case3_static_comparison` に保存（塑性ひずみ図や崩壊証明ではない）。
 
 ## 回帰・レビュー
 
 `validation/elastoplastic/P8/regression` に組立6、履歴1、内点監視3、プロセス同値4、
 既存P4の2D quick10、変位枝1、複数材料入力1を保存。ゼロ荷重CLIも別途確認。
+追加で係数予算2、3D基礎入力/独立アフィン参照1、独立斜面FEM組立1、
+塑性化した5段階のFEM履歴再開と8種類の不正データ棄却を確認。
 各候補のsource SHA/ハッシュを保存する。これらは段階全体の合格宣言ではない。
 初回の並列3D比較失敗は実時間 `seconds` の一致を要求したテスト誤りで、初回結果も残す。
 最終比較は場がbyte単位で一致し、誤差推定・積分選択・判定も一致。実時間のみ比較対象から除外。
@@ -69,6 +98,11 @@ Case3の変位枝は実装済みドライバでも旧チェックポイントか
 .venv/Scripts/python.exe source/elastic_bem_unified/verify_parallel_benchmark.py
 .venv/Scripts/python.exe source/elastic_bem_unified/verify_srm_continuation.py
 .venv/Scripts/python.exe source/elastic_bem_unified/verify_mixed_slope.py
+.venv/Scripts/python.exe source/elastic_bem_unified/verify_benchmark_coefficients.py
+.venv/Scripts/python.exe source/elastic_bem_unified/verify_foundation_inputs.py
+.venv/Scripts/python.exe source/elastic_bem_unified/verify_slope_reference.py
+.venv/Scripts/python.exe source/elastic_bem_unified/verify_slope_checkpoint.py
+.venv/Scripts/python.exe validation/elastoplastic/P8/reference/run_slope.py Case3 --h 1 --strengths .8 .9 1 1.1 --displacements -.08295863853983108 -.09125450239381423 -.10037995263319566 --out validation/elastoplastic/P8/Case3_reference_example
 .venv/Scripts/python.exe source/elastic_bem_unified/run_benchmark.py Case3 --initial-strength .7 --align-supports --boundary-h .5 --support-h 2 --workers 4 --strengths .8 .9 1 1.1 --out validation/elastoplastic/P8/Case3_example
 .venv/Scripts/python.exe source/elastic_bem_unified/run_benchmark.py MixedSlope --initial-strength .4 --workers 4 --out validation/elastoplastic/P8/MixedSlope_example
 ```

@@ -1,0 +1,25 @@
+{
+  "status": "UNDETERMINED",
+  "classification": "not collapse; Fs unavailable",
+  "error_code": "PHYSICAL_RESIDUAL_UNMET",
+  "detail": {
+    "boundary_residual": 2.628186571866297e-16,
+    "constitutive_stress_residual": 6.970927611273432e-16,
+    "local_state_residual": 2.260933140504636e-16,
+    "relative_force_imbalance": 1.2481559226170594e-07,
+    "force_imbalance_kN": [
+      5.185026692239303e-05,
+      -8.119191851108098e-05
+    ],
+    "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+    "P2_full_source_fallbacks": 0,
+    "independent_P2_sample_checks": 0,
+    "maximum_independent_displacement_difference_m": 0.0,
+    "maximum_independent_stress_difference_kPa": 0.0
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\run_benchmark.py\", line 80, in main\n    trial=solver.trial_gravity(f,accepted) if kind=='gravity' else solver.trial_strength(f,accepted)\n          ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\strength_reduction.py\", line 103, in trial_gravity\n    return self._trial('gravity',parent.current.strength_factor,float(load_factor),parent)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\strength_reduction.py\", line 114, in _trial\n    fixed=p.trial(load_factor,parent.current.coupled)\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py\", line 144, in trial\n    raise NonlinearError('PHYSICAL_RESIDUAL_UNMET','Reduced iterate fails independent physical checks.',checks)\nelasticbem.elastoplastic.NonlinearError: Reduced iterate fails independent physical checks.\n",
+  "case": "MixedSlope",
+  "seconds": 18.470707499887794,
+  "steps": [],
+  "phase_gate": "PENDING; this runner does not certify P8 completion"
+}

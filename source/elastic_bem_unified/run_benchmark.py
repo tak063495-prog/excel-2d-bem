@@ -18,6 +18,13 @@ ROOT=Path(__file__).resolve().parent;REPO=ROOT.parents[1]
 
 def write(path,value):path.write_text(json.dumps(value,indent=2),encoding='utf-8',newline='\n')
 
+
+def coefficient_budget(value):
+    value=float(value)
+    if not np.isfinite(value) or not 0<value<=1e-6:
+        raise argparse.ArgumentTypeError('Source coefficient budget must be finite, positive and <=1e-6 kPa.')
+    return value
+
 def cylinder_fields(p,state):
     theta=np.array([.17,.38,.77,1.11,1.39]);r,t=np.meshgrid([1.07,1.22,1.43,1.68,1.82],theta,indexing='ij');r=r.ravel();t=t.ravel()
     er=np.c_[np.cos(t),np.sin(t)];et=np.c_[-er[:,1],er[:,0]];points=r[:,None]*er
@@ -50,6 +57,8 @@ def main():
     a.add_argument('--strengths',type=float,nargs='*',default=[]);a.add_argument('--loads',type=float,nargs='*',default=None)
     a.add_argument('--control-region');a.add_argument('--control-point',type=float,nargs=2);a.add_argument('--control-component',type=int,choices=[0,1],default=1);a.add_argument('--displacements',type=float,nargs='*',default=[])
     a.add_argument('--workers',type=int,choices=range(1,5),default=1)
+    a.add_argument('--source-coefficient-stress-atol',type=coefficient_budget,default=1e-8,
+                   help='Explicit unit-p coefficient roundoff budget (kPa); accepted physical gates remain unchanged.')
     a.add_argument('--align-supports',action='store_true');a.add_argument('--resume',type=Path);a.add_argument('--audit',action='store_true');a.add_argument('--audit-stop-on-violation',action='store_true')
     a.add_argument('--far-width',type=float,default=8.);a.add_argument('--depth',type=float,default=4.);a.add_argument('--settlement',type=float,default=.01)
     args=a.parse_args()
@@ -67,7 +76,10 @@ def main():
         manifest=json.loads((REPO/'docs/elastoplastic_bem/srm_cases_1_4.json').read_text(encoding='utf-8'))
         model=mixed_slope_model(manifest,args.boundary_h,args.support_h,args.grading) if args.case=='MixedSlope' else slope_case(manifest,args.case,boundary_h=h,boundary_grading=g,support_h=args.support_h)
     if args.align_supports and args.case!='MixedSlope':model=support_aligned_boundary(model,args.boundary_h,args.grading)
-    model['load_steps']=args.loads;model['nonlinear']['max_unknowns']=10000;model['nonlinear']['point_workers']=args.workers;write(args.out/'input.json',model)
+    model['load_steps']=args.loads;model['nonlinear']['max_unknowns']=10000;model['nonlinear']['point_workers']=args.workers
+    # Preserve existing default-model signatures and restart compatibility.
+    if args.source_coefficient_stress_atol!=1e-8:model['nonlinear']['source_coefficient_stress_atol']=args.source_coefficient_stress_atol
+    write(args.out/'input.json',model)
     provenance=dict(source_sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),
                     source_hashes={str(p.relative_to(REPO)).replace('\\','/'):hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in (ROOT/'elasticbem').glob('*.py')},python=platform.python_version(),platform=platform.platform(),blas_threads=1)
     write(args.out/'provenance.json',provenance)

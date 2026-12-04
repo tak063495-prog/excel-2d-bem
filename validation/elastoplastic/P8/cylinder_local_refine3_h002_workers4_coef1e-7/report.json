@@ -1,0 +1,102 @@
+{
+  "status": "UNDETERMINED",
+  "error_code": "NONLINEAR_LIMIT",
+  "detail": {
+    "residual_history": [
+      6.205341902961167e-05,
+      7.001490862204533e-05,
+      1.5954817833886283e-05,
+      1.3960466361883686e-05,
+      1.308793754773527e-05,
+      1.3062375169993316e-05,
+      1.3049618944311409e-05,
+      1.305691198283556e-05,
+      1.3064223484570995e-05,
+      1.3063426130894655e-05,
+      1.3061831496748434e-05,
+      1.305864294496232e-05,
+      1.306083600962002e-05,
+      1.3060437424536719e-05,
+      1.3060424969132986e-05,
+      1.305883067897562e-05,
+      1.3058033631204686e-05,
+      1.3061422401222448e-05,
+      1.306132275047781e-05,
+      1.305813395097818e-05,
+      1.3065890208408683e-05,
+      1.3065491469083476e-05,
+      1.306389656045688e-05,
+      1.3063497881972978e-05,
+      1.3061903216704182e-05,
+      1.3062208237928086e-05,
+      1.306529375926697e-05,
+      1.3078605633425215e-05,
+      1.3077807378686846e-05,
+      1.3074614554619784e-05,
+      1.3073816543477534e-05,
+      1.3073417562259777e-05,
+      1.3070225809925241e-05,
+      1.3068630323376177e-05,
+      1.3073542077129227e-05,
+      1.3075236075603159e-05,
+      1.3072043879295638e-05,
+      1.307338980437671e-05,
+      1.307333993335237e-05,
+      1.3071744066661287e-05,
+      1.3077451538180866e-05
+    ]
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem-p8-coefficients\\p8_local_budget_runner.py\", line 35, in main\n    trial=p.trial(f,state);state=p.commit(state,trial);steps.append(trial.report);frames.append(state);write('accepted.json',state.to_dict());print(json.dumps(dict(stage='accepted',**trial.report)),flush=True)\n  File \"D:\\Work\\excel-2d-bem-p8-coefficients\\source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py\", line 124, in trial\n    if iteration==self.maxiter:raise NonlinearError('NONLINEAR_LIMIT','Reduced Newton limit; accepted history unchanged.',dict(residual_history=history))\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nelasticbem.elastoplastic.NonlinearError: Reduced Newton limit; accepted history unchanged.\n",
+  "seconds": 1169.0930816000327,
+  "steps": [
+    {
+      "converged": true,
+      "factor": 0.5,
+      "iterations": 0,
+      "residual_history": [
+        0.0
+      ],
+      "seconds": 240.2890550000593,
+      "parent_preserved": true,
+      "elastic_inverse_calls": 0,
+      "boundary_residual": 2.0521436580740683e-15,
+      "constitutive_stress_residual": 5.321778070933288e-14,
+      "local_state_residual": 4.165926057296536e-16,
+      "relative_force_imbalance": 5.7335468515506224e-08,
+      "force_imbalance_kN": [
+        -7.237136535427006e-07,
+        -7.237136527987092e-07
+      ],
+      "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+      "P2_full_source_fallbacks": 0,
+      "independent_P2_sample_checks": 0,
+      "maximum_independent_displacement_difference_m": 0.0,
+      "maximum_independent_stress_difference_kPa": 0.0
+    },
+    {
+      "converged": true,
+      "factor": 0.75,
+      "iterations": 0,
+      "residual_history": [
+        0.0
+      ],
+      "seconds": 247.36682479991578,
+      "parent_preserved": true,
+      "elastic_inverse_calls": 0,
+      "boundary_residual": 2.0483737446471373e-15,
+      "constitutive_stress_residual": 5.6064682279741606e-14,
+      "local_state_residual": 5.085215512277693e-16,
+      "relative_force_imbalance": 5.733546848537126e-08,
+      "force_imbalance_kN": [
+        -1.085570476543399e-06,
+        -1.085570481827587e-06
+      ],
+      "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+      "P2_full_source_fallbacks": 0,
+      "independent_P2_sample_checks": 0,
+      "maximum_independent_displacement_difference_m": 0.0,
+      "maximum_independent_stress_difference_kPa": 0.0
+    }
+  ],
+  "phase_gate": "PENDING; cylinder metrics do not certify all P8 benchmarks"
+}
