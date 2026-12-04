@@ -13,7 +13,7 @@ def archived_path(signature,frames):
     return SRMState('fixed-material-control:'+signature,tuple(SRMFrame(1.,'initial' if i==0 else 'gravity',f) for i,f in enumerate(frames))).to_dict()
 
 
-def run(kind,legacy=False):
+def run(kind,legacy=False,repeat=False):
     base=HERE/('B1/Case3_actual_stop085' if legacy else 'refinement/Case3-corrected-L5')
     model=copy.deepcopy(read(base/'input.json'));m=model['regions'][0]['material'];F=.7
     m['c']/=F;m['phi_deg']=float(np.rad2deg(np.arctan(np.tan(np.deg2rad(m['phi_deg']))/F)))
@@ -21,6 +21,7 @@ def run(kind,legacy=False):
     folder=OUT/'L2'/kind
     if kind=='multiplier':folder=OUT/'L3/Case3'
     if legacy:folder=OUT/'L3'/('legacy-'+kind)
+    if repeat:folder=folder.with_name(folder.name+'-physical-multipliers')
     folder.mkdir(parents=True,exist_ok=False);write(folder/'input.json',model)
     start=time.perf_counter()
     if kind=='multiplier':
@@ -48,5 +49,5 @@ def run(kind,legacy=False):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('kind',choices=['original','related','multiplier']);p.add_argument('--legacy',action='store_true');args=p.parse_args()
-    with threadpool_limits(1):run(args.kind,args.legacy)
+    p=argparse.ArgumentParser();p.add_argument('kind',choices=['original','related','multiplier']);p.add_argument('--legacy',action='store_true');p.add_argument('--repeat',action='store_true');args=p.parse_args()
+    with threadpool_limits(1):run(args.kind,args.legacy,args.repeat)

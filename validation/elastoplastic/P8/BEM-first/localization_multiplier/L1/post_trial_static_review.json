@@ -1,0 +1,21 @@
+{
+  "status": "REVIEWED_AFTER_REGRESSION",
+  "stage": "L1",
+  "checks": [
+    "One-sided exact return and both polarization signs separate loading admissibility from frozen conditional tangent.",
+    "Repeated eigenvalues use actual return differences; do not differentiate an arbitrary eigenbasis.",
+    "Only psi changes in identical-state causal control; global stopping cause remains unresolved."
+  ],
+  "regression": "post_trial_regression.json PASS",
+  "static_analysis": "pyflakes clean",
+  "source_LF_sha256": {
+    "verify_localization_directions.py": "6c4c5dda2b36a99e81bcdfadee4494d0855d5acc8baa518e6aa22c1542197fa0",
+    "attribute_local_indicators.py": "ec979801ed199a3db08f46952fa55decb5c619ae22ba12cf5da6ffc6b7c4a9ef",
+    "srm_spatial_footprint.py": "e4392606d80e0afab668bff7e02afab6b38a0b465a66f429c69a642bc6e633e7"
+  },
+  "unresolved": [
+    "Original Case1-4 Fs unconfirmed.",
+    "Global numerical stopping and spatial errors not uniquely explained.",
+    "No production adoption or P8 acceptance inferred from this review."
+  ]
+}

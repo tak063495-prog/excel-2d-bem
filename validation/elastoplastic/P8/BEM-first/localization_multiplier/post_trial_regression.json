@@ -1,0 +1,233 @@
+{
+  "status": "PASS",
+  "same_discrete_history": {
+    "rows": [
+      {
+        "factors": [],
+        "boundary_unknown": 0.0,
+        "stress": 0.0,
+        "plastic_strain": 0.0
+      },
+      {
+        "factors": [
+          0.1
+        ],
+        "boundary_unknown": 0.0,
+        "stress": 0.0,
+        "plastic_strain": 0.0
+      },
+      {
+        "factors": [
+          0.1,
+          0.25
+        ],
+        "boundary_unknown": 0.0,
+        "stress": 0.0,
+        "plastic_strain": 0.0
+      },
+      {
+        "factors": [
+          0.1,
+          0.25,
+          0.5
+        ],
+        "boundary_unknown": 0.0,
+        "stress": 0.0,
+        "plastic_strain": 0.0
+      },
+      {
+        "factors": [
+          0.1,
+          0.25,
+          0.5,
+          0.75
+        ],
+        "boundary_unknown": 0.0,
+        "stress": 0.0,
+        "plastic_strain": 0.0
+      },
+      {
+        "factors": [
+          0.1,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "boundary_unknown": 1.1350952151359134e-15,
+        "stress": 3.6932734615259734e-16,
+        "plastic_strain": 6.066798929898193e-15
+      }
+    ],
+    "work": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4.28431069891036
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4.284310698910358
+      ]
+    ],
+    "input_hashes": [
+      "ed508e14be4025a88e402abd9fee43953af55709c68edec0b3887b97a9f6de17",
+      "ed508e14be4025a88e402abd9fee43953af55709c68edec0b3887b97a9f6de17"
+    ]
+  },
+  "default_independent_replay_unchanged": true,
+  "related_controls": [
+    {
+      "case": "related_Case1",
+      "accepted": 5,
+      "independent_maximum": 0.12499550846067951
+    },
+    {
+      "case": "related_Case2",
+      "accepted": 5,
+      "independent_maximum": 0.07858535067237078
+    },
+    {
+      "case": "related",
+      "accepted": 5,
+      "independent_maximum": 0.3382317331432717
+    },
+    {
+      "case": "related_Case4",
+      "accepted": 6,
+      "independent_maximum": 0.08161766415066143
+    }
+  ],
+  "legacy_stop_reproduced": [
+    {
+      "name": "legacy-original",
+      "physical": {
+        "maximum_final_nonlinear_residual": 7.44524681164406e-15,
+        "boundary_residual": 1.756728624262627e-14,
+        "constitutive_stress_residual": 7.201090073918427e-13,
+        "local_state_residual": 4.754172339247275e-16,
+        "relative_force_imbalance": 1.877014631295302e-08
+      },
+      "failed_gravity": 0.85,
+      "Fs": null,
+      "last_nonlinear_residual": 4.175127862901724e-06
+    },
+    {
+      "name": "legacy-multiplier",
+      "physical": {
+        "maximum_final_nonlinear_residual": 7.445260364171216e-15,
+        "boundary_residual": 1.7567199474669304e-14,
+        "constitutive_stress_residual": 7.201268040248511e-13,
+        "local_state_residual": 5.459974551418441e-16,
+        "relative_force_imbalance": 1.877014646706181e-08
+      },
+      "failed_gravity": 0.85,
+      "Fs": null,
+      "last_nonlinear_residual": 4.175127862883916e-06
+    }
+  ],
+  "oversampling": [
+    {
+      "name": "Case3-ratio1",
+      "accepted": 5,
+      "physical": {
+        "maximum_final_nonlinear_residual": 1.7780915628762273e-17,
+        "boundary_residual": 1.0379406099651497e-14,
+        "constitutive_stress_residual": 2.0510732324106956e-13,
+        "local_state_residual": 5.963962735536451e-16,
+        "relative_force_imbalance": 9.280387959954812e-09
+      },
+      "failure_code": null,
+      "failure_metrics": null
+    },
+    {
+      "name": "Case3-ratio1-coefficients",
+      "accepted": 5,
+      "physical": {
+        "maximum_final_nonlinear_residual": 1.8648277366750676e-17,
+        "boundary_residual": 1.0375528418743273e-14,
+        "constitutive_stress_residual": 1.9969728100535292e-13,
+        "local_state_residual": 5.368853249197735e-16,
+        "relative_force_imbalance": 9.280387959954812e-09
+      },
+      "failure_code": null,
+      "failure_metrics": null
+    },
+    {
+      "name": "Case3-ratio2",
+      "accepted": 3,
+      "physical": {
+        "maximum_final_nonlinear_residual": 0.0,
+        "boundary_residual": 2.4442834758962427e-16,
+        "constitutive_stress_residual": 1.9192212879638634e-13,
+        "local_state_residual": 5.37499612472903e-16,
+        "relative_force_imbalance": 9.280387959954812e-09
+      },
+      "failure_code": "PHYSICAL_RESIDUAL_UNMET",
+      "failure_metrics": {
+        "constitutive_stress_residual": 0.03135529527784431
+      }
+    },
+    {
+      "name": "Case3-ratio2-coefficients",
+      "accepted": 3,
+      "physical": {
+        "maximum_final_nonlinear_residual": 0.0,
+        "boundary_residual": 2.4442834758962427e-16,
+        "constitutive_stress_residual": 1.9192212879638634e-13,
+        "local_state_residual": 5.37499612472903e-16,
+        "relative_force_imbalance": 9.280387959954812e-09
+      },
+      "failure_code": "OVERSAMPLED_CONSTITUTIVE_UNMET",
+      "failure_metrics": {
+        "maximum_residual": 8.428633125305161e-05
+      }
+    },
+    {
+      "name": "Case3-ratio3",
+      "accepted": 3,
+      "physical": {
+        "maximum_final_nonlinear_residual": 0.0,
+        "boundary_residual": 2.4442834758962427e-16,
+        "constitutive_stress_residual": 1.9192212879638634e-13,
+        "local_state_residual": 5.37499612472903e-16,
+        "relative_force_imbalance": 9.280387959954812e-09
+      },
+      "failure_code": "PHYSICAL_RESIDUAL_UNMET",
+      "failure_metrics": {
+        "constitutive_stress_residual": 0.030658789603005374
+      }
+    },
+    {
+      "name": "Case3-ratio3-coefficients",
+      "accepted": 3,
+      "physical": {
+        "maximum_final_nonlinear_residual": 0.0,
+        "boundary_residual": 2.4442834758962427e-16,
+        "constitutive_stress_residual": 1.9192212879638634e-13,
+        "local_state_residual": 5.37499612472903e-16,
+        "relative_force_imbalance": 9.280387959954812e-09
+      },
+      "failure_code": "OVERSAMPLED_CONSTITUTIVE_UNMET",
+      "failure_metrics": {
+        "maximum_residual": 7.985308136262287e-05
+      }
+    }
+  ],
+  "physical_multiplier_checks": {
+    "maximum_final_nonlinear_residual": 1.951563910473908e-18,
+    "boundary_residual": 2.46460206109541e-16,
+    "constitutive_stress_residual": 5.845632750371931e-14,
+    "local_state_residual": 5.700953751834117e-16,
+    "relative_force_imbalance": 9.280388152605963e-09
+  },
+  "multiplier_last_step_unknowns": [
+    42
+  ],
+  "interpretation": "Controlled regression passed. P8, global stopping cause, and all Case safety factors remain UNDETERMINED."
+}

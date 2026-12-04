@@ -1,0 +1,22 @@
+{
+  "status": "REVIEWED_AFTER_REGRESSION",
+  "stage": "L2",
+  "checks": [
+    "Related psi tracks reduced friction in each frame, restoring bindings even on exceptions.",
+    "Original default independent replay compared exactly before/after marker change.",
+    "Hardening is material-only, not a coupled BEM result or original-case Fs."
+  ],
+  "regression": "post_trial_regression.json PASS",
+  "static_analysis": "pyflakes clean",
+  "source_LF_sha256": {
+    "related_case_suite.py": "f2a96c811d33bee7a2e89285123b6aede84b347d1c7e2474442c98519451e103",
+    "run_localization_controls.py": "a5b781c5dc62777ec34e5da557f7c8e4a16059684f2cc3d1676e51c1d838a128",
+    "hardening_control.py": "f4c0e9d5729e3e79728458c0c376fbd1fa8c1925e8862494593b14915bcea25e",
+    "probe_case_corners.py": "e75e9bee7f91d51fdb68f59ccb46b088256c9a1ddefe0393c4c2bf2531c7158e"
+  },
+  "unresolved": [
+    "Original Case1-4 Fs unconfirmed.",
+    "Global numerical stopping and spatial errors not uniquely explained.",
+    "No production adoption or P8 acceptance inferred from this review."
+  ]
+}
