@@ -66,8 +66,7 @@ class DenseElastoplasticProblem:
         self.d=model['dimension'];self.state=model.get('state','plane_strain') if self.d==2 else 'three_dimensional'
         if self.d not in (2,3) or not isinstance(model.get('regions'),list) or not model['regions']:
             raise ValueError('Dimension 2/3 and nonempty regions required.')
-        if model.get('solver',{}).get('backend','auto') not in ('auto','dense'):
-            raise ValueError('P4 plastic coupling supports dense only; plastic FMM is P7.')
+        self._validate_backend(model)
         if model.get('coupling_mode') not in (None,'dry') or model.get('hydraulic_active',False):
             raise ValueError('Hydraulic coupling is not implemented in P4.')
         elastic_model=copy.deepcopy(model);elastic_model.setdefault('solver',{})['backend']='dense'
@@ -105,6 +104,10 @@ class DenseElastoplasticProblem:
         self._groups();self._assemble()
         identity=copy.deepcopy(model);identity.pop('load_steps',None);identity.pop('nonlinear',None)
         self.signature=hashlib.sha256(json.dumps(json_safe(identity),sort_keys=True,separators=(',',':')).encode()).hexdigest()
+
+    def _validate_backend(self,model):
+        if model.get('solver',{}).get('backend','auto') not in ('auto','dense'):
+            raise ValueError('P4 plastic coupling supports dense only; plastic FMM is P7.')
 
     def _build_boundary(self,model):return build(model)
 
@@ -373,5 +376,8 @@ def solve_elastoplastic(model):
     elif method in ('reduced_lu','reduced_matrix_free'):
         from .elastic_elimination import ReducedElastoplasticProblem
         problem=ReducedElastoplasticProblem(model)
+    elif method=='reduced_fmm':
+        from .fmm_elastoplastic import FMMElastoplasticProblem
+        problem=FMMElastoplasticProblem(model)
     else:raise ValueError('Unknown nonlinear method.')
     return problem.solve_path(factors)
