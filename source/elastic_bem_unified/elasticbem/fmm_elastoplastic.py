@@ -153,7 +153,8 @@ class FMMElastoplasticProblem(ReducedElastoplasticProblem):
         regions,u,t,report=super().solve_path(factors,parent)
         report.update(backend='fmm',coupling='reduced_fmm',explicit_boundary_strain_map_MB=self.L.nbytes/1024**2,
                       explicit_local_derivative_storage_MB=self.np*self.ne*8/1024**2,
-                      explicit_global_source_matrix=False,final_certification='direct boundary/source integrals; unchanged P4 gates',
+                      explicit_dense_source_matrix=False,source_storage_scope='direct near CSR blocks; may be full in all-near cases',
+                      final_certification='direct boundary/source integrals; unchanged P4 gates',
                       gravity_fmm=self.gravity_reports,
                       plastic_fmm=[dict(region=k,displacement=u.stats(),strain=e.stats()) for k,ids,u,e in self.source_actions],
                       automatic_selection=False)

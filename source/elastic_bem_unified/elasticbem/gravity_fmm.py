@@ -138,4 +138,5 @@ class GravityFMM:
                          setup_seconds=self.setup_seconds,total_seconds=time.perf_counter()-start,
                          direct_near_pairs=self.plan.stats()['near_pairs'],**self.engine.stats())
         self.report['last_counts']['P2P']=self.plan.stats()['near_pairs']
+        self.report['scope']='full gravity action: far hierarchy, disjoint direct near blocks and exact 2D log correction'
         return action[:,:d],action[:,d:].reshape(-1,d,d)
