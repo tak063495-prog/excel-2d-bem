@@ -12,7 +12,7 @@ from elasticbem.meshes import Mesh
 from elasticbem.material import Material
 from elasticbem.constitutive_mc import MCParameters,PlasticState,integrate
 from elasticbem.elastoplastic import CoupledState,_elastic_strain
-from elasticbem.plastic_support import SupportCell,PolynomialStress
+from elasticbem.plastic_support import SupportCell
 from elasticbem.adaptive_support import AdaptiveConfig,AdaptiveSolver,_sample_cell
 from elasticbem.precision import QuadraturePolicy,fields
 from elasticbem.polynomial_state import PolynomialPatch
@@ -132,7 +132,7 @@ def main():
         except Exception as exc:
             failed=True
             result=dict(status='WITNESS_UNDETERMINED',case=case,error_code=getattr(exc,'code',type(exc).__name__),traceback=traceback.format_exc(),Fs=None)
-        result['seconds']=time.perf_counter()-start;write('report.json',result);write('provenance.json',dict(input_hashes={n:hashlib.sha256((folder/n).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for n in ['input.json','accepted.json']},input_folder=str(folder),driver_LF_sha256=hashlib.sha256(Path(__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest(),field_method='Existing certified Gauss/DE boundary evaluation plus analytic constant sources with roundoff bounds; independent point histories start virgin.'))
+        result['seconds']=time.perf_counter()-start;write('report.json',result);write('provenance.json',dict(input_hashes={n:hashlib.sha256((folder/n).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for n in ['input.json','accepted.json']},input_folder=str(folder),driver_LF_sha256=hashlib.sha256(Path(__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest(),field_method='Certified Gauss/DE boundary fields; constant-source primitives or fresh surface quadrature for polynomial sources. Independent point histories start virgin.'))
         print(json.dumps({k:v for k,v in result.items() if k!='last_frame'}),flush=True)
     return int(failed)
 

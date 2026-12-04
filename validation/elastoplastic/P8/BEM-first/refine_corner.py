@@ -2,6 +2,7 @@
 import argparse
 import hashlib,json
 from pathlib import Path
+import subprocess
 import sys
 
 import numpy as np
@@ -20,9 +21,11 @@ HERE = Path(__file__).resolve().parent
 
 def corner_fan(specs, levels):
     """Tile corner-adjacent convex cells by angular sectors and graded radial layers."""
+    if type(levels) is not int or not 1<=levels<=8:raise ValueError('Expected one to eight radial grading levels.')
     corner=np.array([16.,4.])
     result=[]
     for spec in specs:
+        if spec.get('degree',0)!=0:raise ValueError('Fan subdivision requires virgin piecewise-constant supports.')
         vertices=np.asarray(spec['vertices'])
         origin=int(np.argmin(np.linalg.norm(vertices-corner,axis=1)))
         if np.linalg.norm(vertices[origin]-corner)>1e-10:
@@ -58,6 +61,9 @@ def run(case, levels, out, batch=False, fixed_boundary=False,core_radius=0.,trai
     out.mkdir(parents=True, exist_ok=False)
     def save(name, data):
         (out/name).write_text(json.dumps(data, allow_nan=False), encoding='utf-8')
+    files=[Path(__file__),*(ROOT/'source/elastic_bem_unified/elasticbem').glob('*.py')]
+    save('solver_provenance.json',dict(head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+         command=sys.argv,source_LF_sha256={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in files}))
     manifest = json.loads((ROOT/'docs/elastoplastic_bem/srm_cases_1_4.json').read_text(encoding='utf-8'))
     baseline = HERE / 'B1' / f'Case{case}_corner_witness'
     path = json.loads((baseline/'frames.json').read_text(encoding='utf-8'))
@@ -95,7 +101,7 @@ def run(case, levels, out, batch=False, fixed_boundary=False,core_radius=0.,trai
     if training is not None:
         audit=json.loads((training/'report.json').read_text(encoding='utf-8'))
         prov=json.loads((training/'provenance.json').read_text(encoding='utf-8'))
-        base=Path(prov['input_folder'])
+        base=ROOT/Path(prov['input_folder'].replace('\\','/'))
         for name,digest in prov['input_hashes'].items():
             assert hashlib.sha256((base/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==digest
         old=json.loads((base/'input.json').read_text(encoding='utf-8'))['regions'][0]

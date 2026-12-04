@@ -14,10 +14,10 @@
     {
       "id": "cylinder",
       "status": "UNMET",
-      "evidence": "cylinder_radial_refine3_aligned_coef1e-7/report.json",
-      "stress_relative_error": 0.005370644069950486,
-      "displacement_relative_error": 0.0024651762541826757,
-      "spatial_stress_difference": 0.03809672240570806,
+      "evidence": "BEM-first/refinement/cylinder32-corrected/report.json",
+      "stress_relative_error": 0.01665642939518902,
+      "displacement_relative_error": 0.0007791059291484562,
+      "spatial_stress_difference": 0.021589928568138694,
       "reason": "The 32-sector 20-layer mesh meets the dissipation target. On this same mesh the theoretical stress error and the stress change from the accepted 768-point baseline exceed 1%.",
       "latest_evidence": "BEM-first/refinement/cylinder32-corrected/report.json",
       "latest_endpoint_work_indicator_error": 0.01698675806933334,
@@ -27,7 +27,13 @@
       "latest_cumulative_dissipation_evidence": "BEM-first/refinement/matched-L5.json",
       "latest_cumulative_dissipation_error": 0.0047581053249895495,
       "latest_cumulative_dissipation": 0.0007714001082157278,
-      "latest_dissipation_definition": "Cumulative accepted sigma_new:delta_epsilon_p"
+      "latest_dissipation_definition": "Cumulative accepted sigma_new:delta_epsilon_p",
+      "earlier_spatial_measurement": {
+        "evidence": "cylinder_radial_refine3_aligned_coef1e-7/report.json",
+        "stress_relative_error": 0.005370644069950486,
+        "displacement_relative_error": 0.0024651762541826757,
+        "spatial_stress_difference": 0.03809672240570806
+      }
     },
     {
       "id": "strip_footing",

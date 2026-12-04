@@ -204,12 +204,41 @@ def mixed_assembly():
     return rows
 
 
+def active_newton():
+    from copy import deepcopy
+    from elasticbem.elastic_elimination import active_directions
+    from elasticbem.parallel_benchmark import benchmark_problem
+    from verify_elastoplastic import affine_model
+    rng=np.random.default_rng(921)
+    J=np.eye(16)
+    J[[0,4,11]]+=rng.normal(0,.1,(3,16))
+    residual=rng.normal(size=16)
+    kind,step=next(active_directions(J,residual))
+    assert kind=='active_newton'
+    np.testing.assert_allclose(step,np.linalg.solve(J,-residual),rtol=1e-13,atol=1e-14)
+    singular=np.array([[1.,1.],[2.,2.]])
+    kind,step=next(active_directions(singular,np.ones(2)))
+    assert kind=='active_damped' and np.linalg.norm(singular@step+1)<np.sqrt(2)
+    model,_=affine_model(2,'plane_strain')
+    model['nonlinear']=dict(method='reduced_lu',max_unknowns=2000)
+    changed=deepcopy(model);changed['nonlinear']['active_globalization']=True
+    a,b=benchmark_problem(model),benchmark_problem(changed)
+    virgin=a.initial_state();other=b.initial_state();p=rng.normal(0,1e-4,a.np)
+    entry=lambda problem,parent:problem.reduced_residual(p,.5,parent,1e-13,True)[-1]
+    np.testing.assert_allclose(entry(a,virgin),entry(b,other),rtol=1e-13,atol=1e-14)
+    s=a.commit(virgin,a.trial(.5,virgin));trial=b.trial(.5,other);t=b.commit(other,trial)
+    assert trial.report['converged'] and trial.report['parent_preserved'] and trial.report['accepted_directions']
+    maximum=max(np.linalg.norm(x.stress-y.stress) for x,y in zip(s.plastic_states,t.plastic_states))
+    assert maximum<1e-8
+    return dict(singular_direction=kind,maximum_stress_difference_kPa=maximum,accepted_directions=trial.report['accepted_directions'])
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out',required=True,type=Path)
     args=parser.parse_args()
     with threadpool_limits(1):
-        report=dict(geometry=geometry(),integration=integration(),source_fallback=source_fallback(),straight_geometry=straight_geometry(),linear_columns=linear_columns(),mixed_assembly=mixed_assembly(),status='PASS')
+        report=dict(geometry=geometry(),integration=integration(),source_fallback=source_fallback(),straight_geometry=straight_geometry(),linear_columns=linear_columns(),mixed_assembly=mixed_assembly(),active_newton=active_newton(),status='PASS')
     args.out.parent.mkdir(parents=True,exist_ok=True)
     args.out.write_text(json.dumps(report,indent=2,allow_nan=False),encoding='utf-8')
     print(json.dumps(report))

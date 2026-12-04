@@ -1,5 +1,5 @@
 """Mixed P0 quadrilateral and P2 triangular supports with a constant oracle."""
-import json,hashlib,time,traceback
+import json,hashlib,os,time,traceback
 from pathlib import Path
 import numpy as np
 from threadpoolctl import threadpool_limits
@@ -10,7 +10,8 @@ from elasticbem.polynomial_state import triangular_state_model
 
 
 def main():
-    out=Path(__file__).resolve().parents[2]/'validation/elastoplastic/P8/BEM-first/B2/mixed_degree';out.mkdir(parents=True,exist_ok=True);start=time.perf_counter()
+    default=Path(__file__).resolve().parents[2]/'validation/elastoplastic/P8/BEM-first/B2/mixed_degree'
+    out=Path(os.environ.get('P8_POLY_MIXED_OUTPUT',default));out.mkdir(parents=True,exist_ok=True);start=time.perf_counter()
     with threadpool_limits(1):
         try:
             model,epsilon=affine_model(2,'plane_strain');spec=model['regions'][0]
