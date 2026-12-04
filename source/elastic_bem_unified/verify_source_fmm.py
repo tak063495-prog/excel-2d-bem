@@ -26,6 +26,12 @@ ROOT=Path(__file__).resolve().parent;REPO=ROOT.parents[1];OUT=REPO/'validation/e
 def relative(a,b,floor=1e-15):return float(np.linalg.norm(np.asarray(a)-b)/max(np.linalg.norm(b),floor))
 
 
+def field_evidence(name,**arrays):
+    folder=OUT/'action_arrays';folder.mkdir(parents=True,exist_ok=True)
+    path=folder/(name+'.npz');np.savez_compressed(path,**arrays)
+    return dict(file=str(path.relative_to(REPO)),sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+
 def partitions():
     results=[];rng=np.random.default_rng(331)
     for d in (2,3):
@@ -67,7 +73,10 @@ def point_forces(d):
                     full_u=relative((far+near)[:,:,:d],(reference+near)[:,:,:d]),full_gradient=relative((far+near)[:,:,d:],(reference+near)[:,:,d:]))
         assert plan.far
         if theta==.25:assert max(errors.values())<1e-5,errors
-        rows.append(dict(p=p,theta=theta,leaf=leaf,errors=errors,acceptance='calibration only' if theta==.55 else 'PASS',stats=engine.stats()))
+        rows.append(dict(p=p,theta=theta,leaf=leaf,errors=errors,
+                         absolute_error_max=dict(u=float(np.max(abs(far[:,:,:d]-reference[:,:,:d]))),gradient=float(np.max(abs(far[:,:,d:]-reference[:,:,d:])))),
+                         arrays=field_evidence(f'point_{d}d_p{p}_theta{theta}_leaf{leaf}',targets=x,sources=s,forces=force,actual=far+near,reference=reference+near),
+                         acceptance='calibration only' if theta==.55 else 'PASS',stats=engine.stats()))
     assert max(rows[1]['errors'].values())<max(rows[0]['errors'].values())
     return rows
 
@@ -84,7 +93,8 @@ def gravity(d,order):
     assert max(errors.values())<1e-5,errors
     assert op.plan.far,op.report
     assert not op.report['fmm_error_certified']
-    return dict(errors=errors,stats=op.report)
+    return dict(errors=errors,absolute_error_max=dict(u=float(np.max(abs(u-ur))),gradient=float(np.max(abs(g-gr)))),
+                arrays=field_evidence(f'gravity_{d}d_order{order}',targets=x,u=u,u_reference=ur,gradient=g,gradient_reference=gr),stats=op.report)
 
 
 def plastic_fixture(d,degree,shift=None):
@@ -121,7 +131,8 @@ def plastic(d,state,degree):
         np.testing.assert_allclose(mat.stress(result.strain[i])-result.stress[i],local,atol=1e-12)
     du=PlasticFMM(x,cells,mat,degree=degree,leaf=1,theta=.08,displacement_only=True,cache_mb=8).evaluate(polys)
     assert relative(du,result.displacement)<1e-10
-    return dict(errors=errors,stats=op.report)
+    return dict(errors=errors,absolute_error_max=dict(u=float(np.max(abs(result.displacement-ur))),gradient=float(np.max(abs(result.gradient-gr))),stress=float(np.max(abs(result.stress-sr)))),
+                arrays=field_evidence(f'plastic_{d}d_{state}_degree{degree}',targets=x,u=result.displacement,u_reference=ur,gradient=result.gradient,gradient_reference=gr,stress=result.stress,stress_reference=sr),stats=op.report)
 
 
 def fixed_linear(d):
@@ -137,7 +148,7 @@ def fixed_linear(d):
         reference=np.array([sum(r.strain for r in refs)[:,i,j] for i,j in op.indices]).T.ravel() if strain else sum(r.displacement for r in refs).ravel()
         action_error=relative(a,reference);assert action_error<1e-5,action_error
         np.testing.assert_array_equal(op.operator()@np.column_stack([v,v]),np.column_stack([a,a]))
-        rows.append(dict(strain=strain,linearity_error=error,direct_error=action_error,stats=op.stats()))
+        rows.append(dict(strain=strain,linearity_error=error,direct_error=action_error,absolute_error_max=float(np.max(abs(a-reference))),stats=op.stats()))
     return rows
 
 
@@ -206,6 +217,19 @@ def curved_and_shifted_gravity():
     return dict(curved_error=err,translation_error=shifted,curved_stats=op.report,repeat_bitwise=True)
 
 
+def curved_gravity3d():
+    from verify import sphere
+    mesh=sphere(0);mat=Material(dimension=3,gamma=20.,gravity_direction=(1.,2.,-1.))
+    points=np.array([[.1,.2,.1],[-.2,.1,.3],[8.,7.,9.]])
+    op=GravityFMM(mesh,mat,points,leaf=1,theta=.2,max_points=20_000_000)
+    u,g=op.evaluate();refs=[surface_at(x,mesh,mat) for x in points]
+    ur=np.array([r[0] for r in refs]);gr=np.array([r[1] for r in refs])
+    error=max(relative(u,ur),relative(g,gr),relative(u[-1],ur[-1]),relative(g[-1],gr[-1]))
+    assert error<1e-5,error
+    assert op.plan.far and not all(mesh.planar)
+    return dict(error=error,stats=op.report)
+
+
 def main():
     OUT.mkdir(parents=True,exist_ok=True);cases=[];start=time.perf_counter()
     def check(name,fn):
@@ -221,7 +245,8 @@ def main():
         for d,state in ((2,'plane_strain'),(2,'plane_stress'),(3,'three_dimensional')):
             for degree in range(3):check(f'{d}D {state} polynomial degree{degree}',lambda d=d,s=state,m=degree:plastic(d,s,m))
         for d in (2,3):check(f'{d}D fixed linear near/far action',lambda d=d:fixed_linear(d))
-        check('translations and face side limits',shifts_and_faces);check('curved and shifted gravity',curved_and_shifted_gravity);check('guards',guards)
+        check('translations and face side limits',shifts_and_faces);check('curved and shifted gravity',curved_and_shifted_gravity)
+        check('curved 3D gravity Bernstein envelopes',curved_gravity3d);check('guards',guards)
         pools=threadpool_info()
     sources={str(p.relative_to(REPO)):hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in (ROOT/'elasticbem').glob('*.py')}
     report=dict(scope='P7 individual source actions only; not full P7 gate',status='PASS' if all(c['status']=='PASS' for c in cases) else 'FAIL',
