@@ -5,6 +5,7 @@ import numpy as np
 from threadpoolctl import threadpool_limits
 from relocate_case3 import HERE,SupportCell,StrengthReduction
 from verify_polynomial_srm import column
+from elasticbem.elastoplastic import DenseElastoplasticProblem
 
 
 def check():
@@ -20,6 +21,12 @@ def check():
     assert cached.problem.A is old.problem.A and cached.problem.lu is old.problem.lu
     for k in ('A','Q','R','L','S'):
         np.testing.assert_allclose(getattr(cached.problem,k),getattr(independent.problem,k),rtol=2e-12,atol=1e-13)
+    dense=DenseElastoplasticProblem(moved)
+    np.testing.assert_array_equal(dense._cell_points(dense.region_cells[0]),cached.problem._cell_points(cached.problem.region_cells[0]))
+    for k in ('A','Q','R','L'):
+        np.testing.assert_allclose(getattr(dense,k),getattr(cached.problem,k),rtol=2e-8,atol=1e-9)
+    initial=dense.initial_state()
+    dense_state=dense.commit(initial,dense.trial(.5,initial))
     np.testing.assert_array_equal(old.problem.Q,cached.problem.Q)
     assert np.linalg.norm(old.problem.R-cached.problem.R)>1e-6 and np.linalg.norm(old.problem.L-cached.problem.L)>1e-6
     original=old.initial_state()
@@ -33,6 +40,8 @@ def check():
         state=a.initial_state()
         trial=a.trial_gravity(.5,state);state=a.commit(state,trial)
         assert trial.report['physical_checks']['converged']
+        for full,fast in zip(dense_state.plastic_states,state.current.coupled.plastic_states):
+            np.testing.assert_allclose(full.stress,fast.stress,rtol=2e-8,atol=1e-8)
         assert len(state.current.coupled.plastic_states)==len(supports)
     for kind in ('outside','retained','boundary'):
         invalid=copy.deepcopy(moved)

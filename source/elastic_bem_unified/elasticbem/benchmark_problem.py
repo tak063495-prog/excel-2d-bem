@@ -18,28 +18,9 @@ from .plastic_matrices import constant_source_matrices
 class BenchmarkProblem(AdaptiveProblem):
     def __init__(self,model,boundary_bundle=None):
         controls=model.get('nonlinear',{})
-        supports=[s for region in model.get('regions',[]) for s in region.get('plastic_support',[])]
-        self.relocated=any('virgin_collocation_point' in s for s in supports)
-        if self.relocated and (model.get('dimension')!=2 or any(s.get('degree',0)!=0 or 'history_point' in s for s in supports)):
-            raise ValueError('Relocated virgin collocation requires 2D P0 supports without retained history points.')
         for option in ('batch_far_fields','partition_source_fallback'):
             if not isinstance(controls.get(option,False),bool):raise ValueError(f'{option} must be boolean.')
         super().__init__(model,boundary_bundle)
-
-    def _cell_points(self,ids):
-        if not self.relocated:return super()._cell_points(ids)
-        if not hasattr(self,'virgin_locations'):
-            locations=super()._cell_points(list(range(self.m))).copy()
-            for k,indices in enumerate(self.region_cells):
-                specs=self.model['regions'][k].get('plastic_support',[])
-                for i,spec in zip(indices,specs):
-                    if 'virgin_collocation_point' not in spec:continue
-                    cell=self.bindings[i][1];point=np.asarray(spec['virgin_collocation_point'],float)
-                    if point.shape!=(2,) or not np.isfinite(point).all() or np.max((point-cell.vertices[0])@cell.equations[:,:2].T+cell.equations[:,2])>=-1e-10*cell.scale:
-                        raise ValueError('Virgin collocation point must lie strictly inside its support.')
-                    locations[i]=point
-            locations.setflags(write=False);self.virgin_locations=locations
-        return self.virgin_locations[ids]
 
     def _certify_boundary_fields(self,points,mesh,mat,u,t):
         if self.model.get('nonlinear',{}).get('batch_far_fields',False):
