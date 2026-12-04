@@ -64,10 +64,10 @@ class SRMTrial:
 
 
 class StrengthReduction:
-    def __init__(self,model,initial_strength_factor=1.):
+    def __init__(self,model,initial_strength_factor=1.,*,boundary_bundle=None):
         self.initial_strength_factor=_positive(initial_strength_factor)
         from .parallel_benchmark import benchmark_problem
-        self.problem=benchmark_problem(model)
+        self.problem=benchmark_problem(model,boundary_bundle=boundary_bundle)
         if not self.problem.m:raise ValueError('SRM requires MC material points.')
         if any(p.psi_deg!=0 for _,_,p in self.problem.bindings):raise ValueError('SRM currently requires fixed psi=0.')
         if any(np.any(u) or np.any(t) for u,t in zip(self.problem.u0,self.problem.t0)):

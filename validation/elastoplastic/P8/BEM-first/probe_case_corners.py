@@ -40,9 +40,13 @@ def main():
     parser.add_argument('--input',type=Path)
     parser.add_argument('--out',type=Path)
     parser.add_argument('--holdout',action='store_true',help='Also sample fixed rings and domain-wide off-node points, replaying the complete supplied path.')
+    parser.add_argument('--frozen-points',type=Path,help='Replay the full path at a previously frozen set of independent world coordinates.')
     parser.add_argument('--reference-prefix',action='store_true',help='Compare only through the last published corner-witness frame.')
     parser.add_argument('--support-samples',choices=['training','complete'],help='Sample each support with the standard P6 tensor rule, optionally including its independent Halton audit.')
     args=parser.parse_args()
+    if args.frozen_points:
+        if args.holdout or args.support_samples or not args.out:parser.error('Frozen coordinates require their own output directory and sample set.')
+        args.holdout=True
     if (args.input or args.out) and not (args.input and args.out and args.case):parser.error('Provide case, input and out together.')
     root=REPO/'validation/elastoplastic/P8/BEM-first';queries=np.array([[15.93,3.91],[16.07,3.91],[15.93,4.03]])
     if args.reference_prefix and args.out is None:parser.error('Prefix comparisons require a separate output directory.')
@@ -57,6 +61,9 @@ def main():
         lattice=((qmc.Halton(2,scramble=False).random(36)+shift)%1.)*[20.,10.]
         domain=lattice[lattice[:,1]<np.clip(20.-lattice[:,0],4.,10.)]
         queries=np.vstack([queries,rings,domain])
+    if args.frozen_points:
+        queries=np.asarray(json.loads(args.frozen_points.read_text(encoding='utf-8'))['points'],float)
+        if queries.ndim!=2 or queries.shape[1]!=2 or not len(queries) or not np.isfinite(queries).all():raise ValueError('Invalid frozen independent coordinates.')
     failed=False
     for case in ([args.case] if args.case else [1,2,3,4]):
         folder=args.input or (root.parent/'Case3_typed_continuation' if case==3 else root/f'B1/Case{case}_aligned_h05')

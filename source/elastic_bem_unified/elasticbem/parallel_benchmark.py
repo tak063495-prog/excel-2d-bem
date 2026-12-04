@@ -79,10 +79,11 @@ class ParallelBenchmarkProblem(BenchmarkProblem):
         return np.concatenate([p[0] for p in pieces]),np.concatenate([p[1] for p in pieces]),[r for p in pieces for r in p[2]]
 
 
-def benchmark_problem(model):
+def benchmark_problem(model,*,boundary_bundle=None):
     workers=model.get('nonlinear',{}).get('point_workers',1)
     if not isinstance(workers,int) or isinstance(workers,bool) or not 1<=workers<=4:raise ValueError('Explicit point_workers integer in [1,4] required.')
     if any(s.get('degree',0)!=0 for r in model.get('regions',[]) for s in r.get('plastic_support',[])):
         from .polynomial_problem import PolynomialBenchmarkProblem
-        return PolynomialBenchmarkProblem(model)
-    return BenchmarkProblem(model) if workers==1 else ParallelBenchmarkProblem(model)
+        return PolynomialBenchmarkProblem(model,boundary_bundle=boundary_bundle)
+    problem=BenchmarkProblem if workers==1 else ParallelBenchmarkProblem
+    return problem(model,boundary_bundle=boundary_bundle)

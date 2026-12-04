@@ -5,6 +5,7 @@ import json
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.colors import LogNorm
 import numpy as np
 from scipy.integrate import quad
 from refine_corner import HERE
@@ -18,6 +19,32 @@ def reference_work(pressure):
         ep=s['radial_displacement'][0]/r-(s['hoop_stress'][0]-.3*(s['radial_stress'][0]+s['axial_stress'][0]))/30000.
         return np.pi*10.*r*ep
     return quad(integrand,1.,radius,epsabs=1e-13,epsrel=1e-11)[0]
+
+
+def support_map(root):
+    folder=root/'Case3-corrected-L5'
+    audit=json.loads((folder/'support_monitor/report.json').read_text())
+    frames=json.loads((folder/'support_monitor/frames.json').read_text())
+    supports=json.loads((folder/'input.json').read_text())['regions'][0]['plastic_support']
+    assert len(frames)==5 and audit['independent_samples']==8*len(supports)
+    points=np.asarray(audit['points']).reshape(-1,12,2)[:,4:].reshape(-1,2)
+    errors=100*np.max([f['relative_errors'] for f in frames],axis=0).reshape(-1,12)[:,4:].ravel()
+    assert np.isclose(errors.max(),100*audit['maximum_independent'])
+    fig,axes=plt.subplots(1,2,figsize=(11,4),layout='constrained')
+    norm=LogNorm(vmin=1.,vmax=100.)
+    for ax,title in zip(axes,('Full slope','Reentrant corner')):
+        for cell in supports:
+            vertices=np.asarray(cell['vertices']+[cell['vertices'][0]])
+            ax.plot(*vertices.T,color='#bbbbbb',lw=.43,zorder=0)
+        below=errors<=1.
+        ax.scatter(*points[below].T,s=6,color='#81909b',label='≤1%')
+        dots=ax.scatter(*points[~below].T,c=errors[~below],s=15,norm=norm,cmap='inferno',label='>1%')
+        ax.set(title=title,xlabel='x (m)',ylabel='y (m)',aspect='equal')
+    axes[1].set_xlim(15.7,16.35);axes[1].set_ylim(3.79,4.14)
+    axes[0].legend(loc='upper right',fontsize=8)
+    fig.colorbar(dots,ax=axes,label='Maximum error over five load stages (%)',ticks=[1,10,100])
+    fig.suptitle(f"Case 3 · fixed boundary, level 5 · {sum(errors>1)} of {len(errors)} independent samples above 1%")
+    fig.savefig(root/'case3_independent_support_errors.png',dpi=160);plt.close(fig)
 
 
 def main():
@@ -60,6 +87,7 @@ def main():
     ax.plot(pressure,[1000*reference_work(p) for p in pressure],ls='--',color='black',label='Axisymmetric reference')
     ax.set(xlabel='Internal pressure (kPa)',ylabel='Cumulative dissipation (J per m of axial length)')
     ax.grid(alpha=.25);ax.legend();fig.savefig(root/'cylinder_work_path.png',dpi=160);plt.close(fig)
+    support_map(root)
 
 
 if __name__=='__main__':main()

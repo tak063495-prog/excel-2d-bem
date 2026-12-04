@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import bisect
 from refine_corner import HERE,ROOT
-from elasticbem.constitutive_mc import PlasticState
+from elasticbem.constitutive_mc import MCParameters,PlasticState
 from elasticbem.elastoplastic import CoupledState
 from elasticbem.strength_reduction import SRMFrame,SRMState
 
@@ -41,6 +41,25 @@ def physical(steps):
     return dict(maximum_final_nonlinear_residual=max(final),**{key:max(s[key] for s in steps) for key in limits})
 
 
+def yield_witness(frames,points,material):
+    worst={'relative_excess':-1.}
+    for frame in frames:
+        F=frame['strength_factor']
+        phi=np.rad2deg(np.arctan(np.tan(np.deg2rad(material['phi_deg']))/F))
+        par=MCParameters(material['E'],material['nu'],material['c']/F,phi,material.get('psi_deg',0.))
+        stress=np.array(frame['stress'])
+        principal=np.linalg.eigvalsh(stress)[:,::-1]
+        excess=np.maximum(0.,np.max(principal@par.yield_normals.T-par.intercept,axis=1))
+        scale=np.maximum(max(1.,par.c),np.linalg.norm(stress,axis=(1,2)))
+        relative=excess/scale
+        assert np.all(relative<=np.asarray(frame['relative_errors'])+1e-12)
+        i=int(np.argmax(relative))
+        if relative[i]>worst['relative_excess']:
+            worst=dict(relative_excess=float(relative[i]),excess_kPa=float(excess[i]),point=points[i],step=frame['step'],
+                       F=F,gravity=frame['gravity_load_factor'])
+    return worst
+
+
 def compare_case(root,case,label,allow_short=False):
     before=root/f'Case{case}-baseline-verified'
     folder=root/f'Case{case}-{label}'
@@ -72,11 +91,13 @@ def compare_case(root,case,label,allow_short=False):
     errors=[x[:len(b)] for x in complete_errors]
     checks=read(folder/'physical.json')
     assert [(r['strength_factor'],r['gravity_load_factor']) for r in checks]==path(b)
+    material=read(folder/'input.json')['regions'][0]['material']
     return dict(case=case,load_prefix=path(b),reference_frames=full_count,full_reference_prefix=len(b)==full_count,
                 points=len(reports[1]['points']),supports=read(folder/'partition.json')['cells'],
                 corner_before=float(errors[0][:,:3].max()),corner_after=float(errors[1][:,:3].max()),
                 all_before=float(errors[0].max()),all_after=float(errors[1].max()),
                 per_frame_before=errors[0].max(axis=1).tolist(),per_frame_after=errors[1].max(axis=1).tolist(),
+                direct_yield_witness=yield_witness(b,reports[1]['points'],material),
                 maximum_physical_checks=physical([r['physical_checks'] for r in checks]),Fs=None)
 
 

@@ -31,9 +31,13 @@ def summarize(root):
             if (folder/'holdout/report.json').exists():
                 entry=compare_case(root,case,label,allow_short=True)
             elif failure:
-                frames=verify_srm(folder)
+                parent=folder
+                if label=='adaptive-extended' and not (folder/'accepted.json').exists():
+                    parent=root/f'Case{case}-adaptive'
+                    assert read(folder/'retry.json')['parent']==read(parent/'accepted.json')['fingerprint']
+                frames=verify_srm(parent)
                 assert failure['accepted_frames']==len(frames)-1
-                entry=dict(full_reference_prefix=False,accepted_frames=len(frames)-1,holdout_measured=False)
+                entry=dict(full_reference_prefix=False,accepted_frames=len(frames)-1,verified_parent=parent.name,holdout_measured=False)
             else:raise ValueError(f'{name} does not yet have a final comparison or a rejection.')
             if failure:
                 entry['rejection']={k:failure[k] for k in ('code','gravity','F','accepted_frames')}
