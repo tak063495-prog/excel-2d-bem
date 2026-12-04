@@ -14,6 +14,8 @@ from elasticbem.slope_benchmarks import mixed_slope_model
 from elasticbem.benchmark_history import plastic_work_increment
 from elasticbem.adaptive_support import AdaptiveSolver
 from elasticbem.precision import QuadraturePolicy
+from elasticbem.precision import fields as polynomial_fields
+from elasticbem.polynomial_state import triangular_state_model
 
 ROOT=Path(__file__).resolve().parent;REPO=ROOT.parents[1]
 
@@ -31,7 +33,9 @@ def cylinder_fields(p,state):
     er=np.c_[np.cos(t),np.sin(t)];et=np.c_[-er[:,1],er[:,0]];points=r[:,None]*er
     region=p.export_regions(state)[0];u,tr=p.boundary_fields(state)
     evaluator=object.__new__(AdaptiveSolver);evaluator.policy=QuadraturePolicy(displacement_tol=1e-9,stress_tol=1e-4,max_points=1_000_000)
-    uv,sv,reports=evaluator._constant_fields2d(points,region,u[0],tr[0])
+    if hasattr(p,'polynomial_groups'):
+        uv,sv,reports=polynomial_fields(points,region['mesh'],region['mat'],u[0],tr[0],evaluator.policy)
+    else:uv,sv,reports=evaluator._constant_fields2d(points,region,u[0],tr[0])
     if not all(q['converged'] for q in reports):raise RuntimeError('Off-center field quadrature unmet.')
     spec=p.model['regions'][0]['material'];ref=cylinder_reference(r,10.*state.factor,cohesion=spec['c'],E=spec['E'],nu=spec['nu'])
     expected=np.zeros((len(r),3,3));expected[:,:2,:2]=ref['radial_stress'][:,None,None]*er[:,:,None]*er[:,None,:]+ref['hoop_stress'][:,None,None]*et[:,:,None]*et[:,None,:]
@@ -58,11 +62,15 @@ def main():
     a.add_argument('--strengths',type=float,nargs='*',default=[]);a.add_argument('--loads',type=float,nargs='*',default=None)
     a.add_argument('--control-region');a.add_argument('--control-point',type=float,nargs=2);a.add_argument('--control-component',type=int,choices=[0,1],default=1);a.add_argument('--displacements',type=float,nargs='*',default=[])
     a.add_argument('--workers',type=int,choices=range(1,5),default=1)
+    a.add_argument('--plastic-degree',type=int,choices=[0,1,2],default=0)
+    a.add_argument('--triangulate-supports',action='store_true',help='Explicit new virgin triangular partition; required for initial P1/P2 coupling.')
     a.add_argument('--source-coefficient-stress-atol',type=coefficient_budget,default=1e-8,
                    help='Explicit unit-p coefficient roundoff budget (kPa); accepted physical gates remain unchanged.')
     a.add_argument('--align-supports',action='store_true');a.add_argument('--resume',type=Path);a.add_argument('--audit',action='store_true');a.add_argument('--audit-stop-on-violation',action='store_true')
     a.add_argument('--far-width',type=float,default=8.);a.add_argument('--depth',type=float,default=4.);a.add_argument('--settlement',type=float,default=.01)
     args=a.parse_args()
+    if args.plastic_degree and (not args.triangulate_supports or args.workers!=1):a.error('Initial P1/P2 requires --triangulate-supports and --workers 1.')
+    if args.plastic_degree and args.source_coefficient_stress_atol!=1e-8:a.error('The P0 coefficient roundoff control does not apply to polynomial source integration.')
     if args.loads is None:args.loads=[] if args.resume is not None else [.1,.25,.5,.75,1.]
     if not args.loads and args.resume is None:a.error('A new benchmark path requires nonempty --loads.')
     args.out.mkdir(parents=True,exist_ok=True);start=time.perf_counter();steps=[];accepted=None
@@ -77,6 +85,7 @@ def main():
         manifest=json.loads((REPO/'docs/elastoplastic_bem/srm_cases_1_4.json').read_text(encoding='utf-8'))
         model=mixed_slope_model(manifest,args.boundary_h,args.support_h,args.grading) if args.case=='MixedSlope' else slope_case(manifest,args.case,boundary_h=h,boundary_grading=g,support_h=args.support_h)
     if args.align_supports and args.case!='MixedSlope':model=support_aligned_boundary(model,args.boundary_h,args.grading)
+    if args.triangulate_supports:model=triangular_state_model(model,args.plastic_degree)
     model['load_steps']=args.loads;model['nonlinear']['max_unknowns']=10000;model['nonlinear']['point_workers']=args.workers
     # Keep default saved inputs identical; coefficient controls are optional.
     if args.source_coefficient_stress_atol!=1e-8:model['nonlinear']['source_coefficient_stress_atol']=args.source_coefficient_stress_atol

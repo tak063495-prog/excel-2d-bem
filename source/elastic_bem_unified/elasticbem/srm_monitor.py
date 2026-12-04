@@ -16,6 +16,9 @@ def audit_srm_path(solver,accepted,config=None,progress=None,stop_on_violation=F
     solver._check(accepted);problem=solver.problem;config=AdaptiveConfig() if config is None else config
     if not isinstance(config,AdaptiveConfig):raise ValueError('Validated adaptive monitor configuration required.')
     if problem.d!=2:raise ValueError('P8 SRM path audit currently supports 2D only.')
+    if hasattr(problem,'polynomial_groups'):
+        from .polynomial_monitor import audit_polynomial_path
+        return audit_polynomial_path(problem,accepted.frames,config,progress,stop_on_violation,strength_solver=solver)
     before=accepted.fingerprint();points={};owners={};training={};histories={}
     for k,ids in enumerate(problem.region_cells):
         if not ids:continue

@@ -80,4 +80,7 @@ class ParallelBenchmarkProblem(BenchmarkProblem):
 def benchmark_problem(model):
     workers=model.get('nonlinear',{}).get('point_workers',1)
     if not isinstance(workers,int) or isinstance(workers,bool) or not 1<=workers<=4:raise ValueError('Explicit point_workers integer in [1,4] required.')
+    if any(s.get('degree',0)!=0 for r in model.get('regions',[]) for s in r.get('plastic_support',[])):
+        from .polynomial_problem import PolynomialBenchmarkProblem
+        return PolynomialBenchmarkProblem(model)
     return BenchmarkProblem(model) if workers==1 else ParallelBenchmarkProblem(model)
