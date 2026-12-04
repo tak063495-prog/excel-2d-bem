@@ -1,0 +1,91 @@
+{
+  "status": "PASS",
+  "report": {
+    "converged": true,
+    "factor": 0.5,
+    "iterations": 1,
+    "residual_history": [
+      0.0019743589744092875,
+      1.3010426069826053e-18
+    ],
+    "seconds": 0.25968619994819164,
+    "parent_preserved": true,
+    "elastic_inverse_calls": 0,
+    "boundary_residual": 3.826116479366682e-14,
+    "constitutive_stress_residual": 1.908801110922808e-15,
+    "local_state_residual": 4.0413448057334746e-16,
+    "relative_force_imbalance": 6.547243992980566e-17,
+    "force_imbalance_kN": [
+      0.0,
+      1.4210854715202004e-14
+    ]
+  },
+  "approximation": {
+    "physical_supports": 2,
+    "material_points": 6,
+    "unknown_eigenstress_values": 24,
+    "groups": [
+      {
+        "region": 0,
+        "degree": 1,
+        "state_ids": [
+          0,
+          1,
+          2
+        ],
+        "points": [
+          [
+            0.3333333333333333,
+            0.16666666666666666
+          ],
+          [
+            0.8333333333333333,
+            0.16666666666666666
+          ],
+          [
+            0.8333333333333333,
+            0.6666666666666666
+          ]
+        ],
+        "weights": [
+          0.16666666666666663,
+          0.16666666666666663,
+          0.16666666666666663
+        ],
+        "Vandermonde_condition": 6.000000000000001,
+        "frame_condition": 2.6180339887498953
+      },
+      {
+        "region": 0,
+        "degree": 1,
+        "state_ids": [
+          3,
+          4,
+          5
+        ],
+        "points": [
+          [
+            0.16666666666666666,
+            0.3333333333333333
+          ],
+          [
+            0.6666666666666666,
+            0.8333333333333333
+          ],
+          [
+            0.16666666666666666,
+            0.8333333333333333
+          ]
+        ],
+        "weights": [
+          0.16666666666666663,
+          0.16666666666666663,
+          0.16666666666666663
+        ],
+        "Vandermonde_condition": 6.000000000000001,
+        "frame_condition": 2.618033988749895
+      }
+    ],
+    "scope": "Fixed triangular nodal P1/P2; independent off-node constitutive/yield monitoring and spatial convergence still required"
+  }
+}
