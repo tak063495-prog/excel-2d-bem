@@ -13,6 +13,8 @@ P5の現行結果: `validation/elastoplastic/P5/RESULTS.md` と `final_static_re
 P6の現行結果: `validation/elastoplastic/P6/RESULTS.md` と `final_static_review.json`。72チェック通過。27セル適応と81セル一様支持の比較、全履歴の全点P2独立監査、履歴・再開・棄却・キャッシュ一致を確認。静的レビューで生成幾何エラー処理を修正し、3箇所の失敗注入後に再レビュー済み。3D成功経路とP4既定演算の同一性を実行可能なAST検査で保存。
 P7の現行結果: `validation/elastoplastic/P7/RESULTS.md` と `final_static_review.json`。53グループ通過。重力・次数0/1/2塑性作用、2D/3D縮約連成、独立体積参照、既存互換、4規模×4塑性割合を検証。回帰後に報告文言2箇所を修正し、数値のbitwise一致と全モジュール演算AST一致を確認。FMMは明示選択のみ。測定した小規模群ではdenseが速く、自動切替・高速化を主張しない。固定支持、明示L/局所微分、全近接CSR、既存未知数/メモリ制限を保持。詳細は `P7_FMM.md`。
 自己座標の精度追補: `validation/elastoplastic/self_coordinates/RESULTS.md`。P8境界細分化中に再現した短い自己要素の写像丸め・奇数Gauss仮組立の重なりを補修。58グループと回帰後レビューを通過。通常G/H行列のbitwise一致、独立自己積分、70桁3D幾何、曲面重力の全節点・並べ替え部分集合を確認。P8の合力・ベンチマーク/SRM gateは別であり未完了。
+境界ひずみマップの精度追補: `validation/interior_map_roundoff/RESULTS.md`。境界近傍の失敗要素のみ、要素内相対座標とmath.fsumで再積分する。旧失敗4点を含む7点と、既存2D/3D・自重6条件を回帰後に静的レビューし、PR #13をmainへマージ済み（d656b0cb3afb5d34336d0a66b82e238d2895ddd5）。通常合格要素の演算は不変。
+P8はPR #12のDraftで実装・検証中。詳細と未達条件は `P8_BENCHMARKS_SRM.md` と `validation/elastoplastic/P8/preliminary_review.json`。円筒384点の応力/変位は独立解誤差0.537%/0.247%まで改善したが、塑性仕事と空間収束が未達。Case3独立FEMとBEMの同一変位でのFにも差があり、支持h=1の重力1は未解決。3D基礎の合力も未達。これらをPASSやFsと扱わず、P9以降へ進まない。
 ユーザーから2026-12-04に、各段階の実装・回帰・再静的レビュー合格後のmainマージを明示承認済み。
 その承認は未検証の後続段階を合格扱いするものではない。
 
@@ -25,8 +27,8 @@ P7の現行結果: `validation/elastoplastic/P7/RESULTS.md` と `final_static_re
 2. THEORY → IMPLEMENTATION_PLAN → VALIDATION_PLAN → FMM_EXTENSION → specification.yaml の順に読む。P0から順番に実行。各段階の合格記録を残し、FAIL/未判定なら修正または停止理由を記録。未完了をPASSにしない。
 3. 各Phaseで小規模独立参照、再現コマンド、入力、誤差、時間、ピークRSS、環境、SHA、失敗例を保存。既存許容値緩和禁止。新規閾値は計画値であり実測ではない。
 4. mainへの段階別マージは上記ユーザー承認の範囲で、各段階の実装・回帰・再静的レビュー合格後に行う。未達はDraftを維持。VBA移植・GPU化は別承認。複数PCの同時編集は競合回避。
-## 最初の作業
-既存verify.py / verify_fmm3d.py / verify_curved3d.pyをPython環境で実行。WindowsではBLASスレッド固定、依存バージョンとCPUを記録。既存ログに記載のvalidation/ファイルが追跡されていない場合は再生成し欠落を報告。material.py kernels/gradients、operators.py Dense/FMM.apply、model.py solve_model/decode/apply/pre、precision.py fieldsの符号・局所項を監査しP0報告を作る。既存の apply(-t,u) を無視してSomigliana式をそのままコードに転記しない。
+## 完了済みの基準監査
+P0の既存verify.py / verify_fmm3d.py / verify_curved3d.py回帰と符号・座標系・局所項の監査は完了済み。上記の合格SHAと証拠を確認し、P0から再実装しない。WindowsではBLASスレッド固定、依存バージョンとCPUを記録する。新しい差分に必要な回帰を行い、失敗・未達を残す。既存の apply(-t,u) を無視してSomigliana式をそのままコードに転記しない。
 
 ## 水圧連成の後続開発（P10〜P19）
 ユーザー指定: 先行PR1の実装が完了した前提で計画する。ただし GitHub の PR #1 は取得できず、Issue #1 は別の大座標精度課題である。実際の先行ブランチ/コミットはCodex側で特定し、P0〜P9相当の実装・合格証拠を照合すること。合格済み機能は再実装せず再利用。不足のみ補う。P9のdry BEM gate通過後に HYDRO_COUPLING.md を読みP10〜P19へ進む。水圧連成は別のrelease gateを設け、dry solverを壊さない。既存の基準SHAは計画作成時点の参照であり、先行実装の完成SHAではない。

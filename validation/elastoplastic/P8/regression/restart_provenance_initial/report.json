@@ -1,0 +1,44 @@
+{
+  "status": "COMPLETED_EQUILIBRIA_ONLY",
+  "detail": {
+    "last_strength_factor": 0.4,
+    "Fs": null
+  },
+  "case": "Case1",
+  "seconds": 33.46515460009687,
+  "steps": [
+    {
+      "converged": true,
+      "kind": "gravity",
+      "strength_factor": 0.4,
+      "gravity_load_factor": 0.1,
+      "physical_checks": {
+        "converged": true,
+        "factor": 0.1,
+        "iterations": 0,
+        "residual_history": [
+          0.0
+        ],
+        "seconds": 13.136856499826536,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 1.9382747847828107e-16,
+        "constitutive_stress_residual": 8.845739832759731e-16,
+        "local_state_residual": 1.6085595323533783e-16,
+        "relative_force_imbalance": 4.4765478815615964e-08,
+        "force_imbalance_kN": [
+          -2.3551880277988217e-05,
+          -1.9649495300200215e-05
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 0,
+        "maximum_independent_displacement_difference_m": 0.0,
+        "maximum_independent_stress_difference_kPa": 0.0
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    }
+  ],
+  "phase_gate": "PENDING; this runner does not certify P8 completion"
+}

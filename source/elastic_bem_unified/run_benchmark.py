@@ -77,16 +77,26 @@ def main():
         model=mixed_slope_model(manifest,args.boundary_h,args.support_h,args.grading) if args.case=='MixedSlope' else slope_case(manifest,args.case,boundary_h=h,boundary_grading=g,support_h=args.support_h)
     if args.align_supports and args.case!='MixedSlope':model=support_aligned_boundary(model,args.boundary_h,args.grading)
     model['load_steps']=args.loads;model['nonlinear']['max_unknowns']=10000;model['nonlinear']['point_workers']=args.workers
-    # Preserve existing default-model signatures and restart compatibility.
+    # Keep default saved inputs identical; coefficient controls are optional.
     if args.source_coefficient_stress_atol!=1e-8:model['nonlinear']['source_coefficient_stress_atol']=args.source_coefficient_stress_atol
     write(args.out/'input.json',model)
     provenance=dict(source_sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),
                     source_hashes={str(p.relative_to(REPO)).replace('\\','/'):hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in (ROOT/'elasticbem').glob('*.py')},python=platform.python_version(),platform=platform.platform(),blas_threads=1)
+    provenance['arguments']={key:str(value) if isinstance(value,Path) else value for key,value in vars(args).items()}
+    provenance['working_directory']=str(Path.cwd())
+    provenance['driver_LF_sha256']=hashlib.sha256(Path(__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest()
     write(args.out/'provenance.json',provenance)
     with threadpool_limits(1):
         try:
             if is_srm:
-                solver=StrengthReduction(model,args.initial_strength);accepted=solver.initial_state() if args.resume is None else solver.restore(json.loads(args.resume.read_text(encoding='utf-8')))
+                resume_data=None
+                if args.resume is not None:
+                    raw=args.resume.read_bytes();resume_data=json.loads(raw.decode('utf-8'))
+                    write(args.out/'parent.json',resume_data)
+                    provenance['resume_checkpoint']=dict(path=str(args.resume),LF_sha256=hashlib.sha256(raw.replace(b'\r\n',b'\n')).hexdigest(),
+                                                        fingerprint=resume_data.get('fingerprint'),saved_copy='parent.json')
+                    write(args.out/'provenance.json',provenance)
+                solver=StrengthReduction(model,args.initial_strength);accepted=solver.initial_state() if args.resume is None else solver.restore(resume_data)
                 requests=[('gravity',v) for v in args.loads]+[('strength',v) for v in args.strengths]
                 for kind,f in requests:
                     trial=solver.trial_gravity(f,accepted) if kind=='gravity' else solver.trial_strength(f,accepted)

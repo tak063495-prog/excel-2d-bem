@@ -32,7 +32,7 @@ Case1〜4 は確定済みマニフェストを使い、参照 Fs に合わせた
 細かい円筒では、単位pの係数丸め上界が1e-8を越えると全評価点が数値積分へ戻る。
 `BenchmarkProblem`だけに明示的な`source_coefficient_stress_atol`を追加した（既定1e-8は不変）。
 円筒の候補では1e-7を指定し、独立P2係数積分との差は最大9.0e-11 kPa。
-CLIでは`--source-coefficient-stress-atol 1e-7`と明示する。省略時は入力署名も従来どおり。
+CLIでは`--source-coefficient-stress-atol 1e-7`と明示する。省略時は保存入力の形式も従来どおり。
 これは係数評価の予算であり、受理時の物理残差を緩めない。故意にR/Sを破壊した候補は
 新鮮な物理証明で棄却される（構成則誤差8.7%）。
 

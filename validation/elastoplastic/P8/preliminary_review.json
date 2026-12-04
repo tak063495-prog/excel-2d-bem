@@ -172,6 +172,10 @@
       "path": "validation/elastoplastic/P8/regression/boundary_map_existing/report.json",
       "status": "PASS",
       "source_LF_sha256": "030b93e8a4096bd620b794bc4c27683017b9ff197621bb57313457e71ad337ec"
+    },
+    "restart_provenance": {
+      "status": "PASS",
+      "path": "validation/elastoplastic/P8/regression/restart_provenance_resume/audit.json"
     }
   },
   "corrected_findings": [
@@ -192,8 +196,8 @@
       "resolution": "Strict checkpoint restore requires every frame fingerprint, matching model/source identity, full virgin history replay and equilibrium recertification. Eight rejection cases and deterministic plastic restart passed."
     },
     {
-      "finding": "An explicit default coefficient flag could change existing model signatures.",
-      "resolution": "CLI only adds the model key for nondefault values; existing default signatures remain unchanged."
+      "finding": "Adding a default-only coefficient key would unnecessarily change saved input representation.",
+      "resolution": "CLI adds the key only for nondefault values. Model identity deliberately excludes numerical controls, while restored states are physically recertified."
     },
     {
       "finding": "Reference output could be attributed to edited source during a long run.",
@@ -211,7 +215,8 @@
     "3D footing geometry and independent P2 tetrahedral affine patch pass; actual footing force-balance failures remain unresolved and are not hidden by good reaction agreement.",
     "Independent slope geometry, body force and weak assembly pass affine energy and nonlinear directional derivative checks; the exact MC point integrator is shared explicitly.",
     "Validation-only reference checkpoints replay all material histories from virgin states; a turning candidate is uncommitted and carries no Fs.",
-    "Recorded Case3 same-displacement BEM/FEM discrepancies remain numerical gate failures, regardless of root residual success."
+    "Recorded Case3 same-displacement BEM/FEM discrepancies remain numerical gate failures, regardless of root residual success.",
+    "Final CLI wording correction changes no executable AST; numerical controls are deliberately excluded from model identity, and physical replay protects restart validity."
   ],
   "unresolved_code_findings_in_reviewed_scope": 0,
   "phase_gate": "UNMET",
@@ -224,7 +229,7 @@
     "Final frozen full regression and post-regression review"
   ],
   "reviewed_source_LF_sha256": {
-    "source/elastic_bem_unified/run_benchmark.py": "1b4b68920451d8aa920528827ee4acb2df6d359d694f63d480002196afd63a95",
+    "source/elastic_bem_unified/run_benchmark.py": "dfdb851336a9461ec2621cbab89755d6b6de37f84f99a582b67a3a020294bfca",
     "source/elastic_bem_unified/elasticbem/benchmark_problem.py": "a3b865fbc68d1cdd12b2353b95b2a963b3330011510b8fac4ee3d67c0af68481",
     "source/elastic_bem_unified/elasticbem/foundation_benchmarks.py": "25ee1131d513a07ff19feadb138f6557b2cb66054bd06c04049d75d01540ce24",
     "validation/elastoplastic/P8/reference/linear_tetra.py": "db991886dd0734e110eda78b086376139d30e6b656455d57d1d2e27f42d0f5f6",
