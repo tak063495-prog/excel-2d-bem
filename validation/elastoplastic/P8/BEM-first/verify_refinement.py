@@ -162,6 +162,10 @@ def linear_columns():
             points=np.vstack(([15.,4.],patch.points[0],[13.57,2.103],cell.vertices[0] if not gradient else patch.points.mean(axis=0)))
             u,eps,checks=linear_source_columns(points,cell,basis,mat,gradient)
             assert {r['method'] for r in checks}=={'linear source regular rules','linear source scalar fallback'}
+            for r in checks:
+                if 'per_column_evaluations' in r:
+                    shared=r['shared_evaluations']
+                    assert r['evaluations']==shared+sum(n-shared for n in r['per_column_evaluations'])
             du=ds=0.
             for j,p in enumerate(basis):
                 if gradient:

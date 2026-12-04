@@ -1,9 +1,8 @@
 """Run explicit P8 research cases; completion never implies phase-gate PASS."""
-import argparse,hashlib,json,os,platform,subprocess,time,traceback
+import argparse,hashlib,json,platform,subprocess,time,traceback
 from pathlib import Path
 import numpy as np
 from threadpoolctl import threadpool_limits
-from elasticbem.benchmark_problem import BenchmarkProblem
 from elasticbem.parallel_benchmark import benchmark_problem
 from elasticbem.benchmarks import cylinder_model,cylinder_reference,slope_case,strip_footing_model
 from elasticbem.strength_reduction import StrengthReduction

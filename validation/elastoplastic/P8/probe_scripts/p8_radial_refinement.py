@@ -24,6 +24,7 @@ def main():
  parser.add_argument('--graded-angular',type=int,help='Use this angular resolution with graded rings instead of trisection.')
  parser.add_argument('--graded-rings',type=int,default=20)
  parser.add_argument('--inner-band-rings',type=int)
+ parser.add_argument('--max-unknowns',type=int,default=10000,help='Explicit dense size ceiling; the solver memory guard remains in force.')
  parser.add_argument('--partition-source-fallback',action='store_true')
  parser.add_argument('--radial-exponent',type=float,default=1.65)
  parser.add_argument('--batch-far-fields',action='store_true')
@@ -41,7 +42,7 @@ def main():
    item=dict(vertices=child.vertices.tolist(),id=old['id'] if j==central else old['id']+f'/radial{3**args.levels}:{j}')
    if j==central:item['history_point']=cell.center.tolist();retained.append(old['id'])
    fine.append(item)
- model['regions'][0]['plastic_support']=fine;model['nonlinear'].update(max_unknowns=10000,point_workers=4,source_coefficient_stress_atol=1e-7)
+ model['regions'][0]['plastic_support']=fine;model['nonlinear'].update(max_unknowns=args.max_unknowns,point_workers=4,source_coefficient_stress_atol=1e-7)
  if args.batch_far_fields:model['nonlinear']['batch_far_fields']=True
  if args.partition_source_fallback:model['nonlinear']['partition_source_fallback']=True
  model,aligned=align_boundary(model)

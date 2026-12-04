@@ -1,9 +1,9 @@
 """Cross-check the elastic predictor against fresh fields before assembling plastic sources."""
-import argparse,json
+import argparse,json,sys
 from pathlib import Path
 import numpy as np
 from threadpoolctl import threadpool_limits
-from refine_corner import ROOT
+sys.path.insert(0,str(Path(__file__).resolve().parents[4]/'source/elastic_bem_unified'))
 from elasticbem.benchmark_problem import BenchmarkProblem
 from elasticbem.precision import fields,QuadraturePolicy
 from elasticbem.constitutive_mc import tensor

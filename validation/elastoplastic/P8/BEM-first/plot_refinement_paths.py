@@ -1,7 +1,6 @@
 """Plot actual held-out path maxima and the accumulated work on accepted frames."""
 import argparse
 import json
-from pathlib import Path
 
 import matplotlib
 matplotlib.use('Agg')

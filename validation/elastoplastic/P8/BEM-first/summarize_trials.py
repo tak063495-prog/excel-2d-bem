@@ -9,7 +9,7 @@ def summarize(root):
     summary={'cylinders':{},'slopes':{},'matched_cylinder_fields':{},'tolerance':.01,'Fs':None}
     baseline=HERE/'B0/cylinder_incremental_dissipation'
     previous=baseline
-    for name in ('cylinder32-corrected','cylinder32-r24','cylinder32-r27','cylinder32-band'):
+    for name in ('cylinder32-corrected','cylinder32-r24','cylinder32-r27','cylinder32-band','cylinder40-band'):
         folder=root/name
         if not folder.exists():continue
         result=read(folder/'report.json')
@@ -18,9 +18,10 @@ def summarize(root):
             continue
         entry=recount_cylinder(folder)
         summary['cylinders'][name]=entry
-        for other in dict.fromkeys((baseline,previous)):
+        others=(baseline,previous,root/'cylinder32-r24') if name=='cylinder32-band' else (baseline,previous)
+        for other in dict.fromkeys(others):
             summary['matched_cylinder_fields'][f'{other.name} -> {name}']=cylinder_field_difference(other,folder)
-        if name!='cylinder32-band':previous=folder
+        previous=folder
     for label in ('fixed-L3-corrected','fixed-L4-corrected','corrected-L5','adaptive','linear','fan','fan-active','adaptive-extended','trained-linear','trained-split'):
         for case in range(1,5):
             name=f'Case{case}-{label}'

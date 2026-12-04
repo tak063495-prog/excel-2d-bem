@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy.optimize import bisect
 from refine_corner import HERE,ROOT
 from elasticbem.constitutive_mc import PlasticState
 from elasticbem.elastoplastic import CoupledState
@@ -100,6 +101,18 @@ def recount_cylinder(folder):
     logged=read(folder/'work_history.json')['steps']
     np.testing.assert_allclose(values,[r['increment'] for r in logged],rtol=2e-12,atol=1e-17)
     m=report['mechanism'];reference=m['reference_plastic_work'];total=sum(values)
+    material=model['regions'][0]['material']
+    assert model['state']=='plane_strain' and material['phi_deg']==material['psi_deg']==0
+    c,E,nu=(material[k] for k in ('c','E','nu'))
+    radii=np.concatenate([np.linalg.norm(cell['vertices'],axis=1) for cell in cells])
+    inner,outer=radii.min(),radii.max()
+    traction=model['regions'][0]['boundary_conditions']
+    pressure=max(np.linalg.norm(bc['values'],axis=-1).max() for bc in traction if bc['type']==['t','t'])
+    front=bisect(lambda r:2*c*np.log(r/inner)+c*(1-r*r/(outer*outer))-pressure,inner,outer,xtol=1e-14)
+    # At a radius r in the plastic annulus, eps_p,theta equals
+    # 2c(1-nu²)/E * (front²/r²-1). Integrate 2c*eps_p,theta over the quarter annulus.
+    closed=2*np.pi*c*c*(1-nu**2)/E*(front**2*np.log(front/inner)-(front**2-inner**2)/2)
+    np.testing.assert_allclose(reference,closed,atol=1e-15,rtol=1e-11)
     error=abs(total-reference)/reference
     assert abs(error-m['work_relative_error'])<1e-12
     large=checked_state(read(folder/'large_increment_accepted.json'))
@@ -110,7 +123,7 @@ def recount_cylinder(folder):
     sensitivity=abs(large_work-total)/abs(total)
     assert abs(sensitivity-report['increment_comparison']['plastic_dissipation'])<1e-12
     return dict(supports=len(cells),angular=read(folder/'refinement.json')['angular'],increments=values,cumulative=total,
-                reference=reference,relative_error=error,stress_error=report['detail']['stress_relative_error'],
+                reference=reference,closed_form_reference=closed,relative_error=error,stress_error=report['detail']['stress_relative_error'],
                 displacement_error=report['detail']['displacement_relative_error'],front_error=m['radius_relative_error'],
                 increment_sensitivity=report['increment_comparison']['plastic_dissipation'],
                 maximum_physical_checks=physical(report['steps']+[report['increment_comparison']['large_increment_physical_checks']]))

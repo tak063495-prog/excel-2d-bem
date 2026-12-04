@@ -7,11 +7,15 @@ from .plastic_integrals import source_displacement,source_fields
 
 def linear_source_columns(points,cell,polynomials,mat,gradient):
     """Use regular rules for remote targets and the original P2 rules otherwise."""
-    if mat.dimension!=2 or not all(p.degree==1 for p in polynomials):
+    points=np.asarray(points,float)
+    polynomials=tuple(polynomials)
+    if points.ndim!=2 or points.shape[1]!=2 or not np.isfinite(points).all():
+        raise ValueError('Expected finite two-dimensional target points.')
+    if mat.dimension!=2 or cell.dimension!=2 or not polynomials or not all(p.degree==1 and p.dimension==2 for p in polynomials):
         raise ValueError('Expected 2D linear polynomial sources.')
     mesh=cell.mesh.recentered()
     origin=cell.vertices[0]
-    local=np.asarray(points)-origin
+    local=points-origin
     basis=[p.effective(mat) for p in polynomials]
     div=np.stack([p.divergence(np.zeros((1,2)),origin)[0] for p in basis],axis=-1)
     alpha=(3-4*mat.effective_nu)/(8*np.pi*mat.mu*(1-mat.effective_nu))
@@ -78,5 +82,7 @@ def linear_source_columns(points,cell,polynomials,mat,gradient):
                 displ,checks=source_displacement(points[i:i+1],cell,p,mat,max_level=8,max_points=5000000-used)
                 value[i,:,j]=displ[0];check=checks[0]
             counts.append(used+check['evaluations'])
-        reports[i]=dict(converged=True,method='linear source scalar fallback',evaluations=max(counts),per_column_evaluations=counts)
+        total=used+sum(count-used for count in counts)
+        reports[i]=dict(converged=True,method='linear source scalar fallback',evaluations=total,
+                        shared_evaluations=used,per_column_evaluations=counts)
     return value,strain,reports
