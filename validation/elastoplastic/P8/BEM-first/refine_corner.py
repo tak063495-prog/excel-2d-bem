@@ -17,7 +17,7 @@ from elasticbem.strength_reduction import StrengthReduction
 HERE = Path(__file__).resolve().parent
 
 
-def run(case, levels, out, batch=False):
+def run(case, levels, out, batch=False, fixed_boundary=False):
     out.mkdir(parents=True, exist_ok=False)
     def save(name, data):
         (out/name).write_text(json.dumps(data, allow_nan=False), encoding='utf-8')
@@ -28,8 +28,15 @@ def run(case, levels, out, batch=False):
     region = model['regions'][0]
     region['plastic_support'] = corner_partition(region['plastic_support'], levels)
     partition = validate_polygon_partition(manifest['vertices'], [SupportCell(s['vertices']) for s in region['plastic_support']])
-    model = support_aligned_boundary(model, .5, 3.)
+    if fixed_boundary:
+        folder=HERE.parent/'Case3_typed_continuation' if case==3 else HERE/f'B1/Case{case}_aligned_h05'
+        original=json.loads((folder/'input.json').read_text(encoding='utf-8'))
+        original['regions'][0]['plastic_support']=region['plastic_support']
+        model=original
+    else:
+        model = support_aligned_boundary(model, .5, 3.)
     if batch:model['nonlinear']['batch_far_fields']=True
+    model['nonlinear']['partition_source_fallback']=True
     save('input.json', model)
     save('partition.json', dict(levels=levels, **partition))
     solver = StrengthReduction(model, path[0]['strength_factor'])
@@ -37,7 +44,12 @@ def run(case, levels, out, batch=False):
     reports = []
     for frame in path:
         f, g = frame['strength_factor'], frame['gravity_load_factor']
-        trial = solver.trial_gravity(g,state) if g > state.current.coupled.factor else solver.trial_strength(f,state)
+        try:
+            trial = solver.trial_gravity(g,state) if g > state.current.coupled.factor else solver.trial_strength(f,state)
+        except Exception as exc:
+            save('failure.json',dict(code=getattr(exc,'code',type(exc).__name__),detail=getattr(exc,'report',{}),
+                                     gravity=g,F=f,accepted_frames=len(state.frames)-1,error=str(exc),Fs=None))
+            raise
         state = solver.commit(state, trial)
         if (state.current.strength_factor, state.current.coupled.factor) != (f,g):
             raise RuntimeError('Replay diverged from the original load prefix.')
@@ -53,6 +65,7 @@ if __name__ == '__main__':
     parser.add_argument('--levels', type=int, required=True, choices=range(1,9))
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--batch-far-fields',action='store_true')
+    parser.add_argument('--fixed-boundary',action='store_true')
     args = parser.parse_args()
     with threadpool_limits(1):
-        run(args.case, args.levels, args.out, args.batch_far_fields)
+        run(args.case, args.levels, args.out, args.batch_far_fields,args.fixed_boundary)

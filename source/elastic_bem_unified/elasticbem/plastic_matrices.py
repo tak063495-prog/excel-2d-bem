@@ -30,7 +30,7 @@ def _line_kelvin_integral(x,a,b,mat):
 
 
 def constant_source_matrices(points,cell,mat,components,gradient=False,rtol=1e-10,
-                             u_atol=1e-13,stress_atol=1e-8,max_points=5000000):
+                             u_atol=1e-13,stress_atol=1e-8,max_points=5000000,partition_fallback=False):
     points=np.asarray(points,float);d=mat.dimension;components=list(components)
     if points.ndim!=2 or points.shape[1]!=d or not np.isfinite(points).all() or cell.dimension!=d:
         raise ValueError('Finite source-matrix points must match the cell/material.')
@@ -41,6 +41,13 @@ def constant_source_matrices(points,cell,mat,components,gradient=False,rtol=1e-1
     if d==2:
         analytic=_analytic_matrices2d(points,cell,mat,basis,gradient,rtol,u_atol,stress_atol,max_points)
         if analytic is not None:return analytic
+        if partition_fallback and len(points)>1:
+            # The analytic certificate is pointwise. Isolate the points which
+            # require numerical integration without changing either tolerance.
+            halves=np.array_split(points,2)
+            left,right=[constant_source_matrices(group,cell,mat,components,gradient,rtol,
+                        u_atol,stress_atol,max_points,True) for group in halves]
+            return np.concatenate([left[0],right[0]]),np.concatenate([left[1],right[1]]),left[2]+right[2]
     mesh=cell.mesh.recentered();origin=cell.vertices[0];count_basis=len(basis);uu=[];ee=[];reports=[]
     for world in points:
         x=world-origin;closest=[mesh.closest(e,x) for e in range(mesh.ne)]

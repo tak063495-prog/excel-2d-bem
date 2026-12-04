@@ -71,7 +71,7 @@ def main():
                     for cell,gps in zip(cells,state.plastic_states):
                         P=base.elastic.stress(gps.plastic_strain)
                         if np.any(P):sources.append((cell,PolynomialStress(cell.center,{(0,0):P})))
-                    mesh.plastic_sources=tuple(sources);u,t=decode(mesh,spec,f);mat=Material(E=m['E'],nu=m['nu'],gamma=m['gamma']*state.factor,dimension=2,state=model['state'],log_reference=m.get('log_reference',1.))
+                    mesh.plastic_sources=tuple(sources);u,t=decode(mesh,spec,f);mat=Material(E=m['E'],nu=m['nu'],gamma=m['gamma']*state.factor,dimension=2,state=model['state'],log_reference=m.get('log_reference',mesh.scale))
                     uv,stress,reports=evaluator._constant_fields2d(queries,dict(mesh=mesh,mat=mat),u,t)
                     if not all(r['converged'] for r in reports):raise RuntimeError('Selected corner field quadrature was not certified.')
                     errors=[]

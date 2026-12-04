@@ -14,6 +14,7 @@ from elasticbem.benchmarks import cylinder_model, polygon_boundary, slope_case
 from elasticbem.material import Material
 from elasticbem.meshes import Mesh
 from elasticbem.plastic_support import SupportCell
+from elasticbem.plastic_matrices import constant_source_matrices
 from elasticbem.precision import fields, QuadraturePolicy
 
 
@@ -77,12 +78,34 @@ def integration():
     return rows
 
 
+def source_fallback():
+    cell=SupportCell([[0,0],[1,0],[1,1],[0,1]])
+    points=[[.5,.5],[2.,2.],[7.,7.],[50.,50.]]
+    mat=Material(dimension=2)
+    args=(points,cell,mat,[0,1,2,3])
+    u,e,checks=constant_source_matrices(*args,gradient=True,partition_fallback=True)
+    ref_u,ref_e,full_checks=constant_source_matrices(*args,gradient=True)
+    methods=[c.get('method','numerical') for c in checks]
+    assert 'numerical' in methods and 'analytic constant 2D matrix' in methods
+    assert all(c['converged'] for c in checks+full_checks)
+    for i,q in enumerate(points):
+        su,se,sr=constant_source_matrices([q],*args[1:],gradient=True)
+        assert sr[0].get('method','numerical')==methods[i]
+        np.testing.assert_allclose(u[i],su[0],atol=1e-13)
+        np.testing.assert_allclose(e[i],se[0],atol=1e-13)
+    ds=mat.stress(np.moveaxis(e-ref_e,-1,1))
+    stress_difference=float(np.linalg.norm(ds,axis=(2,3)).max())
+    assert stress_difference<1e-8
+    np.testing.assert_allclose(u,ref_u,rtol=1e-10,atol=1e-13)
+    return dict(methods=methods,stress_difference_kPa=stress_difference)
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out',required=True,type=Path)
     args=parser.parse_args()
     with threadpool_limits(1):
-        report=dict(geometry=geometry(),integration=integration(),status='PASS')
+        report=dict(geometry=geometry(),integration=integration(),source_fallback=source_fallback(),status='PASS')
     args.out.parent.mkdir(parents=True,exist_ok=True)
     args.out.write_text(json.dumps(report,indent=2,allow_nan=False),encoding='utf-8')
     print(json.dumps(report))

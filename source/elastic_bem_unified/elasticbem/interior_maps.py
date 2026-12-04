@@ -34,8 +34,8 @@ class BoundaryStrainMap:
                 if d==2:methods=methods+['de_relative']
                 for method in methods:
                     previous=None;consecutive=0
-                    for level in range(7):
-                        order=([8,12,20,32,48,72,112] if d==2 else [4,6,8,12,16,24,32])[level]
+                    for level in range(9 if method=='de_relative' else 7):
+                        order=([8,12,20,32,48,72,112] if d==2 else [4,6,8,12,16,24,32])[min(level,6)]
                         s,w=local.integration_rule(e,x,method='de' if method=='de_relative' else method,level=level,order=order);count+=len(w)
                         if count>max_points:raise RuntimeError('Boundary strain-map quadrature budget exceeded.')
                         u=np.zeros((d,d,k*d));t=np.zeros_like(u);ref=np.zeros((d,d,d));b=np.zeros((d,d))
