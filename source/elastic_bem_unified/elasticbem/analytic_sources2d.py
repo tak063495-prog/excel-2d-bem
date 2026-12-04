@@ -54,3 +54,22 @@ def constant_source_fields(points,cell,polynomial,mat):
     se=se*(2*mat.mu+3*abs(mat.lam))+128*np.finfo(float).eps*inside*np.linalg.norm(p)
     reports=[dict(converged=True,method='analytic constant 2D source',point=x.tolist(),displacement_roundoff_estimate_m=float(a),stress_roundoff_estimate_kPa=float(b)) for x,a,b in zip(points,ue,se)]
     return SourceFields(u,gradient,strain,stress,reports)
+
+
+def gravity_boundary(mesh,mat,rtol=1e-10,atol=1e-13):
+    """Exact P1 constant-gravity boundary source on straight 2D segments.
+
+    (y-x).n is constant on a straight face. Integrate U analytically and keep
+    the separate 2D logarithmic area correction; no point interpolation.
+    """
+    if mesh.dimension!=2 or mat.dimension!=2 or not all(mesh.planar):raise ValueError('Straight 2D gravity boundary required.')
+    points=mesh.x-mesh.vertices[0];result=np.zeros_like(points);error=np.zeros(len(points))
+    if mat.gamma==0:return result,dict(converged=True,active=False,method='analytic 2D gravity')
+    a=(3-4*mat.effective_nu)/(8*np.pi*mat.mu*(1-mat.effective_nu));body=mat.body_force
+    for curve in mesh.curves:
+        start,end=curve[[0,-1]]-mesh.vertices[0];edge=end-start;length=np.linalg.norm(edge);normal=np.array([edge[1],-edge[0]])/length
+        height=(start-points)@normal;U,_,ub,_=line_potential(points,start,end,mat)
+        term=.5*height[:,None]*np.einsum('qij,j->qi',U,body)+.25*a*height[:,None]*length*body
+        result+=term;error+=.5*abs(height)*ub*np.linalg.norm(body)+128*np.finfo(float).eps*np.linalg.norm(term,axis=1)
+    if not np.all(error<=atol+rtol*np.linalg.norm(result,axis=1)):raise RuntimeError('Analytic 2D gravity roundoff estimate exceeds the source tolerance.')
+    return result,dict(converged=True,active=True,method='analytic 2D gravity',maximum_roundoff_estimate_m=float(max(error,default=0.)),relative_tolerance=rtol,absolute_tolerance_m=atol)

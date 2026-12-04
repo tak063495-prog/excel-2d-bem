@@ -10,6 +10,7 @@ from .interior_maps import BoundaryStrainMap
 from .elastic_elimination import ReducedElastoplasticProblem
 from .elastoplastic import NonlinearError
 from .gravity import boundary_rhs
+from .analytic_sources2d import gravity_boundary
 
 
 def boundary_key(model):
@@ -107,7 +108,7 @@ class AdaptiveProblem(ReducedElastoplasticProblem):
         start=time.perf_counter();bundle=self.boundary_bundle
         self.L=np.empty((self.ne,self.n))
         if bundle is None:
-            self.gravity=[boundary_rhs(r['mesh'],r['mat'])[0] for r in self.regions]
+            self.gravity=[gravity_boundary(r['mesh'],r['mat'])[0] if self.d==2 and all(r['mesh'].planar) else boundary_rhs(r['mesh'],r['mat'])[0] for r in self.regions]
             self.b=(np.concatenate([g.ravel() for g in self.gravity])-self.apply(self.u0,self.t0))/self.length
             self.A=self.actions.operator() if self.method=='reduced_matrix_free' else np.empty((self.n,self.n))
         else:self.gravity=list(bundle.gravity);self.b=bundle.b;self.A=bundle.A

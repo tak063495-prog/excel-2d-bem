@@ -4,7 +4,7 @@ The reference uses equilibrium sigma_xx=-gamma*f*(1-x), zero lateral
 strain, Tresca clipping and 1D quadrature. It calls no production material
 return, BEM kernel or plastic-source integration.
 """
-import copy,json,time,traceback
+import argparse,copy,json,time,traceback
 from pathlib import Path
 import numpy as np
 from scipy.integrate import quad
@@ -76,4 +76,5 @@ def run():
 
 
 if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--out',type=Path,default=OUT);OUT=parser.parse_args().out
     with threadpool_limits(1):run()
