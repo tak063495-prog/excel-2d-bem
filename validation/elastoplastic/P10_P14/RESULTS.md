@@ -1,5 +1,7 @@
 # P10〜P14 Linux 検証
 
+圧力履歴の保存修正後の工程判定・追加試験は[最新の回帰結果](pressure_projection/RESULTS.md)を参照してください。以下は初回実装時点の記録です。
+
 実装と入力の再現手順は [P10〜P14 Python 水理・線形連成](../../../docs/elastoplastic_bem/P10_P14_PYTHON.md) を参照してください。数値・閾値・経過時間・ピーク RSS・実装ハッシュは [report.json](report.json) に保存しています。
 
 | 工程 | 判定 | 実行した検証と認証範囲 |

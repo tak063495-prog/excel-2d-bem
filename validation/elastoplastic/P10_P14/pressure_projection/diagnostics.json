@@ -1,0 +1,102 @@
+{
+  "boundary_subdivisions": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "first_drained_step_relative_mass": [
+    0.0010995982731493823,
+    0.0001668843368032636,
+    1.8679691494524423e-05,
+    1.6263885588112935e-06,
+    2.003154656804925e-07,
+    6.923399709931267e-08
+  ],
+  "three_accepted_drained_steps": [
+    {
+      "step": 1,
+      "mass": 6.923399709931267e-08,
+      "pressure": [
+        5.329530068203308,
+        7.154809276080396,
+        3.4605670415559886
+      ],
+      "outflow": 0.00021551833145670008
+    },
+    {
+      "step": 2,
+      "mass": 6.971252174239111e-08,
+      "pressure": [
+        5.188620087649554,
+        6.976970424935647,
+        3.368619843770702
+      ],
+      "outflow": 0.0001426197082025836
+    },
+    {
+      "step": 3,
+      "mass": 6.969214283552268e-08,
+      "pressure": [
+        5.094595047627785,
+        6.858841910948926,
+        3.308432919473483
+      ],
+      "outflow": 9.516589043867481e-05
+    }
+  ],
+  "diffusion_initial_boundary_layer": [
+    {
+      "boundary_subdivisions": 2.0,
+      "steps": 32.0,
+      "relative_mass": 0.0023186978789600386,
+      "pressure_error": 0.015280077751224704,
+      "drainage_error": 0.011064201472393422
+    },
+    {
+      "boundary_subdivisions": 4.0,
+      "steps": 32.0,
+      "relative_mass": 0.00030647171067204145,
+      "pressure_error": 0.01558373920099883,
+      "drainage_error": 0.007206637538919258
+    },
+    {
+      "boundary_subdivisions": 8.0,
+      "steps": 32.0,
+      "relative_mass": 3.9620045084758135e-05,
+      "pressure_error": 0.01560661445589585,
+      "drainage_error": 0.006683996235279094
+    },
+    {
+      "boundary_subdivisions": 8.0,
+      "steps": 16.0,
+      "relative_mass": 1.948712023409243e-05,
+      "pressure_error": 0.030817582656770218,
+      "drainage_error": 0.013108134772931873
+    },
+    {
+      "boundary_subdivisions": 8.0,
+      "steps": 64.0,
+      "relative_mass": 8.015353259880512e-05,
+      "pressure_error": 0.007853470216582352,
+      "drainage_error": 0.003480666729571645
+    }
+  ],
+  "mandel_first_step": {
+    "dt": 0.03,
+    "boundary_subdivisions": [
+      2,
+      8,
+      16,
+      32
+    ],
+    "monolithic_relative_mass": [
+      0.00017728848913272204,
+      1.6768939467298074e-06,
+      1.5593926756060343e-07,
+      1.3364058096511774e-08
+    ]
+  }
+}
