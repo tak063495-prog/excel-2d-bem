@@ -36,8 +36,8 @@ def point_jobs(points,workers,kind,args):
         return list(pool.map(_evaluate,chunks))
 
 
-def parallel_fields(points,workers,mesh,mat,u,t):
-    pieces=point_jobs(points,workers,'field',(mesh,mat,u,t))
+def parallel_fields(points,workers,mesh,mat,u,t,policy=None):
+    pieces=point_jobs(points,workers,'field',(mesh,mat,u,t,policy))
     return np.concatenate([p[0] for p in pieces]),np.concatenate([p[1] for p in pieces]),[r for p in pieces for r in p[2]]
 
 
@@ -64,7 +64,9 @@ class ParallelBenchmarkProblem(BenchmarkProblem):
 
     def _certify_boundary_fields(self,points,mesh,mat,u,t):
         if self.point_workers==1:return super()._certify_boundary_fields(points,mesh,mat,u,t)
-        return parallel_fields(points,self.point_workers,mesh,mat,u,t)
+        from .precision import QuadraturePolicy
+        policy=QuadraturePolicy(batch_far_2d=self.model.get('nonlinear',{}).get('batch_far_fields',False))
+        return parallel_fields(points,self.point_workers,mesh,mat,u,t,policy)
 
     def monitor_fields(self,query,region,u,t,policy):
         if self.point_workers==1:

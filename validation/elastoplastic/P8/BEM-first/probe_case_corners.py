@@ -3,7 +3,7 @@
 No selected-point success is promoted to a global spatial certificate. The
 fixed geometry-based queries are distinct from all training material points.
 """
-import copy,hashlib,json,sys,time,traceback
+import argparse,copy,hashlib,json,sys,time,traceback
 from pathlib import Path
 REPO=Path(__file__).resolve().parents[4];sys.path.insert(0,str(REPO/'source/elastic_bem_unified'))
 import numpy as np
@@ -19,12 +19,39 @@ from plot_cases import decode
 
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--case',type=int,choices=range(1,5))
+    parser.add_argument('--input',type=Path)
+    parser.add_argument('--out',type=Path)
+    parser.add_argument('--holdout',action='store_true',help='Also sample fixed rings and domain-wide off-node points, replaying the complete supplied path.')
+    parser.add_argument('--reference-prefix',action='store_true',help='Compare only through the last published corner-witness frame.')
+    args=parser.parse_args()
+    if (args.input or args.out) and not (args.input and args.out and args.case):parser.error('Provide case, input and out together.')
     root=REPO/'validation/elastoplastic/P8/BEM-first';queries=np.array([[15.93,3.91],[16.07,3.91],[15.93,4.03]])
-    for case in [1,2,3,4]:
-        folder=root.parent/'Case3_typed_continuation' if case==3 else root/f'B1/Case{case}_aligned_h05';out=root/f'B1/Case{case}_corner_witness';out.mkdir(parents=True,exist_ok=True);start=time.perf_counter();frames=[]
+    if args.reference_prefix and args.out is None:parser.error('Prefix comparisons require a separate output directory.')
+    if args.holdout:
+        if args.out is None:parser.error('Holdout requires a separate output directory.')
+        from scipy.stats import qmc
+        angles=np.deg2rad([-165.,-120.,-68.,-14.,152.])
+        directions=np.stack([np.cos(angles),np.sin(angles)],axis=1)
+        rings=np.concatenate([[16.,4.]+r*directions for r in [.06,.18,.45,1.35]])
+        shift=[np.sqrt(2.)-1.,np.sqrt(3.)-1.]
+        lattice=((qmc.Halton(2,scramble=False).random(36)+shift)%1.)*[20.,10.]
+        domain=lattice[lattice[:,1]<np.clip(20.-lattice[:,0],4.,10.)]
+        queries=np.vstack([queries,rings,domain])
+    failed=False
+    for case in ([args.case] if args.case else [1,2,3,4]):
+        folder=args.input or (root.parent/'Case3_typed_continuation' if case==3 else root/f'B1/Case{case}_aligned_h05')
+        out=args.out or root/f'B1/Case{case}_corner_witness';out.mkdir(parents=True,exist_ok=True);start=time.perf_counter();frames=[]
         def write(name,data):(out/name).write_text(json.dumps(data,indent=2),encoding='utf-8',newline='\n')
         try:
             model=json.loads((folder/'input.json').read_text(encoding='utf-8'));data=json.loads((folder/'accepted.json').read_text(encoding='utf-8'));spec=model['regions'][0];m=spec['material']
+            supplied_frames=len(data['frames'])-1
+            if args.reference_prefix:
+                reference=json.loads((root/f'B1/Case{case}_corner_witness/frames.json').read_text(encoding='utf-8'))
+                data['frames']=data['frames'][:len(reference)+1]
+                actual=[(f['strength_factor'],f['coupled']['factors'][-1]) for f in data['frames'][1:]]
+                if actual!=[(r['strength_factor'],r['gravity_load_factor']) for r in reference]:raise ValueError('Different load prefix.')
             assert len(model['regions'])==1 and all(s.get('degree',0)==0 for s in spec['plastic_support']) and model.get('gravity_direction',[0.,-1.])==[0.,-1.]
             identity=copy.deepcopy(model);identity.pop('load_steps',None);identity.pop('nonlinear',None);signature=hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(',',':')).encode()).hexdigest()
             saved=[]
@@ -37,7 +64,7 @@ def main():
             for q in queries:
                 hits=[i for i,c in enumerate(cells) if np.max((q-c.vertices[0])@c.equations[:,:2].T+c.equations[:,2])<-1e-10*c.scale]
                 assert len(hits)==1;owners.append(hits[0])
-            base=MCParameters(m['E'],m['nu'],m['c'],m['phi_deg'],m.get('psi_deg',0.));history=[PlasticState() for q in queries];evaluator=object.__new__(AdaptiveSolver);evaluator.policy=QuadraturePolicy(displacement_tol=1e-9,stress_tol=1e-4,max_points=2000000);maximum=0.
+            base=MCParameters(m['E'],m['nu'],m['c'],m['phi_deg'],m.get('psi_deg',0.));history=[PlasticState() for q in queries];evaluator=object.__new__(AdaptiveSolver);evaluator.policy=QuadraturePolicy(displacement_tol=1e-9,stress_tol=1e-4,max_points=2000000,batch_far_2d=args.holdout);maximum=0.
             with threadpool_limits(1):
                 for step,(f,state) in enumerate(zip(data['frames'][1:],saved[1:]),1):
                     F=f['strength_factor'];par=MCParameters(m['E'],m['nu'],m['c']/F,float(np.rad2deg(np.arctan(np.tan(np.deg2rad(m['phi_deg']))/F))),m.get('psi_deg',0.));sources=[]
@@ -52,13 +79,16 @@ def main():
                         P=base.elastic.stress(state.plastic_states[owner].plastic_strain);strain=_elastic_strain(s+P,par.elastic);trial=integrate(strain[:2,:2],par,history[number],model['state']);history[number]=trial.state
                         scale=max(1.,par.c,np.linalg.norm(s));yield_error=max(0.,float(max(par.yield_normals@np.linalg.eigvalsh(s)[::-1]-par.intercept)));consistency=float(np.linalg.norm(trial.state.stress-s));uncertainty=max(np.linalg.norm(n) for n in par.yield_normals)*np.linalg.norm(report['error_estimate'][2:]);error=float((max(yield_error,consistency)+uncertainty)/scale);errors.append(error);maximum=max(maximum,error)
                     frames.append(dict(step=step,strength_factor=F,gravity_load_factor=state.factor,relative_errors=errors,displacement=uv.tolist(),stress=stress.tolist(),independent_plastic_strain=[s.plastic_strain.tolist() for s in history]));write('frames.json',frames)
-                    if max(errors)>.01:break
+                    if max(errors)>.01 and not args.holdout:break
             assert before==[s.fingerprint() for s in saved]
-            result=dict(status='SPATIAL_GATE_UNMET_WITNESS' if maximum>.01 else 'NO_VIOLATION_AT_SELECTED_POINTS',case=case,points=queries.tolist(),owner_cells=owners,maximum_relative_error=maximum,tolerance=.01,last_frame=frames[-1],replayed_frames=len(frames),complete_accepted_path_replayed=len(frames)==len(saved)-1,parent_preserved=True,Fs=None,
-                scope='Three fixed geometry-based off-node queries near the concave corner. A certified violation disproves spatial PASS; absence of a violation at these points is not a global certificate.')
-        except Exception as exc:result=dict(status='WITNESS_UNDETERMINED',case=case,error_code=getattr(exc,'code',type(exc).__name__),traceback=traceback.format_exc(),Fs=None)
+            result=dict(status='SPATIAL_GATE_UNMET_WITNESS' if maximum>.01 else 'NO_VIOLATION_AT_SELECTED_POINTS',case=case,points=queries.tolist(),owner_cells=owners,maximum_relative_error=maximum,tolerance=.01,last_frame=frames[-1],replayed_frames=len(frames),complete_accepted_path_replayed=len(frames)==supplied_frames,parent_preserved=True,Fs=None,
+                scope='Fixed off-node queries; includes domain Halton samples and four rings when holdout is enabled. Absence of a violation at these points is not a global certificate.')
+        except Exception as exc:
+            failed=True
+            result=dict(status='WITNESS_UNDETERMINED',case=case,error_code=getattr(exc,'code',type(exc).__name__),traceback=traceback.format_exc(),Fs=None)
         result['seconds']=time.perf_counter()-start;write('report.json',result);write('provenance.json',dict(input_hashes={n:hashlib.sha256((folder/n).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for n in ['input.json','accepted.json']},input_folder=str(folder),driver_LF_sha256=hashlib.sha256(Path(__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest(),field_method='Existing certified Gauss/DE boundary evaluation plus analytic constant sources with roundoff bounds; independent point histories start virgin.'))
         print(json.dumps({k:v for k,v in result.items() if k!='last_frame'}),flush=True)
+    return int(failed)
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':raise SystemExit(main())

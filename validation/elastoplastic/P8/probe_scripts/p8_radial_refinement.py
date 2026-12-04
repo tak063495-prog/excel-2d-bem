@@ -20,12 +20,15 @@ def relative(a,b,floor):return float(np.linalg.norm(np.asarray(a)-b)/max(np.lina
 def main():
  global OUT
  parser=argparse.ArgumentParser(description='Radial trisection from virgin history; physical gates unchanged; no all-P8 PASS.')
- parser.add_argument('--levels',type=int,choices=[1,2],default=1);parser.add_argument('--out',type=Path,required=True);args=parser.parse_args();OUT=args.out
+ parser.add_argument('--levels',type=int,choices=[1,2],default=1);parser.add_argument('--out',type=Path,required=True)
+ parser.add_argument('--graded-angular',type=int,help='Use this angular resolution with 20 radially graded rings instead of trisection.')
+ args=parser.parse_args();OUT=args.out
  OUT.mkdir(parents=True,exist_ok=True);start=time.perf_counter();steps=[];state=None
- model=cylinder_model(16,16,boundary_h=.02,boundary_grading=3.)
+ model=(cylinder_model(args.graded_angular,20,boundary_h=.02,boundary_grading=3.,radial_grading=1.65)
+        if args.graded_angular is not None else cylinder_model(16,16,boundary_h=.02,boundary_grading=3.))
  fine=[];retained=[]
  for i,old in enumerate(model['regions'][0]['plastic_support']):
-  if i>=64:fine.append(old);retained.append(old['id']);continue
+  if args.graded_angular is not None or i>=64:fine.append(old);retained.append(old['id']);continue
   cell=SupportCell(old['vertices'],'cylinder');children=[cell]
   for _ in range(args.levels):children=[new for parent in children for new in refine_cell(parent,0)]
   central=min(range(len(children)),key=lambda j:np.linalg.norm(children[j].center-cell.center))
@@ -35,7 +38,10 @@ def main():
    fine.append(item)
  model['regions'][0]['plastic_support']=fine;model['nonlinear'].update(max_unknowns=10000,point_workers=4,source_coefficient_stress_atol=1e-7)
  model,aligned=align_boundary(model)
- write('input.json',model);write('refinement.json',dict(boundary_aligned=aligned,original_cells=256,refined_cells=len(fine),retained_points=len(retained),selected_cells=64,radial_levels=args.levels,selection='Radial stress error dominates the 25 independent field comparisons; radial trisection of all active rings plus one buffer. Angular sampling unchanged; no physical data tuning.',history='Every point replays the identical full load path from virgin state; no final-state interpolation.'))
+ write('input.json',model)
+ refinement=(dict(angular=args.graded_angular,radial=20,radial_grading=1.65) if args.graded_angular is not None else
+             dict(original_cells=256,retained_points=len(retained),selected_cells=64,radial_levels=args.levels))
+ write('refinement.json',dict(**refinement,boundary_aligned=aligned,refined_cells=len(fine),history='Full load replay from virgin state.'))
  write('provenance.json',dict(source_sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=FROZEN,text=True).strip(),source_hashes={str(p.relative_to(FROZEN)).replace('\\','/'):hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in (FROZEN/'source/elastic_bem_unified/elasticbem').glob('*.py')},point_workers=4,blas_threads_per_worker=1,driver_LF_sha256=hashlib.sha256(Path(__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest()))
  with threadpool_limits(1):
   try:

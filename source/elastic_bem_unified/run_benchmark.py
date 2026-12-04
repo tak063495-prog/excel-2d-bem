@@ -60,9 +60,12 @@ def main():
     a=argparse.ArgumentParser();a.add_argument('case',choices=['cylinder','strip','Case1','Case2','Case3','Case4','MixedSlope']);a.add_argument('--out',type=Path,required=True)
     a.add_argument('--boundary-h',type=float,default=.5);a.add_argument('--grading',type=float,default=3.);a.add_argument('--support-h',type=float,default=4.)
     a.add_argument('--angular',type=int,default=16);a.add_argument('--radial',type=int,default=8);a.add_argument('--initial-strength',type=float,default=1.)
+    a.add_argument('--radial-grading',type=float,default=1.,help='Cylinder support radial-spacing exponent (one gives uniform spacing).')
+    a.add_argument('--corner-levels',type=int,choices=range(9),default=0,help='Local support subdivisions around the Case1-4 reentrant corner.')
     a.add_argument('--strengths',type=float,nargs='*',default=[]);a.add_argument('--loads',type=float,nargs='*',default=None)
     a.add_argument('--control-region');a.add_argument('--control-point',type=float,nargs=2);a.add_argument('--control-component',type=int,choices=[0,1],default=1);a.add_argument('--displacements',type=float,nargs='*',default=[])
     a.add_argument('--workers',type=int,choices=range(1,5),default=1)
+    a.add_argument('--batch-far-fields',action='store_true',help='Batch regular 2D Gauss rules during physical field certification.')
     a.add_argument('--plastic-degree',type=int,choices=[0,1,2],default=0)
     a.add_argument('--triangulate-supports',action='store_true',help='Explicit new virgin triangular partition; required for initial P1/P2 coupling.')
     a.add_argument('--source-coefficient-stress-atol',type=coefficient_budget,default=1e-8,
@@ -70,6 +73,8 @@ def main():
     a.add_argument('--align-supports',action='store_true');a.add_argument('--resume',type=Path);a.add_argument('--audit',action='store_true');a.add_argument('--audit-stop-on-violation',action='store_true')
     a.add_argument('--far-width',type=float,default=8.);a.add_argument('--depth',type=float,default=4.);a.add_argument('--settlement',type=float,default=.01)
     args=a.parse_args()
+    if args.corner_levels and not args.case.startswith('Case'):a.error('--corner-levels requires Case1-4.')
+    if args.radial_grading!=1. and args.case!='cylinder':a.error('--radial-grading requires cylinder.')
     if args.plastic_degree and (not args.triangulate_supports or args.workers!=1):a.error('Initial P1/P2 requires --triangulate-supports and --workers 1.')
     if args.plastic_degree and args.source_coefficient_stress_atol!=1e-8:a.error('The P0 coefficient roundoff control does not apply to polynomial source integration.')
     if args.loads is None:args.loads=[] if args.resume is not None else [.1,.25,.5,.75,1.]
@@ -80,14 +85,19 @@ def main():
     if args.displacements and (not is_srm or args.control_region is None or args.control_point is None):a.error('--displacements requires an SRM Case, --control-region and --control-point.')
     if args.resume is not None and not is_srm:a.error('--resume currently requires an SRM Case.')
     if (args.audit or args.audit_stop_on_violation) and not is_srm:a.error('--audit requires an SRM Case.')
-    if args.case=='cylinder':model=cylinder_model(args.angular,args.radial,boundary_h=h,boundary_grading=g)
+    if args.case=='cylinder':model=cylinder_model(args.angular,args.radial,boundary_h=h,boundary_grading=g,radial_grading=args.radial_grading)
     elif args.case=='strip':model=strip_footing_model(far_width=args.far_width,depth=args.depth,settlement=args.settlement,boundary_h=h,boundary_grading=g,support_h=args.support_h)
     else:
         manifest=json.loads((REPO/'docs/elastoplastic_bem/srm_cases_1_4.json').read_text(encoding='utf-8'))
         model=mixed_slope_model(manifest,args.boundary_h,args.support_h,args.grading) if args.case=='MixedSlope' else slope_case(manifest,args.case,boundary_h=h,boundary_grading=g,support_h=args.support_h)
+    if args.corner_levels:
+        from elasticbem.benchmarks import corner_partition
+        region=model['regions'][0]
+        region['plastic_support']=corner_partition(region['plastic_support'],args.corner_levels)
     if args.align_supports and args.case!='MixedSlope':model=support_aligned_boundary(model,args.boundary_h,args.grading)
     if args.triangulate_supports:model=triangular_state_model(model,args.plastic_degree)
     model['load_steps']=args.loads;model['nonlinear']['max_unknowns']=10000;model['nonlinear']['point_workers']=args.workers
+    if args.batch_far_fields:model['nonlinear']['batch_far_fields']=True
     # Keep default saved inputs identical; coefficient controls are optional.
     if args.source_coefficient_stress_atol!=1e-8:model['nonlinear']['source_coefficient_stress_atol']=args.source_coefficient_stress_atol
     write(args.out/'input.json',model)

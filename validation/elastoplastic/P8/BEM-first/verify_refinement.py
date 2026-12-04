@@ -1,0 +1,88 @@
+"""Check radial/corner partition geometry and independent batched quadrature."""
+import argparse
+from dataclasses import replace
+import json
+from pathlib import Path
+import warnings
+
+import numpy as np
+from threadpoolctl import threadpool_limits
+
+from refine_corner import ROOT, corner_partition
+from elasticbem.adaptive_geometry import validate_polygon_partition
+from elasticbem.benchmarks import cylinder_model, polygon_boundary, slope_case
+from elasticbem.material import Material
+from elasticbem.meshes import Mesh
+from elasticbem.plastic_support import SupportCell
+from elasticbem.precision import fields, QuadraturePolicy
+
+
+def geometry():
+    default=cylinder_model(8,4)
+    graded=cylinder_model(8,4,radial_grading=1.65)
+    assert default==cylinder_model(8,4,radial_grading=1.)
+    a,b=[m['regions'][0] for m in (default,graded)]
+    assert all(a[k]==b[k] for k in a if k!='plastic_support')
+    cells=[SupportCell(s['vertices']) for s in b['plastic_support']]
+    radii=np.array([c.vertices[0,0] for c in cells[::8]]+[2.])
+    assert np.all(np.diff(np.diff(radii))>0)
+    assert abs(sum(c.measure for c in cells)-8*1.5*np.sin(np.pi/16))<1e-13
+    for grad in (0.,.9,np.nan,np.inf):
+        try: cylinder_model(4,2,radial_grading=grad)
+        except ValueError: pass
+        else: raise AssertionError('Invalid grading accepted.')
+    manifest=json.loads((ROOT/'docs/elastoplastic_bem/srm_cases_1_4.json').read_text(encoding='utf-8'))
+    base=slope_case(manifest,'Case1')['regions'][0]['plastic_support']
+    before=json.dumps(base)
+    counts=[]
+    for level in (0,1,3,5):
+        specs=corner_partition(base,level)
+        assert len({s['id'] for s in specs})==len(specs)
+        validate_polygon_partition(manifest['vertices'],[SupportCell(s['vertices']) for s in specs])
+        counts.append(len(specs))
+    assert json.dumps(base)==before and np.all(np.diff(counts)>0)
+    return dict(radii=radii.tolist(),corner_counts=counts)
+
+
+def integration():
+    bc=dict(type=['t','t'],values=[0.,0.])
+    v,e,_=polygon_boundary([[0.,0.],[2.,0.],[2.,1.],[0.,1.]],[bc]*4,.3)
+    mesh=Mesh(v,e,2,2)
+    rng=np.random.default_rng(3109)
+    u=rng.normal(0.,.0001,mesh.x.shape)
+    t=rng.normal(0.,2.,mesh.x.shape)
+    rows=[]
+    for mode,budget,gamma,stress_state in [('auto',200000,20.,'plane_strain'),('gauss',40,0.,'plane_stress'),('auto',39,20.,'plane_stress'),('de',200000,0.,'plane_strain')]:
+        mat=Material(dimension=2,gamma=gamma,state=stress_state)
+        pol=QuadraturePolicy(mode=mode,max_points=budget,displacement_tol=1e-10,stress_tol=1e-6)
+        query=[[.13,.031],[1.45,.48],[.91,-.4]]
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore',RuntimeWarning)
+            au,ast,ar=fields(query,mesh,mat,u,t,pol)
+            bu,bst,br=fields(query,mesh,mat,u,t,replace(pol,batch_far_2d=True))
+        np.testing.assert_allclose(au,bu,atol=1e-15,rtol=1e-12)
+        np.testing.assert_allclose(ast,bst,atol=1e-11,rtol=1e-12)
+        for left,right in zip(ar,br):
+            for key in ('error_code','converged','value_available'):
+                assert left[key]==right[key]
+            for l,r in zip(left.get('element_reports',[]),right.get('element_reports',[])):
+                for k in ('element','evaluations','method','reason','converged'):
+                    assert l[k]==r[k],(k,l[k],r[k])
+                if l['error_estimate'] is None:
+                    assert r['error_estimate'] is None
+                else:
+                    np.testing.assert_allclose(l['error_estimate'],r['error_estimate'],atol=1e-13)
+        rows.append(dict(mode=mode,budget=budget,status=[r['error_code'] for r in br],
+                         maximum_stress_difference=float(np.nanmax(abs(ast-bst)))))
+    return rows
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out',required=True,type=Path)
+    args=parser.parse_args()
+    with threadpool_limits(1):
+        report=dict(geometry=geometry(),integration=integration(),status='PASS')
+    args.out.parent.mkdir(parents=True,exist_ok=True)
+    args.out.write_text(json.dumps(report,indent=2,allow_nan=False),encoding='utf-8')
+    print(json.dumps(report))

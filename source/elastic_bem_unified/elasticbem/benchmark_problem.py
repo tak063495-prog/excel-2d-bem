@@ -16,6 +16,12 @@ from .plastic_matrices import constant_source_matrices
 
 
 class BenchmarkProblem(AdaptiveProblem):
+    def _certify_boundary_fields(self,points,mesh,mat,u,t):
+        if self.model.get('nonlinear',{}).get('batch_far_fields',False):
+            from .precision import QuadraturePolicy,fields
+            return fields(points,mesh,mat,u,t,QuadraturePolicy(batch_far_2d=True))
+        return super()._certify_boundary_fields(points,mesh,mat,u,t)
+
     def _assemble_sources(self):
         tolerance=self.model.get('nonlinear',{}).get('source_coefficient_stress_atol',1e-8)
         if not np.isscalar(tolerance) or isinstance(tolerance,(bool,np.bool_)) or not np.isfinite(tolerance) or not 0<tolerance<=1e-6:

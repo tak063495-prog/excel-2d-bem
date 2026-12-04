@@ -77,7 +77,7 @@ def polygon_grid_supports(polygon,size):
     return cells
 
 
-def cylinder_model(angular=8,radial=2,*,inner=1.,outer=2.,pressure=10.,E=30000.,nu=.3,cohesion=10.,plastic=True,boundary_h=None,boundary_grading=1.):
+def cylinder_model(angular=8,radial=2,*,inner=1.,outer=2.,pressure=10.,E=30000.,nu=.3,cohesion=10.,plastic=True,boundary_h=None,boundary_grading=1.,radial_grading=1.):
     if not isinstance(angular,int) or isinstance(angular,bool) or angular<2 or not isinstance(radial,int) or isinstance(radial,bool) or radial<1:
         raise ValueError('Cylinder angular>=2 and radial>=1 required.')
     if not np.isfinite([inner,outer,pressure,E,nu,cohesion]).all() or not 0<inner<outer or pressure<0:raise ValueError('Invalid finite cylinder geometry/load.')
@@ -98,7 +98,12 @@ def cylinder_model(angular=8,radial=2,*,inner=1.,outer=2.,pressure=10.,E=30000.,
     if plastic:material.update(model='mohr_coulomb',c=cohesion,phi_deg=0.,psi_deg=0.)
     spec=dict(name='cylinder',vertices=vertices,elements=elements,element_order=2,material=material,boundary_conditions=bcs)
     if plastic:
-        radii=np.linspace(inner,outer,radial+1);supports=[]
+        if not np.isfinite(radial_grading) or radial_grading<1:
+            raise ValueError('Radial grading must be finite and at least one.')
+        radii=np.linspace(inner,outer,radial+1)
+        if radial_grading!=1:
+            radii=inner+(outer-inner)*np.linspace(0.,1.,radial+1)**radial_grading
+        supports=[]
         for a,b in zip(radii[:-1],radii[1:]):
             for k in range(angular):
                 v=np.array([a*directions[k],b*directions[k],b*directions[k+1],a*directions[k+1]])
@@ -138,6 +143,34 @@ def cylinder_reference(radii,pressure,*,inner=1.,outer=2.,cohesion=10.,E=30000.,
         u[active]=(rp*urp+factor*(z*z*s-rp*rp*srp))/z
     return dict(radial_stress=sr,hoop_stress=st,axial_stress=sz,radial_displacement=u,
                 plastic_radius=float(rp),first_yield_pressure=float(yield_pressure),limit_pressure=float(limit))
+
+
+def corner_partition(specs, levels, corner=(16.,4.)):
+    """Bisect each edge near the reentrant vertex; only virgin points are used."""
+    if not isinstance(levels,int) or isinstance(levels,bool) or not 0<=levels<=8:
+        raise ValueError("Expected corner subdivision level in 0..8.")
+    corner = np.asarray(corner,float)
+    for _ in range(levels):
+        refined = []
+        for spec in specs:
+            v = np.array(spec['vertices'])
+            edges = np.roll(v, -1, axis=0) - v
+            diameter = np.linalg.norm(edges, axis=1).max()
+            if np.min(np.linalg.norm(v - corner, axis=1)) > .35 * diameter:
+                refined.append(spec)
+                continue
+            mid = v + .5 * edges
+            if len(v) == 3:
+                pieces = [[v[i], mid[i], mid[i-1]] for i in range(3)] + [mid]
+            elif len(v) == 4:
+                center = v.mean(axis=0)
+                pieces = [[v[i], mid[i], center, mid[i-1]] for i in range(4)]
+            else:
+                raise ValueError("Expected convex triangle or quadrilateral.")
+            for j, piece in enumerate(pieces):
+                refined.append(dict(id=f"{spec['id']}/{j}", vertices=np.asarray(piece).tolist()))
+        specs = refined
+    return specs
 
 
 def slope_case(manifest,case_id,boundary_h=2.,support_h=4.,boundary_grading=1.):

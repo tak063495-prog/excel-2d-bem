@@ -10,7 +10,9 @@ from elasticbem.parallel_benchmark import benchmark_problem
 from elasticbem.polynomial_monitor import audit_polynomial_path
 
 REPO=Path(__file__).resolve().parents[2]
-OUT=Path(os.environ.get('P8_POLY_FIELDS_OUTPUT',str(REPO/'validation/elastoplastic/P8/BEM-first/B2/nonuniform_fields')))
+default_output=(Path(os.environ['P8_OUTPUT'])/'nonuniform_fields' if 'P8_OUTPUT' in os.environ
+                else REPO/'validation/elastoplastic/P8/BEM-first/B2/nonuniform_fields')
+OUT=Path(os.environ.get('P8_POLY_FIELDS_OUTPUT',default_output))
 
 
 def manufactured(degree,angle=0.):
