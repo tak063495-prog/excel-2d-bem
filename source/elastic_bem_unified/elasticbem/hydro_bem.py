@@ -35,6 +35,11 @@ class _AffineCell:
         values = np.r_[coeffs[0], coeffs[1:] / self.cell.scale]
         return PressureCell(self.cell, dict(zip(exponents, values)))
 
+    def project(self, field):
+        values = _finite_vector(field(self.points), len(self.points))
+        target_mean = _cell_integral(self.cell, field, degree=6) / self.cell.measure
+        return values + (target_mean - self.integral(values) / self.cell.measure)
+
     def integral(self, values):
         return float(self.cell.measure * (self.mean @ (self.coefficients @ values)))
 
@@ -134,7 +139,7 @@ class FixedStressBEM:
         p, e = [], []
         for cells, pf, ef in zip(self.cells, pressure, volume_strain):
             for cell in cells:
-                p.extend(_finite_vector(pf(cell.points), len(cell.points)))
+                p.extend(cell.project(pf))
                 e.extend(_finite_vector(ef(cell.points), len(cell.points)))
         return HydroState(tuple(p), tuple(e))
 
@@ -165,10 +170,21 @@ class FixedStressBEM:
         solution = backward_euler_seepage(
             self.regions, self.interfaces, history, self.storage + stabilization, self.alpha,
             dt, gamma_w=self.gamma_w, vertical=self.vertical)
-        pressure = np.concatenate([
-            solution.evaluate(i, np.concatenate([cell.points for cell in partition]))[1]
-            for i, partition in enumerate(self.cells)
-        ])
+        projected = []
+        for i, partition in enumerate(self.cells):
+            op = solution._operators[i]
+            reference = solution._reference_head[i]
+
+            def pressure_field(points):
+                local = points - op.origin
+                double, single = op.boundary_rows(local)
+                head = reference - double @ (solution.head[i] - reference)
+                head -= single @ solution.flux[i] / op.k
+                head += op.source_action(local, solution._sources[i])
+                return self.gamma_w * (head - points @ solution._vertical)
+
+            projected.extend(cell.project(pressure_field) for cell in partition)
+        pressure = np.concatenate(projected)
         return pressure, solution
 
     def advance(self, state, sources, dt, *, monolithic=False, max_iterations=100):
