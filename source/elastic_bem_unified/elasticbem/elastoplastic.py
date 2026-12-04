@@ -293,6 +293,9 @@ class DenseElastoplasticProblem:
 
     def _certify_source_stress(self,points,cell,P,mat):return source_fields(points,cell,P,mat).stress
 
+    def _certify_boundary_fields(self,points,mesh,mat,u,t):
+        return fields(points,mesh,mat,u,t)
+
     def certify(self,state):
         uu,tt=self.boundary_fields(state);boundary=0.;constitutive=0.;local_residual=0.;total_force=np.zeros(self.d);force_scale=0.
         for accepted,(_,cell,p) in zip(state.plastic_states,self.bindings):
@@ -312,7 +315,7 @@ class DenseElastoplasticProblem:
             ids=self.region_cells[k]
             if ids:
                 points=self._cell_points(ids)
-                _,stress,reports=fields(points,mesh,mat,uu[k],tt[k])
+                _,stress,reports=self._certify_boundary_fields(points,mesh,mat,uu[k],tt[k])
                 if not all(p['converged'] for p in reports):raise NonlinearError('POINT_QUADRATURE_UNMET','Final boundary field was not certified.')
                 for cell,P in sources:stress+=self._certify_source_stress(points,cell,P,mat)
                 for local,i in enumerate(ids):

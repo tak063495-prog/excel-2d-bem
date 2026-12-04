@@ -32,7 +32,8 @@ def audit_srm_path(solver,accepted,config=None,progress=None,stop_on_violation=F
         with solver._strength(frame.strength_factor) as p:
             regions=p.export_regions(frame.coupled);u,t=p.boundary_fields(frame.coupled);frame_error=0.
             for k,query in points.items():
-                uv,stress,reports=evaluator._constant_fields2d(query,regions[k],u[k],t[k])
+                if hasattr(p,'monitor_fields'):uv,stress,reports=p.monitor_fields(query,regions[k],u[k],t[k],evaluator.policy)
+                else:uv,stress,reports=evaluator._constant_fields2d(query,regions[k],u[k],t[k])
                 if not all(r['converged'] for r in reports):raise NonlinearError('SRM_MONITOR_QUADRATURE_UNMET','An independent SRM field sample was not certified.')
                 for number,(s,report,i,is_training) in enumerate(zip(stress,reports,owners[k],training[k])):
                     par=p.bindings[i][2];principal=np.linalg.eigvalsh(s)[::-1];scale=max(1.,par.c,np.linalg.norm(s))

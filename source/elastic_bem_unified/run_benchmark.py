@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 from threadpoolctl import threadpool_limits
 from elasticbem.benchmark_problem import BenchmarkProblem
+from elasticbem.parallel_benchmark import benchmark_problem
 from elasticbem.benchmarks import cylinder_model,cylinder_reference,slope_case,strip_footing_model
 from elasticbem.strength_reduction import StrengthReduction
 from elasticbem.benchmark_boundary import support_aligned_boundary
@@ -45,6 +46,7 @@ def main():
     a.add_argument('--boundary-h',type=float,default=.5);a.add_argument('--grading',type=float,default=3.);a.add_argument('--support-h',type=float,default=4.)
     a.add_argument('--angular',type=int,default=16);a.add_argument('--radial',type=int,default=8);a.add_argument('--initial-strength',type=float,default=1.)
     a.add_argument('--strengths',type=float,nargs='*',default=[]);a.add_argument('--loads',type=float,nargs='*',default=None)
+    a.add_argument('--workers',type=int,choices=range(1,5),default=1)
     a.add_argument('--align-supports',action='store_true');a.add_argument('--resume',type=Path);a.add_argument('--audit',action='store_true');a.add_argument('--audit-stop-on-violation',action='store_true')
     a.add_argument('--far-width',type=float,default=8.);a.add_argument('--depth',type=float,default=4.);a.add_argument('--settlement',type=float,default=.01)
     args=a.parse_args()
@@ -60,7 +62,7 @@ def main():
         manifest=json.loads((REPO/'docs/elastoplastic_bem/srm_cases_1_4.json').read_text(encoding='utf-8'))
         model=slope_case(manifest,args.case,boundary_h=h,boundary_grading=g,support_h=args.support_h)
     if args.align_supports:model=support_aligned_boundary(model,args.boundary_h,args.grading)
-    model['load_steps']=args.loads;model['nonlinear']['max_unknowns']=10000;write(args.out/'input.json',model)
+    model['load_steps']=args.loads;model['nonlinear']['max_unknowns']=10000;model['nonlinear']['point_workers']=args.workers;write(args.out/'input.json',model)
     provenance=dict(source_sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),
                     source_hashes={str(p.relative_to(REPO)).replace('\\','/'):hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in (ROOT/'elasticbem').glob('*.py')},python=platform.python_version(),platform=platform.platform(),blas_threads=1)
     write(args.out/'provenance.json',provenance)
@@ -77,7 +79,7 @@ def main():
                     audit=audit_srm_path(solver,accepted,progress=lambda q:print(json.dumps(q),flush=True),stop_on_violation=args.audit_stop_on_violation)
                     write(args.out/'spatial_audit.json',audit);details['spatial_audit_status']=audit['status']
             else:
-                p=BenchmarkProblem(model);accepted=p.initial_state();print(json.dumps(dict(stage='assembled',DOF=p.n,cells=p.m,seconds=time.perf_counter()-start)),flush=True)
+                p=benchmark_problem(model);accepted=p.initial_state();print(json.dumps(dict(stage='assembled',DOF=p.n,cells=p.m,seconds=time.perf_counter()-start)),flush=True)
                 for f in args.loads:
                     trial=p.trial(f,accepted);accepted=p.commit(accepted,trial);steps.append(trial.report);write(args.out/'accepted.json',accepted.to_dict());print(json.dumps(trial.report),flush=True)
                 details=cylinder_fields(p,accepted) if args.case=='cylinder' else strip_reaction(p,accepted)
