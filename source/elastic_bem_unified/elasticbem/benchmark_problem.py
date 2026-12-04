@@ -16,6 +16,12 @@ from .plastic_matrices import constant_source_matrices
 
 
 class BenchmarkProblem(AdaptiveProblem):
+    def __init__(self,model,boundary_bundle=None):
+        controls=model.get('nonlinear',{})
+        for option in ('batch_far_fields','partition_source_fallback'):
+            if not isinstance(controls.get(option,False),bool):raise ValueError(f'{option} must be boolean.')
+        super().__init__(model,boundary_bundle)
+
     def _certify_boundary_fields(self,points,mesh,mat,u,t):
         if self.model.get('nonlinear',{}).get('batch_far_fields',False):
             from .precision import QuadraturePolicy,fields

@@ -8,13 +8,14 @@ import warnings
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from refine_corner import ROOT, corner_partition
+from refine_corner import ROOT, corner_partition, corner_fan
 from elasticbem.adaptive_geometry import validate_polygon_partition
 from elasticbem.benchmarks import cylinder_model, polygon_boundary, slope_case
 from elasticbem.material import Material
 from elasticbem.meshes import Mesh
 from elasticbem.plastic_support import SupportCell
-from elasticbem.plastic_matrices import constant_source_matrices
+from elasticbem.plastic_matrices import constant_source_matrices,_far_matrix_rules,_numerical_matrices
+from elasticbem.constitutive_mc import tensor
 from elasticbem.precision import fields, QuadraturePolicy,_straight_query
 
 
@@ -28,7 +29,15 @@ def geometry():
     radii=np.array([c.vertices[0,0] for c in cells[::8]]+[2.])
     assert np.all(np.diff(np.diff(radii))>0)
     assert abs(sum(c.measure for c in cells)-8*1.5*np.sin(np.pi/16))<1e-13
-    for grad in (0.,.9,np.nan,np.inf):
+    band=cylinder_model(8,6,inner_band_rings=4)['regions'][0]
+    band_cells=[SupportCell(s['vertices']) for s in band['plastic_support']]
+    np.testing.assert_allclose([c.vertices[0,0] for c in band_cells[::8]],[1,1.0625,1.125,1.1875,1.25,1.625])
+    assert abs(sum(c.measure for c in band_cells)-sum(c.measure for c in cells))<1e-13
+    for count in (True,0,6,1.5):
+        try:cylinder_model(8,6,inner_band_rings=count)
+        except ValueError:pass
+        else:raise AssertionError('Invalid band count accepted.')
+    for grad in (True,0.,.9,np.nan,np.inf,1000.):
         try: cylinder_model(4,2,radial_grading=grad)
         except ValueError: pass
         else: raise AssertionError('Invalid grading accepted.')
@@ -42,7 +51,10 @@ def geometry():
         validate_polygon_partition(manifest['vertices'],[SupportCell(s['vertices']) for s in specs])
         counts.append(len(specs))
     assert json.dumps(base)==before and np.all(np.diff(counts)>0)
-    return dict(radii=radii.tolist(),corner_counts=counts)
+    fan=corner_fan(base,5)
+    assert len({s['id'] for s in fan})==len(fan) and json.dumps(base)==before
+    partition=validate_polygon_partition(manifest['vertices'],[SupportCell(s['vertices']) for s in fan])
+    return dict(radii=radii.tolist(),corner_counts=counts,fan=partition)
 
 
 def integration():
@@ -97,7 +109,20 @@ def source_fallback():
     stress_difference=float(np.linalg.norm(ds,axis=(2,3)).max())
     assert stress_difference<1e-8
     np.testing.assert_allclose(u,ref_u,rtol=1e-10,atol=1e-13)
-    return dict(methods=methods,stress_difference_kPa=stress_difference)
+    probes=np.array([[.481,-.201],[.93,-.21],[50.,50.]])
+    basis=np.array([tensor(np.eye(6)[i])*mat.E for i in (0,1,2,3)])
+    controls=(cell,mat,basis,True,1e-10,1e-13,1e-8)
+    complete,seeds=_far_matrix_rules(probes,*controls)
+    assert list(complete)==[2] and list(seeds)==[0,1]
+    a,b,continued=_numerical_matrices(probes[:2],*controls,5000000,seeds)
+    c,d,scalar=_numerical_matrices(probes[:2],*controls,5000000)
+    np.testing.assert_allclose(a,c,atol=1e-13);np.testing.assert_allclose(b,d,atol=1e-13)
+    counts=[r['evaluations'] for r in continued]
+    assert counts==[r['evaluations'] for r in scalar]
+    try:_numerical_matrices(probes[:1],*controls,counts[0]-1,{0:seeds[0]})
+    except RuntimeError as exc:assert 'budget' in str(exc)
+    else:raise AssertionError('An unresolved batch reset the point budget.')
+    return dict(methods=methods,stress_difference_kPa=stress_difference,resumed_evaluations=counts)
 
 
 def straight_geometry():

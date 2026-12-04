@@ -5,6 +5,7 @@ Quarter-cylinder symmetry gives a single nonconvex closed loop; no multiply
 connected mesh/half-space kernel or assumed stable F=1 slope is introduced.
 """
 import copy
+from numbers import Real
 import numpy as np
 from scipy.optimize import brentq
 from .adaptive_geometry import triangulate_polygon,_clip,cross,area,_valid_polygon
@@ -77,7 +78,7 @@ def polygon_grid_supports(polygon,size):
     return cells
 
 
-def cylinder_model(angular=8,radial=2,*,inner=1.,outer=2.,pressure=10.,E=30000.,nu=.3,cohesion=10.,plastic=True,boundary_h=None,boundary_grading=1.,radial_grading=1.):
+def cylinder_model(angular=8,radial=2,*,inner=1.,outer=2.,pressure=10.,E=30000.,nu=.3,cohesion=10.,plastic=True,boundary_h=None,boundary_grading=1.,radial_grading=1.,inner_band_rings=None):
     if not isinstance(angular,int) or isinstance(angular,bool) or angular<2 or not isinstance(radial,int) or isinstance(radial,bool) or radial<1:
         raise ValueError('Cylinder angular>=2 and radial>=1 required.')
     if not np.isfinite([inner,outer,pressure,E,nu,cohesion]).all() or not 0<inner<outer or pressure<0:raise ValueError('Invalid finite cylinder geometry/load.')
@@ -98,11 +99,17 @@ def cylinder_model(angular=8,radial=2,*,inner=1.,outer=2.,pressure=10.,E=30000.,
     if plastic:material.update(model='mohr_coulomb',c=cohesion,phi_deg=0.,psi_deg=0.)
     spec=dict(name='cylinder',vertices=vertices,elements=elements,element_order=2,material=material,boundary_conditions=bcs)
     if plastic:
-        if not np.isfinite(radial_grading) or radial_grading<1:
+        if isinstance(radial_grading,bool) or not isinstance(radial_grading,Real) or not np.isfinite(radial_grading) or radial_grading<1:
             raise ValueError('Radial grading must be finite and at least one.')
         radii=np.linspace(inner,outer,radial+1)
-        if radial_grading!=1:
+        if inner_band_rings is not None:
+            if type(inner_band_rings) is not int or not 0<inner_band_rings<radial or radial_grading!=1:
+                raise ValueError('Inner-band refinement requires two nonempty uniform radial intervals.')
+            split=inner+.25*(outer-inner)
+            radii=np.r_[np.linspace(inner,split,inner_band_rings+1),np.linspace(split,outer,radial-inner_band_rings+1)[1:]]
+        elif radial_grading!=1:
             radii=inner+(outer-inner)*np.linspace(0.,1.,radial+1)**radial_grading
+        if np.any(np.diff(radii)<=0):raise ValueError('Grading collapses distinct cylinder rings at this precision.')
         supports=[]
         for a,b in zip(radii[:-1],radii[1:]):
             for k in range(angular):
@@ -162,6 +169,7 @@ def corner_partition(specs, levels, corner=(16.,4.),core_radius=0.):
     if not isinstance(levels,int) or isinstance(levels,bool) or not 0<=levels<=8:
         raise ValueError("Expected corner subdivision level in 0..8.")
     corner = np.asarray(corner,float)
+    if corner.shape!=(2,) or not np.isfinite(corner).all():raise ValueError('Expected a finite 2D corner.')
     if not np.isfinite(core_radius) or core_radius<0:raise ValueError('Expected nonnegative finite corner-core radius.')
     for _ in range(levels):
         refined = []

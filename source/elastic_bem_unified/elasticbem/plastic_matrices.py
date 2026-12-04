@@ -32,6 +32,7 @@ def _line_kelvin_integral(x,a,b,mat):
 def constant_source_matrices(points,cell,mat,components,gradient=False,rtol=1e-10,
                              u_atol=1e-13,stress_atol=1e-8,max_points=5000000,partition_fallback=False):
     points=np.asarray(points,float);d=mat.dimension;components=list(components)
+    if not isinstance(partition_fallback,bool):raise ValueError('partition_fallback must be boolean.')
     if points.ndim!=2 or points.shape[1]!=d or not np.isfinite(points).all() or cell.dimension!=d:
         raise ValueError('Finite source-matrix points must match the cell/material.')
     if not components or any(not isinstance(j,(int,np.integer)) or not 0<=j<6 for j in components):raise ValueError('Valid tensor components required.')

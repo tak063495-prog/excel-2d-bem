@@ -69,7 +69,7 @@ def _straight_query(mesh,x,policy):
     floor=128*np.finfo(float).eps*max(mesh.scale,np.linalg.norm(x))
     nearest=np.partition(distance,1)[:2]
     if nearest.min()<=floor or abs(nearest[0]-nearest[1])<=floor:return None
-    if np.any(abs(distance-policy.near_ratio*mesh.element_length)<=floor):return None
+    if any(np.any(abs(distance-ratio*mesh.element_length)<=floor) for ratio in (policy.near_ratio,policy.min_distance_ratio)):return None
     a,z=first-x,last-x
     angle=np.arctan2(a[:,0]*z[:,1]-a[:,1]*z[:,0],np.einsum('ei,ei->e',a,z))
     valid=bool(abs(angle.sum())>np.pi and np.all(distance>policy.min_distance_ratio*mesh.element_length))

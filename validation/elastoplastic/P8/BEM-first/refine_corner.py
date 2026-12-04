@@ -4,6 +4,7 @@ import hashlib,json
 from pathlib import Path
 import sys
 
+import numpy as np
 from threadpoolctl import threadpool_limits
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -17,7 +18,43 @@ from elasticbem.strength_reduction import StrengthReduction
 HERE = Path(__file__).resolve().parent
 
 
-def run(case, levels, out, batch=False, fixed_boundary=False,core_radius=0.,training=None,bulk_levels=1,boundary_h=.5):
+def corner_fan(specs, levels):
+    """Tile corner-adjacent convex cells by angular sectors and graded radial layers."""
+    corner=np.array([16.,4.])
+    result=[]
+    for spec in specs:
+        vertices=np.asarray(spec['vertices'])
+        origin=int(np.argmin(np.linalg.norm(vertices-corner,axis=1)))
+        if np.linalg.norm(vertices[origin]-corner)>1e-10:
+            result.append(spec)
+            continue
+        outer=np.roll(vertices,-origin,axis=0)[1:]-corner
+        for edge,(a,b) in enumerate(zip(outer,outer[1:])):
+            determinant=a[0]*b[1]-a[1]*b[0]
+            angle=np.arctan2(determinant,a@b)
+            if not 0<angle<np.pi:raise ValueError('Expected a convex positive corner sector.')
+            divisions=int(np.ceil(angle/np.deg2rad(9.)))
+            theta=np.arctan2(a[1],a[0])+np.linspace(0.,angle,divisions+1)
+            directions=np.column_stack((np.cos(theta),np.sin(theta)))
+            delta=b-a
+            distance=determinant/(directions[:,0]*delta[1]-directions[:,1]*delta[0])
+            if np.min(distance)<=.2:raise ValueError('The fan core crosses its parent support.')
+            # Common inner radii put finer cells at the reentrant vertex without
+            # choosing any radius from an independent monitor coordinate.
+            layers=[corner+r*directions for r in np.geomspace(.0125,.2,2*levels+1)]
+            ends=corner+directions*distance[:,None]
+            ends[[0,-1]]=corner+np.stack((a,b))
+            inner=layers[-1]
+            layers.extend(inner+w*(ends-inner) for w in (.08,.22,.48,1.))
+            for j in range(divisions):
+                pieces=[[corner,layers[0][j],layers[0][j+1]]]
+                pieces.extend([lo[j],hi[j],hi[j+1],lo[j+1]] for lo,hi in zip(layers,layers[1:]))
+                for ring,piece in enumerate(pieces):
+                    result.append(dict(id=f"{spec['id']}/fan:{edge}:{j}:{ring}",vertices=np.asarray(piece).tolist()))
+    return result
+
+
+def run(case, levels, out, batch=False, fixed_boundary=False,core_radius=0.,training=None,bulk_levels=1,boundary_h=.5,fan=False):
     out.mkdir(parents=True, exist_ok=False)
     def save(name, data):
         (out/name).write_text(json.dumps(data, allow_nan=False), encoding='utf-8')
@@ -27,7 +64,7 @@ def run(case, levels, out, batch=False, fixed_boundary=False,core_radius=0.,trai
     model = slope_case(manifest, f'Case{case}', boundary_h=1e6, support_h=2. if case == 3 else 4.)
     region = model['regions'][0]
     coarse=region['plastic_support']
-    specs=corner_partition(coarse,levels,core_radius=core_radius)
+    specs=corner_fan(coarse,levels) if fan else corner_partition(coarse,levels,core_radius=core_radius)
     marked=[]
     if training is not None:
         audit=json.loads((training/'report.json').read_text(encoding='utf-8'))
@@ -59,7 +96,7 @@ def run(case, levels, out, batch=False, fixed_boundary=False,core_radius=0.,trai
     if batch:model['nonlinear']['batch_far_fields']=True
     model['nonlinear']['partition_source_fallback']=True
     save('input.json', model)
-    save('partition.json', dict(levels=levels,core_radius=core_radius,bulk_levels=bulk_levels,marked_coarse_cells=marked,
+    save('partition.json', dict(levels=levels,corner_fan=fan,core_radius=core_radius,bulk_levels=bulk_levels,marked_coarse_cells=marked,
                                 training=str(training) if training else None, **partition))
     solver = StrengthReduction(model, path[0]['strength_factor'])
     state = solver.initial_state()
@@ -90,8 +127,9 @@ if __name__ == '__main__':
     parser.add_argument('--fixed-boundary',action='store_true')
     parser.add_argument('--boundary-h',type=float,default=.5)
     parser.add_argument('--core-radius',type=float,default=0.)
+    parser.add_argument('--fan',action='store_true')
     parser.add_argument('--training',type=Path)
     parser.add_argument('--bulk-levels',choices=[1,2],type=int,default=1)
     args = parser.parse_args()
     with threadpool_limits(1):
-        run(args.case,args.levels,args.out,args.batch_far_fields,args.fixed_boundary,args.core_radius,args.training,args.bulk_levels,args.boundary_h)
+        run(args.case,args.levels,args.out,args.batch_far_fields,args.fixed_boundary,args.core_radius,args.training,args.bulk_levels,args.boundary_h,args.fan)

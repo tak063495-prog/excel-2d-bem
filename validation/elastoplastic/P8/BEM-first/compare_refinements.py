@@ -1,10 +1,11 @@
 """Compare identical off-node load histories and recount cylinder work from accepted tensors."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
 import numpy as np
-from refine_corner import HERE
+from refine_corner import HERE,ROOT
 from elasticbem.constitutive_mc import PlasticState
 from elasticbem.elastoplastic import CoupledState
 from elasticbem.strength_reduction import SRMFrame,SRMState
@@ -32,19 +33,23 @@ def physical(steps):
     limits={'boundary_residual':1e-8,'constitutive_stress_residual':1e-8,'local_state_residual':1e-8,'relative_force_imbalance':1e-7}
     if not steps or not all(step['converged'] and step['parent_preserved'] for step in steps):
         raise ValueError('A comparison requires physically accepted steps.')
-    maxima={key:max(s[key] for s in steps) for key in limits}
-    if any(not 0<=maxima[k]<=limits[k] for k in limits):
+    if any(not 0<=s[k]<=limit for s in steps for k,limit in limits.items()):
         raise ValueError('Reported physical checks exceed the phase limits.')
-    return maxima
+    return {key:max(s[key] for s in steps) for key in limits}
 
 
 def compare_case(root,case,label):
-    before=root/f'Case{case}-original-holdout'
+    before=root/f'Case{case}-baseline-verified'
     folder=root/f'Case{case}-{label}'
     after=folder/'holdout'
     verified=verify_srm(folder)
     a,b=(read(path/'frames.json') for path in (before,after))
     reports=[read(path/'report.json') for path in (before,after)]
+    for directory in (before,after):
+        provenance=read(directory/'provenance.json')
+        model_dir=ROOT/Path(provenance['input_folder'].replace('\\','/'))
+        for name,expected in provenance['input_hashes'].items():
+            assert hashlib.sha256((model_dir/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==expected
     path=lambda rows:[(f['strength_factor'],f['gravity_load_factor']) for f in rows]
     assert path(a)==path(b) and reports[0]['points']==reports[1]['points']
     assert path(b)==[(f.strength_factor,f.coupled.factor) for f in verified[1:]]
@@ -87,6 +92,13 @@ def recount_cylinder(folder):
     m=report['mechanism'];reference=m['reference_plastic_work'];total=sum(values)
     error=abs(total-reference)/reference
     assert abs(error-m['work_relative_error'])<1e-12
+    large=checked_state(read(folder/'large_increment_accepted.json'))
+    assert large.factors==(.5,1.) and large.signature==steps[1]['signature']
+    large_stress=np.stack([s.stress for s in large.plastic_states])
+    large_ep=np.stack([s.plastic_strain for s in large.plastic_states])
+    large_work=values[0]+float(np.einsum('n,nij,nij->',areas,large_stress,large_ep-tensors[1][1]))
+    sensitivity=abs(large_work-total)/abs(total)
+    assert abs(sensitivity-report['increment_comparison']['plastic_dissipation'])<1e-12
     return dict(supports=len(cells),angular=read(folder/'refinement.json')['angular'],increments=values,cumulative=total,
                 reference=reference,relative_error=error,stress_error=report['detail']['stress_relative_error'],
                 displacement_error=report['detail']['displacement_relative_error'],front_error=m['radius_relative_error'],
