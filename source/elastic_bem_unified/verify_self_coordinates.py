@@ -121,7 +121,13 @@ def curved_gravity3d():
     op=GravityFMM(mesh,mat,mesh.x,leaf=2,theta=.1,max_points=20_000_000)
     u,g=op.evaluate();error=float(np.linalg.norm(u-direct)/np.linalg.norm(direct));assert error<1e-8,error
     assert np.isfinite(g).all()
-    return dict(relative_direct_fmm_displacement_error=error,direct=checks,fmm=op.report,gradient_finite=True)
+    indices=np.array([47,1,25]);subset=GravityFMM(mesh,mat,mesh.x[indices],leaf=2,theta=.1)
+    partial_u,partial_g=subset.evaluate()
+    partial_error=max(float(np.linalg.norm(partial_u-u[indices])/np.linalg.norm(u[indices])),
+                      float(np.linalg.norm(partial_g-g[indices])/np.linalg.norm(g[indices])))
+    assert partial_error<1e-12,partial_error
+    return dict(relative_direct_fmm_displacement_error=error,direct=checks,fmm=op.report,gradient_finite=True,
+                reordered_subset_relative_error=partial_error,subset_default_budget_points=subset.report['evaluated_points'])
 
 
 def healthy_matrices_unchanged():

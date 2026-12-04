@@ -1,0 +1,1711 @@
+{
+  "status": "FAIL",
+  "cases": [
+    {
+      "test": "plane_strain_uniform",
+      "status": "PASS",
+      "detail": {
+        "reference": "P4 full monolithic surface reference",
+        "setup_seconds": 0.4561483000870794,
+        "maximum_relative_difference": {
+          "boundary": 7.75958301255412e-11,
+          "stress": 5.547851271145982e-12,
+          "plastic_strain": 9.846740564122217e-13
+        },
+        "steps": [
+          {
+            "factor": 0.25,
+            "direct": {
+              "converged": true,
+              "factor": 0.25,
+              "iterations": 1,
+              "residual_history": [
+                0.0008205128205108869,
+                2.168404344971009e-19
+              ],
+              "seconds": 0.0655141999013722,
+              "parent_preserved": true,
+              "boundary_residual": 3.359703822702979e-14,
+              "constitutive_stress_residual": 2.6050510634040715e-15,
+              "local_state_residual": 2.366170699330918e-16,
+              "relative_force_imbalance": 4.4340546930231625e-17,
+              "force_imbalance_kN": [
+                0.0,
+                -5.329070518200751e-15
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.25,
+              "iterations": 1,
+              "residual_history": [
+                0.0008205128205108919,
+                2.0383678469085287e-16,
+                2.037825745822286e-16
+              ],
+              "seconds": 0.12053840002045035,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 7,
+              "boundary_residual": 6.9052710390657046e-12,
+              "constitutive_stress_residual": 7.350966218425663e-14,
+              "local_state_residual": 4.509141012304404e-16,
+              "relative_force_imbalance": 5.714046007531418e-15,
+              "force_imbalance_kN": [
+                -1.6697754290362354e-13,
+                6.661338147750939e-13
+              ]
+            },
+            "errors": {
+              "boundary": 3.9296444977747664e-11,
+              "stress": 5.349498148611149e-13,
+              "plastic_strain": 3.39435439623297e-13
+            }
+          },
+          {
+            "factor": 0.5,
+            "direct": {
+              "converged": true,
+              "factor": 0.5,
+              "iterations": 1,
+              "residual_history": [
+                0.00115384615384422,
+                5.421010862427522e-19
+              ],
+              "seconds": 0.06448270007967949,
+              "parent_preserved": true,
+              "boundary_residual": 1.3973032877274582e-13,
+              "constitutive_stress_residual": 2.79992581381126e-15,
+              "local_state_residual": 3.237596577452712e-16,
+              "relative_force_imbalance": 9.820865989351359e-17,
+              "force_imbalance_kN": [
+                0.0,
+                -2.1316282072803006e-14
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.5,
+              "iterations": 1,
+              "residual_history": [
+                0.0011538461538442256,
+                1.428815833010022e-15,
+                1.4293037239876405e-15
+              ],
+              "seconds": 0.1162696999963373,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 7,
+              "boundary_residual": 8.073328746845513e-12,
+              "constitutive_stress_residual": 2.9373786725471655e-13,
+              "local_state_residual": 2.298182723075451e-16,
+              "relative_force_imbalance": 8.744692438179672e-16,
+              "force_imbalance_kN": [
+                9.947598300641403e-14,
+                -1.616484723854228e-13
+              ]
+            },
+            "errors": {
+              "boundary": 5.233197574745271e-11,
+              "stress": 2.392210307745415e-12,
+              "plastic_strain": 6.200085220490203e-13
+            }
+          },
+          {
+            "factor": 1.0,
+            "direct": {
+              "converged": true,
+              "factor": 1.0,
+              "iterations": 1,
+              "residual_history": [
+                0.0023076923076884395,
+                9.75781955236954e-19
+              ],
+              "seconds": 0.06895009987056255,
+              "parent_preserved": true,
+              "boundary_residual": 1.8975138147559555e-13,
+              "constitutive_stress_residual": 2.650648182416677e-15,
+              "local_state_residual": 2.4505251115176295e-16,
+              "relative_force_imbalance": 1.6852000648448286e-16,
+              "force_imbalance_kN": [
+                -2.842170943040401e-14,
+                -6.394884621840902e-14
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 1.0,
+              "iterations": 1,
+              "residual_history": [
+                0.0023076923076884507,
+                2.857848506454541e-15,
+                2.8582821873235353e-15
+              ],
+              "seconds": 0.10746199986897409,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 7,
+              "boundary_residual": 8.625279698253209e-12,
+              "constitutive_stress_residual": 2.980454741797853e-13,
+              "local_state_residual": 4.832500690091915e-16,
+              "relative_force_imbalance": 4.7265652270469314e-15,
+              "force_imbalance_kN": [
+                -3.979039320256561e-13,
+                1.922018100231071e-12
+              ]
+            },
+            "errors": {
+              "boundary": 5.945421161583984e-11,
+              "stress": 3.350792554935864e-12,
+              "plastic_strain": 7.505627803038282e-13
+            }
+          },
+          {
+            "factor": 0.6,
+            "direct": {
+              "converged": true,
+              "factor": 0.6,
+              "iterations": 1,
+              "residual_history": [
+                0.0011794871794840872,
+                1.3010426069826053e-18
+              ],
+              "seconds": 0.05910989991389215,
+              "parent_preserved": true,
+              "boundary_residual": 2.926757113041985e-13,
+              "constitutive_stress_residual": 2.098901994923305e-15,
+              "local_state_residual": 2.390059154020265e-17,
+              "relative_force_imbalance": 6.536561074089507e-17,
+              "force_imbalance_kN": [
+                1.4210854715202004e-14,
+                -5.329070518200751e-15
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.6,
+              "iterations": 1,
+              "residual_history": [
+                0.001179487179484095,
+                7.544420817240383e-16,
+                1.8865117801247777e-16
+              ],
+              "seconds": 0.10780730005353689,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 7,
+              "boundary_residual": 9.759757140984626e-12,
+              "constitutive_stress_residual": 5.627050020960488e-14,
+              "local_state_residual": 3.242033972368714e-16,
+              "relative_force_imbalance": 1.6627404045232482e-15,
+              "force_imbalance_kN": [
+                9.947598300641403e-14,
+                -3.730349362740526e-13
+              ]
+            },
+            "errors": {
+              "boundary": 7.75958301255412e-11,
+              "stress": 5.547851271145982e-12,
+              "plastic_strain": 9.846740564122217e-13
+            }
+          },
+          {
+            "factor": 1.1,
+            "direct": {
+              "converged": true,
+              "factor": 1.1,
+              "iterations": 1,
+              "residual_history": [
+                0.0016410256410217742,
+                8.673617379884035e-19
+              ],
+              "seconds": 0.06267130002379417,
+              "parent_preserved": true,
+              "boundary_residual": 1.9423841206189587e-13,
+              "constitutive_stress_residual": 2.3079992561127307e-15,
+              "local_state_residual": 1.1823472165271575e-16,
+              "relative_force_imbalance": 1.5613077105424088e-16,
+              "force_imbalance_kN": [
+                0.0,
+                -7.105427357601002e-14
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 1.1,
+              "iterations": 1,
+              "residual_history": [
+                0.001641025641021785,
+                6.105142433265875e-16,
+                6.107310837610846e-16
+              ],
+              "seconds": 0.10958729987032712,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 7,
+              "boundary_residual": 8.742943025865627e-12,
+              "constitutive_stress_residual": 5.839319419186052e-14,
+              "local_state_residual": 1.293863289773922e-16,
+              "relative_force_imbalance": 7.20419591167745e-15,
+              "force_imbalance_kN": [
+                -8.668621376273222e-13,
+                3.161915174132446e-12
+              ]
+            },
+            "errors": {
+              "boundary": 7.75958301255412e-11,
+              "stress": 5.547851271145982e-12,
+              "plastic_strain": 9.846740564122217e-13
+            }
+          }
+        ],
+        "tangent_error": 1.7346831678064957e-12,
+        "accepted_restart_bitwise": true,
+        "sources": [
+          {
+            "u": {
+              "targets": 12,
+              "sources": 1,
+              "target_nodes": 5,
+              "source_nodes": 1,
+              "near_blocks": 4,
+              "far_blocks": 0,
+              "near_pairs": 12,
+              "far_pairs": 0,
+              "conservative_whole_source_envelopes": true,
+              "plan_signature": "60cba89f5908e687bcf2ed7e5e47b3ce54f00df72dfeb1f488780ef1d60cb959",
+              "p": 8,
+              "mode": "displacement",
+              "signature": "1da22372c4291d4fd5b86d3021cd5055aa94b9a73f632e8a83fcfc6322c3609d",
+              "hierarchy_MB": 0.130859375,
+              "m2l_cache_MB": 0.0,
+              "cache_hits": 0,
+              "cache_misses": 0,
+              "translations": 0,
+              "last_counts": {
+                "P2M": 1,
+                "M2M": 0,
+                "M2L": 0,
+                "L2L": 4,
+                "L2P": 4,
+                "P2P": 12
+              },
+              "last_far_seconds": 6.59001525491476e-05,
+              "scope": "fixed constant-source action with explicitly stored direct near blocks",
+              "global_dense_matrix": false,
+              "fixed_linear_quadrature": true,
+              "setup_seconds": 0.011020899983122945,
+              "near_entries": 96,
+              "near_density": 1.0,
+              "direct_near_storage_MB": 0.001194000244140625,
+              "moment_templates_MB": 0.00390625,
+              "moment_last_change": 1.5921434723550814e-11,
+              "moment_points": 168,
+              "calls": 39,
+              "matvec_seconds": 0.005240700440481305
+            },
+            "strain": {
+              "targets": 1,
+              "sources": 1,
+              "target_nodes": 1,
+              "source_nodes": 1,
+              "near_blocks": 1,
+              "far_blocks": 0,
+              "near_pairs": 1,
+              "far_pairs": 0,
+              "conservative_whole_source_envelopes": true,
+              "plan_signature": "2f43bb511f038f8cc7f06550c4477dd6ca06e4ff02e22304157c53719e395922",
+              "p": 8,
+              "mode": "both",
+              "signature": "d5e0937258a6daf2034b4f90cc6863e0317b2b79fce1f770fcbdf4a386b44af5",
+              "hierarchy_MB": 0.00048828125,
+              "m2l_cache_MB": 0.0,
+              "cache_hits": 0,
+              "cache_misses": 0,
+              "translations": 0,
+              "last_counts": {
+                "P2M": 1,
+                "M2M": 0,
+                "M2L": 0,
+                "L2L": 0,
+                "L2P": 1,
+                "P2P": 1
+              },
+              "last_far_seconds": 2.5799963623285294e-05,
+              "scope": "fixed constant-source action with explicitly stored direct near blocks",
+              "global_dense_matrix": false,
+              "fixed_linear_quadrature": true,
+              "setup_seconds": 0.005281900055706501,
+              "near_entries": 12,
+              "near_density": 1.0,
+              "direct_near_storage_MB": 0.000152587890625,
+              "moment_templates_MB": 0.00390625,
+              "moment_last_change": 1.5921434723550814e-11,
+              "moment_points": 168,
+              "calls": 39,
+              "matvec_seconds": 0.003261199686676264
+            }
+          }
+        ]
+      },
+      "seconds": 1.4438728999812156
+    },
+    {
+      "test": "plane_strain_mixed",
+      "status": "PASS",
+      "detail": {
+        "reference": "P4 full monolithic surface reference",
+        "setup_seconds": 0.7245366999413818,
+        "maximum_relative_difference": {
+          "boundary": 1.1796277575849905e-11,
+          "stress": 5.482154325000553e-12,
+          "plastic_strain": 1.8178681384834555e-11
+        },
+        "steps": [
+          {
+            "factor": 0.2,
+            "direct": {
+              "converged": true,
+              "factor": 0.2,
+              "iterations": 1,
+              "residual_history": [
+                0.0010151590135941701,
+                8.673617379884035e-19
+              ],
+              "seconds": 0.06401410000398755,
+              "parent_preserved": true,
+              "boundary_residual": 1.3879220496330644e-12,
+              "constitutive_stress_residual": 2.686335144646838e-15,
+              "local_state_residual": 7.632551460464697e-17,
+              "relative_force_imbalance": 1.2062565078820361e-13,
+              "force_imbalance_kN": [
+                4.5204728849057574e-11,
+                1.4116286038687222e-14
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.2,
+              "iterations": 3,
+              "residual_history": [
+                0.0010151583597989941,
+                1.817910513964016e-11,
+                7.434706728298018e-10,
+                5.043708506402567e-16,
+                2.8406096919120216e-17
+              ],
+              "seconds": 0.5054441001266241,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 22,
+              "boundary_residual": 5.8281818699305765e-12,
+              "constitutive_stress_residual": 1.088701150423064e-14,
+              "local_state_residual": 1.7473931013547373e-16,
+              "relative_force_imbalance": 9.285467579714236e-15,
+              "force_imbalance_kN": [
+                -2.8990143619012088e-12,
+                -1.9246748482387674e-12
+              ]
+            },
+            "errors": {
+              "boundary": 6.3384886542723224e-12,
+              "stress": 3.016998433148097e-12,
+              "plastic_strain": 1.8159519945219957e-11
+            }
+          },
+          {
+            "factor": 0.5,
+            "direct": {
+              "converged": true,
+              "factor": 0.5,
+              "iterations": 1,
+              "residual_history": [
+                0.0022067398676046787,
+                1.5178830414797062e-18
+              ],
+              "seconds": 0.05776360002346337,
+              "parent_preserved": true,
+              "boundary_residual": 1.6695367140146809e-12,
+              "constitutive_stress_residual": 2.774602326974749e-15,
+              "local_state_residual": 1.5642600148420172e-16,
+              "relative_force_imbalance": 1.6090955682731799e-13,
+              "force_imbalance_kN": [
+                1.4210854715202004e-10,
+                6.2012747293883904e-15
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.5,
+              "iterations": 3,
+              "residual_history": [
+                0.0022067381881040052,
+                7.957986700168895e-11,
+                1.868045555698458e-09,
+                1.2756722761464445e-15,
+                6.570265165262157e-17
+              ],
+              "seconds": 0.4744313999544829,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 22,
+              "boundary_residual": 7.019224264989278e-12,
+              "constitutive_stress_residual": 1.1143527435548587e-14,
+              "local_state_residual": 6.995583455369723e-17,
+              "relative_force_imbalance": 6.299079438651523e-16,
+              "force_imbalance_kN": [
+                -4.263256414560601e-13,
+                3.5738668054266794e-13
+              ]
+            },
+            "errors": {
+              "boundary": 7.960696019789385e-12,
+              "stress": 3.809788765014491e-12,
+              "plastic_strain": 1.8175359419790314e-11
+            }
+          },
+          {
+            "factor": 1.0,
+            "direct": {
+              "converged": true,
+              "factor": 1.0,
+              "iterations": 1,
+              "residual_history": [
+                0.0036778997793411304,
+                2.6020852139652106e-18
+              ],
+              "seconds": 0.0647533000446856,
+              "parent_preserved": true,
+              "boundary_residual": 1.7540353105468862e-12,
+              "constitutive_stress_residual": 2.7279484536183937e-15,
+              "local_state_residual": 9.588721663613759e-17,
+              "relative_force_imbalance": 1.7540811068998557e-13,
+              "force_imbalance_kN": [
+                3.035438567167148e-10,
+                4.242784494484343e-14
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 1.0,
+              "iterations": 3,
+              "residual_history": [
+                0.0036778964356858003,
+                1.6195442383015735e-10,
+                3.761103289055823e-09,
+                2.5248900192842427e-15,
+                1.7360699933779221e-16
+              ],
+              "seconds": 0.5179816000163555,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 22,
+              "boundary_residual": 7.370913966456395e-12,
+              "constitutive_stress_residual": 1.19711904260901e-14,
+              "local_state_residual": 6.973615755383865e-17,
+              "relative_force_imbalance": 6.859621287368179e-15,
+              "force_imbalance_kN": [
+                -6.0254023992456496e-12,
+                -1.0227667544815124e-11
+              ]
+            },
+            "errors": {
+              "boundary": 8.508508690884795e-12,
+              "stress": 4.076581491599622e-12,
+              "plastic_strain": 1.8175359419790314e-11
+            }
+          },
+          {
+            "factor": 0.7,
+            "direct": {
+              "converged": true,
+              "factor": 0.7,
+              "iterations": 0,
+              "residual_history": [
+                2.6020852139652106e-18
+              ],
+              "seconds": 0.0574776001740247,
+              "parent_preserved": true,
+              "boundary_residual": 2.182234794543519e-12,
+              "constitutive_stress_residual": 2.2201410175170816e-15,
+              "local_state_residual": 1.4755915008593404e-32,
+              "relative_force_imbalance": 2.8644638321411193e-13,
+              "force_imbalance_kN": [
+                3.0041746867937036e-10,
+                4.308888599260564e-14
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.7,
+              "iterations": 0,
+              "residual_history": [
+                0.0,
+                0.0
+              ],
+              "seconds": 0.13933999999426305,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 2,
+              "boundary_residual": 9.168806218604148e-12,
+              "constitutive_stress_residual": 1.0170043830356454e-15,
+              "local_state_residual": 2.833135681665108e-30,
+              "relative_force_imbalance": 3.733070170947354e-15,
+              "force_imbalance_kN": [
+                -3.836930773104541e-12,
+                -7.78673832670805e-13
+              ]
+            },
+            "errors": {
+              "boundary": 1.1796277575849905e-11,
+              "stress": 5.482154325000553e-12,
+              "plastic_strain": 1.8175359419790314e-11
+            }
+          },
+          {
+            "factor": 1.1,
+            "direct": {
+              "converged": true,
+              "factor": 1.1,
+              "iterations": 1,
+              "residual_history": [
+                0.0007355799558682284,
+                3.469446951953614e-18
+              ],
+              "seconds": 0.06086800014600158,
+              "parent_preserved": true,
+              "boundary_residual": 1.7614891544233591e-12,
+              "constitutive_stress_residual": 2.902971991259645e-15,
+              "local_state_residual": 8.962306090153892e-17,
+              "relative_force_imbalance": 1.7681581019692178e-13,
+              "force_imbalance_kN": [
+                3.3594460546737537e-10,
+                -7.5675614706330435e-16
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 1.1,
+              "iterations": 3,
+              "residual_history": [
+                0.0007355764281813931,
+                3.9798998298368193e-11,
+                4.140413376735319e-09,
+                2.873569437955581e-15,
+                1.474514954580286e-16
+              ],
+              "seconds": 0.5134575001429766,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 22,
+              "boundary_residual": 7.395521265416972e-12,
+              "constitutive_stress_residual": 1.05042335456302e-14,
+              "local_state_residual": 8.713797690734442e-17,
+              "relative_force_imbalance": 8.495562963712671e-16,
+              "force_imbalance_kN": [
+                -1.2505552149377763e-12,
+                -1.0205538055007057e-12
+              ]
+            },
+            "errors": {
+              "boundary": 1.1796277575849905e-11,
+              "stress": 5.482154325000553e-12,
+              "plastic_strain": 1.8178681384834555e-11
+            }
+          }
+        ],
+        "tangent_error": 1.5402549528469833e-10,
+        "accepted_restart_bitwise": true,
+        "sources": [
+          {
+            "u": {
+              "targets": 12,
+              "sources": 1,
+              "target_nodes": 5,
+              "source_nodes": 1,
+              "near_blocks": 4,
+              "far_blocks": 0,
+              "near_pairs": 12,
+              "far_pairs": 0,
+              "conservative_whole_source_envelopes": true,
+              "plan_signature": "60cba89f5908e687bcf2ed7e5e47b3ce54f00df72dfeb1f488780ef1d60cb959",
+              "p": 8,
+              "mode": "displacement",
+              "signature": "5ddcd2d17ce104ec71159c0f34d41d140d20161e824df19b14591790934f7eda",
+              "hierarchy_MB": 0.130859375,
+              "m2l_cache_MB": 0.0,
+              "cache_hits": 0,
+              "cache_misses": 0,
+              "translations": 0,
+              "last_counts": {
+                "P2M": 1,
+                "M2M": 0,
+                "M2L": 0,
+                "L2L": 4,
+                "L2P": 4,
+                "P2P": 12
+              },
+              "last_far_seconds": 8.099991828203201e-05,
+              "scope": "fixed constant-source action with explicitly stored direct near blocks",
+              "global_dense_matrix": false,
+              "fixed_linear_quadrature": true,
+              "setup_seconds": 0.008528999984264374,
+              "near_entries": 96,
+              "near_density": 1.0,
+              "direct_near_storage_MB": 0.001194000244140625,
+              "moment_templates_MB": 0.00390625,
+              "moment_last_change": 1.5921434723550814e-11,
+              "moment_points": 168,
+              "calls": 94,
+              "matvec_seconds": 0.011132599785923958
+            },
+            "strain": {
+              "targets": 1,
+              "sources": 1,
+              "target_nodes": 1,
+              "source_nodes": 1,
+              "near_blocks": 1,
+              "far_blocks": 0,
+              "near_pairs": 1,
+              "far_pairs": 0,
+              "conservative_whole_source_envelopes": true,
+              "plan_signature": "2f43bb511f038f8cc7f06550c4477dd6ca06e4ff02e22304157c53719e395922",
+              "p": 8,
+              "mode": "both",
+              "signature": "eb0117e0c02c948734ac1fa07c66621869b834d9ec73c54552a61b4058edab41",
+              "hierarchy_MB": 0.00048828125,
+              "m2l_cache_MB": 0.0,
+              "cache_hits": 0,
+              "cache_misses": 0,
+              "translations": 0,
+              "last_counts": {
+                "P2M": 1,
+                "M2M": 0,
+                "M2L": 0,
+                "L2L": 0,
+                "L2P": 1,
+                "P2P": 1
+              },
+              "last_far_seconds": 2.400018274784088e-05,
+              "scope": "fixed constant-source action with explicitly stored direct near blocks",
+              "global_dense_matrix": false,
+              "fixed_linear_quadrature": true,
+              "setup_seconds": 0.003809200134128332,
+              "near_entries": 12,
+              "near_density": 1.0,
+              "direct_near_storage_MB": 0.000152587890625,
+              "moment_templates_MB": 0.00390625,
+              "moment_last_change": 1.5921434723550814e-11,
+              "moment_points": 168,
+              "calls": 94,
+              "matvec_seconds": 0.008156399941071868
+            }
+          }
+        ]
+      },
+      "seconds": 3.369916700059548
+    },
+    {
+      "test": "plane_strain gravity",
+      "status": "PASS",
+      "detail": {
+        "reference": "P4 full monolithic surface reference",
+        "setup_seconds": 0.50740240002051,
+        "maximum_relative_difference": {
+          "boundary": 5.83115892477844e-12,
+          "stress": 1.98255605416216e-12,
+          "plastic_strain": 8.403972246163354e-12
+        },
+        "steps": [
+          {
+            "factor": 0.25,
+            "direct": {
+              "converged": true,
+              "factor": 0.25,
+              "iterations": 0,
+              "residual_history": [
+                2.0328790734103208e-20
+              ],
+              "seconds": 0.04005730012431741,
+              "parent_preserved": true,
+              "boundary_residual": 1.6545805143554411e-16,
+              "constitutive_stress_residual": 3.2457859656822046e-13,
+              "local_state_residual": 0.0,
+              "relative_force_imbalance": 3.244526216386976e-12,
+              "force_imbalance_kN": [
+                3.9397818341058155e-11,
+                2.9963574801768114e-16
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.25,
+              "iterations": 0,
+              "residual_history": [
+                0.0,
+                0.0
+              ],
+              "seconds": 0.11843689996749163,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 2,
+              "boundary_residual": 2.7998026727419782e-14,
+              "constitutive_stress_residual": 3.2440831342644195e-13,
+              "local_state_residual": 0.0,
+              "relative_force_imbalance": 3.244637780837586e-12,
+              "force_imbalance_kN": [
+                3.9397818341058155e-11,
+                3.2672198494586133e-13
+              ]
+            },
+            "errors": {
+              "boundary": 3.4216133295314504e-14,
+              "stress": 1.394763138850348e-14,
+              "plastic_strain": 0.0
+            }
+          },
+          {
+            "factor": 0.5,
+            "direct": {
+              "converged": true,
+              "factor": 0.5,
+              "iterations": 0,
+              "residual_history": [
+                4.0657581468206416e-20
+              ],
+              "seconds": 0.03928279993124306,
+              "parent_preserved": true,
+              "boundary_residual": 1.6545805143554411e-16,
+              "constitutive_stress_residual": 3.2457859656822046e-13,
+              "local_state_residual": 0.0,
+              "relative_force_imbalance": 3.244526216386976e-12,
+              "force_imbalance_kN": [
+                7.879563668211631e-11,
+                5.992714960353623e-16
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.5,
+              "iterations": 0,
+              "residual_history": [
+                0.0,
+                0.0
+              ],
+              "seconds": 0.11833940003998578,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 2,
+              "boundary_residual": 2.7998026727419782e-14,
+              "constitutive_stress_residual": 3.2440831342644195e-13,
+              "local_state_residual": 0.0,
+              "relative_force_imbalance": 3.244637780837586e-12,
+              "force_imbalance_kN": [
+                7.879563668211631e-11,
+                6.534439698917227e-13
+              ]
+            },
+            "errors": {
+              "boundary": 3.4216133295314504e-14,
+              "stress": 1.394763138850348e-14,
+              "plastic_strain": 0.0
+            }
+          },
+          {
+            "factor": 0.75,
+            "direct": {
+              "converged": true,
+              "factor": 0.75,
+              "iterations": 1,
+              "residual_history": [
+                6.34920634921223e-06,
+                4.0657581468206416e-20
+              ],
+              "seconds": 0.051733999978750944,
+              "parent_preserved": true,
+              "boundary_residual": 8.362177570679052e-17,
+              "constitutive_stress_residual": 1.9844396983147035e-13,
+              "local_state_residual": 4.941956924312027e-17,
+              "relative_force_imbalance": 3.1983064845369663e-12,
+              "force_imbalance_kN": [
+                1.1833733992716589e-10,
+                -6.233261136427425e-16
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.75,
+              "iterations": 1,
+              "residual_history": [
+                6.349206349212219e-06,
+                2.0242139263599093e-16,
+                2.023739587909447e-16
+              ],
+              "seconds": 0.15116949984803796,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 7,
+              "boundary_residual": 1.998850956305598e-13,
+              "constitutive_stress_residual": 3.9627776816059037e-13,
+              "local_state_residual": 0.0,
+              "relative_force_imbalance": 3.1959540119796576e-12,
+              "force_imbalance_kN": [
+                1.1825029844203527e-10,
+                -7.07493354337936e-16
+              ]
+            },
+            "errors": {
+              "boundary": 7.878836047726926e-13,
+              "stress": 2.5562256929856665e-13,
+              "plastic_strain": 6.235536736449505e-12
+            }
+          },
+          {
+            "factor": 1.0,
+            "direct": {
+              "converged": true,
+              "factor": 1.0,
+              "iterations": 1,
+              "residual_history": [
+                3.17460317460338e-05,
+                8.131516293641283e-20
+              ],
+              "seconds": 0.059874000027775764,
+              "parent_preserved": true,
+              "boundary_residual": 2.9179139169974077e-13,
+              "constitutive_stress_residual": 2.1068913162883094e-13,
+              "local_state_residual": 7.36095150977828e-17,
+              "relative_force_imbalance": 3.047271836788096e-12,
+              "force_imbalance_kN": [
+                1.5845813550185994e-10,
+                -1.9675094553305434e-15
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 1.0,
+              "iterations": 2,
+              "residual_history": [
+                3.174607517728396e-05,
+                5.060263373010991e-11,
+                2.0086295265554564e-15,
+                2.0086295265554564e-15
+              ],
+              "seconds": 0.22067510010674596,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 15,
+              "boundary_residual": 2.6950612458435482e-12,
+              "constitutive_stress_residual": 3.5493935739497162e-12,
+              "local_state_residual": 0.0,
+              "relative_force_imbalance": 3.0372809675342934e-12,
+              "force_imbalance_kN": [
+                1.5793588659107627e-10,
+                -9.275528339797714e-13
+              ]
+            },
+            "errors": {
+              "boundary": 5.83115892477844e-12,
+              "stress": 1.98255605416216e-12,
+              "plastic_strain": 8.403972246163354e-12
+            }
+          }
+        ],
+        "tangent_error": 5.756221759573325e-08,
+        "accepted_restart_bitwise": true,
+        "sources": [
+          {
+            "u": {
+              "targets": 12,
+              "sources": 1,
+              "target_nodes": 5,
+              "source_nodes": 1,
+              "near_blocks": 4,
+              "far_blocks": 0,
+              "near_pairs": 12,
+              "far_pairs": 0,
+              "conservative_whole_source_envelopes": true,
+              "plan_signature": "60cba89f5908e687bcf2ed7e5e47b3ce54f00df72dfeb1f488780ef1d60cb959",
+              "p": 8,
+              "mode": "displacement",
+              "signature": "00ffd5c136ae45f4a5b041f8f96434e8cac3835b738d65f4038e132bc1c5b262",
+              "hierarchy_MB": 0.130859375,
+              "m2l_cache_MB": 0.0,
+              "cache_hits": 0,
+              "cache_misses": 0,
+              "translations": 0,
+              "last_counts": {
+                "P2M": 1,
+                "M2M": 0,
+                "M2L": 0,
+                "L2L": 4,
+                "L2P": 4,
+                "P2P": 12
+              },
+              "last_far_seconds": 0.00013269996270537376,
+              "scope": "fixed constant-source action with explicitly stored direct near blocks",
+              "global_dense_matrix": false,
+              "fixed_linear_quadrature": true,
+              "setup_seconds": 0.007925299927592278,
+              "near_entries": 96,
+              "near_density": 1.0,
+              "direct_near_storage_MB": 0.001194000244140625,
+              "moment_templates_MB": 0.00390625,
+              "moment_last_change": 1.5921434723550814e-11,
+              "moment_points": 168,
+              "calls": 30,
+              "matvec_seconds": 0.003674700390547514
+            },
+            "strain": {
+              "targets": 1,
+              "sources": 1,
+              "target_nodes": 1,
+              "source_nodes": 1,
+              "near_blocks": 1,
+              "far_blocks": 0,
+              "near_pairs": 1,
+              "far_pairs": 0,
+              "conservative_whole_source_envelopes": true,
+              "plan_signature": "2f43bb511f038f8cc7f06550c4477dd6ca06e4ff02e22304157c53719e395922",
+              "p": 8,
+              "mode": "both",
+              "signature": "eb51c092ba6b6f975945dafe2edfa5376c7ca6b8ba30017b496f8ddf80ece34b",
+              "hierarchy_MB": 0.00048828125,
+              "m2l_cache_MB": 0.0,
+              "cache_hits": 0,
+              "cache_misses": 0,
+              "translations": 0,
+              "last_counts": {
+                "P2M": 1,
+                "M2M": 0,
+                "M2L": 0,
+                "L2L": 0,
+                "L2P": 1,
+                "P2P": 1
+              },
+              "last_far_seconds": 3.590015694499016e-05,
+              "scope": "fixed constant-source action with explicitly stored direct near blocks",
+              "global_dense_matrix": false,
+              "fixed_linear_quadrature": true,
+              "setup_seconds": 0.00408330000936985,
+              "near_entries": 12,
+              "near_density": 1.0,
+              "direct_near_storage_MB": 0.000152587890625,
+              "moment_templates_MB": 0.00390625,
+              "moment_last_change": 1.5921434723550814e-11,
+              "moment_points": 168,
+              "calls": 30,
+              "matvec_seconds": 0.0024963996838778257
+            }
+          }
+        ]
+      },
+      "seconds": 1.4805300999432802
+    },
+    {
+      "test": "plane_stress_uniform",
+      "status": "PASS",
+      "detail": {
+        "reference": "P4 full monolithic surface reference",
+        "setup_seconds": 0.484669900033623,
+        "maximum_relative_difference": {
+          "boundary": 4.704048574990401e-10,
+          "stress": 5.0626169922907156e-15,
+          "plastic_strain": 1.4379300965914055e-11
+        },
+        "steps": [
+          {
+            "factor": 0.25,
+            "direct": {
+              "converged": true,
+              "factor": 0.25,
+              "iterations": 1,
+              "residual_history": [
+                0.0008205128205138278,
+                2.981555974335137e-19
+              ],
+              "seconds": 0.0733598000369966,
+              "parent_preserved": true,
+              "boundary_residual": 4.3025459572985587e-13,
+              "constitutive_stress_residual": 2.033133331426668e-15,
+              "local_state_residual": 5.273267194922012e-16,
+              "relative_force_imbalance": 1.5700924585899937e-16,
+              "force_imbalance_kN": [
+                5.329070518200751e-15,
+                -7.105427357601002e-15
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.25,
+              "iterations": 1,
+              "residual_history": [
+                0.0008205128205138298,
+                7.322267792098103e-15,
+                7.321834111229109e-15
+              ],
+              "seconds": 0.12382149999029934,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 7,
+              "boundary_residual": 7.136802978932445e-12,
+              "constitutive_stress_residual": 1.159665432031917e-11,
+              "local_state_residual": 5.254534392573278e-16,
+              "relative_force_imbalance": 7.24967984182995e-16,
+              "force_imbalance_kN": [
+                1.2434497875801753e-14,
+                3.907985046680551e-14
+              ]
+            },
+            "errors": {
+              "boundary": 7.683634067850627e-11,
+              "stress": 1.3083685124343201e-15,
+              "plastic_strain": 1.100826710778779e-11
+            }
+          },
+          {
+            "factor": 0.5,
+            "direct": {
+              "converged": true,
+              "factor": 0.5,
+              "iterations": 1,
+              "residual_history": [
+                0.0011538461538471607,
+                4.336808689942018e-19
+              ],
+              "seconds": 0.06881400011479855,
+              "parent_preserved": true,
+              "boundary_residual": 6.195383569185072e-13,
+              "constitutive_stress_residual": 2.9511056222439708e-15,
+              "local_state_residual": 2.1868857395626286e-15,
+              "relative_force_imbalance": 8.881784195876449e-17,
+              "force_imbalance_kN": [
+                3.552713678800501e-15,
+                3.552713678800501e-15
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.5,
+              "iterations": 1,
+              "residual_history": [
+                0.0011538461538471631,
+                1.1327310617259556e-14,
+                1.132774429812855e-14
+              ],
+              "seconds": 0.12238930002786219,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 7,
+              "boundary_residual": 8.985949377670316e-12,
+              "constitutive_stress_residual": 2.0214368089665634e-11,
+              "local_state_residual": 2.1357874857860963e-15,
+              "relative_force_imbalance": 3.010977242187896e-15,
+              "force_imbalance_kN": [
+                -2.3092638912203256e-14,
+                1.687538997430238e-13
+              ]
+            },
+            "errors": {
+              "boundary": 1.8783438904648701e-10,
+              "stress": 2.7633627272834446e-15,
+              "plastic_strain": 1.2655914843332816e-11
+            }
+          },
+          {
+            "factor": 1.0,
+            "direct": {
+              "converged": true,
+              "factor": 1.0,
+              "iterations": 1,
+              "residual_history": [
+                0.002307692307694323,
+                8.673617379884035e-19
+              ],
+              "seconds": 0.06897530006244779,
+              "parent_preserved": true,
+              "boundary_residual": 7.142326107678961e-13,
+              "constitutive_stress_residual": 3.4854638056367142e-15,
+              "local_state_residual": 2.989614365792695e-15,
+              "relative_force_imbalance": 1.691041330049785e-16,
+              "force_imbalance_kN": [
+                8.881784197001252e-15,
+                3.552713678800501e-15
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 1.0,
+              "iterations": 1,
+              "residual_history": [
+                0.0023076923076943254,
+                2.2654621234519112e-14,
+                2.2654621234519112e-14
+              ],
+              "seconds": 0.12226470001041889,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 7,
+              "boundary_residual": 1.003115702244765e-11,
+              "constitutive_stress_residual": 4.0428921394525454e-11,
+              "local_state_residual": 1.954497105020304e-15,
+              "relative_force_imbalance": 9.751576170897633e-15,
+              "force_imbalance_kN": [
+                1.7763568394002505e-13,
+                5.222489107836736e-13
+              ]
+            },
+            "errors": {
+              "boundary": 4.127767877084623e-10,
+              "stress": 3.715516900966499e-15,
+              "plastic_strain": 1.3246720850314078e-11
+            }
+          },
+          {
+            "factor": 0.6,
+            "direct": {
+              "converged": true,
+              "factor": 0.6,
+              "iterations": 1,
+              "residual_history": [
+                0.00117948717948879,
+                1.3010426069826053e-18
+              ],
+              "seconds": 0.073387699900195,
+              "parent_preserved": true,
+              "boundary_residual": 8.571358613836468e-13,
+              "constitutive_stress_residual": 3.745123081399277e-15,
+              "local_state_residual": 9.05767818720589e-16,
+              "relative_force_imbalance": 0.0,
+              "force_imbalance_kN": [
+                0.0,
+                0.0
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.6,
+              "iterations": 1,
+              "residual_history": [
+                0.001179487179488794,
+                9.805524447958902e-15,
+                9.805090767089908e-15
+              ],
+              "seconds": 0.12114679999649525,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 7,
+              "boundary_residual": 1.2727880225521131e-11,
+              "constitutive_stress_residual": 1.4860820440147517e-11,
+              "local_state_residual": 6.993523870246152e-16,
+              "relative_force_imbalance": 1.572354901944118e-14,
+              "force_imbalance_kN": [
+                4.2454928461665986e-13,
+                7.815970093361102e-13
+              ]
+            },
+            "errors": {
+              "boundary": 4.127767877084623e-10,
+              "stress": 3.715516900966499e-15,
+              "plastic_strain": 1.4379300965914055e-11
+            }
+          },
+          {
+            "factor": 1.1,
+            "direct": {
+              "converged": true,
+              "factor": 1.1,
+              "iterations": 1,
+              "residual_history": [
+                0.0016410256410276554,
+                1.734723475976807e-18
+              ],
+              "seconds": 0.07813369994983077,
+              "parent_preserved": true,
+              "boundary_residual": 7.22744593573627e-13,
+              "constitutive_stress_residual": 1.5306589719811552e-15,
+              "local_state_residual": 2.1486759755267835e-15,
+              "relative_force_imbalance": 2.6645352583350582e-16,
+              "force_imbalance_kN": [
+                -1.0658141036401503e-14,
+                -1.0658141036401503e-14
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 1.1,
+              "iterations": 1,
+              "residual_history": [
+                0.0016410256410276593,
+                1.4644535584196205e-14,
+                1.4645836626803188e-14
+              ],
+              "seconds": 0.12370679993182421,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 7,
+              "boundary_residual": 1.0748425717758428e-11,
+              "constitutive_stress_residual": 2.3193310057596328e-11,
+              "local_state_residual": 1.5788604943117665e-15,
+              "relative_force_imbalance": 1.6583625450347564e-15,
+              "force_imbalance_kN": [
+                8.881784197001252e-14,
+                -3.019806626980426e-14
+              ]
+            },
+            "errors": {
+              "boundary": 4.704048574990401e-10,
+              "stress": 5.0626169922907156e-15,
+              "plastic_strain": 1.4379300965914055e-11
+            }
+          }
+        ],
+        "tangent_error": 4.29035336985043e-12,
+        "accepted_restart_bitwise": true,
+        "sources": [
+          {
+            "u": {
+              "targets": 12,
+              "sources": 1,
+              "target_nodes": 5,
+              "source_nodes": 1,
+              "near_blocks": 4,
+              "far_blocks": 0,
+              "near_pairs": 12,
+              "far_pairs": 0,
+              "conservative_whole_source_envelopes": true,
+              "plan_signature": "60cba89f5908e687bcf2ed7e5e47b3ce54f00df72dfeb1f488780ef1d60cb959",
+              "p": 8,
+              "mode": "displacement",
+              "signature": "6f6303a35ba759fc811007005f243ebedd1b0902d5f0f5a11089c987e02d990d",
+              "hierarchy_MB": 0.130859375,
+              "m2l_cache_MB": 0.0,
+              "cache_hits": 0,
+              "cache_misses": 0,
+              "translations": 0,
+              "last_counts": {
+                "P2M": 1,
+                "M2M": 0,
+                "M2L": 0,
+                "L2L": 4,
+                "L2P": 4,
+                "P2P": 12
+              },
+              "last_far_seconds": 8.830009028315544e-05,
+              "scope": "fixed constant-source action with explicitly stored direct near blocks",
+              "global_dense_matrix": false,
+              "fixed_linear_quadrature": true,
+              "setup_seconds": 0.009078399976715446,
+              "near_entries": 96,
+              "near_density": 1.0,
+              "direct_near_storage_MB": 0.001194000244140625,
+              "moment_templates_MB": 0.00390625,
+              "moment_last_change": 1.681096662539326e-11,
+              "moment_points": 168,
+              "calls": 39,
+              "matvec_seconds": 0.0052638009656220675
+            },
+            "strain": {
+              "targets": 1,
+              "sources": 1,
+              "target_nodes": 1,
+              "source_nodes": 1,
+              "near_blocks": 1,
+              "far_blocks": 0,
+              "near_pairs": 1,
+              "far_pairs": 0,
+              "conservative_whole_source_envelopes": true,
+              "plan_signature": "2f43bb511f038f8cc7f06550c4477dd6ca06e4ff02e22304157c53719e395922",
+              "p": 8,
+              "mode": "both",
+              "signature": "05c1158496e3fdd4a6baecf40f9782a9c4745ccfa18c04031a9ac4bac6bf5ad5",
+              "hierarchy_MB": 0.00048828125,
+              "m2l_cache_MB": 0.0,
+              "cache_hits": 0,
+              "cache_misses": 0,
+              "translations": 0,
+              "last_counts": {
+                "P2M": 1,
+                "M2M": 0,
+                "M2L": 0,
+                "L2L": 0,
+                "L2P": 1,
+                "P2P": 1
+              },
+              "last_far_seconds": 3.590015694499016e-05,
+              "scope": "fixed constant-source action with explicitly stored direct near blocks",
+              "global_dense_matrix": false,
+              "fixed_linear_quadrature": true,
+              "setup_seconds": 0.00494969985447824,
+              "near_entries": 12,
+              "near_density": 1.0,
+              "direct_near_storage_MB": 0.000152587890625,
+              "moment_templates_MB": 0.00390625,
+              "moment_last_change": 1.681096662539326e-11,
+              "moment_points": 168,
+              "calls": 39,
+              "matvec_seconds": 0.0029532008338719606
+            }
+          }
+        ]
+      },
+      "seconds": 1.5729797000531107
+    },
+    {
+      "test": "plane_stress_mixed",
+      "status": "FAIL",
+      "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem-selfquad\\source\\elastic_bem_unified\\verify_fmm_coupling.py\", line 98, in check\n    try:row=dict(test=name,status='PASS',detail=fn())\n                                                ~~^^\n  File \"D:\\Work\\excel-2d-bem-selfquad\\source\\elastic_bem_unified\\verify_fmm_coupling.py\", line 110, in <lambda>\n    name=state+('_mixed' if mixed else '_uniform');check(name,lambda m=model,n=name:compare(m,n))\n                                                                                    ~~~~~~~^^^^^\n  File \"D:\\Work\\excel-2d-bem-selfquad\\source\\elastic_bem_unified\\verify_fmm_coupling.py\", line 33, in compare\n    before=b.fingerprint();rb=problem.trial(factor,b);assert before==b.fingerprint();b=problem.commit(b,rb)\n                              ~~~~~~~~~~~~~^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem-selfquad\\source\\elastic_bem_unified\\elasticbem\\fmm_elastoplastic.py\", line 135, in trial\n    try:return super().trial(factor,parent)\n               ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem-selfquad\\source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py\", line 138, in trial\n    else:raise NonlinearError('LINE_SEARCH_UNRESOLVED','No residual-decreasing reduced trial; no history committed.',dict(residual_history=history))\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nelasticbem.elastoplastic.NonlinearError: No residual-decreasing reduced trial; no history committed.\n",
+      "seconds": 2.7239172998815775
+    },
+    {
+      "test": "plane_stress gravity",
+      "status": "PASS",
+      "detail": {
+        "reference": "P4 full monolithic surface reference",
+        "setup_seconds": 0.5819417000748217,
+        "maximum_relative_difference": {
+          "boundary": 3.0958026354030384e-14,
+          "stress": 1.5155203783302444e-14,
+          "plastic_strain": 0.0
+        },
+        "steps": [
+          {
+            "factor": 0.25,
+            "direct": {
+              "converged": true,
+              "factor": 0.25,
+              "iterations": 0,
+              "residual_history": [
+                3.3881317890172014e-20
+              ],
+              "seconds": 0.05206170002929866,
+              "parent_preserved": true,
+              "boundary_residual": 1.166967162306643e-16,
+              "constitutive_stress_residual": 1.0570131310133956e-18,
+              "local_state_residual": 3.3147057801057174e-22,
+              "relative_force_imbalance": 3.548543101862793e-12,
+              "force_imbalance_kN": [
+                4.0808245671541954e-11,
+                -1.3448872431983523e-16
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.25,
+              "iterations": 0,
+              "residual_history": [
+                0.0,
+                0.0
+              ],
+              "seconds": 0.12665729993022978,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 2,
+              "boundary_residual": 1.9408048402132648e-14,
+              "constitutive_stress_residual": 1.057855192103511e-18,
+              "local_state_residual": 1.5700924586837752e-22,
+              "relative_force_imbalance": 3.5486027559548353e-12,
+              "force_imbalance_kN": [
+                4.0808245671541954e-11,
+                2.366246016622809e-13
+              ]
+            },
+            "errors": {
+              "boundary": 2.4148818635911685e-14,
+              "stress": 1.1900987888425926e-14,
+              "plastic_strain": 0.0
+            }
+          },
+          {
+            "factor": 0.5,
+            "direct": {
+              "converged": true,
+              "factor": 0.5,
+              "iterations": 0,
+              "residual_history": [
+                6.776263578034403e-20
+              ],
+              "seconds": 0.039496999932453036,
+              "parent_preserved": true,
+              "boundary_residual": 1.166967162306643e-16,
+              "constitutive_stress_residual": 2.114026262026791e-18,
+              "local_state_residual": 6.629411560211435e-22,
+              "relative_force_imbalance": 3.548543101862793e-12,
+              "force_imbalance_kN": [
+                8.161649134308391e-11,
+                -2.6897744863967046e-16
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.5,
+              "iterations": 0,
+              "residual_history": [
+                0.0,
+                0.0
+              ],
+              "seconds": 0.11291279993019998,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 2,
+              "boundary_residual": 1.9408048402132648e-14,
+              "constitutive_stress_residual": 2.115710384207022e-18,
+              "local_state_residual": 3.1401849173675504e-22,
+              "relative_force_imbalance": 3.5486027559548353e-12,
+              "force_imbalance_kN": [
+                8.161649134308391e-11,
+                4.732492033245618e-13
+              ]
+            },
+            "errors": {
+              "boundary": 2.4148818635911685e-14,
+              "stress": 1.1900987888425926e-14,
+              "plastic_strain": 0.0
+            }
+          },
+          {
+            "factor": 0.75,
+            "direct": {
+              "converged": true,
+              "factor": 0.75,
+              "iterations": 0,
+              "residual_history": [
+                1.0842021724855044e-19
+              ],
+              "seconds": 0.03850760008208454,
+              "parent_preserved": true,
+              "boundary_residual": 1.3547657741971086e-16,
+              "constitutive_stress_residual": 1.9038294605439918e-18,
+              "local_state_residual": 1.0360605221168274e-21,
+              "relative_force_imbalance": 3.5485431018435516e-12,
+              "force_imbalance_kN": [
+                1.2242473701462586e-10,
+                1.6017343580466393e-17
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 0.75,
+              "iterations": 0,
+              "residual_history": [
+                0.0,
+                0.0
+              ],
+              "seconds": 0.12705849995836616,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 2,
+              "boundary_residual": 2.4913866640203188e-14,
+              "constitutive_stress_residual": 1.904806523799235e-18,
+              "local_state_residual": 4.440892098500626e-22,
+              "relative_force_imbalance": 3.5485900242761652e-12,
+              "force_imbalance_kN": [
+                1.2242296065778646e-10,
+                9.117607634919594e-13
+              ]
+            },
+            "errors": {
+              "boundary": 3.0958026354030384e-14,
+              "stress": 1.5155203783302444e-14,
+              "plastic_strain": 0.0
+            }
+          },
+          {
+            "factor": 1.0,
+            "direct": {
+              "converged": true,
+              "factor": 1.0,
+              "iterations": 0,
+              "residual_history": [
+                1.3552527156068805e-19
+              ],
+              "seconds": 0.04527380014769733,
+              "parent_preserved": true,
+              "boundary_residual": 1.166967162306643e-16,
+              "constitutive_stress_residual": 2.5384646037825596e-18,
+              "local_state_residual": 1.325882312042287e-21,
+              "relative_force_imbalance": 3.548543101862793e-12,
+              "force_imbalance_kN": [
+                1.6323298268616782e-10,
+                -5.379548972793409e-16
+              ]
+            },
+            "fmm": {
+              "converged": true,
+              "factor": 1.0,
+              "iterations": 0,
+              "residual_history": [
+                0.0,
+                0.0
+              ],
+              "seconds": 0.13757330016233027,
+              "parent_preserved": true,
+              "elastic_inverse_calls": 2,
+              "boundary_residual": 1.9408048402132648e-14,
+              "constitutive_stress_residual": 2.5405583649028638e-18,
+              "local_state_residual": 6.280369834735101e-22,
+              "relative_force_imbalance": 3.5486027559548353e-12,
+              "force_imbalance_kN": [
+                1.6323298268616782e-10,
+                9.464984066491237e-13
+              ]
+            },
+            "errors": {
+              "boundary": 3.0958026354030384e-14,
+              "stress": 1.5155203783302444e-14,
+              "plastic_strain": 0.0
+            }
+          }
+        ],
+        "tangent_error": 0.0,
+        "accepted_restart_bitwise": true,
+        "sources": [
+          {
+            "u": {
+              "targets": 12,
+              "sources": 1,
+              "target_nodes": 5,
+              "source_nodes": 1,
+              "near_blocks": 4,
+              "far_blocks": 0,
+              "near_pairs": 12,
+              "far_pairs": 0,
+              "conservative_whole_source_envelopes": true,
+              "plan_signature": "60cba89f5908e687bcf2ed7e5e47b3ce54f00df72dfeb1f488780ef1d60cb959",
+              "p": 8,
+              "mode": "displacement",
+              "signature": "285915bcc8b32e7f6f61e8801e384fb4277560a0b7f8998e946f66930e9e424f",
+              "hierarchy_MB": 0.130859375,
+              "m2l_cache_MB": 0.0,
+              "cache_hits": 0,
+              "cache_misses": 0,
+              "translations": 0,
+              "last_counts": {
+                "P2M": 1,
+                "M2M": 0,
+                "M2L": 0,
+                "L2L": 4,
+                "L2P": 4,
+                "P2P": 12
+              },
+              "last_far_seconds": 0.00011519994586706161,
+              "scope": "fixed constant-source action with explicitly stored direct near blocks",
+              "global_dense_matrix": false,
+              "fixed_linear_quadrature": true,
+              "setup_seconds": 0.009056900162249804,
+              "near_entries": 96,
+              "near_density": 1.0,
+              "direct_near_storage_MB": 0.001194000244140625,
+              "moment_templates_MB": 0.00390625,
+              "moment_last_change": 1.681096662539326e-11,
+              "moment_points": 168,
+              "calls": 12,
+              "matvec_seconds": 0.0020528000313788652
+            },
+            "strain": {
+              "targets": 1,
+              "sources": 1,
+              "target_nodes": 1,
+              "source_nodes": 1,
+              "near_blocks": 1,
+              "far_blocks": 0,
+              "near_pairs": 1,
+              "far_pairs": 0,
+              "conservative_whole_source_envelopes": true,
+              "plan_signature": "2f43bb511f038f8cc7f06550c4477dd6ca06e4ff02e22304157c53719e395922",
+              "p": 8,
+              "mode": "both",
+              "signature": "ee859b81fdd8d4ea3e1e6d9d5bb74b43c4e3ba0d631bca3f92947aaf1eb78583",
+              "hierarchy_MB": 0.00048828125,
+              "m2l_cache_MB": 0.0,
+              "cache_hits": 0,
+              "cache_misses": 0,
+              "translations": 0,
+              "last_counts": {
+                "P2M": 1,
+                "M2M": 0,
+                "M2L": 0,
+                "L2L": 0,
+                "L2P": 1,
+                "P2P": 1
+              },
+              "last_far_seconds": 2.559996210038662e-05,
+              "scope": "fixed constant-source action with explicitly stored direct near blocks",
+              "global_dense_matrix": false,
+              "fixed_linear_quadrature": true,
+              "setup_seconds": 0.003644599812105298,
+              "near_entries": 12,
+              "near_density": 1.0,
+              "direct_near_storage_MB": 0.000152587890625,
+              "moment_templates_MB": 0.00390625,
+              "moment_last_change": 1.681096662539326e-11,
+              "moment_points": 168,
+              "calls": 12,
+              "matvec_seconds": 0.0009581996127963066
+            }
+          }
+        ]
+      },
+      "seconds": 1.4325817998033017
+    },
+    {
+      "test": "fault injection and cache ownership",
+      "status": "PASS",
+      "detail": {
+        "faults": [
+          {
+            "test": "far action",
+            "code": "FMM_ACTION_UNMET",
+            "parent_unchanged": true
+          },
+          {
+            "test": "late source",
+            "code": "PHYSICAL_QUADRATURE_UNMET",
+            "parent_unchanged": true
+          },
+          {
+            "test": "independent boundary catches corrupted final action",
+            "parent_unchanged": true
+          }
+        ],
+        "boundary_reuse_and_invalidation": true,
+        "stale_history_rejected": true,
+        "public_dispatch": true
+      },
+      "seconds": 0.9163067999761552
+    }
+  ],
+  "seconds": 12.975126900011674,
+  "source_sha256_lf": {
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_boundary.py": "9d6cd3ffabcbb9c62076eb0b5b9a700d0817bcf20cc19296828914db46c2916e",
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_geometry.py": "901d29d1c90a4c3150f53e36462dc75f6d709386c7482d2a3f67bd4652a1cf16",
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_problem.py": "e5be35648905315b6ed562a5c07873385ca09c00b6deaf9fb374890a60c77992",
+    "source\\elastic_bem_unified\\elasticbem\\adaptive_support.py": "218fe346345cfe3996385c3cf594035f672282b812073b189f09b5b1c1d985c2",
+    "source\\elastic_bem_unified\\elasticbem\\analytic_sources2d.py": "4a0dd60745d0906eea33b1d579d6a25b89b0a47ff7600c2ece20920849009d31",
+    "source\\elastic_bem_unified\\elasticbem\\constant_source_action.py": "d9eab6276f7d2a9d3e1898adab6171ecf583397e9da72a9fa81a09c4429e776e",
+    "source\\elastic_bem_unified\\elasticbem\\constitutive_mc.py": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+    "source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py": "fd92cada2da71646ce067b10f17907e774f3bd78bfb24c40eb2d9e3fbb8d23a1",
+    "source\\elastic_bem_unified\\elasticbem\\elastoplastic.py": "0b0d8d4589f9b8eb98088e195d213c6d6d7a949915fc37a0925398e57c292d6f",
+    "source\\elastic_bem_unified\\elasticbem\\fmm_elastoplastic.py": "6f1b2b8afea772b4599ec872365199f500cf952dfc60343fee14656ca116e390",
+    "source\\elastic_bem_unified\\elasticbem\\gravity.py": "5f8f4501c45098538c2b95626db2bc949631c114ef3e6fe2d5f5f9ff8ee86eb2",
+    "source\\elastic_bem_unified\\elasticbem\\gravity_fmm.py": "4ab85743b37e48724491c254e21bd0669f7a10da397b9afb48e0504c2576dd14",
+    "source\\elastic_bem_unified\\elasticbem\\interior_maps.py": "8753a4024c6440a12f2eb307bfb433b369e406f373d6ce39269ec9624974fcd0",
+    "source\\elastic_bem_unified\\elasticbem\\io.py": "0141152c31ed9fb4f380145cb72c5477d1fe05805b262cc31231e466260f7564",
+    "source\\elastic_bem_unified\\elasticbem\\material.py": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f",
+    "source\\elastic_bem_unified\\elasticbem\\meshes.py": "3a37759ad1314440df8e0ad4d46ccfdced7f696eb5674b13c87df43db93544fb",
+    "source\\elastic_bem_unified\\elasticbem\\model.py": "b1866d58cd184b435ec93314c6f82d0f9510709ec8ec89ef0acefe61dddcf16e",
+    "source\\elastic_bem_unified\\elasticbem\\operators.py": "424c9960bf9a9c56681bdbab19d9797c82b7a456b03ef6ea17f7368ab91a8d6c",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_fields.py": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_fmm.py": "fb3ac12bd7c8a5b6bb51ebe33aa5d4a5226b94dab82f3d47e63e4b3154a698eb",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_integrals.py": "0a8310038f5e401089735766a83a4259b73d691a347030642ca9971aab45b6cb",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_matrices.py": "4355d90f3a693c1ffcf5a7ad472fc528d750e5d43fba3b7e7c1c507ad433549c",
+    "source\\elastic_bem_unified\\elasticbem\\plastic_support.py": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+    "source\\elastic_bem_unified\\elasticbem\\precision.py": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+    "source\\elastic_bem_unified\\elasticbem\\rules.py": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+    "source\\elastic_bem_unified\\elasticbem\\source_fmm.py": "e9f3ae410e06f056cee9fc8952a02786c17da5c252cb893cde7c3e52f777cc45",
+    "source\\elastic_bem_unified\\elasticbem\\source_tree.py": "294518950357af80c5b42ba493c2568351ad33c49bae9778de23ca064f7088b8",
+    "source\\elastic_bem_unified\\elasticbem\\tree.py": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865",
+    "source\\elastic_bem_unified\\elasticbem\\__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c"
+  },
+  "python": "3.13.14",
+  "blas": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-ed4f167a5330424524f45258e7ca2c8d.dll",
+      "version": "0.3.34.106.0",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\scipy.libs\\libscipy_openblas-197ee2fc9b4d071f7e048078cac74115.dll",
+      "version": "0.3.31.dev",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    }
+  ]
+}

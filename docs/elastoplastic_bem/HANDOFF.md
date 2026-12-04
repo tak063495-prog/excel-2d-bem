@@ -12,6 +12,7 @@ P4の現行結果: `validation/elastoplastic/P4/RESULTS.md` と `final_static_re
 P5の現行結果: `validation/elastoplastic/P5/RESULTS.md` と `final_static_review.json`。内側Jv精度・入力検証の修正後に全2D/3D回帰と独立重力/塑性源回帰を再実行済み。
 P6の現行結果: `validation/elastoplastic/P6/RESULTS.md` と `final_static_review.json`。72チェック通過。27セル適応と81セル一様支持の比較、全履歴の全点P2独立監査、履歴・再開・棄却・キャッシュ一致を確認。静的レビューで生成幾何エラー処理を修正し、3箇所の失敗注入後に再レビュー済み。3D成功経路とP4既定演算の同一性を実行可能なAST検査で保存。
 P7の現行結果: `validation/elastoplastic/P7/RESULTS.md` と `final_static_review.json`。53グループ通過。重力・次数0/1/2塑性作用、2D/3D縮約連成、独立体積参照、既存互換、4規模×4塑性割合を検証。回帰後に報告文言2箇所を修正し、数値のbitwise一致と全モジュール演算AST一致を確認。FMMは明示選択のみ。測定した小規模群ではdenseが速く、自動切替・高速化を主張しない。固定支持、明示L/局所微分、全近接CSR、既存未知数/メモリ制限を保持。詳細は `P7_FMM.md`。
+自己座標の精度追補: `validation/elastoplastic/self_coordinates/RESULTS.md`。P8境界細分化中に再現した短い自己要素の写像丸め・奇数Gauss仮組立の重なりを補修。58グループと回帰後レビューを通過。通常G/H行列のbitwise一致、独立自己積分、70桁3D幾何、曲面重力の全節点・並べ替え部分集合を確認。P8の合力・ベンチマーク/SRM gateは別であり未完了。
 ユーザーから2026-12-04に、各段階の実装・回帰・再静的レビュー合格後のmainマージを明示承認済み。
 その承認は未検証の後続段階を合格扱いするものではない。
 
