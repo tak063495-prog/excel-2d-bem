@@ -1,4 +1,5 @@
 """P6 reusable boundary strain maps; integrate local field bases once per point."""
+import math
 import numpy as np
 from .material import gradients
 from .precision import QuadraturePolicy
@@ -7,6 +8,10 @@ from .precision import QuadraturePolicy
 def _stress_columns(gradient,mat):
     strain=(gradient+gradient.transpose(1,0,2))/2
     return mat.stress(np.moveaxis(strain,-1,0)).reshape(gradient.shape[-1],9)
+
+
+def _accurate_sum(values):
+    return np.array([math.fsum(column) for column in values.reshape(len(values),-1).T]).reshape(values.shape[1:])
 
 
 class BoundaryStrainMap:
@@ -25,25 +30,37 @@ class BoundaryStrainMap:
             gu=np.zeros((d,d,n));gt=np.zeros_like(gu);body=np.zeros((d,d));details=[]
             for e,(st,distance) in enumerate(geoms):
                 first='de' if distance/local.element_length[e]<policy.near_ratio else 'gauss';count=0;passed=False
-                for method in ([first,'de'] if first=='gauss' else [first]):
+                methods=([first,'de'] if first=='gauss' else [first])
+                if d==2:methods=methods+['de_relative']
+                for method in methods:
                     previous=None;consecutive=0
                     for level in range(7):
                         order=([8,12,20,32,48,72,112] if d==2 else [4,6,8,12,16,24,32])[level]
-                        s,w=local.integration_rule(e,x,method=method,level=level,order=order);count+=len(w)
+                        s,w=local.integration_rule(e,x,method='de' if method=='de_relative' else method,level=level,order=order);count+=len(w)
                         if count>max_points:raise RuntimeError('Boundary strain-map quadrature budget exceeded.')
                         u=np.zeros((d,d,k*d));t=np.zeros_like(u);ref=np.zeros((d,d,d));b=np.zeros((d,d))
                         for begin in range(0,len(w),16384):
                             z=s[begin:begin+16384];y,j,normal=local.geometry(e,z);weights=w[begin:begin+16384]*j;N=local.shape(z)
-                            dU,dT=gradients(x,y,normal,mat)
+                            if method=='de_relative':
+                                # Retry only a failed 2D element. Form y-x in
+                                # element-local coordinates before rounding y.
+                                relative=local.separation(e,z,x)
+                                dU,dT=gradients(np.zeros(d),relative,normal,mat)
+                            else:dU,dT=gradients(x,y,normal,mat)
                             # Match fields()'s rigid-displacement subtraction
                             # before integration on the nearest face. This
                             # avoids subtracting large near-face integrals.
                             deltaN=N-Nref if e==near else N
-                            u-=np.einsum('q,qijl,qk->ilkj',weights,dT,deltaN).reshape(d,d,k*d)
-                            t+=np.einsum('q,qijl,qk->ilkj',weights,dU,N).reshape(d,d,k*d)
-                            if e!=near:ref+=np.einsum('q,qijl->ilj',weights,dT)
+                            if method=='de_relative':
+                                u-=_accurate_sum(np.einsum('q,qijl,qk->qilkj',weights,dT,deltaN)).reshape(d,d,k*d)
+                                t+=_accurate_sum(np.einsum('q,qijl,qk->qilkj',weights,dU,N)).reshape(d,d,k*d)
+                                if e!=near:ref+=_accurate_sum(weights[:,None,None,None]*dT)
+                            else:
+                                u-=np.einsum('q,qijl,qk->ilkj',weights,dT,deltaN).reshape(d,d,k*d)
+                                t+=np.einsum('q,qijl,qk->ilkj',weights,dU,N).reshape(d,d,k*d)
+                                if e!=near:ref+=np.einsum('q,qijl->ilj',weights,dT)
                             if mat.gamma:
-                                rn=np.einsum('qi,qi->q',y-x,normal)
+                                rn=np.einsum('qi,qi->q',relative if method=='de_relative' else y-x,normal)
                                 b+=np.einsum('q,q,qijl,j->il',weights,rn,dU,mat.body_force)
                         packed=np.concatenate([_stress_columns(u*u_scale,mat),_stress_columns(t*t_scale,mat),
                                                _stress_columns(ref*u_scale,mat),_stress_columns(b[:,:,None],mat)])
@@ -53,7 +70,13 @@ class BoundaryStrainMap:
                             if consecutive>=2:passed=True;break
                         previous=packed.copy()
                     if passed:break
-                if not passed:raise RuntimeError('Boundary strain-map quadrature tolerance unmet.')
+                if not passed:
+                    exc=RuntimeError('Boundary strain-map quadrature tolerance unmet.')
+                    exc.report=dict(point=world.tolist(),element=e,distance=float(distance),element_length=float(local.element_length[e]),
+                                    tolerance_kPa=float(tolerance),maximum_column_stress_change_kPa=float(max(error)),
+                                    worst_column=int(np.argmax(error)),evaluations=count,method=method,
+                                    u_scale=float(u_scale),t_scale=float(t_scale))
+                    raise exc
                 rows=slice(e*k*d,(e+1)*k*d);gu[:,:,rows]+=u;gt[:,:,rows]+=t
                 nearest=slice(near*k*d,(near+1)*k*d)
                 gu[:,:,nearest]+=np.einsum('ilj,k->ilkj',ref,Nref).reshape(d,d,k*d)

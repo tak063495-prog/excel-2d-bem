@@ -162,6 +162,16 @@
       "path": "validation/elastoplastic/P8/regression/coefficient_cli_zero/report.json",
       "status": "COMPLETED_EQUILIBRIA_ONLY; zero-load smoke only",
       "physical_residuals": "all zero; independent nonzero coefficient/corruption regression recorded separately"
+    },
+    "boundary_map_roundoff": {
+      "path": "validation/elastoplastic/P8/regression/boundary_map_roundoff/report.json",
+      "status": "PASS",
+      "source_LF_sha256": "030b93e8a4096bd620b794bc4c27683017b9ff197621bb57313457e71ad337ec"
+    },
+    "boundary_map_existing": {
+      "path": "validation/elastoplastic/P8/regression/boundary_map_existing/report.json",
+      "status": "PASS",
+      "source_LF_sha256": "030b93e8a4096bd620b794bc4c27683017b9ff197621bb57313457e71ad337ec"
     }
   },
   "corrected_findings": [
@@ -221,12 +231,22 @@
     "validation/elastoplastic/P8/reference/slope_fem.py": "5b586a500c59377de6ee01e20e6e1ee4003dcf4826bbc9faef5a9c35578abddd",
     "validation/elastoplastic/P8/reference/slope_history.py": "a038f715c3b155f108c01bfc59064791f730f9ec021f1a700afa705e5433099a",
     "validation/elastoplastic/P8/reference/run_slope.py": "4ba9e9fd9706ba6f75745a471e8176bdd743b8240867806553fd88d2984972ef",
-    "source/elastic_bem_unified/verify_slope_checkpoint.py": "d91c10581bcee594fbe0efde13ea7108d4603cbc2cdc81c9bdbd010506454408"
+    "source/elastic_bem_unified/verify_slope_checkpoint.py": "d91c10581bcee594fbe0efde13ea7108d4603cbc2cdc81c9bdbd010506454408",
+    "source/elastic_bem_unified/elasticbem/interior_maps.py": "030b93e8a4096bd620b794bc4c27683017b9ff197621bb57313457e71ad337ec"
   },
   "known_unresolved_numerical_findings": [
     "Cylinder stress improves to 0.537%, but work error 1.65% and spatial stress difference 3.81% remain above 1%; finer radial replay pending.",
     "BEM Case3 support h=2 differs from independent FEM h=.5 by 2.46-3.68% in F at common control displacements; BEM finer replay pending.",
     "3D footing elastic global force imbalance 0.00267 exceeds 1e-7 despite reaction within 0.293% of independently refined FEM.",
-    "Strip limit/domain/mechanism, mixed slope spatial convergence, and Case1-4 Fs/mechanisms have not been established."
-  ]
+    "Strip limit/domain/mechanism, mixed slope spatial convergence, and Case1-4 Fs/mechanisms have not been established.",
+    "Fine radial9 cylinder failed map quadrature before nonlinear calculation; prerequisite arithmetic fix merged in PR13, full fine replay still needed.",
+    "Case3 BEM support h=1 accepts gravity .75 at F=.7, then line search stalls near 1.60e-5 at full gravity.",
+    "Independent FEM Case2 displacement branch at h=1 reaches Newton limit; Case4 first control step line search fails. Neither defines Fs/brackets."
+  ],
+  "prerequisite_arithmetic_repair": {
+    "PR": 13,
+    "merge_sha": "d656b0cb3afb5d34336d0a66b82e238d2895ddd5",
+    "review": "validation/interior_map_roundoff/review.json",
+    "scope": "Separate narrow numerical repair; does not complete P8"
+  }
 }

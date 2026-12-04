@@ -1,0 +1,15 @@
+{
+  "status": "UNDETERMINED",
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem-p8-reference\\validation\\elastoplastic\\P8\\reference\\run_slope.py\", line 68, in main\n    state, report = problem.displacement_trial(state, control, target)\n                    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem-p8-reference\\validation\\elastoplastic\\P8\\reference\\slope_fem.py\", line 123, in displacement_trial\n    if iteration==maxiter:raise RuntimeError('FEM_BRANCH_NEWTON_UNDETERMINED')\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: FEM_BRANCH_NEWTON_UNDETERMINED\n",
+  "Fs": null,
+  "seconds": 478.05215779994614,
+  "accepted_frames": 8,
+  "source_hashes": {
+    "slope_fem": "5b586a500c59377de6ee01e20e6e1ee4003dcf4826bbc9faef5a9c35578abddd",
+    "constitutive_mc": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+    "slope_history": "a038f715c3b155f108c01bfc59064791f730f9ec021f1a700afa705e5433099a"
+  },
+  "case": "Case2",
+  "grid_h": 1.0,
+  "scope": "Independent P2 triangular global assembly; shared exact MC point law; not Fs certification"
+}

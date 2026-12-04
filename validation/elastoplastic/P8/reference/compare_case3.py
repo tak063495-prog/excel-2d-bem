@@ -65,6 +65,8 @@ def main():
         ax.set(xlabel='x (m)', ylabel='y (m)', title=title, xlim=(0,20), ylim=(0,10)); ax.set_aspect('equal')
     fig.savefig(out / 'equilibrium_and_kinematics.png', dpi=170)
     fig.savefig(out / 'equilibrium_and_kinematics.svg')
+    svg = out / 'equilibrium_and_kinematics.svg'
+    svg.write_text('\n'.join(line.rstrip() for line in svg.read_text(encoding='utf-8').splitlines())+'\n', encoding='utf-8', newline='\n')
     final = {str(h): reports[h]['steps'][-1]['F'] for h in reports}
     result = dict(status='DIAGNOSTIC_ONLY', Fs=None, common_control_comparison=comparison,
                   final_F_at_common_control=final, fine_mesh_F_relative_difference=abs(final['1.0']-final['0.5'])/final['0.5'],
