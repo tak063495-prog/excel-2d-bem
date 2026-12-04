@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "independent_oracle_F": 2.0,
+  "F": 1.9999999996192035,
+  "physical": {
+    "maximum_residual": 1.044558320048572e-14,
+    "residual_history": [
+      5.333333333542011e-05,
+      1.4778124343002528e-05,
+      2.966618680597528e-06,
+      1.7470971879998036e-07,
+      6.814315044309169e-10,
+      1.044558320048572e-14
+    ],
+    "nfev": 6,
+    "optimizer_status": 1,
+    "strength_difference_step": 1e-07,
+    "parent_preserved": true,
+    "Fs": null,
+    "classification": "ACCEPTED_EQUILIBRIUM_ONLY",
+    "last_strength": 1.9999999996192035,
+    "converged": true,
+    "physical_checks": {
+      "boundary_residual": 7.493910612225854e-12,
+      "constitutive_stress_residual": 1.726525270975606e-11,
+      "local_state_residual": 1.5413118860095884e-16,
+      "relative_force_imbalance": 8.695901147761839e-13,
+      "force_imbalance_kN": [
+        1.7763568394002505e-15,
+        4.8697046395318466e-11
+      ],
+      "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+      "P2_full_source_fallbacks": 0,
+      "independent_P2_sample_checks": 4,
+      "maximum_independent_displacement_difference_m": 1.9042181568541816e-15,
+      "maximum_independent_stress_difference_kPa": 9.11198973763802e-15
+    },
+    "control": {
+      "region": "constrained_column",
+      "point": [
+        0.37,
+        1.0
+      ],
+      "component": 1,
+      "element": 10,
+      "natural_coordinate": [
+        0.040000000000000036
+      ],
+      "target": -0.00034666666666666667
+    }
+  },
+  "parent_preserved": true,
+  "stale_parent_rejected": true
+}
