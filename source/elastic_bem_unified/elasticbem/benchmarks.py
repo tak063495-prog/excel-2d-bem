@@ -170,7 +170,8 @@ def corner_partition(specs, levels, corner=(16.,4.),core_radius=0.):
         raise ValueError("Expected corner subdivision level in 0..8.")
     corner = np.asarray(corner,float)
     if corner.shape!=(2,) or not np.isfinite(corner).all():raise ValueError('Expected a finite 2D corner.')
-    if not np.isfinite(core_radius) or core_radius<0:raise ValueError('Expected nonnegative finite corner-core radius.')
+    if isinstance(core_radius,bool) or not isinstance(core_radius,Real) or not np.isfinite(core_radius) or core_radius<0:
+        raise ValueError('Expected nonnegative finite corner-core radius.')
     for _ in range(levels):
         refined = []
         for spec in specs:

@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from threadpoolctl import threadpool_limits
-from refine_corner import HERE,StrengthReduction
+from refine_corner import HERE,StrengthReduction,solver_provenance
 
 
 def run(folder,out,iterations,active=False):
@@ -17,6 +17,7 @@ def run(folder,out,iterations,active=False):
     model['nonlinear']['maxiter']=iterations
     if active:model['nonlinear']['active_globalization']=True
     out.mkdir(parents=True,exist_ok=False)
+    write('solver_provenance.json',solver_provenance(__file__))
     write('input.json',model);write('partition.json',load('partition.json'))
     checkpoint=load('accepted.json');reports=load('physical.json')
     solver=StrengthReduction(model,checkpoint['frames'][0]['strength_factor'])

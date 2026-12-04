@@ -48,6 +48,9 @@ def compare_case(root,case,label,allow_short=False):
     for directory in (before,after):
         provenance=read(directory/'provenance.json')
         model_dir=ROOT/Path(provenance['input_folder'].replace('\\','/'))
+        expected=folder if directory==after else (HERE.parent/'Case3_typed_continuation' if case==3 else HERE/'B1'/f'Case{case}_aligned_h05')
+        if model_dir.resolve()!=expected.resolve():raise ValueError('Monitor references the wrong accepted model.')
+        assert set(provenance['input_hashes'])=={'input.json','accepted.json'}
         for name,expected in provenance['input_hashes'].items():
             assert hashlib.sha256((model_dir/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==expected
     path=lambda rows:[(f['strength_factor'],f['gravity_load_factor']) for f in rows]

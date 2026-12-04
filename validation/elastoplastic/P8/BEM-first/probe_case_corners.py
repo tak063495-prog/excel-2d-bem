@@ -34,6 +34,7 @@ def compact_fields(evaluator,query,mesh,mat,u,t):
 
 
 def main():
+    driver_hash=hashlib.sha256(Path(__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest()
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case',type=int,choices=range(1,5))
     parser.add_argument('--input',type=Path)
@@ -61,8 +62,14 @@ def main():
         folder=args.input or (root.parent/'Case3_typed_continuation' if case==3 else root/f'B1/Case{case}_aligned_h05')
         out=args.out or root/f'B1/Case{case}_corner_witness';out.mkdir(parents=True,exist_ok=True);start=time.perf_counter();frames=[]
         def write(name,data):(out/name).write_text(json.dumps(data,indent=2),encoding='utf-8',newline='\n')
+        input_hashes={}
         try:
-            model=json.loads((folder/'input.json').read_text(encoding='utf-8'));data=json.loads((folder/'accepted.json').read_text(encoding='utf-8'));spec=model['regions'][0];m=spec['material']
+            inputs={}
+            for name in ('input.json','accepted.json'):
+                raw=(folder/name).read_bytes()
+                input_hashes[name]=hashlib.sha256(raw.replace(b'\r\n',b'\n')).hexdigest()
+                inputs[name]=json.loads(raw)
+            model,data=inputs['input.json'],inputs['accepted.json'];spec=model['regions'][0];m=spec['material']
             supplied_frames=len(data['frames'])-1
             if args.reference_prefix:
                 reference=json.loads((root/f'B1/Case{case}_corner_witness/frames.json').read_text(encoding='utf-8'))
@@ -132,7 +139,7 @@ def main():
         except Exception as exc:
             failed=True
             result=dict(status='WITNESS_UNDETERMINED',case=case,error_code=getattr(exc,'code',type(exc).__name__),traceback=traceback.format_exc(),Fs=None)
-        result['seconds']=time.perf_counter()-start;write('report.json',result);write('provenance.json',dict(input_hashes={n:hashlib.sha256((folder/n).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for n in ['input.json','accepted.json']},input_folder=str(folder),driver_LF_sha256=hashlib.sha256(Path(__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest(),field_method='Certified Gauss/DE boundary fields; constant-source primitives or fresh surface quadrature for polynomial sources. Independent point histories start virgin.'))
+        result['seconds']=time.perf_counter()-start;write('report.json',result);write('provenance.json',dict(input_hashes=input_hashes,input_folder=str(folder),driver_LF_sha256=driver_hash,field_method='Certified Gauss/DE boundary fields; constant-source primitives or fresh surface quadrature for polynomial sources. Independent point histories start virgin.'))
         print(json.dumps({k:v for k,v in result.items() if k!='last_frame'}),flush=True)
     return int(failed)
 

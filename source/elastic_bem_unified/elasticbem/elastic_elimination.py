@@ -11,8 +11,7 @@ from .precision import json_safe
 
 def active_directions(J,residual):
     """Eliminate exact identity rows and restore their full Newton corrections."""
-    correction=J-np.eye(len(residual))
-    active=np.flatnonzero(np.any(correction!=0.,axis=1))
+    active=np.flatnonzero((np.diag(J)!=1.) | (np.count_nonzero(J,axis=1)!=1))
     step=-residual.copy()
     if not len(active):
         yield 'elastic',step
@@ -22,16 +21,18 @@ def active_directions(J,residual):
     rhs=-residual[active]-J[active]@step
     try:
         step[active]=np.linalg.solve(reduced,rhs)
-        yield 'active_newton',step.copy()
+        if np.isfinite(step).all():yield 'active_newton',step.copy()
     except np.linalg.LinAlgError:pass
     # Damped least-squares steps are only tried after exact Newton failed
     # the true residual line search. No trial is accepted from this model.
-    U,s,Vt=np.linalg.svd(reduced,full_matrices=False)
-    projected=U.T@rhs
-    for ratio in (1e-5,1e-3,.1,1.):
-        damping=max(1.,s[0])*ratio
-        step[active]=Vt.T@((s/(s*s+damping*damping))*projected)
-        yield 'active_damped',step.copy()
+    try:U,s,Vt=np.linalg.svd(reduced,full_matrices=False)
+    except np.linalg.LinAlgError:pass
+    else:
+        projected=U.T@rhs
+        for ratio in (1e-5,1e-3,.1,1.):
+            damping=max(1.,s[0])*ratio
+            step[active]=Vt.T@((s/(s*s+damping*damping))*projected)
+            yield 'active_damped',step.copy()
     gradient=J.T@residual
     action=J@gradient
     if action@action>0:
@@ -158,7 +159,10 @@ class ReducedElastoplasticProblem(DenseElastoplasticProblem):
                     except ConstitutiveError as exc:raise NonlinearError(exc.code,str(exc),dict(parent_preserved=parent.fingerprint()==before)) from exc
                     norm=float(np.max(abs(residual)));history.append(norm);last_norm=norm
                 if norm<=self.tolerance:break
-            if iteration==self.maxiter:raise NonlinearError('NONLINEAR_LIMIT','Reduced Newton limit; accepted history unchanged.',dict(residual_history=history))
+            if iteration==self.maxiter:
+                detail=dict(residual_history=history)
+                if self.active_globalization:detail['accepted_directions']=accepted_directions
+                raise NonlinearError('NONLINEAR_LIMIT','Reduced Newton limit; accepted history unchanged.',detail)
             if self.active_globalization:
                 directions=active_directions(J,residual)
             elif self.method=='reduced_lu':
@@ -182,7 +186,10 @@ class ReducedElastoplasticProblem(DenseElastoplasticProblem):
                         break
                 else:continue
                 break
-            else:raise NonlinearError('LINE_SEARCH_UNRESOLVED','No residual-decreasing reduced trial; no history committed.',dict(residual_history=history,accepted_directions=accepted_directions))
+            else:
+                detail=dict(residual_history=history)
+                if self.active_globalization:detail['accepted_directions']=accepted_directions
+                raise NonlinearError('LINE_SEARCH_UNRESOLVED','No residual-decreasing reduced trial; no history committed.',detail)
         candidate=CoupledState(self.signature,z,tuple(t.state for t in trials),parent.factors+(float(factor),))
         try:checks=self.certify(candidate)
         except NonlinearError:raise
