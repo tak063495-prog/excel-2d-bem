@@ -12,9 +12,30 @@ from .adaptive_problem import AdaptiveProblem,BoundaryBundle
 from .elastoplastic import NonlinearError
 from .gravity import boundary_rhs
 from .analytic_sources2d import gravity_boundary
+from .plastic_matrices import constant_source_matrices
 
 
 class BenchmarkProblem(AdaptiveProblem):
+    def _assemble_sources(self):
+        tolerance=self.model.get('nonlinear',{}).get('source_coefficient_stress_atol',1e-8)
+        if not np.isscalar(tolerance) or isinstance(tolerance,(bool,np.bool_)) or not np.isfinite(tolerance) or not 0<tolerance<=1e-6:
+            raise ValueError('Positive source coefficient stress roundoff budget <=1e-6 kPa required.')
+        if tolerance==1e-8:return super()._assemble_sources()
+        # This bounds unit-p coefficient evaluation, not actual-state stress.
+        # Actual accepted fields still use the original independent fresh
+        # all-point certificate and its unchanged physical residual gates.
+        self.Q=np.zeros((self.n,self.np));self.R=np.zeros((self.ne,self.np))
+        offsets=np.r_[0,np.cumsum([r['mesh'].x.size for r in self.regions])]
+        components=[(0,0),(1,1),(0,1)] if self.d==2 else [(0,0),(1,1),(2,2),(0,1),(1,2),(2,0)]
+        for source,(k,cell,parameters) in enumerate(self.bindings):
+            r=self.regions[k];columns=slice(source*self.kp,(source+1)*self.kp)
+            value,_,checks=constant_source_matrices(r['mesh'].x,cell,r['mat'],self.pindices,stress_atol=tolerance)
+            self.Q[offsets[k]:offsets[k+1],columns]=value.reshape(-1,self.kp)/self.length;self.source_reports.extend(checks)
+            ids=self.region_cells[k]
+            _,strain,checks=constant_source_matrices(self._cell_points(ids),cell,r['mat'],self.pindices,gradient=True,stress_atol=tolerance)
+            for j,i in enumerate(ids):self.R[i*self.ke:(i+1)*self.ke,columns]=np.array([strain[j,a,b] for a,b in components])
+            self.source_reports.extend(checks)
+
     def _assemble(self):
         start=time.perf_counter();bundle=self.boundary_bundle
         self.L=np.zeros((self.ne,self.n))
