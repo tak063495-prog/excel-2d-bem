@@ -1,0 +1,11 @@
+{
+  "status": "FAIL",
+  "cases": [],
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\validation\\elastoplastic\\P8\\reference\\run_radial_reference.py\", line 23, in main\n    for pressure in [5.,7.5,9.,10.]:state,report=p.trial(pressure,state);frames.append(state[0].copy());steps.append(report)\n                                                 ~~~~~~~^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\validation\\elastoplastic\\P8\\reference\\radial_tresca.py\", line 42, in trial\n    else:raise RuntimeError('Radial line search undetermined, not collapse.')\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Radial line search undetermined, not collapse.\n",
+  "seconds": 4.378758999984711,
+  "source_hashes": {
+    "radial_tresca.py": "d04eadf58a80665b70c74c6345562eefd18ecc811d3a5d1c4ffdb47ff9d8f5cc",
+    "run_radial_reference.py": "5faae316d8eb979444853b1f5dd5515705ad2ee7f531e3810690eac982686015"
+  },
+  "scope": "Separate 1D radial weak-form mesh/quadrature; shared exact MC local law. Exact circle geometry, unlike faceted BEM. Cross-check of analytic fields/work only, not BEM or full P8 PASS."
+}

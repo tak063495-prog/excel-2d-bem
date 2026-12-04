@@ -11,6 +11,7 @@ from elasticbem.benchmark_boundary import support_aligned_boundary
 from elasticbem.srm_monitor import audit_srm_path
 from elasticbem.srm_continuation import displacement_trial
 from elasticbem.slope_benchmarks import mixed_slope_model
+from elasticbem.benchmark_history import plastic_work_increment
 from elasticbem.adaptive_support import AdaptiveSolver
 from elasticbem.precision import QuadraturePolicy
 
@@ -111,9 +112,16 @@ def main():
                     write(args.out/'spatial_audit.json',audit);details['spatial_audit_status']=audit['status']
             else:
                 p=benchmark_problem(model);accepted=p.initial_state();print(json.dumps(dict(stage='assembled',DOF=p.n,cells=p.m,seconds=time.perf_counter()-start)),flush=True)
+                frames=[accepted.to_dict()];work_history=[];dissipation=0.;cells=[cell for _,cell,_ in p.bindings]
                 for f in args.loads:
-                    trial=p.trial(f,accepted);accepted=p.commit(accepted,trial);steps.append(trial.report);write(args.out/'accepted.json',accepted.to_dict());print(json.dumps(trial.report),flush=True)
+                    parent=accepted;trial=p.trial(f,parent);accepted=p.commit(parent,trial)
+                    increment=plastic_work_increment(cells,parent.plastic_states,accepted.plastic_states);dissipation+=increment
+                    frames.append(accepted.to_dict());work_history.append(dict(load_factor=f,plastic_work_increment=increment,cumulative_plastic_dissipation=dissipation))
+                    write(args.out/'frames.json',dict(version=1,scope='Accepted fixed-support path, not SRM',frames=frames))
+                    write(args.out/'work_history.json',dict(definition='Sum of accepted sigma_new:delta_epsilon_p times support measure',steps=work_history))
+                    steps.append(trial.report);write(args.out/'accepted.json',accepted.to_dict());print(json.dumps(trial.report),flush=True)
                 details=cylinder_fields(p,accepted) if args.case=='cylinder' else strip_reaction(p,accepted)
+                details['cumulative_plastic_dissipation']=dissipation
             result=dict(status='COMPLETED_EQUILIBRIA_ONLY',detail=details)
         except Exception as exc:
             result=dict(status='UNDETERMINED',classification='not collapse; Fs unavailable',error_code=getattr(exc,'code',type(exc).__name__),detail=getattr(exc,'report',{}),traceback=traceback.format_exc())

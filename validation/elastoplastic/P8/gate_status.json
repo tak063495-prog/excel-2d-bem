@@ -1,0 +1,97 @@
+{
+  "phase": "P8",
+  "status": "UNMET",
+  "main_merge_allowed": false,
+  "P9_advance_allowed": false,
+  "scope": "Benchmark phase decision only. Passing software regressions or individual equilibria do not imply benchmark/Fs convergence.",
+  "physical_tolerances": {
+    "boundary": 1e-08,
+    "constitutive": 1e-08,
+    "local_state": 1e-08,
+    "force_balance": 1e-07
+  },
+  "gates": [
+    {
+      "id": "cylinder",
+      "status": "UNMET",
+      "evidence": "cylinder_radial_refine3_aligned_coef1e-7/report.json",
+      "stress_relative_error": 0.005370644069950486,
+      "displacement_relative_error": 0.0024651762541826757,
+      "spatial_stress_difference": 0.03809672240570806,
+      "reason": "Sampled radial stress/displacement stabilize, but cumulative plastic dissipation was not preserved by the old runner; corrected full replay and remaining spatial/geometry checks are required.",
+      "latest_evidence": "cylinder_radial_refine9_mapfix/report.json",
+      "latest_endpoint_work_indicator_error": 0.01698675806933334,
+      "endpoint_indicator_definition": "Final sigma:total epsilon_p, not generally path dissipation",
+      "plastic_work_relative_error_definition": "Earlier reported field is an endpoint indicator; no cumulative-dissipation PASS",
+      "earlier_endpoint_work_indicator_relative_error": 0.016526314418696175
+    },
+    {
+      "id": "strip_footing",
+      "status": "UNMET",
+      "reason": "No limit plateau, domain/support convergence or mechanism certification."
+    },
+    {
+      "id": "SRM_Case1_4",
+      "status": "UNMET",
+      "Fs": {
+        "Case1": null,
+        "Case2": null,
+        "Case3": null,
+        "Case4": null
+      },
+      "Case3_common_control_F_relative_differences": [
+        0.03010709088538058,
+        0.024642219644487658,
+        0.03681646665000311
+      ],
+      "reason": "BEM spatial difference and unresolved branches; independent static roots are not Fs."
+    },
+    {
+      "id": "mixed_slope",
+      "status": "UNMET",
+      "reason": "Full gravity equilibrium at initialF=.4 only; no Fs or spatial convergence."
+    },
+    {
+      "id": "3D_foundation",
+      "status": "UNMET",
+      "evidence": "probes/foundation3d_elastic_refine1/report.json",
+      "relative_force_imbalance": 0.0026679581211598888,
+      "reason": "Elastic force balance exceeds1e-7; MC branch not certified."
+    },
+    {
+      "id": "3D_mixed",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "frozen_full_regression_and_final_static_review",
+      "status": "NOT_RUN",
+      "reason": "Mandatory physical/benchmark gates must complete first; preliminary targeted reviews are separate."
+    }
+  ],
+  "latest_fine_cylinder": {
+    "path": "cylinder_radial_refine9_mapfix",
+    "status": "COMPLETED_EQUILIBRIA_ONLY",
+    "frozen_source_sha": "ba7efd7ccc433074d906e8b70f751236189c98f9",
+    "all_physical_trials_passed": true,
+    "stress_relative_error": 0.005364401483791234,
+    "displacement_relative_error": 0.0024977546301601155,
+    "plastic_radius_relative_error": 0.0010197805232998879,
+    "from_radial3": {
+      "stress": 3.3020826838649854e-05,
+      "displacement": 3.5438046587880135e-05
+    },
+    "increment_history_relative_difference": 1.2649782261745756e-08,
+    "endpoint_work_relative_error": 0.01698675806933334,
+    "incremental_plastic_dissipation_status": "NOT_VERIFIED; corrected history accumulation tested on rotating point and zero-load CLI, full BEM replay pending"
+  },
+  "separate_prerequisite_repairs": {
+    "PR13": "MERGED",
+    "main_sha": "d656b0cb3afb5d34336d0a66b82e238d2895ddd5"
+  },
+  "corrected_work_accumulation": {
+    "status": "IMPLEMENTED_TARGETED_CHECKS_PASS",
+    "nonzero_rotating_flow": "regression/benchmark_history/report.json",
+    "actual_CLI_frame_persistence": "regression/benchmark_frames_zero/audit.json",
+    "full_BEM_dissipation_replay": "NOT_RUN"
+  }
+}

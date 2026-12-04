@@ -14,7 +14,7 @@ P6の現行結果: `validation/elastoplastic/P6/RESULTS.md` と `final_static_re
 P7の現行結果: `validation/elastoplastic/P7/RESULTS.md` と `final_static_review.json`。53グループ通過。重力・次数0/1/2塑性作用、2D/3D縮約連成、独立体積参照、既存互換、4規模×4塑性割合を検証。回帰後に報告文言2箇所を修正し、数値のbitwise一致と全モジュール演算AST一致を確認。FMMは明示選択のみ。測定した小規模群ではdenseが速く、自動切替・高速化を主張しない。固定支持、明示L/局所微分、全近接CSR、既存未知数/メモリ制限を保持。詳細は `P7_FMM.md`。
 自己座標の精度追補: `validation/elastoplastic/self_coordinates/RESULTS.md`。P8境界細分化中に再現した短い自己要素の写像丸め・奇数Gauss仮組立の重なりを補修。58グループと回帰後レビューを通過。通常G/H行列のbitwise一致、独立自己積分、70桁3D幾何、曲面重力の全節点・並べ替え部分集合を確認。P8の合力・ベンチマーク/SRM gateは別であり未完了。
 境界ひずみマップの精度追補: `validation/interior_map_roundoff/RESULTS.md`。境界近傍の失敗要素のみ、要素内相対座標とmath.fsumで再積分する。旧失敗4点を含む7点と、既存2D/3D・自重6条件を回帰後に静的レビューし、PR #13をmainへマージ済み（d656b0cb3afb5d34336d0a66b82e238d2895ddd5）。通常合格要素の演算は不変。
-P8はPR #12のDraftで実装・検証中。詳細と未達条件は `P8_BENCHMARKS_SRM.md` と `validation/elastoplastic/P8/preliminary_review.json`。円筒384点の応力/変位は独立解誤差0.537%/0.247%まで改善したが、塑性仕事と空間収束が未達。Case3独立FEMとBEMの同一変位でのFにも差があり、支持h=1の重力1は未解決。3D基礎の合力も未達。これらをPASSやFsと扱わず、P9以降へ進まない。
+P8はPR #12のDraftで実装・検証中。詳細と未達条件は `P8_BENCHMARKS_SRM.md`、`validation/elastoplastic/P8/gate_status.json`、`preliminary_review.json`。円筒768点は全荷重と増分変更の物理基準を通過し、応力/変位誤差0.536%/0.250%。旧仕事指標のσ_final:累積εpを一般の散逸と呼んでいた点をレビューで修正した。増分σ_new:Δεpの和と全受理フレームを保存する実装・回転流れ反例・ゼロ荷重CLIは検証済みだが、大規模BEM散逸の修正後回帰は未完了。旧値1.699%は終状態指標であり、散逸合格に使わない。Case3支持h=1は重力刻みを縮めても.8で未解決、3D基礎の合力も未達。これらをPASSやFsと扱わず、P9以降へ進まない。
 ユーザーから2026-12-04に、各段階の実装・回帰・再静的レビュー合格後のmainマージを明示承認済み。
 その承認は未検証の後続段階を合格扱いするものではない。
 

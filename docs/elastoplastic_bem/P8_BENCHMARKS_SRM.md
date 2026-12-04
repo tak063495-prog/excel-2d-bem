@@ -55,9 +55,11 @@ CLIでは`--source-coefficient-stress-atol 1e-7`と明示する。省略時は�
 | 同Case3の変位枝 | F=1.171664/1.199272/1.216067の平衡を受理、次は合力1.14e-7 | 安定性・Fs・空間収束未確定 |
 | 円筒 angular8/radial4 | 応力14.22%、変位1.88%の独立解誤差 | 空間gate未達 |
 | 円筒 angular16/radial8 | 応力1.88%、変位1.13% | 空間gate未達 |
-| 円筒 angular16/radial16 | 応力4.28%、変位0.167%、塑性域半径0.683%、塑性仕事0.0818% | 応力収束は未達・非単調 |
+| 円筒 angular16/radial16 | 応力4.28%、変位0.167%、塑性域半径0.683%、終状態の仕事指標0.0818% | 応力収束は未達・非単調、散逸総和とは区別 |
 | 同円筒の増分比較 | 境界/応力/塑性履歴の相対差は最大2.69e-7 | 時間増分誤差は小さい |
-| 円筒、内側4リングの半径方向3分割、384点 | 応力0.537%、変位0.247%、塑性域半径0.683%、塑性仕事1.65% | 全段階の物理基準内、仕事・空間収束は未達 |
+| 円筒、内側4リングの半径方向3分割、384点 | 応力0.537%、変位0.247%、塑性域半径0.683%、終状態の仕事指標1.65% | 全段階の物理基準内、散逸・空間収束は未確定 |
+| 円筒、半径方向9分割、768点（PR13修正後） | 応力0.536%、変位0.250%、塑性域半径0.102%、終状態の仕事指標1.699% | 全段階と増分比較の物理基準内、散逸総和の再回帰が必要 |
+| 同円筒384→768点 | 応力差0.00330%、変位差0.00354%、増分変更による履歴差は最大1.27e-8 | サンプル場は安定、散逸の検証を代替しない |
 | 同円筒と旧radial16の差 | 変位0.0795%、応力3.81%。増分変更による履歴差は最大3.73e-8 | 粗い解との一致だけで収束と扱わない |
 | 帯基礎、支持h=2、境界h=.1交点整合 | q/cは1.65→3.83→5.59→6.92→8.13、全試行が物理基準内 | 限界plateau・機構・空間収束未達 |
 | 複数材料斜面、支持h=4、境界h=.5 | 完全被覆、全重量3160、F=.4で重力1まで受理 | Fs・空間収束未確定 |
@@ -76,7 +78,8 @@ CLIでは`--source-coefficient-stress-atol 1e-7`と明示する。省略時は�
 非線形計算前の境界ひずみマップ精度で未達だった。
 この失敗を7点で再現し、要素内相対座標と精度を保つ加算による修正をPR #13で回帰・レビュー後にmainへ反映。
 旧失敗4点が通過し、旧合格3点はbyte一致。一様ひずみ誤差4.96e-19、別経路の場評価との差1.67e-15。
-平面ひずみ/平面応力/3D×自重あり/なしの既存6条件も通過。768点の全荷重再回帰は別途必要。
+平面ひずみ/平面応力/3D×自重あり/なしの既存6条件も通過。
+768点の全荷重・増分比較は凍結版ba7efd7で完了し、全物理基準を通過した。
 どちらも同一の全荷重経路を処女状態から再生し、最終塑性状態の補間は行わない。
 Case3の変位枝は実装済みドライバでも旧チェックポイントから再現し、試作解との差は最大2.3e-16。
 独立FEMとの比較で同じ変位のFに差が残り、BEM支持h=1でも重力1の解はまだ得られていない。
@@ -94,6 +97,12 @@ Case3の変位枝は実装済みドライバでも旧チェックポイントか
 Case2/4の同一変位目標を再試行したが、新しい段階は0件で未判定。解析微分の一致を根の存在やFsの証明にしない。
 実BEM CLIの再開でも、元の全履歴が保持されて新しい荷重1段階だけが追加されることを確認。
 再開元は`parent.json`に原文で保存し、ハッシュ・実行引数・ドライバを記録する。不正なJSON型は初期化前に棄却。
+終了時の再レビューで、円筒スクリプトの旧`plastic_work`が最終σ:累積εpだったことを確認。
+回転する塑性流れでは増分散逸の和と一致しないため、旧結果には`work_definition_audit.json`を付し、
+散逸の合格判定には使わない。各受理状態を保存し、σ_new:Δεpの和を集計するよう修正。
+回転するTresca流れでは正しい総和0.010に対し終状態指標0.005となる反例を独立な乗数式で検証し、
+弾性除荷の増分0、状態非変更、不整合履歴の棄却、実ゼロ荷重CLIの全フレーム保存も確認。
+**修正後の大規模BEM散逸回帰は未完了**であり、P8 gateは引き続き未達。
 各候補のsource SHA/ハッシュを保存する。これらは段階全体の合格宣言ではない。
 初回の並列3D比較失敗は実時間 `seconds` の一致を要求したテスト誤りで、初回結果も残す。
 最終比較は場がbyte単位で一致し、誤差推定・積分選択・判定も一致。実時間のみ比較対象から除外。
@@ -114,6 +123,8 @@ Case2/4の同一変位目標を再試行したが、新しい段階は0件で未
 .venv/Scripts/python.exe source/elastic_bem_unified/verify_foundation_inputs.py
 .venv/Scripts/python.exe source/elastic_bem_unified/verify_slope_reference.py
 .venv/Scripts/python.exe source/elastic_bem_unified/verify_slope_checkpoint.py
+.venv/Scripts/python.exe source/elastic_bem_unified/verify_benchmark_history.py
+.venv/Scripts/python.exe validation/elastoplastic/P8/reference/run_radial_reference.py
 .venv/Scripts/python.exe validation/elastoplastic/P8/reference/run_slope.py Case3 --h 1 --strengths .8 .9 1 1.1 --displacements -.08295863853983108 -.09125450239381423 -.10037995263319566 --out validation/elastoplastic/P8/Case3_reference_example
 .venv/Scripts/python.exe source/elastic_bem_unified/run_benchmark.py Case3 --initial-strength .7 --align-supports --boundary-h .5 --support-h 2 --workers 4 --strengths .8 .9 1 1.1 --out validation/elastoplastic/P8/Case3_example
 .venv/Scripts/python.exe source/elastic_bem_unified/run_benchmark.py MixedSlope --initial-strength .4 --workers 4 --out validation/elastoplastic/P8/MixedSlope_example
@@ -131,6 +142,10 @@ Case2/4の同一変位目標を再試行したが、新しい段階は0件で未
 円筒は半径方向釣合い、st-sr=2c、平面ひずみ、塑性非圧縮性から導出する。
 初期降伏p=c(1-a²/b²)、限界p=2c log(b/a)。限界以上の一意変位を仮定しない。
 塑性仕事は解析ひずみを半径方向に独立積分。直線弦による幾何誤差も区別する。
+導出と別の半径方向FEMによる照合は`validation/elastoplastic/P8/reference/CYLINDER_REFERENCE.md`。
+独立な弱形式・メッシュと共有MC則による64/128/256要素の体積重み付き応力誤差は1.324/0.662/0.331%、
+散逸誤差は0.172/0.00876/0.00254%。この軸対称単調経路では増分散逸と終状態指標の一致も確認。
+これを一般のBEM経路へ仮定しない。
 
 帯基礎は関連phi=psi=0・無重量・粗い剛体パンチ。
 半無限体の目標q=(2+pi)cは [Itascaの検証問題](https://docs.itascacg.com/itasca930/flac3d/zone/test2d/VerificationProblems/PrandtlsWedge/PrandtlsWedge-2d.html) に対応。
