@@ -1,0 +1,66 @@
+"""P8 dense benchmark problem with direct fixed-column assembly.
+
+P6 supplies exact polygon support validation and certified boundary strain
+bases. Extracting their BC columns avoids thousands of separate dense matvecs
+on fine benchmark boundaries. The reference trial/certification rules are
+unchanged; this is not a new kernel, material law or residual tolerance.
+"""
+import time,warnings
+import numpy as np
+from scipy.linalg import lu_factor,LinAlgWarning
+from .adaptive_problem import AdaptiveProblem,BoundaryBundle
+from .elastoplastic import NonlinearError
+from .gravity import boundary_rhs
+from .analytic_sources2d import gravity_boundary
+
+
+class BenchmarkProblem(AdaptiveProblem):
+    def _assemble(self):
+        start=time.perf_counter();bundle=self.boundary_bundle
+        self.L=np.zeros((self.ne,self.n))
+        if bundle is None:
+            self.gravity=[gravity_boundary(r['mesh'],r['mat'])[0] if self.d==2 and all(r['mesh'].planar) else boundary_rhs(r['mesh'],r['mat'])[0] for r in self.regions]
+            self.b=(np.concatenate([g.ravel() for g in self.gravity])-self.apply(self.u0,self.t0))/self.length
+            self.A=np.zeros((self.n,self.n)) if self.method=='reduced_lu' else self.actions.operator()
+        else:self.gravity=list(bundle.gravity);self.b=bundle.b;self.A=bundle.A
+        self.known_strain=self._point_strains(self.u0,self.t0,True)
+        offsets=self.actions.offsets
+        point_rows={k:(np.asarray(ids)[:,None]*self.ke+np.arange(self.ke)).ravel() for k,ids in enumerate(self.region_cells) if ids}
+        def column(k,i,j,c,traction,scale,sign=1.):
+            index=self.d*i+j;r=self.regions[k]
+            amplitude=self.length*scale*sign if traction else self.length
+            if bundle is None and self.method=='reduced_lu':
+                matrix=r['op'].Gmatrix if traction else r['op'].Hmatrix
+                # Keep the established multiply/add/divide order of the
+                # length-scaled basis action, rather than simplify it.
+                value=matrix[:,index]*(-amplitude if traction else amplitude)
+                self.A[offsets[k]:offsets[k+1],c]=(value+np.zeros(len(value)))/self.length
+            if k in point_rows:
+                mapping=self._strain_maps[k];matrix=mapping.T if traction else mapping.U
+                value=matrix[:,index]*amplitude
+                self.L[point_rows[k],c]=value+np.zeros(len(value))
+        for kind,nodes,c,scale in self.groups:
+            if kind=='external':
+                k,i=nodes[0]
+                for j in range(self.d):column(k,i,j,c+j,bool(self.regions[k]['mask'][i,j]),scale)
+            else:
+                for position,(k,i) in enumerate(nodes):
+                    for j in range(self.d):
+                        column(k,i,j,c+j,False,scale)
+                        column(k,i,j,c+self.d+j,True,scale,1. if position==0 else -1.)
+        self._assemble_sources()
+        if self.method=='reduced_lu':
+            if bundle is None:
+                try:
+                    with warnings.catch_warnings():
+                        warnings.simplefilter('error',LinAlgWarning);self.lu=lu_factor(self.A)
+                except (LinAlgWarning,ValueError,np.linalg.LinAlgError) as exc:
+                    raise NonlinearError('SINGULAR_ELASTIC_BLOCK','Cannot factor fixed benchmark elastic block.') from exc
+                self.factorizations=1;self.zb=self.elastic_inverse(self.b,1e-13)
+            else:self.lu=bundle.lu;self.zb=bundle.zb
+            self.Zp=self.elastic_inverse(self.Q,1e-13);self.S=self.L@self.Zp+self.R
+            self.epsilon_elastic=self.L@self.zb+self.known_strain
+        if bundle is None:
+            self.boundary_bundle=BoundaryBundle(self._boundary_signature,self.method,tuple(r.copy() for r in self.regions),
+                tuple(self.pairs),frozenset(self.paired),tuple(self.gravity),self.b,self.A,getattr(self,'lu',None),getattr(self,'zb',None))
+        self.assembly_seconds=time.perf_counter()-start

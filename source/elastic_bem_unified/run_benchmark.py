@@ -1,0 +1,78 @@
+"""Run explicit P8 research cases; completion never implies phase-gate PASS."""
+import argparse,hashlib,json,os,platform,subprocess,time,traceback
+from pathlib import Path
+import numpy as np
+from threadpoolctl import threadpool_limits
+from elasticbem.benchmark_problem import BenchmarkProblem
+from elasticbem.benchmarks import cylinder_model,cylinder_reference,slope_case,strip_footing_model
+from elasticbem.strength_reduction import StrengthReduction
+from elasticbem.adaptive_support import AdaptiveSolver
+from elasticbem.precision import QuadraturePolicy
+
+ROOT=Path(__file__).resolve().parent;REPO=ROOT.parents[1]
+
+def write(path,value):path.write_text(json.dumps(value,indent=2),encoding='utf-8',newline='\n')
+
+def cylinder_fields(p,state):
+    theta=np.array([.17,.38,.77,1.11,1.39]);r,t=np.meshgrid([1.07,1.22,1.43,1.68,1.82],theta,indexing='ij');r=r.ravel();t=t.ravel()
+    er=np.c_[np.cos(t),np.sin(t)];et=np.c_[-er[:,1],er[:,0]];points=r[:,None]*er
+    region=p.export_regions(state)[0];u,tr=p.boundary_fields(state)
+    evaluator=object.__new__(AdaptiveSolver);evaluator.policy=QuadraturePolicy(displacement_tol=1e-9,stress_tol=1e-4,max_points=1_000_000)
+    uv,sv,reports=evaluator._constant_fields2d(points,region,u[0],tr[0])
+    if not all(q['converged'] for q in reports):raise RuntimeError('Off-center field quadrature unmet.')
+    spec=p.model['regions'][0]['material'];ref=cylinder_reference(r,10.*state.factor,cohesion=spec['c'],E=spec['E'],nu=spec['nu'])
+    expected=np.zeros((len(r),3,3));expected[:,:2,:2]=ref['radial_stress'][:,None,None]*er[:,:,None]*er[:,None,:]+ref['hoop_stress'][:,None,None]*et[:,:,None]*et[:,None,:]
+    expected[:,2,2]=ref['axial_stress'];eu=ref['radial_displacement'][:,None]*er
+    return dict(points=points.tolist(),displacement=uv.tolist(),stress=sv.tolist(),expected_displacement=eu.tolist(),expected_stress=expected.tolist(),
+                stress_relative_error=float(np.linalg.norm(sv-expected)/np.linalg.norm(expected)),
+                displacement_relative_error=float(np.linalg.norm(uv-eu)/np.linalg.norm(eu)),plastic_radius_reference=ref['plastic_radius'],
+                active_cells=sum(s.equivalent_plastic_strain>1e-14 for s in state.plastic_states))
+
+def strip_reaction(p,state):
+    mesh=p.regions[0]['mesh'];_,t=p.boundary_fields(state);s,w=mesh.regular_rule(32);force=0.;width=0.
+    for e,bc in enumerate(p.model['regions'][0]['boundary_conditions']):
+        if bc['type']!=['u','u'] or bc['values'][1]>=0:continue
+        _,j,_=mesh.geometry(e,s);traction=mesh.shape(s)@t[0][3*e:3*(e+1)];force-=float((w*j)@traction[:,1]);width+=float(w@j)
+    if width<=0:raise ValueError('No loaded rough punch boundary.')
+    c=p.model['regions'][0]['material']['c']
+    return dict(average_pressure=force/width,normalized_pressure=force/width/c,half_space_target=float(2+np.pi),
+                target_scope='Requires domain, branch, support, boundary and mechanism convergence; target alone is not PASS.')
+
+def main():
+    a=argparse.ArgumentParser();a.add_argument('case',choices=['cylinder','strip','Case1','Case2','Case3','Case4']);a.add_argument('--out',type=Path,required=True)
+    a.add_argument('--boundary-h',type=float,default=.5);a.add_argument('--grading',type=float,default=3.);a.add_argument('--support-h',type=float,default=4.)
+    a.add_argument('--angular',type=int,default=16);a.add_argument('--radial',type=int,default=8);a.add_argument('--initial-strength',type=float,default=1.)
+    a.add_argument('--strengths',type=float,nargs='*',default=[]);a.add_argument('--loads',type=float,nargs='+',default=[.1,.25,.5,.75,1.])
+    a.add_argument('--far-width',type=float,default=8.);a.add_argument('--depth',type=float,default=4.);a.add_argument('--settlement',type=float,default=.01)
+    args=a.parse_args();args.out.mkdir(parents=True,exist_ok=True);start=time.perf_counter();steps=[];accepted=None
+    if args.case=='cylinder':model=cylinder_model(args.angular,args.radial,boundary_h=args.boundary_h,boundary_grading=args.grading)
+    elif args.case=='strip':model=strip_footing_model(far_width=args.far_width,depth=args.depth,settlement=args.settlement,boundary_h=args.boundary_h,boundary_grading=args.grading,support_h=args.support_h)
+    else:
+        manifest=json.loads((REPO/'docs/elastoplastic_bem/srm_cases_1_4.json').read_text(encoding='utf-8'))
+        model=slope_case(manifest,args.case,boundary_h=args.boundary_h,boundary_grading=args.grading,support_h=args.support_h)
+    model['load_steps']=args.loads;model['nonlinear']['max_unknowns']=10000;write(args.out/'input.json',model)
+    provenance=dict(source_sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),
+                    source_hashes={str(p.relative_to(REPO)).replace('\\','/'):hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in (ROOT/'elasticbem').glob('*.py')},python=platform.python_version(),platform=platform.platform(),blas_threads=1)
+    write(args.out/'provenance.json',provenance)
+    with threadpool_limits(1):
+        try:
+            if args.case.startswith('Case'):
+                solver=StrengthReduction(model,args.initial_strength);accepted=solver.initial_state()
+                requests=[('gravity',v) for v in args.loads]+[('strength',v) for v in args.strengths]
+                for kind,f in requests:
+                    trial=solver.trial_gravity(f,accepted) if kind=='gravity' else solver.trial_strength(f,accepted)
+                    accepted=solver.commit(accepted,trial);steps.append(trial.report);write(args.out/'accepted.json',accepted.to_dict());print(json.dumps(trial.report),flush=True)
+                details=dict(last_strength_factor=accepted.current.strength_factor,Fs=None)
+            else:
+                p=BenchmarkProblem(model);accepted=p.initial_state();print(json.dumps(dict(stage='assembled',DOF=p.n,cells=p.m,seconds=time.perf_counter()-start)),flush=True)
+                for f in args.loads:
+                    trial=p.trial(f,accepted);accepted=p.commit(accepted,trial);steps.append(trial.report);write(args.out/'accepted.json',accepted.to_dict());print(json.dumps(trial.report),flush=True)
+                details=cylinder_fields(p,accepted) if args.case=='cylinder' else strip_reaction(p,accepted)
+            result=dict(status='COMPLETED_EQUILIBRIA_ONLY',detail=details)
+        except Exception as exc:
+            result=dict(status='UNDETERMINED',classification='not collapse; Fs unavailable',error_code=getattr(exc,'code',type(exc).__name__),detail=getattr(exc,'report',{}),traceback=traceback.format_exc())
+    result.update(case=args.case,seconds=time.perf_counter()-start,steps=steps,phase_gate='PENDING; this runner does not certify P8 completion')
+    write(args.out/'report.json',result);print(json.dumps({k:v for k,v in result.items() if k!='steps'}),flush=True)
+    return int(result['status']=='UNDETERMINED')
+
+if __name__=='__main__':raise SystemExit(main())
