@@ -10,7 +10,25 @@ from dataclasses import dataclass
 import numpy as np
 from .material import kernels, gradients
 from .plastic_support import validate_supports
-from .rules import triangle_self
+from .rules import gauss01
+
+
+def _weak_face_rule(st,angular_order):
+    """Planar self-face: radial r cancels Kelvin 1/r exactly.
+
+    After cancellation a degree<=2 eigenstress leaves a radial polynomial of
+    degree<=2. Three Gauss points integrate it exactly; refine the angular
+    direction independently, including collocation near an edge.
+    """
+    a,wa=gauss01(3);b,wb=gauss01(angular_order);points=[];weights=[]
+    vertices=np.array([[0.,0.],[1.,0.],[0.,1.]])
+    for x,y in zip(vertices,np.roll(vertices,-1,axis=0)):
+        p=x-st;q=y-st;det=abs(p[0]*q[1]-p[1]*q[0])
+        if det==0:continue
+        direction=(1-b[:,None])*p+b[:,None]*q
+        points.append((st+a[:,None,None]*direction[None]).reshape(-1,2))
+        weights.append((a[:,None]*wa[:,None]*wb[None]*det).ravel())
+    return np.concatenate(points),np.concatenate(weights)
 
 
 @dataclass
@@ -61,7 +79,7 @@ def source_displacement(points,cell,polynomial,mat,rtol=1e-10,atol=1e-13,max_poi
             order=([12,20,32,48,72,112,128] if d==2 else [6,8,12,16,24,32,48])[level]
             for e,(st,distance) in enumerate(closest):
                 on_face=distance<=cell.scale*1e-10
-                if on_face and d==3: s,w=triangle_self(st,[24,32,48,64,80,96,128][level])
+                if on_face and d==3: s,w=_weak_face_rule(st,[32,48,80,128,192,256,384][level])
                 else: s,w=mesh.integration_rule(e,x,self_param=st if on_face else None,level=level,order=order)
                 keep=w>0;s=s[keep];w=w[keep]  # collapsed fans at an exact corner
                 count+=len(w)
@@ -74,7 +92,7 @@ def source_displacement(points,cell,polynomial,mat,rtol=1e-10,atol=1e-13,max_poi
                 consecutive=consecutive+1 if error<=atol+rtol*np.linalg.norm(total) else 0
                 if consecutive>=2: break
             previous=total.copy()
-        else: raise RuntimeError('Plastic displacement quadrature tolerance unmet.')
+        else: raise RuntimeError(f'Plastic displacement quadrature tolerance unmet at {world.tolist()}: last change {error:.6g}, target {atol+rtol*np.linalg.norm(total):.6g}.')
         results.append(total);reports.append(dict(point=world.tolist(),converged=True,evaluations=count,last_change_m=error))
     return np.asarray(results).reshape(-1,d),reports
 
