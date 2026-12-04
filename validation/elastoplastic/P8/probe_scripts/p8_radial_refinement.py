@@ -28,10 +28,11 @@ def main():
  parser.add_argument('--partition-source-fallback',action='store_true')
  parser.add_argument('--radial-exponent',type=float,default=1.65)
  parser.add_argument('--batch-far-fields',action='store_true')
+ parser.add_argument('--boundary-h',type=float,default=.02,help='Maximum target boundary element length in metres.')
  args=parser.parse_args();OUT=args.out
  OUT.mkdir(parents=True,exist_ok=True);start=time.perf_counter();steps=[];state=None
- model=(cylinder_model(args.graded_angular,args.graded_rings,boundary_h=.02,boundary_grading=3.,radial_grading=args.radial_exponent,inner_band_rings=args.inner_band_rings)
-        if args.graded_angular is not None else cylinder_model(16,16,boundary_h=.02,boundary_grading=3.))
+ model=(cylinder_model(args.graded_angular,args.graded_rings,boundary_h=args.boundary_h,boundary_grading=3.,radial_grading=args.radial_exponent,inner_band_rings=args.inner_band_rings)
+        if args.graded_angular is not None else cylinder_model(16,16,boundary_h=args.boundary_h,boundary_grading=3.))
  fine=[];retained=[]
  for i,old in enumerate(model['regions'][0]['plastic_support']):
   if args.graded_angular is not None or i>=64:fine.append(old);retained.append(old['id']);continue
@@ -49,7 +50,7 @@ def main():
  write('input.json',model)
  refinement=(dict(angular=args.graded_angular,radial=args.graded_rings,radial_grading=args.radial_exponent,inner_band_rings=args.inner_band_rings) if args.graded_angular is not None else
              dict(original_cells=256,retained_points=len(retained),selected_cells=64,radial_levels=args.levels))
- write('refinement.json',dict(**refinement,boundary_aligned=aligned,refined_cells=len(fine),history='Full load replay from virgin state.'))
+ write('refinement.json',dict(**refinement,boundary_h=args.boundary_h,boundary_aligned=aligned,refined_cells=len(fine),history='Full load replay from virgin state.'))
  write('provenance.json',dict(source_sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=FROZEN,text=True).strip(),source_hashes={str(p.relative_to(FROZEN)).replace('\\','/'):hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in (FROZEN/'source/elastic_bem_unified/elasticbem').glob('*.py')},point_workers=4,blas_threads_per_worker=1,driver_LF_sha256=hashlib.sha256(Path(__file__).read_bytes().replace(b'\r\n',b'\n')).hexdigest()))
  with threadpool_limits(1):
   try:

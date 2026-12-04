@@ -1,0 +1,229 @@
+{
+  "status": "PASS_CURVED_SOURCE_PROTOTYPE",
+  "cell_area": 0.15523681673841444,
+  "centroid": [
+    1.0447244792544816,
+    0.47282469823863627
+  ],
+  "manufactured": [
+    {
+      "degree": 0,
+      "exterior_volume_difference": 1.5493121755959444e-20,
+      "patch_displacement_error": 3.0190516712505313e-19,
+      "patch_stress_error_kPa": 2.1125290753542885e-09,
+      "source_reports": [
+        {
+          "point": [
+            1.0447244792544816,
+            0.47282469823863627
+          ],
+          "inside": true,
+          "converged": true,
+          "evaluations": 736,
+          "last_displacement_change_m": 6.781431486213795e-21,
+          "last_stress_change_kPa": 9.453208419344607e-16,
+          "integration": "support boundary only",
+          "local_eigenstress_subtracted": [
+            [
+              6.346153846153846,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -0.5769230769230771,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.7307692307692306
+            ]
+          ]
+        },
+        {
+          "point": [
+            1.7,
+            0.1
+          ],
+          "inside": false,
+          "converged": true,
+          "evaluations": 256,
+          "last_displacement_change_m": 1.3578971136640535e-20,
+          "last_stress_change_kPa": 1.2947314098277875e-15,
+          "integration": "support boundary only",
+          "local_eigenstress_subtracted": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "degree": 1,
+      "exterior_volume_difference": 2.5026921152831594e-20,
+      "patch_displacement_error": 4.1275455758851827e-19,
+      "patch_stress_error_kPa": 3.3891630407550155e-09,
+      "source_reports": [
+        {
+          "point": [
+            1.0447244792544816,
+            0.47282469823863627
+          ],
+          "inside": true,
+          "converged": true,
+          "evaluations": 736,
+          "last_displacement_change_m": 1.4474105347496177e-20,
+          "last_stress_change_kPa": 5.891509130072236e-15,
+          "integration": "support boundary only",
+          "local_eigenstress_subtracted": [
+            [
+              15.239617632515577,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              3.413739216757426,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              5.596007054781901
+            ]
+          ]
+        },
+        {
+          "point": [
+            1.7,
+            0.1
+          ],
+          "inside": false,
+          "converged": true,
+          "evaluations": 256,
+          "last_displacement_change_m": 7.484627756700706e-20,
+          "last_stress_change_kPa": 5.353373510643529e-15,
+          "integration": "support boundary only",
+          "local_eigenstress_subtracted": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "degree": 2,
+      "exterior_volume_difference": 4.252915230079464e-20,
+      "patch_displacement_error": 4.0771770562851923e-19,
+      "patch_stress_error_kPa": 4.558457762216181e-09,
+      "source_reports": [
+        {
+          "point": [
+            1.0447244792544816,
+            0.47282469823863627
+          ],
+          "inside": true,
+          "converged": true,
+          "evaluations": 736,
+          "last_displacement_change_m": 3.196357137050946e-20,
+          "last_stress_change_kPa": 8.284376787316475e-15,
+          "integration": "support boundary only",
+          "local_eigenstress_subtracted": [
+            [
+              25.285845703770512,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              8.625726447352069,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              10.173471645336774
+            ]
+          ]
+        },
+        {
+          "point": [
+            1.7,
+            0.1
+          ],
+          "inside": false,
+          "converged": true,
+          "evaluations": 256,
+          "last_displacement_change_m": 1.1175700191704681e-19,
+          "last_stress_change_kPa": 8.591729353305522e-15,
+          "integration": "support boundary only",
+          "local_eigenstress_subtracted": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "partitions": [
+    {
+      "angular": 16,
+      "cells": 32,
+      "area": 2.356194034318268,
+      "true_circle_area_error": 1.934789672956929e-07
+    },
+    {
+      "angular": 32,
+      "cells": 64,
+      "area": 2.356194461694084,
+      "true_circle_area_error": 1.2095037467765712e-08
+    },
+    {
+      "angular": 40,
+      "cells": 80,
+      "area": 2.3561944785191553,
+      "true_circle_area_error": 4.95425550594252e-09
+    }
+  ],
+  "scope": "Existing boundary-integral source routines on quadratic curved cells, with independent volume and compatible-strain patch oracles. Nonlinear curved-support factory and adaptive remapping remain pending."
+}
