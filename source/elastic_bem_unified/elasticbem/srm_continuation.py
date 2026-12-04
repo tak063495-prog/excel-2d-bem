@@ -79,6 +79,6 @@ def displacement_trial(solver,parent,region_name,point,component,target,*,streng
                 iterations=iteration,residual_history=history,physical_checks=checks,parent_preserved=True,
                 classification='ACCEPTED_EQUILIBRIUM_BRANCH; stability and Fs not established',strength_derivative='centered finite difference; fixed parent; unchanged C and source maps')
     if F<=parent.current.strength_factor:
-        raise NonlinearError('STRENGTH_TURNING_CANDIDATE','A certified root has nonincreasing F; accepted prefix retained; turning candidate is not a collapse or Fs conclusion.',dict(**report,candidate=candidate.to_dict()))
+        raise NonlinearError('STRENGTH_TURNING_CANDIDATE','A certified root has nonincreasing F; accepted prefix retained; turning candidate is not a collapse or Fs conclusion.',dict(report,converged=False,classification='CERTIFIED_TURNING_CANDIDATE; not committed; Fs not established',candidate=candidate.to_dict()))
     state=SRMState(solver.signature,parent.frames+(SRMFrame(F,'strength',candidate),))
     return SRMTrial(state,before,report)

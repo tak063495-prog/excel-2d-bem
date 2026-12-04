@@ -9,6 +9,7 @@ from elasticbem.benchmarks import cylinder_model,cylinder_reference,slope_case,s
 from elasticbem.strength_reduction import StrengthReduction
 from elasticbem.benchmark_boundary import support_aligned_boundary
 from elasticbem.srm_monitor import audit_srm_path
+from elasticbem.srm_continuation import displacement_trial
 from elasticbem.adaptive_support import AdaptiveSolver
 from elasticbem.precision import QuadraturePolicy
 
@@ -46,6 +47,7 @@ def main():
     a.add_argument('--boundary-h',type=float,default=.5);a.add_argument('--grading',type=float,default=3.);a.add_argument('--support-h',type=float,default=4.)
     a.add_argument('--angular',type=int,default=16);a.add_argument('--radial',type=int,default=8);a.add_argument('--initial-strength',type=float,default=1.)
     a.add_argument('--strengths',type=float,nargs='*',default=[]);a.add_argument('--loads',type=float,nargs='*',default=None)
+    a.add_argument('--control-region');a.add_argument('--control-point',type=float,nargs=2);a.add_argument('--control-component',type=int,choices=[0,1],default=1);a.add_argument('--displacements',type=float,nargs='*',default=[])
     a.add_argument('--workers',type=int,choices=range(1,5),default=1)
     a.add_argument('--align-supports',action='store_true');a.add_argument('--resume',type=Path);a.add_argument('--audit',action='store_true');a.add_argument('--audit-stop-on-violation',action='store_true')
     a.add_argument('--far-width',type=float,default=8.);a.add_argument('--depth',type=float,default=4.);a.add_argument('--settlement',type=float,default=.01)
@@ -54,6 +56,7 @@ def main():
     if not args.loads and args.resume is None:a.error('A new benchmark path requires nonempty --loads.')
     args.out.mkdir(parents=True,exist_ok=True);start=time.perf_counter();steps=[];accepted=None
     h,g=(1000000.,1.) if args.align_supports else (args.boundary_h,args.grading)
+    if args.displacements and (not args.case.startswith('Case') or args.control_region is None or args.control_point is None):a.error('--displacements requires an SRM Case, --control-region and --control-point.')
     if args.resume is not None and not args.case.startswith('Case'):a.error('--resume currently requires an SRM Case.')
     if (args.audit or args.audit_stop_on_violation) and not args.case.startswith('Case'):a.error('--audit requires an SRM Case.')
     if args.case=='cylinder':model=cylinder_model(args.angular,args.radial,boundary_h=h,boundary_grading=g)
@@ -73,6 +76,9 @@ def main():
                 requests=[('gravity',v) for v in args.loads]+[('strength',v) for v in args.strengths]
                 for kind,f in requests:
                     trial=solver.trial_gravity(f,accepted) if kind=='gravity' else solver.trial_strength(f,accepted)
+                    accepted=solver.commit(accepted,trial);steps.append(trial.report);write(args.out/'accepted.json',accepted.to_dict());print(json.dumps(trial.report),flush=True)
+                for displacement in args.displacements:
+                    trial=displacement_trial(solver,accepted,args.control_region,args.control_point,args.control_component,displacement)
                     accepted=solver.commit(accepted,trial);steps.append(trial.report);write(args.out/'accepted.json',accepted.to_dict());print(json.dumps(trial.report),flush=True)
                 details=dict(last_strength_factor=accepted.current.strength_factor,Fs=None)
                 if args.audit or args.audit_stop_on_violation:
