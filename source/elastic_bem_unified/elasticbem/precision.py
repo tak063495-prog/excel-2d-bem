@@ -4,6 +4,7 @@ import time,warnings
 import numpy as np
 from .material import kernels,gradients
 from .gravity import integrand as gravity_integrand
+from .meshes import geom_line
 @dataclass(frozen=True)
 class QuadraturePolicy:
     mode: str='auto'
@@ -54,6 +55,27 @@ def _regular_cache(mesh,u,t):
     return cache
 
 
+def _straight_query(mesh,x,policy):
+    """Project on affine line elements and sum their oriented winding angles."""
+    curves=mesh.curves
+    first,last=curves[:,0],curves[:,-1]
+    mid=(first+last)/2
+    if mesh.order==2 and not np.array_equal(mid,curves[:,1]):return None
+    b=(last-first)/2
+    s=np.clip(-np.einsum('ei,ei->e',b,mid-x)/np.einsum('ei,ei->e',b,b),-1.,1.)
+    shape=geom_line(s[:,None],mesh.order)[0]
+    foot=first+np.einsum('ea,eai->ei',shape,curves-first[:,None])
+    distance=np.linalg.norm(foot-x,axis=1)
+    floor=128*np.finfo(float).eps*max(mesh.scale,np.linalg.norm(x))
+    nearest=np.partition(distance,1)[:2]
+    if nearest.min()<=floor or abs(nearest[0]-nearest[1])<=floor:return None
+    if np.any(abs(distance-policy.near_ratio*mesh.element_length)<=floor):return None
+    a,z=first-x,last-x
+    angle=np.arctan2(a[:,0]*z[:,1]-a[:,1]*z[:,0],np.einsum('ei,ei->e',a,z))
+    valid=bool(abs(angle.sum())>np.pi and np.all(distance>policy.min_distance_ratio*mesh.element_length))
+    return list(zip(s[:,None],distance)),valid
+
+
 def _regular_trials(x,mat,uref,ids,cache,tolerance):
     """Batch the first three regular rules; unresolved elements use the scalar evaluator."""
     result={}
@@ -89,8 +111,12 @@ def fields(points,mesh,mat,u,t,policy=None):
     outu=[]; outs=[]; reports=[]; ns=d*d+(1 if d==2 else 0); target=np.r_[np.full(d,policy.displacement_tol),np.full(ns,policy.stress_tol)]
     cache=_regular_cache(mesh,np.asarray(u),np.asarray(t)) if policy.batch_far_2d and d==2 and policy.mode!='de' and policy.max_points>=40 else None
     for x,world_point in zip(points,world_points):
-        start=time.perf_counter(); geoms=[mesh.closest(e,x) for e in range(mesh.ne)]
-        valid=min(distance/mesh.element_length[e] for e,(st,distance) in enumerate(geoms))>policy.min_distance_ratio and mesh.inside(x)
+        start=time.perf_counter()
+        straight=_straight_query(mesh,x,policy) if cache is not None else None
+        if straight is None:
+            geoms=[mesh.closest(e,x) for e in range(mesh.ne)]
+            valid=min(distance/mesh.element_length[e] for e,(st,distance) in enumerate(geoms))>policy.min_distance_ratio and mesh.inside(x)
+        else:geoms,valid=straight
         if not valid:
             outu.append(np.full(d,np.nan)); outs.append(np.full((3,3),np.nan)); reports.append(dict(converged=False,error_code='INVALID_INTERIOR_POINT',value_available=False,point=world_point.tolist())); continue
         nearest=int(np.argmin([distance for st,distance in geoms])); uref=mesh.shape(geoms[nearest][0][None])[0]@u[k*nearest:k*(nearest+1)]; total=np.zeros(d+ns); error=np.zeros(d+ns); details=[]; unavailable=False

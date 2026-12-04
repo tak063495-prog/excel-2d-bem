@@ -15,7 +15,7 @@ from elasticbem.material import Material
 from elasticbem.meshes import Mesh
 from elasticbem.plastic_support import SupportCell
 from elasticbem.plastic_matrices import constant_source_matrices
-from elasticbem.precision import fields, QuadraturePolicy
+from elasticbem.precision import fields, QuadraturePolicy,_straight_query
 
 
 def geometry():
@@ -86,11 +86,11 @@ def source_fallback():
     u,e,checks=constant_source_matrices(*args,gradient=True,partition_fallback=True)
     ref_u,ref_e,full_checks=constant_source_matrices(*args,gradient=True)
     methods=[c.get('method','numerical') for c in checks]
-    assert 'numerical' in methods and 'analytic constant 2D matrix' in methods
+    assert 'batched regular 2D matrix' in methods and 'analytic constant 2D matrix' in methods
     assert all(c['converged'] for c in checks+full_checks)
     for i,q in enumerate(points):
         su,se,sr=constant_source_matrices([q],*args[1:],gradient=True)
-        assert sr[0].get('method','numerical')==methods[i]
+        assert (sr[0].get('method')=='analytic constant 2D matrix')==(methods[i]=='analytic constant 2D matrix')
         np.testing.assert_allclose(u[i],su[0],atol=1e-13)
         np.testing.assert_allclose(e[i],se[0],atol=1e-13)
     ds=mat.stress(np.moveaxis(e-ref_e,-1,1))
@@ -100,12 +100,34 @@ def source_fallback():
     return dict(methods=methods,stress_difference_kPa=stress_difference)
 
 
+def straight_geometry():
+    line=np.array([[0.,0.],[3.,0.],[3.,1.],[1.,1.],[1.,3.],[0.,3.]])
+    report=[]
+    for order in (0,2):
+        mid=(line+np.roll(line,-1,axis=0))/2
+        vertices=np.vstack([line,mid]) if order==2 else line
+        elements=[[i,len(line)+i,(i+1)%len(line)] if order==2 else [i,(i+1)%len(line)] for i in range(len(line))]
+        mesh=Mesh(vertices,elements,2,order)
+        assert _straight_query(mesh,np.array([.31,2.8]),QuadraturePolicy()) is None
+        for xy in [[.31,2.81],[1.03,1.21],[-.1,.4],[1.4,.99991]]:
+            point=np.array(xy)
+            trial=_straight_query(mesh,point,QuadraturePolicy())
+            assert trial is not None
+            geoms,inside=trial
+            assert inside==mesh.inside(point)
+            for i,(s,d) in enumerate(geoms):
+                rs,rd=mesh.closest(i,point)
+                np.testing.assert_allclose(s,rs,atol=2e-14);assert abs(d-rd)<2e-14
+            report.append(dict(order=order,point=xy,inside=inside))
+    return report
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out',required=True,type=Path)
     args=parser.parse_args()
     with threadpool_limits(1):
-        report=dict(geometry=geometry(),integration=integration(),source_fallback=source_fallback(),status='PASS')
+        report=dict(geometry=geometry(),integration=integration(),source_fallback=source_fallback(),straight_geometry=straight_geometry(),status='PASS')
     args.out.parent.mkdir(parents=True,exist_ok=True)
     args.out.write_text(json.dumps(report,indent=2,allow_nan=False),encoding='utf-8')
     print(json.dumps(report))

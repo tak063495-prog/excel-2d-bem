@@ -1,0 +1,104 @@
+"""Compare identical off-node load histories and recount cylinder work from accepted tensors."""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+from refine_corner import HERE
+from elasticbem.constitutive_mc import PlasticState
+from elasticbem.elastoplastic import CoupledState
+from elasticbem.strength_reduction import SRMFrame,SRMState
+
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def checked_state(frame):
+    gp=tuple(PlasticState.from_dict(s) for s in frame['plastic_states'])
+    state=CoupledState(frame['signature'],frame['boundary_unknown'],gp,tuple(frame['factors']))
+    assert state.fingerprint()==frame['fingerprint'] and all(s.step==len(state.factors) for s in gp)
+    return state
+
+
+def verify_srm(folder):
+    data=read(folder/'accepted.json')
+    frames=tuple(SRMFrame(f['strength_factor'],f['kind'],checked_state(f['coupled'])) for f in data['frames'])
+    assert SRMState(data['signature'],frames).fingerprint()==data['fingerprint']
+    return frames
+
+
+def physical(steps):
+    limits={'boundary_residual':1e-8,'constitutive_stress_residual':1e-8,'local_state_residual':1e-8,'relative_force_imbalance':1e-7}
+    if not steps or not all(step['converged'] and step['parent_preserved'] for step in steps):
+        raise ValueError('A comparison requires physically accepted steps.')
+    maxima={key:max(s[key] for s in steps) for key in limits}
+    if any(not 0<=maxima[k]<=limits[k] for k in limits):
+        raise ValueError('Reported physical checks exceed the phase limits.')
+    return maxima
+
+
+def compare_case(root,case,label):
+    before=root/f'Case{case}-original-holdout'
+    folder=root/f'Case{case}-{label}'
+    after=folder/'holdout'
+    verified=verify_srm(folder)
+    a,b=(read(path/'frames.json') for path in (before,after))
+    reports=[read(path/'report.json') for path in (before,after)]
+    path=lambda rows:[(f['strength_factor'],f['gravity_load_factor']) for f in rows]
+    assert path(a)==path(b) and reports[0]['points']==reports[1]['points']
+    assert path(b)==[(f.strength_factor,f.coupled.factor) for f in verified[1:]]
+    assert len(b)==reports[1]['replayed_frames'] and reports[1]['complete_accepted_path_replayed']
+    assert all(r['parent_preserved'] and r['Fs'] is None for r in reports)
+    errors=[np.array([f['relative_errors'] for f in frames]) for frames in (a,b)]
+    assert all(np.isfinite(v).all() and np.all(v>=0) for v in errors)
+    assert all(abs(x.max()-r['maximum_relative_error'])<1e-12 for x,r in zip(errors,reports))
+    checks=read(folder/'physical.json')
+    assert [(r['strength_factor'],r['gravity_load_factor']) for r in checks]==path(b)
+    return dict(case=case,load_prefix=path(b),points=len(reports[1]['points']),supports=read(folder/'partition.json')['cells'],
+                corner_before=float(errors[0][:,:3].max()),corner_after=float(errors[1][:,:3].max()),
+                all_before=float(errors[0].max()),all_after=float(errors[1].max()),
+                per_frame_before=errors[0].max(axis=1).tolist(),per_frame_after=errors[1].max(axis=1).tolist(),
+                maximum_physical_checks=physical([r['physical_checks'] for r in checks]),Fs=None)
+
+
+def recount_cylinder(folder):
+    report=read(folder/'report.json')
+    assert report['status']=='COMPLETED_EQUILIBRIA_ONLY'
+    steps=read(folder/'frames.json')['frames']
+    model=read(folder/'input.json')
+    cells=model['regions'][0]['plastic_support']
+    areas=[]
+    for c in cells:
+        vertices=np.array(c['vertices'])-c['vertices'][0]
+        x,y=vertices.T
+        areas.append(.5*(x@np.roll(y,-1)-y@np.roll(x,-1)))
+    assert min(areas)>0 and len(steps)==5
+    tensors=[]
+    for i,f in enumerate(steps):
+        state=checked_state(f);gp=state.plastic_states
+        assert len(gp)==len(cells) and len(state.factors)==i
+        if i:assert f['factors'][:-1]==steps[i-1]['factors']
+        tensors.append((np.stack([s.stress for s in gp]),np.stack([s.plastic_strain for s in gp])))
+    assert not np.any(tensors[0][1]) and steps[-1]['factors']==[.5,.75,.9,1.]
+    values=[float(np.einsum('n,nij,nij->',areas,s,ep-tensors[i][1])) for i,(s,ep) in enumerate(tensors[1:])]
+    logged=read(folder/'work_history.json')['steps']
+    np.testing.assert_allclose(values,[r['increment'] for r in logged],rtol=2e-12,atol=1e-17)
+    m=report['mechanism'];reference=m['reference_plastic_work'];total=sum(values)
+    error=abs(total-reference)/reference
+    assert abs(error-m['work_relative_error'])<1e-12
+    return dict(supports=len(cells),angular=read(folder/'refinement.json')['angular'],increments=values,cumulative=total,
+                reference=reference,relative_error=error,stress_error=report['detail']['stress_relative_error'],
+                displacement_error=report['detail']['displacement_relative_error'],front_error=m['radius_relative_error'],
+                increment_sensitivity=report['increment_comparison']['plastic_dissipation'],
+                maximum_physical_checks=physical(report['steps']+[report['increment_comparison']['large_increment_physical_checks']]))
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--case-label',default='corrected-L5')
+    p.add_argument('--cylinder',default='cylinder32-corrected');p.add_argument('--out',required=True,type=Path)
+    args=p.parse_args();root=HERE/'refinement'
+    gate=read(HERE.parent/'gate_status.json')
+    result=dict(cylinder=recount_cylinder(root/args.cylinder),slopes=[compare_case(root,i,args.case_label) for i in range(1,5)],
+                tolerance=.01,scope='Finite points and matched load prefix only.',P8=gate['status'],main_merge_allowed=gate['main_merge_allowed'])
+    args.out.write_text(json.dumps(result,indent=2,allow_nan=False),encoding='utf-8')

@@ -145,30 +145,34 @@ def cylinder_reference(radii,pressure,*,inner=1.,outer=2.,cohesion=10.,E=30000.,
                 plastic_radius=float(rp),first_yield_pressure=float(yield_pressure),limit_pressure=float(limit))
 
 
-def corner_partition(specs, levels, corner=(16.,4.)):
+def split_virgin_support(spec):
+    if spec.get('degree',0)!=0:raise ValueError('Virgin P0 support required for midpoint subdivision.')
+    v=np.array(spec['vertices']);mid=v+.5*(np.roll(v,-1,axis=0)-v)
+    if len(v)==3:
+        pieces=[[v[i],mid[i],mid[i-1]] for i in range(3)]+[mid]
+    elif len(v)==4:
+        center=v.mean(axis=0)
+        pieces=[[v[i],mid[i],center,mid[i-1]] for i in range(4)]
+    else:raise ValueError('Expected convex triangle or quadrilateral.')
+    return [dict(id=f"{spec['id']}/{j}",vertices=np.asarray(piece).tolist()) for j,piece in enumerate(pieces)]
+
+
+def corner_partition(specs, levels, corner=(16.,4.),core_radius=0.):
     """Bisect each edge near the reentrant vertex; only virgin points are used."""
     if not isinstance(levels,int) or isinstance(levels,bool) or not 0<=levels<=8:
         raise ValueError("Expected corner subdivision level in 0..8.")
     corner = np.asarray(corner,float)
+    if not np.isfinite(core_radius) or core_radius<0:raise ValueError('Expected nonnegative finite corner-core radius.')
     for _ in range(levels):
         refined = []
         for spec in specs:
             v = np.array(spec['vertices'])
             edges = np.roll(v, -1, axis=0) - v
             diameter = np.linalg.norm(edges, axis=1).max()
-            if np.min(np.linalg.norm(v - corner, axis=1)) > .35 * diameter:
+            if np.min(np.linalg.norm(v - corner, axis=1)) > core_radius+.35 * diameter:
                 refined.append(spec)
                 continue
-            mid = v + .5 * edges
-            if len(v) == 3:
-                pieces = [[v[i], mid[i], mid[i-1]] for i in range(3)] + [mid]
-            elif len(v) == 4:
-                center = v.mean(axis=0)
-                pieces = [[v[i], mid[i], center, mid[i-1]] for i in range(4)]
-            else:
-                raise ValueError("Expected convex triangle or quadrilateral.")
-            for j, piece in enumerate(pieces):
-                refined.append(dict(id=f"{spec['id']}/{j}", vertices=np.asarray(piece).tolist()))
+            refined.extend(split_virgin_support(spec))
         specs = refined
     return specs
 

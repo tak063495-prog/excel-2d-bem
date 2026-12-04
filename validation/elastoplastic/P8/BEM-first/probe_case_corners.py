@@ -13,9 +13,19 @@ from elasticbem.material import Material
 from elasticbem.constitutive_mc import MCParameters,PlasticState,integrate
 from elasticbem.elastoplastic import CoupledState,_elastic_strain
 from elasticbem.plastic_support import SupportCell,PolynomialStress
-from elasticbem.adaptive_support import AdaptiveSolver
+from elasticbem.adaptive_support import AdaptiveConfig,AdaptiveSolver,_sample_cell
 from elasticbem.precision import QuadraturePolicy
+from elasticbem.strength_reduction import SRMFrame,SRMState
 from plot_cases import decode
+
+
+def compact_fields(evaluator,query,mesh,mat,u,t):
+    displacement=[];stress=[];errors=[]
+    for start in range(0,len(query),32):
+        uv,sv,reports=evaluator._constant_fields2d(query[start:start+32],dict(mesh=mesh,mat=mat),u,t)
+        if not all(r['converged'] for r in reports):raise RuntimeError('Field quadrature was not certified.')
+        displacement.extend(uv);stress.extend(sv);errors.extend(r['error_estimate'] for r in reports)
+    return np.array(displacement),np.array(stress),errors
 
 
 def main():
@@ -25,10 +35,12 @@ def main():
     parser.add_argument('--out',type=Path)
     parser.add_argument('--holdout',action='store_true',help='Also sample fixed rings and domain-wide off-node points, replaying the complete supplied path.')
     parser.add_argument('--reference-prefix',action='store_true',help='Compare only through the last published corner-witness frame.')
+    parser.add_argument('--support-samples',choices=['training','complete'],help='Sample each support with the standard P6 tensor rule, optionally including its independent Halton audit.')
     args=parser.parse_args()
     if (args.input or args.out) and not (args.input and args.out and args.case):parser.error('Provide case, input and out together.')
     root=REPO/'validation/elastoplastic/P8/BEM-first';queries=np.array([[15.93,3.91],[16.07,3.91],[15.93,4.03]])
     if args.reference_prefix and args.out is None:parser.error('Prefix comparisons require a separate output directory.')
+    if args.support_samples and (args.out is None or args.holdout):parser.error('Use a separate output directory for the support sample set.')
     if args.holdout:
         if args.out is None:parser.error('Holdout requires a separate output directory.')
         from scipy.stats import qmc
@@ -49,8 +61,7 @@ def main():
             supplied_frames=len(data['frames'])-1
             if args.reference_prefix:
                 reference=json.loads((root/f'B1/Case{case}_corner_witness/frames.json').read_text(encoding='utf-8'))
-                data['frames']=data['frames'][:len(reference)+1]
-                actual=[(f['strength_factor'],f['coupled']['factors'][-1]) for f in data['frames'][1:]]
+                actual=[(f['strength_factor'],f['coupled']['factors'][-1]) for f in data['frames'][1:len(reference)+1]]
                 if actual!=[(r['strength_factor'],r['gravity_load_factor']) for r in reference]:raise ValueError('Different load prefix.')
             assert len(model['regions'])==1 and all(s.get('degree',0)==0 for s in spec['plastic_support']) and model.get('gravity_direction',[0.,-1.])==[0.,-1.]
             identity=copy.deepcopy(model);identity.pop('load_steps',None);identity.pop('nonlinear',None);signature=hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -58,13 +69,28 @@ def main():
             for i,f in enumerate(data['frames']):
                 c=f['coupled'];state=CoupledState(c['signature'],c['boundary_unknown'],tuple(PlasticState.from_dict(s) for s in c['plastic_states']),tuple(c['factors']))
                 assert state.signature==signature and state.fingerprint()==c['fingerprint'] and len(state.factors)==i
+                assert len(state.plastic_states)==len(spec['plastic_support']) and all(s.step==i for s in state.plastic_states)
                 if i:assert state.factors[:-1]==saved[-1].factors
                 saved.append(state)
+            srm=SRMState(data['signature'],tuple(SRMFrame(f['strength_factor'],f['kind'],s) for f,s in zip(data['frames'],saved)))
+            if srm.fingerprint()!=data['fingerprint']:raise ValueError('SRM load or strength history fingerprint mismatch.')
+            if args.reference_prefix:
+                data['frames']=data['frames'][:len(reference)+1];saved=saved[:len(reference)+1]
             before=[s.fingerprint() for s in saved];mesh=Mesh(spec['vertices'],spec['elements'],2,2,model.get('integration'));cells=[SupportCell(s['vertices']) for s in spec['plastic_support']];owners=[]
-            for q in queries:
-                hits=[i for i,c in enumerate(cells) if np.max((q-c.vertices[0])@c.equations[:,:2].T+c.equations[:,2])<-1e-10*c.scale]
-                assert len(hits)==1;owners.append(hits[0])
-            base=MCParameters(m['E'],m['nu'],m['c'],m['phi_deg'],m.get('psi_deg',0.));history=[PlasticState() for q in queries];evaluator=object.__new__(AdaptiveSolver);evaluator.policy=QuadraturePolicy(displacement_tol=1e-9,stress_tol=1e-4,max_points=2000000,batch_far_2d=args.holdout);maximum=0.
+            training=[]
+            if args.support_samples:
+                config=AdaptiveConfig();samples=[]
+                for i,c in enumerate(cells):
+                    train=_sample_cell(c,order=config.monitor_order)
+                    audit=_sample_cell(c,count=config.audit_samples) if args.support_samples=='complete' else []
+                    sample=list(train)+list(audit)
+                    samples.extend(sample);owners.extend([i]*len(sample));training.extend([True]*len(train)+[False]*len(audit))
+                queries=np.array(samples)
+            else:
+                for q in queries:
+                    hits=[i for i,c in enumerate(cells) if np.max((q-c.vertices[0])@c.equations[:,:2].T+c.equations[:,2])<-1e-10*c.scale]
+                    assert len(hits)==1;owners.append(hits[0])
+            base=MCParameters(m['E'],m['nu'],m['c'],m['phi_deg'],m.get('psi_deg',0.));history=[PlasticState() for q in queries];evaluator=object.__new__(AdaptiveSolver);evaluator.policy=QuadraturePolicy(displacement_tol=1e-9,stress_tol=1e-4,max_points=200000 if args.support_samples else 2000000,batch_far_2d=bool(args.holdout or args.support_samples));maximum=0.
             with threadpool_limits(1):
                 for step,(f,state) in enumerate(zip(data['frames'][1:],saved[1:]),1):
                     F=f['strength_factor'];par=MCParameters(m['E'],m['nu'],m['c']/F,float(np.rad2deg(np.arctan(np.tan(np.deg2rad(m['phi_deg']))/F))),m.get('psi_deg',0.));sources=[]
@@ -72,17 +98,23 @@ def main():
                         P=base.elastic.stress(gps.plastic_strain)
                         if np.any(P):sources.append((cell,PolynomialStress(cell.center,{(0,0):P})))
                     mesh.plastic_sources=tuple(sources);u,t=decode(mesh,spec,f);mat=Material(E=m['E'],nu=m['nu'],gamma=m['gamma']*state.factor,dimension=2,state=model['state'],log_reference=m.get('log_reference',mesh.scale))
-                    uv,stress,reports=evaluator._constant_fields2d(queries,dict(mesh=mesh,mat=mat),u,t)
-                    if not all(r['converged'] for r in reports):raise RuntimeError('Selected corner field quadrature was not certified.')
+                    uv,stress,estimates=compact_fields(evaluator,queries,mesh,mat,u,t)
                     errors=[]
-                    for number,(s,owner,report) in enumerate(zip(stress,owners,reports)):
+                    for number,(s,owner,estimate) in enumerate(zip(stress,owners,estimates)):
                         P=base.elastic.stress(state.plastic_states[owner].plastic_strain);strain=_elastic_strain(s+P,par.elastic);trial=integrate(strain[:2,:2],par,history[number],model['state']);history[number]=trial.state
-                        scale=max(1.,par.c,np.linalg.norm(s));yield_error=max(0.,float(max(par.yield_normals@np.linalg.eigvalsh(s)[::-1]-par.intercept)));consistency=float(np.linalg.norm(trial.state.stress-s));uncertainty=max(np.linalg.norm(n) for n in par.yield_normals)*np.linalg.norm(report['error_estimate'][2:]);error=float((max(yield_error,consistency)+uncertainty)/scale);errors.append(error);maximum=max(maximum,error)
+                        scale=max(1.,par.c,np.linalg.norm(s));yield_error=max(0.,float(max(par.yield_normals@np.linalg.eigvalsh(s)[::-1]-par.intercept)));consistency=float(np.linalg.norm(trial.state.stress-s));uncertainty=max(np.linalg.norm(n) for n in par.yield_normals)*np.linalg.norm(estimate[2:]);error=float((max(yield_error,consistency)+uncertainty)/scale);errors.append(error);maximum=max(maximum,error)
                     frames.append(dict(step=step,strength_factor=F,gravity_load_factor=state.factor,relative_errors=errors,displacement=uv.tolist(),stress=stress.tolist(),independent_plastic_strain=[s.plastic_strain.tolist() for s in history]));write('frames.json',frames)
-                    if max(errors)>.01 and not args.holdout:break
+                    if max(errors)>.01 and not (args.holdout or args.support_samples):break
             assert before==[s.fingerprint() for s in saved]
             result=dict(status='SPATIAL_GATE_UNMET_WITNESS' if maximum>.01 else 'NO_VIOLATION_AT_SELECTED_POINTS',case=case,points=queries.tolist(),owner_cells=owners,maximum_relative_error=maximum,tolerance=.01,last_frame=frames[-1],replayed_frames=len(frames),complete_accepted_path_replayed=len(frames)==supplied_frames,parent_preserved=True,Fs=None,
                 scope='Fixed off-node queries; includes domain Halton samples and four rings when holdout is enabled. Absence of a violation at these points is not a global certificate.')
+            if args.support_samples:
+                indicators=np.zeros(len(cells))
+                maxima=np.max([f['relative_errors'] for f in frames],axis=0)
+                np.maximum.at(indicators,owners,maxima)
+                result.update(sample_set=args.support_samples,cell_indicators=indicators.tolist(),training_samples=sum(training),
+                              independent_samples=len(training)-sum(training),maximum_training=float(maxima[training].max()),
+                              maximum_independent=float(maxima[np.logical_not(training)].max()) if not all(training) else None)
         except Exception as exc:
             failed=True
             result=dict(status='WITNESS_UNDETERMINED',case=case,error_code=getattr(exc,'code',type(exc).__name__),traceback=traceback.format_exc(),Fs=None)
