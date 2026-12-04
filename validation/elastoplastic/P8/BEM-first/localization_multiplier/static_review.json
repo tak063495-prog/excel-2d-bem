@@ -1,0 +1,25 @@
+{
+  "status": "PASS_WITH_DIAGNOSTIC_LIMITATIONS",
+  "reviewed": [
+    "Physical tensor shear columns and dual contractions, elastic analytic acoustic tensor, coordinate rotation, single-face infinitesimal loading.",
+    "Continuum loading tangent and backward Euler algorithmic tangent are distinct fields.",
+    "No pseudo-inverse for singular consistency systems. Repeated stress eigenvalues are undetermined.",
+    "Nonassociated Q uses general eigenvalues and SVD. Determinant and strong ellipticity indicators are distinct.",
+    "Face activation from a finite increment is only a conditional rate branch. Direction admissibility and edge/apex one-sided testing remain open.",
+    "Frozen accepted histories and source solve APIs are preserved. Interface queries use independent virgin replay.",
+    "No inference of global collapse, safety factor or P8 acceptance from local metrics."
+  ],
+  "validation": {
+    "acoustic_regression": "33ca7a59d02cb6fddd648fe2c2efc93cbdaf3d3ec64d9cfd7f0c997d9056c42e",
+    "source_regression": "738012508683f9fcf61f021855df569d97e54641ab39ae911afe961da9f15c86",
+    "pyflakes": "PASS",
+    "compileall": "PASS"
+  },
+  "remaining": [
+    "L1 admissibility and nonsmooth edge/apex verification",
+    "L2 related and hardening BEM controls",
+    "L3 multiplier solver",
+    "L4 oversampled formulation"
+  ],
+  "P8": "UNMET"
+}
