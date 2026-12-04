@@ -40,3 +40,11 @@ $b = 'validation/elastoplastic/P8/BEM-first'
 python "$b/verify_refinement.py" --out "$env:TEMP/p8-refinement.json"
 python "$b/compare_refinements.py" --case-label corrected-L5 --out "$env:TEMP/p8-matched.json"
 ```
+
+円筒の累積散逸は内側集中24層で0.522%、半径方向27層で0.531%まで低下した。等しい25点で半径方向24層と27層の応力を比較すると2.051%変化し、周方向40分割では自重のない最初の内圧5 kPaで合力残差が1.168×10⁻⁷に達した。円筒の空間収束は未達。分割ごとの応力、塑性域半径、独立再集計した散逸、斜面の受理段階数は[比較表](results.md)に示す。
+
+![円筒の累積散逸と応力](cylinder_work_path.png)
+
+![斜面の固定50点の荷重段階別誤差](slope_monitor_paths.png)
+
+[Case3の応力点再配置](../r_adaptivity/RESULTS.md) · [対象回帰後の静的レビュー](post_regression_static_review.json)

@@ -1,0 +1,153 @@
+{
+  "status": "PASS",
+  "stress_relative_error": 3.569499790337854e-11,
+  "approximation": {
+    "physical_supports": 3,
+    "material_points": 13,
+    "unknown_eigenstress_values": 52,
+    "groups": [
+      {
+        "region": 0,
+        "degree": 0,
+        "state_ids": [
+          0
+        ],
+        "points": [
+          [
+            0.25,
+            0.5
+          ]
+        ],
+        "weights": [
+          0.5
+        ],
+        "Vandermonde_condition": 1.0,
+        "frame_condition": 1.0
+      },
+      {
+        "region": 0,
+        "degree": 2,
+        "state_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "points": [
+          [
+            0.7770257545420177,
+            0.10810301816807077
+          ],
+          [
+            0.7770257545420177,
+            0.4459484909159646
+          ],
+          [
+            0.9459484909159646,
+            0.4459484909159646
+          ],
+          [
+            0.9542118932451142,
+            0.816847572980457
+          ],
+          [
+            0.9542118932451142,
+            0.09157621350977152
+          ],
+          [
+            0.5915762135097715,
+            0.09157621350977152
+          ]
+        ],
+        "weights": [
+          0.0558453974195026,
+          0.0558453974195026,
+          0.0558453974195026,
+          0.02748793591383073,
+          0.02748793591383073,
+          0.02748793591383073
+        ],
+        "Vandermonde_condition": 45.43057480704745,
+        "frame_condition": 2.6180339887498953
+      },
+      {
+        "region": 0,
+        "degree": 2,
+        "state_ids": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "points": [
+          [
+            0.7229742454579823,
+            0.5540515090840354
+          ],
+          [
+            0.5540515090840354,
+            0.5540515090840354
+          ],
+          [
+            0.7229742454579823,
+            0.8918969818319292
+          ],
+          [
+            0.5457881067548858,
+            0.9084237864902285
+          ],
+          [
+            0.9084237864902285,
+            0.9084237864902285
+          ],
+          [
+            0.5457881067548858,
+            0.18315242701954304
+          ]
+        ],
+        "weights": [
+          0.0558453974195026,
+          0.0558453974195026,
+          0.0558453974195026,
+          0.02748793591383073,
+          0.02748793591383073,
+          0.02748793591383073
+        ],
+        "Vandermonde_condition": 45.43057480704747,
+        "frame_condition": 4.265564437074636
+      }
+    ],
+    "scope": "Fixed triangular nodal P1/P2; independent off-node constitutive/yield monitoring and spatial convergence still required"
+  },
+  "physical_checks": {
+    "converged": true,
+    "factor": 0.5,
+    "iterations": 1,
+    "residual_history": [
+      0.001974358974424192,
+      1.3010426069826053e-18
+    ],
+    "seconds": 0.8723017999436706,
+    "parent_preserved": true,
+    "elastic_inverse_calls": 0,
+    "boundary_residual": 1.2653399117324407e-12,
+    "constitutive_stress_residual": 6.295575259811371e-15,
+    "local_state_residual": 4.275817261409652e-16,
+    "relative_force_imbalance": 7.890075777076254e-13,
+    "force_imbalance_kN": [
+      -6.534861540785641e-11,
+      1.5829648702947452e-10
+    ]
+  },
+  "native_quad_p2_rejected": true,
+  "invalid_degrees_rejected": true,
+  "seconds": 11.71902780001983,
+  "source_hashes": {
+    "polynomial_problem.py": "34abf45b72ebf7d5f0064d382bb8ec0a59c78af5886b02fd3855646a1c9ce2de",
+    "polynomial_state.py": "9d0c425cfb899f869c27b233762137b9dcda0fdfa6474304e1d5d1d09e4d372e"
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "scope": "Targeted P8 refinement and P0 relocation review on Windows. The full release regression remains open.",
+  "head": "238239faacec3b38d8544ebfa26550eed0a865f9",
+  "source_hashes": {
+    "__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c",
+    "adaptive_boundary.py": "9d6cd3ffabcbb9c62076eb0b5b9a700d0817bcf20cc19296828914db46c2916e",
+    "adaptive_geometry.py": "901d29d1c90a4c3150f53e36462dc75f6d709386c7482d2a3f67bd4652a1cf16",
+    "adaptive_problem.py": "ba846355f01360dcc47f993767e916e3364dac1fc9ef0fe8e628ae6fc97020e4",
+    "adaptive_support.py": "218fe346345cfe3996385c3cf594035f672282b812073b189f09b5b1c1d985c2",
+    "analytic_sources2d.py": "4a0dd60745d0906eea33b1d579d6a25b89b0a47ff7600c2ece20920849009d31",
+    "benchmark_boundary.py": "1c6e42c8dd1c1caa640963fd6d7b2861697698f7dd2f24b7e6c0c291637627ed",
+    "benchmark_history.py": "70212d37075dd6fd3acb0ef9ce6d89e137f89c02b8c8bec2ef8819be0451f202",
+    "benchmark_problem.py": "254125eb351278b9b2ac5c78763c9102fb58361fbbdd75b150fd2da783b2f96a",
+    "benchmarks.py": "b4f4e5d9b79e01f0a21362136c800079bf286a79c52b1f5396a9c371a84eee28",
+    "constant_source_action.py": "d9eab6276f7d2a9d3e1898adab6171ecf583397e9da72a9fa81a09c4429e776e",
+    "constitutive_mc.py": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+    "elastic_elimination.py": "7cc3492cb2eaf435412eaca814cc92b465a91e86ff0e11c850e21ae2a2711aca",
+    "elastoplastic.py": "7599f9ef44f35a6ce302b55023caf59b6f7895abe58b5ada1de138c7e883f66b",
+    "fmm_elastoplastic.py": "6f1b2b8afea772b4599ec872365199f500cf952dfc60343fee14656ca116e390",
+    "foundation_benchmarks.py": "25ee1131d513a07ff19feadb138f6557b2cb66054bd06c04049d75d01540ce24",
+    "gravity.py": "e5a4dd29baad29eac4bca7d060ed07e88b4e21387b731c0e142046197aacba67",
+    "gravity_fmm.py": "723301c55e747593139a7d06a612daaa0e96eb24a7e3a8ce0257f1400150d483",
+    "interior_maps.py": "cd4bf4d26315e0ffb9bdfd9c6e4148ad83af2612b56421e9e55abe60cf9e541d",
+    "io.py": "0141152c31ed9fb4f380145cb72c5477d1fe05805b262cc31231e466260f7564",
+    "linear_source_matrices.py": "0f897b3c197f24c2835304d97c8cae2f24252c3134b2b1516a74f7a6d003fc52",
+    "material.py": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f",
+    "meshes.py": "3a37759ad1314440df8e0ad4d46ccfdced7f696eb5674b13c87df43db93544fb",
+    "model.py": "b1866d58cd184b435ec93314c6f82d0f9510709ec8ec89ef0acefe61dddcf16e",
+    "operators.py": "cb24e97d1317dc0e8921bf2096e7928249eb895cb699ac44f7fa4a4a7f561dd4",
+    "parallel_benchmark.py": "acb2fb301c63ad6af51502d2328f0f3783aef17a292299ba83683fafb3a78d17",
+    "plastic_fields.py": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+    "plastic_fmm.py": "fb3ac12bd7c8a5b6bb51ebe33aa5d4a5226b94dab82f3d47e63e4b3154a698eb",
+    "plastic_integrals.py": "b40fbf8f3554e23743ebf457a55a3514fc8c497e37b56bb27e1fb5088e2b4864",
+    "plastic_matrices.py": "e08c058e5f69a610902557e7a85fdbe0998cf066ea0c1b87549c2fcf6f33a460",
+    "plastic_support.py": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+    "polynomial_monitor.py": "7a4e7ee01bd5b71677fa7e0e30366aa41870678bc3d0a6883b91f87cac065e99",
+    "polynomial_problem.py": "34abf45b72ebf7d5f0064d382bb8ec0a59c78af5886b02fd3855646a1c9ce2de",
+    "polynomial_state.py": "9d0c425cfb899f869c27b233762137b9dcda0fdfa6474304e1d5d1d09e4d372e",
+    "precision.py": "6df8ad4aad03c36d444ef79ecf74b8d658881360be3fdd581d1ebadf061ff2f5",
+    "rules.py": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+    "slope_benchmarks.py": "d33b6e77bd5327986f55815a0d4d96849d0e918d48f553f8fbd30dfaf2edec93",
+    "source_fmm.py": "e9f3ae410e06f056cee9fc8952a02786c17da5c252cb893cde7c3e52f777cc45",
+    "source_tree.py": "294518950357af80c5b42ba493c2568351ad33c49bae9778de23ca064f7088b8",
+    "srm_continuation.py": "116226f1209f5579a3e18f37c60357fcbade274d038624935b507c773630859a",
+    "srm_monitor.py": "bca255bf35a400396f8dcc45faa5be3471b082caaa2367d31c1c96fc8bb9d055",
+    "strength_reduction.py": "542ad2d112e3ca5a3d8686bfadb2915e5dfae53143797414c447b01d0bf6fdf1",
+    "tree.py": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865"
+  },
+  "regressions": {
+    "r_adaptivity/operator_regression.json": {
+      "status": "PASS",
+      "sha256": "1398273f9a0f756943019a0f30b328433d6c80af3e6b71db92be5ff7023d9c88"
+    },
+    "r_adaptivity/regression/assembly/cylinder_maps_result.json": {
+      "status": "PASS",
+      "sha256": "608f23d751f1ac498f7272bacc7b60878f851849b1e5e913865ee381b64bdbcf"
+    },
+    "r_adaptivity/regression/assembly/nonconvex_affine_result.json": {
+      "status": "PASS",
+      "sha256": "8c112ea2815788b9dd851b95fcd7bd6738d15399211e1022c54f2ffd0eacce1e"
+    },
+    "r_adaptivity/regression/assembly/plane_strain_mixed_result.json": {
+      "status": "PASS",
+      "sha256": "e3f9b3517ad273f04fbffa18437b149b2b9b9189f95ce8a2312801b8605f4f5f"
+    },
+    "r_adaptivity/regression/assembly/plane_strain_scale1.7_result.json": {
+      "status": "PASS",
+      "sha256": "a436a06a0b7df4576a17cae11d62cf2379f2662fd263d3d92e99dd9f6e8245fa"
+    },
+    "r_adaptivity/regression/assembly/plane_stress_mixed_result.json": {
+      "status": "PASS",
+      "sha256": "95d577ec535941bb3e0b3bd5e43260b295ea2e20ddb3b562dc8d086b81ccaabc"
+    },
+    "r_adaptivity/regression/assembly/plane_stress_scale1.7_result.json": {
+      "status": "PASS",
+      "sha256": "363832ef3477a9a28ec08d58f9867b1b1a8bd326bf78a39ad04473af078a2940"
+    },
+    "refinement/regression/frozen/adaptive_matrices/report.json": {
+      "status": "PASS",
+      "sha256": "f04dd32a96ae1fc388e23bda5a3705649c3763f094632b76467b1622bcf934cf"
+    },
+    "refinement/regression/frozen/assembly/cylinder_maps_result.json": {
+      "status": "PASS",
+      "sha256": "34a8c2ae012a7fa155d828b1baa199de28c4becf782fa3e04213c2ce6c2468a6"
+    },
+    "refinement/regression/frozen/assembly/nonconvex_affine_result.json": {
+      "status": "PASS",
+      "sha256": "5df0fe5e5beced75da5a41d9463ce6a4c79f32c9fcf70bea509a3a6f3caed9ab"
+    },
+    "refinement/regression/frozen/assembly/plane_strain_mixed_result.json": {
+      "status": "PASS",
+      "sha256": "c3989d2cc78d5910c3e292cdc69df749d632c96b50bd57aa6e658520dd986b66"
+    },
+    "refinement/regression/frozen/assembly/plane_strain_scale1.7_result.json": {
+      "status": "PASS",
+      "sha256": "2d51a3fbeb5eacec34a2296bb063defadf3d828ca3e7da3818160f8d9793f007"
+    },
+    "refinement/regression/frozen/assembly/plane_stress_mixed_result.json": {
+      "status": "PASS",
+      "sha256": "aff00d53c0a59dc13a69a4dbe35ef3d7337ed71f5fd2685eb4c5dec90a2316cf"
+    },
+    "refinement/regression/frozen/assembly/plane_stress_scale1.7_result.json": {
+      "status": "PASS",
+      "sha256": "5b9e065ab633602111f9a65660c2fb41c593e49a0f5e3e7bb5fe75e6d14a3b21"
+    },
+    "refinement/regression/frozen/benchmark_history/report.json": {
+      "status": "PASS",
+      "sha256": "c2ab86507b3148a808868314d346252c10a094cf7aa4c88c28fb7b4b3a051f9b"
+    },
+    "refinement/regression/frozen/coefficient_budget/report.json": {
+      "status": "PASS",
+      "sha256": "036d0717838f068de993b683420b6c40a5763708a7073c539b9c8a244d4721c4"
+    },
+    "refinement/regression/frozen/coupling/report.json": {
+      "status": "PASS",
+      "sha256": "915c7a72378d13c0a81e26aa117c98b7ab6c3b2abf6822403d6c6d94ad8eb7ad"
+    },
+    "refinement/regression/frozen/elastic_elimination/report.json": {
+      "status": "PASS",
+      "sha256": "83a4ee53ef99fe6924c91672cd80ba29bc3becd4ff7ba55a0d08a460f0d462a4"
+    },
+    "refinement/regression/frozen/gravity/report.json": {
+      "status": "PASS",
+      "sha256": "ec4784475ae60dac41bde3b142b66394d08b8d527a25310c896ea0451c6a1993"
+    },
+    "refinement/regression/frozen/mixed_degree/report.json": {
+      "status": "PASS",
+      "sha256": "27fc302855c530269d99ed50d717f7619aaf6c302ec687470672b5dd0f487c9a"
+    },
+    "refinement/regression/frozen/parallel/report.json": {
+      "status": "PASS",
+      "sha256": "55f93d0f0cc26ede022528cd4d265ee4e8b6adcab9e5a50ca3602f17b998322e"
+    },
+    "refinement/regression/frozen/plastic_integrals/report.json": {
+      "status": "PASS",
+      "sha256": "5c64868fced62851c48a389b1a6be3373ed0eb4f5b93ce1700a1eb6f1e02c287"
+    },
+    "refinement/regression/frozen/polynomial_fields/report.json": {
+      "status": "PASS",
+      "sha256": "31f5a50e804afd6f12305e7694e3b36e18b11f5f53b598dbee7e9abb954cf6c8"
+    },
+    "refinement/regression/frozen/polynomial_srm/report.json": {
+      "status": "PASS",
+      "sha256": "9a8e1e5665bf19c2afc78ab74abb793d7dcb9f3c037b36f95cad62e3e893c3c1"
+    },
+    "refinement/regression/frozen/refinement.json": {
+      "status": "PASS",
+      "sha256": "738012508683f9fcf61f021855df569d97e54641ab39ae911afe961da9f15c86"
+    },
+    "refinement/regression/frozen/spatial/report.json": {
+      "status": "PASS",
+      "sha256": "8964482c46e46934db9a93f3bbe43c31bc7f4965ca5a5dbfc9db8ffde523c977"
+    },
+    "refinement/regression/frozen/srm_history/result.json": {
+      "status": "PASS",
+      "sha256": "2f0d4dd4c28ac6e21e01aafda39c8949e1c5dee5a6cee740c5ed86ac979f758b"
+    }
+  },
+  "reviewed": [
+    "Non-nearest double-layer density and derivative indices checked against rigid translation and independent field gradients.",
+    "Active-row elimination retains elastic identity equations, restores full update, and rechecks the physical residual before commit.",
+    "P0 virgin collocation is strictly interior and included in model identity; dense and reduced check identical target points and accepted stresses. Only unchanged elastic boundary operators may be reused.",
+    "Constitutive states and source tensors remain attached to their supports. Support relocation rebuilds source maps. Trials use virgin histories and independently replay the same world positions.",
+    "Work recount uses oriented area and accepted tensor increments. Independent closed form and large step comparisons verified. The 40-sector force failure produces no accepted load frame.",
+    "Rejected nonlinear iterations and unequal load histories do not establish a safety factor. Independent slopes remain above the 1% threshold."
+  ],
+  "benchmarks": {
+    "refinement/comparison.json": "c498c6183a68daf2152bdc96936313cd1432a6d75c2c9481707a63e2c3d67ac7",
+    "r_adaptivity/report.json": "8fea6d934a60520ae4a76fd36fbad26a7e8d6ff8f45aedaa63db9ad0787d0a63",
+    "refinement/cylinder40-band/report.json": "0d4da89ad2c3a93620f0fcab9c80b04fd9afab06f79670c956ad45ee486c6c5d"
+  },
+  "static_tools": [
+    "pyflakes",
+    "compileall",
+    "git diff --check"
+  ],
+  "decision": "UNMET; retain Draft",
+  "Fs": null
+}

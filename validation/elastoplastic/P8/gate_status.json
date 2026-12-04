@@ -61,7 +61,10 @@
       "reason": "BEM spatial difference and unresolved branches; independent static roots are not Fs.",
       "fixed_boundary_L5_comparison": "BEM-first/refinement/matched-L5.json",
       "adaptive_comparison": "BEM-first/refinement/matched-adaptive.json",
-      "case3_full_support_audit": "BEM-first/refinement/Case3-corrected-L5/support_monitor/report.json"
+      "case3_full_support_audit": "BEM-first/refinement/Case3-corrected-L5/support_monitor/report.json",
+      "fixed_N_relocation": "BEM-first/r_adaptivity/report.json",
+      "fixed_N_Case3_R1_maximum_at_fixed50": 0.1407,
+      "fixed_N_Case3_R1_maximum_at_1152": 0.4938
     },
     {
       "id": "mixed_slope",
@@ -196,5 +199,6 @@
     },
     "increment_dissipation_difference": 7.11491741148738e-15,
     "status": "UNMET; true cumulative dissipation error above1% and remaining spatial/geometry evidence required"
-  }
+  },
+  "targeted_post_regression_review": "BEM-first/refinement/post_regression_static_review.json"
 }
