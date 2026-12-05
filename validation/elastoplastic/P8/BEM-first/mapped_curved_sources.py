@@ -1,7 +1,10 @@
 """Piecewise quadratic sectors for separated angular/geometry studies."""
+import sys
+from pathlib import Path
 import numpy as np
 from numpy.polynomial.legendre import leggauss
 from scipy.optimize import brentq
+sys.path.insert(0,str(Path(__file__).resolve().parents[4]/'source/elastic_bem_unified'))
 from elasticbem.meshes import Mesh,geom_line
 
 
