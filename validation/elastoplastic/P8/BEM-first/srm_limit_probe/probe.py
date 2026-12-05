@@ -13,9 +13,10 @@ from threadpoolctl import threadpool_limits
 REPO = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(REPO / "source/elastic_bem_unified"))
 
-from elasticbem.elastoplastic import NonlinearError
+from elasticbem.elastoplastic import CoupledState, NonlinearError
+from elasticbem.constitutive_mc import PlasticState
 from elasticbem.srm_continuation import boundary_control, displacement_trial
-from elasticbem.strength_reduction import SRMState, StrengthReduction
+from elasticbem.strength_reduction import SRMFrame, SRMState, StrengthReduction
 
 
 def diagnostic(solver, state, row):
@@ -49,6 +50,48 @@ def diagnostic(solver, state, row):
                 tangents=sensitivities)
 
 
+def restore_terminal(solver, archive):
+    """Check the full archive integrity and freshly certify its final two frames."""
+    if archive.get("version") != 1 or archive.get("signature") != solver.signature:
+        raise ValueError("Archived SRM identity changed")
+    frames = []
+    for i, raw in enumerate(archive["frames"]):
+        data = raw["coupled"]
+        state = CoupledState(data["signature"], data["boundary_unknown"],
+                             tuple(PlasticState.from_dict(x) for x in data["plastic_states"]),
+                             tuple(data["factors"]))
+        solver.problem._check_parent(state)
+        if (data.get("version") != 1 or state.fingerprint() != data["fingerprint"]
+                or len(state.factors) != i or any(x.step != i for x in state.plastic_states)):
+            raise ValueError("Archived frame fingerprint or step count changed")
+        frame = SRMFrame(raw["strength_factor"], raw["kind"], state)
+        if i:
+            previous = frames[-1]
+            if state.factors[:-1] != previous.coupled.factors:
+                raise ValueError("Archived load history does not extend its parent")
+            if frame.kind == "gravity":
+                valid = (previous.kind != "strength" and frame.strength_factor == previous.strength_factor
+                         and previous.coupled.factor < state.factor <= 1.)
+            elif frame.kind == "strength":
+                valid = (state.factor == previous.coupled.factor == 1.
+                         and previous.strength_factor < frame.strength_factor)
+            else:
+                valid = False
+            if not valid:
+                raise ValueError("Invalid archived gravity or strength-reduction order")
+        elif (frame.kind != "initial" or frame.strength_factor != solver.initial_strength_factor
+              or state.fingerprint() != solver.problem.initial_state().fingerprint()):
+            raise ValueError("Archived virgin state changed")
+        frames.append(frame)
+    state = SRMState(solver.signature, tuple(frames))
+    if state.fingerprint() != archive["fingerprint"]:
+        raise ValueError("Archived SRM path fingerprint changed")
+    for frame in frames[-2:]:
+        with solver._strength(frame.strength_factor):
+            solver.problem.restore(frame.coupled.to_dict())
+    return state
+
+
 def run(args):
     source = args.input.resolve()
     model = json.loads((source/"input.json").read_text(encoding="utf-8"))
@@ -58,6 +101,8 @@ def run(args):
     start = time.monotonic()
     result = dict(status="UNDETERMINED", Fs=None, mode=args.mode, increment=args.increment,
                   from_previous=args.from_previous, workers=args.workers, attempts=[],
+                  checkpoint_policy="archived integrity plus final two fresh physical certificates"
+                  if args.terminal_checkpoint else "full fresh physical re-certification",
                   revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip(),
                   input_directory=str(source.relative_to(REPO) if source.is_relative_to(REPO) else source),
                   input_sha256={name: hashlib.sha256((source/name).read_bytes()).hexdigest()
@@ -78,7 +123,7 @@ def run(args):
         solver = StrengthReduction(model, archive["frames"][0]["strength_factor"])
         log(dict(stage="assembled", seconds=time.monotonic()-start))
         # restore checks hashes, path ordering and independently certifies every frame.
-        state = solver.restore(archive)
+        state = restore_terminal(solver, archive) if args.terminal_checkpoint else solver.restore(archive)
         problem = solver.problem
         result["restored_frames"] = len(state.frames)
         result["archived_F"] = state.current.strength_factor
@@ -160,6 +205,8 @@ if __name__ == "__main__":
     parser.add_argument("--mode", choices=("strength", "displacement", "tangent"), required=True)
     parser.add_argument("--point", nargs=2, type=float)
     parser.add_argument("--from-previous", action="store_true")
+    parser.add_argument("--terminal-checkpoint", action="store_true",
+                        help="Run an exploratory probe with fresh physical checks of the last two archived states")
     parser.add_argument("--increment", type=float, default=.005)
     parser.add_argument("--steps", type=int, default=5)
     parser.add_argument("--workers", type=int, choices=range(1, 5), default=1)
