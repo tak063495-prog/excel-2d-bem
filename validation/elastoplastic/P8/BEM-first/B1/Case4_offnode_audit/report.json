@@ -1,0 +1,43 @@
+{
+  "status": "FULL_SWEEP_STOPPED_AFTER_SEPARATE_SPATIAL_VIOLATION",
+  "case": 4,
+  "all_saved_frames_physically_recertified": 19,
+  "completed_sweep_frames_from_progress": 3,
+  "sweep_field_values_retained": false,
+  "selected_point_evidence": "../Case4_corner_witness/report.json",
+  "reason": "Independent full-path selected-point replay already violates the unchanged 1% gate. Remaining exhaustive sweep stopped as redundant for the UNMET decision; no exhaustive spatial PASS is claimed.",
+  "input_files_preserved": true,
+  "process_measurements": [
+    {
+      "pid": 13952,
+      "create_time": 1796392270.336774,
+      "observed_seconds_since_start": 1595.0836646556854,
+      "peak_working_set_bytes": 523800576,
+      "cpu_seconds": 1585.34375,
+      "command": [
+        "D:\\Work\\excel-2d-bem\\.venv\\Scripts\\python.exe",
+        "-u",
+        "validation/elastoplastic/P8/BEM-first/audit_case_roots.py",
+        "validation/elastoplastic/P8/BEM-first/B1/Case4_aligned_h05",
+        "--out",
+        "validation/elastoplastic/P8/BEM-first/B1/Case4_offnode_audit"
+      ]
+    },
+    {
+      "pid": 23328,
+      "create_time": 1796392270.3112535,
+      "observed_seconds_since_start": 1595.2377038002014,
+      "peak_working_set_bytes": 5029888,
+      "cpu_seconds": 0.0,
+      "command": [
+        "D:\\Work\\excel-2d-bem\\.venv\\Scripts\\python.exe",
+        "-u",
+        "validation/elastoplastic/P8/BEM-first/audit_case_roots.py",
+        "validation/elastoplastic/P8/BEM-first/B1/Case4_aligned_h05",
+        "--out",
+        "validation/elastoplastic/P8/BEM-first/B1/Case4_offnode_audit"
+      ]
+    }
+  ],
+  "Fs": null
+}

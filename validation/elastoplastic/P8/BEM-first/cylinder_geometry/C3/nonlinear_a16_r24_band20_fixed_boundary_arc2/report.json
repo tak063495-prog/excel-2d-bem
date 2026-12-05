@@ -1,0 +1,29 @@
+{
+  "status": "UNDETERMINED",
+  "failure": {
+    "factor": 0.9,
+    "code": "PHYSICAL_RESIDUAL_UNMET",
+    "error": "Reduced iterate fails independent physical checks.",
+    "detail": {
+      "boundary_residual": 1.1208758153813634e-11,
+      "constitutive_stress_residual": 1.84677774579283e-09,
+      "local_state_residual": 7.482156586117133e-16,
+      "relative_force_imbalance": 1.6049026402349043e-07,
+      "force_imbalance_kN": [
+        3.6470453638748346e-06,
+        3.6470453655072094e-06
+      ],
+      "source_evaluation": "Fresh curved-cell boundary integrals and pointwise normal-pressure correction"
+    },
+    "parent_preserved": true
+  },
+  "accepted": 2,
+  "large_increment": null,
+  "cumulative_work": 0.0,
+  "work_increments": [
+    0.0,
+    0.0
+  ],
+  "seconds": 957.706264300039,
+  "scope": "Curved P0 prototype; theory errors and full refinement gates remain separate."
+}

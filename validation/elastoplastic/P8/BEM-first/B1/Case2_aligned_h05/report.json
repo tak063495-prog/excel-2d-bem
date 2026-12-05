@@ -1,0 +1,539 @@
+{
+  "status": "UNDETERMINED",
+  "requested_strength": 1.7500000000000004,
+  "error_code": "PHYSICAL_RESIDUAL_UNMET",
+  "error": "Reduced iterate fails independent physical checks.",
+  "failure_detail": {
+    "boundary_residual": 1.0555282877317348e-14,
+    "constitutive_stress_residual": 2.5554063283352066e-12,
+    "local_state_residual": 2.692204978962139e-15,
+    "relative_force_imbalance": 1.0564759796231118e-07,
+    "force_imbalance_kN": [
+      0.00023107731579240925,
+      -0.0007128809484129306
+    ],
+    "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+    "P2_full_source_fallbacks": 0,
+    "independent_P2_sample_checks": 232,
+    "maximum_independent_displacement_difference_m": 7.556648573354396e-13,
+    "maximum_independent_stress_difference_kPa": 1.011694092311958e-12
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\validation\\elastoplastic\\P8\\BEM-first\\run_case_baselines.py\", line 51, in main\n    requested=float(requests.pop(0) if requests else state.current.strength_factor+increments[args.case]);before=state.fingerprint();trial=solver.trial_strength(requested,state);state=solver.commit(state,trial);steps.append(trial.report);write('accepted.json',state.to_dict());write('residual_trace.json',calls);print(json.dumps(dict(stage='accepted',case=args.case,F=requested,report=trial.report)),flush=True)\n                                                                                                                                           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem-p8-b0\\source\\elastic_bem_unified\\elasticbem\\strength_reduction.py\", line 109, in trial_strength\n    return self._trial('strength',strength_factor,1.,parent)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem-p8-b0\\source\\elastic_bem_unified\\elasticbem\\strength_reduction.py\", line 114, in _trial\n    fixed=p.trial(load_factor,parent.current.coupled)\n  File \"D:\\Work\\excel-2d-bem-p8-b0\\source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py\", line 144, in trial\n    raise NonlinearError('PHYSICAL_RESIDUAL_UNMET','Reduced iterate fails independent physical checks.',checks)\nelasticbem.elastoplastic.NonlinearError: Reduced iterate fails independent physical checks.\n",
+  "Fs": null,
+  "last_accepted_F": 1.7000000000000004,
+  "parent_preserved": true,
+  "case": "Case2",
+  "steps": [
+    {
+      "converged": true,
+      "kind": "strength",
+      "strength_factor": 0.8,
+      "gravity_load_factor": 1.0,
+      "physical_checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 0,
+        "residual_history": [
+          0.0
+        ],
+        "seconds": 38.8922925000079,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.325819524571699e-16,
+        "constitutive_stress_residual": 1.1774381417474175e-14,
+        "local_state_residual": 3.826894260307092e-16,
+        "relative_force_imbalance": 4.018801589489893e-09,
+        "force_imbalance_kN": [
+          -2.091907752691663e-05,
+          -1.7905927052197512e-05
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 0,
+        "maximum_independent_displacement_difference_m": 0.0,
+        "maximum_independent_stress_difference_kPa": 0.0
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    },
+    {
+      "converged": true,
+      "kind": "strength",
+      "strength_factor": 1.0,
+      "gravity_load_factor": 1.0,
+      "physical_checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 0,
+        "residual_history": [
+          0.0
+        ],
+        "seconds": 29.330566300079226,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.325819524571699e-16,
+        "constitutive_stress_residual": 1.1774381417474175e-14,
+        "local_state_residual": 3.826894260307092e-16,
+        "relative_force_imbalance": 4.018801589489893e-09,
+        "force_imbalance_kN": [
+          -2.091907752691663e-05,
+          -1.7905927052197512e-05
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 0,
+        "maximum_independent_displacement_difference_m": 0.0,
+        "maximum_independent_stress_difference_kPa": 0.0
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    },
+    {
+      "converged": true,
+      "kind": "strength",
+      "strength_factor": 1.1,
+      "gravity_load_factor": 1.0,
+      "physical_checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 4,
+        "residual_history": [
+          8.155617241615293e-05,
+          7.200735492056498e-06,
+          5.704998137235355e-08,
+          2.4985722422860295e-12,
+          4.675621868843738e-19
+        ],
+        "seconds": 29.211377300089225,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.3036910863805063e-16,
+        "constitutive_stress_residual": 1.2318823750353658e-14,
+        "local_state_residual": 3.753860662131939e-16,
+        "relative_force_imbalance": 4.029720106578362e-09,
+        "force_imbalance_kN": [
+          -2.0958241179848403e-05,
+          -1.7985528302233433e-05
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 18,
+        "maximum_independent_displacement_difference_m": 1.9166167708542177e-19,
+        "maximum_independent_stress_difference_kPa": 5.372837123013446e-15
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    },
+    {
+      "converged": true,
+      "kind": "strength",
+      "strength_factor": 1.2,
+      "gravity_load_factor": 1.0,
+      "physical_checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 4,
+        "residual_history": [
+          0.00022500391326069598,
+          0.00016077569318983438,
+          3.3447576434317983e-06,
+          9.503444078884891e-09,
+          1.0793490125109162e-13
+        ],
+        "seconds": 31.69212539982982,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 6.715786666607378e-14,
+        "constitutive_stress_residual": 4.6000686436242096e-11,
+        "local_state_residual": 4.657844338921373e-16,
+        "relative_force_imbalance": 2.361877314289072e-09,
+        "force_imbalance_kN": [
+          -1.378646952821666e-05,
+          -8.547978723072447e-06
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 108,
+        "maximum_independent_displacement_difference_m": 2.6830232818207465e-14,
+        "maximum_independent_stress_difference_kPa": 2.0610715597996953e-14
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    },
+    {
+      "converged": true,
+      "kind": "strength",
+      "strength_factor": 1.25,
+      "gravity_load_factor": 1.0,
+      "physical_checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 4,
+        "residual_history": [
+          0.00012037333312746572,
+          0.00017439602078212084,
+          1.6818709060559648e-06,
+          7.0837535525019525e-09,
+          3.963268515455587e-14
+        ],
+        "seconds": 34.15964420000091,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.870923848729701e-14,
+        "constitutive_stress_residual": 7.288363809277406e-12,
+        "local_state_residual": 4.783819959871717e-16,
+        "relative_force_imbalance": 3.208068222005627e-09,
+        "force_imbalance_kN": [
+          -2.1851285843033086e-05,
+          3.14573753712466e-06
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 137,
+        "maximum_independent_displacement_difference_m": 3.790232040797243e-14,
+        "maximum_independent_stress_difference_kPa": 2.968429940443045e-14
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    },
+    {
+      "converged": true,
+      "kind": "strength",
+      "strength_factor": 1.3,
+      "gravity_load_factor": 1.0,
+      "physical_checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 4,
+        "residual_history": [
+          0.00012740086558144333,
+          1.4372527106437454e-05,
+          2.3293372618086745e-07,
+          7.983630661949348e-11,
+          1.214306433183765e-17
+        ],
+        "seconds": 33.83100689994171,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.303132958292901e-16,
+        "constitutive_stress_residual": 1.21189455729018e-14,
+        "local_state_residual": 5.018983537233274e-16,
+        "relative_force_imbalance": 5.214151924139953e-09,
+        "force_imbalance_kN": [
+          -3.375466538400179e-05,
+          1.2454672742023831e-05
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 166,
+        "maximum_independent_displacement_difference_m": 4.8686554666712446e-14,
+        "maximum_independent_stress_difference_kPa": 3.641277649949066e-14
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    },
+    {
+      "converged": true,
+      "kind": "strength",
+      "strength_factor": 1.35,
+      "gravity_load_factor": 1.0,
+      "physical_checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 4,
+        "residual_history": [
+          0.00016971322629636247,
+          1.8497530325045294e-05,
+          2.646353757738409e-07,
+          1.930261322196416e-10,
+          3.9713986764965126e-17
+        ],
+        "seconds": 30.963723999913782,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.3611174289337554e-16,
+        "constitutive_stress_residual": 1.764331226460488e-14,
+        "local_state_residual": 5.306136219979705e-16,
+        "relative_force_imbalance": 6.243219239535532e-09,
+        "force_imbalance_kN": [
+          -4.2062311881488346e-05,
+          9.835606761043891e-06
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 172,
+        "maximum_independent_displacement_difference_m": 5.905786891682677e-14,
+        "maximum_independent_stress_difference_kPa": 6.383927201651075e-14
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    },
+    {
+      "converged": true,
+      "kind": "strength",
+      "strength_factor": 1.4000000000000001,
+      "gravity_load_factor": 1.0,
+      "physical_checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 5,
+        "residual_history": [
+          0.00016019887561189708,
+          6.611015359935672e-05,
+          4.586963112244396e-06,
+          2.66315777276144e-08,
+          1.4181453439273154e-12,
+          1.5178830414797062e-18
+        ],
+        "seconds": 29.069863099837676,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.313364481834093e-16,
+        "constitutive_stress_residual": 1.6705690152660793e-14,
+        "local_state_residual": 5.620395267139856e-16,
+        "relative_force_imbalance": 7.921415190510632e-09,
+        "force_imbalance_kN": [
+          -5.4893066011744984e-05,
+          -2.4865566956577823e-06
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 196,
+        "maximum_independent_displacement_difference_m": 7.192635651856294e-14,
+        "maximum_independent_stress_difference_kPa": 5.166725561966596e-14
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    },
+    {
+      "converged": true,
+      "kind": "strength",
+      "strength_factor": 1.4500000000000002,
+      "gravity_load_factor": 1.0,
+      "physical_checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 4,
+        "residual_history": [
+          0.00015102896571578608,
+          0.00011287563136309735,
+          9.32310733231436e-06,
+          1.0852475252438529e-08,
+          1.1123296294462959e-13
+        ],
+        "seconds": 29.51064749993384,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.448696905539389e-13,
+        "constitutive_stress_residual": 7.12409738563007e-11,
+        "local_state_residual": 5.288500107547395e-16,
+        "relative_force_imbalance": 9.527269107045368e-09,
+        "force_imbalance_kN": [
+          -2.664609413802893e-05,
+          -6.06304065513541e-05
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 208,
+        "maximum_independent_displacement_difference_m": 8.52212062460337e-14,
+        "maximum_independent_stress_difference_kPa": 1.0737218508038802e-13
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    },
+    {
+      "converged": true,
+      "kind": "strength",
+      "strength_factor": 1.5000000000000002,
+      "gravity_load_factor": 1.0,
+      "physical_checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 6,
+        "residual_history": [
+          0.00014235144701258177,
+          0.000226895708939829,
+          8.442458756506403e-05,
+          2.2432176339204054e-05,
+          3.6501494352384964e-07,
+          2.17115315072488e-10,
+          1.1509483687291433e-16
+        ],
+        "seconds": 30.943071600049734,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.310509303112306e-16,
+        "constitutive_stress_residual": 3.226876031432543e-14,
+        "local_state_residual": 5.945181553812307e-16,
+        "relative_force_imbalance": 1.897148051200746e-08,
+        "force_imbalance_kN": [
+          7.003534374737386e-06,
+          -0.0001319952139056113
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 214,
+        "maximum_independent_displacement_difference_m": 9.623139317420575e-14,
+        "maximum_independent_stress_difference_kPa": 9.332215382019412e-14
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    },
+    {
+      "converged": true,
+      "kind": "strength",
+      "strength_factor": 1.5500000000000003,
+      "gravity_load_factor": 1.0,
+      "physical_checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 6,
+        "residual_history": [
+          0.00013431122283428664,
+          0.00011753481425628618,
+          7.872382107024429e-05,
+          9.634525383270536e-06,
+          1.0115116981285113e-07,
+          7.619586493874675e-12,
+          2.6020852139652106e-18
+        ],
+        "seconds": 29.871374600101262,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.27479797175638e-16,
+        "constitutive_stress_residual": 1.2022170148991657e-14,
+        "local_state_residual": 6.443438690411122e-16,
+        "relative_force_imbalance": 3.056093626091771e-08,
+        "force_imbalance_kN": [
+          2.3628081203999618e-05,
+          -0.00021225250611678348
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 220,
+        "maximum_independent_displacement_difference_m": 1.157990729068143e-13,
+        "maximum_independent_stress_difference_kPa": 2.4182115301008797e-13
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    },
+    {
+      "converged": true,
+      "kind": "strength",
+      "strength_factor": 1.6000000000000003,
+      "gravity_load_factor": 1.0,
+      "physical_checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 6,
+        "residual_history": [
+          0.00012693735848973912,
+          0.00010991832743614837,
+          8.340614181096494e-05,
+          7.648801763675056e-06,
+          7.904314844146831e-08,
+          6.950204951491901e-12,
+          3.469446951953614e-18
+        ],
+        "seconds": 29.6686130000744,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.259883844314075e-16,
+        "constitutive_stress_residual": 1.44391459454317e-14,
+        "local_state_residual": 8.141791034740311e-16,
+        "relative_force_imbalance": 4.342908508494424e-08,
+        "force_imbalance_kN": [
+          4.4214270984853365e-05,
+          -0.000301179631605919
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 226,
+        "maximum_independent_displacement_difference_m": 2.1331455160055705e-13,
+        "maximum_independent_stress_difference_kPa": 1.6343206964937524e-13
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    },
+    {
+      "converged": true,
+      "kind": "strength",
+      "strength_factor": 1.6500000000000004,
+      "gravity_load_factor": 1.0,
+      "physical_checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 5,
+        "residual_history": [
+          0.00012018689924108306,
+          0.00013674176188798294,
+          2.3034250603158786e-05,
+          1.1914858001832798e-06,
+          2.4015383362496756e-09,
+          7.198235063565761e-15
+        ],
+        "seconds": 30.89442429994233,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.2442138944970617e-15,
+        "constitutive_stress_residual": 1.3961254303133547e-12,
+        "local_state_residual": 1.4982674578344986e-15,
+        "relative_force_imbalance": 5.856493944531378e-08,
+        "force_imbalance_kN": [
+          6.882716842489256e-05,
+          -0.00040607260416436475
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 226,
+        "maximum_independent_displacement_difference_m": 3.3764222566139e-13,
+        "maximum_independent_stress_difference_kPa": 2.90063352920103e-13
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    },
+    {
+      "converged": true,
+      "kind": "strength",
+      "strength_factor": 1.7000000000000004,
+      "gravity_load_factor": 1.0,
+      "physical_checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 5,
+        "residual_history": [
+          0.00011401814754301233,
+          0.00011580186090336207,
+          1.3561591048600946e-05,
+          1.1992120946852525e-06,
+          8.370302280935257e-09,
+          3.8020568681254585e-13
+        ],
+        "seconds": 35.4433317000512,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 1.019754896934221e-12,
+        "constitutive_stress_residual": 1.2652978913631565e-10,
+        "local_state_residual": 3.99734998801319e-15,
+        "relative_force_imbalance": 7.940186966366441e-08,
+        "force_imbalance_kN": [
+          0.00011776952259402729,
+          -0.0005480732065734628
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 232,
+        "maximum_independent_displacement_difference_m": 5.165054371080724e-13,
+        "maximum_independent_stress_difference_kPa": 4.770832833600524e-13
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM; Fs not established"
+    }
+  ],
+  "restored_frames": 6,
+  "new_accepted_frames": 14,
+  "seconds": 690.7009835001081,
+  "peak_observed_rss_bytes": 304787456,
+  "classification": "First unresolved BEM trial or budget stop; not collapse, not Fs, not a bracket",
+  "phase_gate": "UNMET"
+}

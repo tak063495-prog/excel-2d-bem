@@ -1,0 +1,8 @@
+{
+  "status": "INCREMENTAL_DISSIPATION_NOT_VERIFIED",
+  "stored_field": "mechanism.plastic_work",
+  "actual_definition": "Sum over supports of sigma_final:epsilon_p_final times area",
+  "limitation": "Endpoint indicator; not generally cumulative plastic dissipation when flow directions rotate. Earlier runner did not persist all intermediate GPS frames.",
+  "corrected_runner": "benchmark_history.plastic_work_increment; per-step frames/work_history",
+  "scope": "Preserve original measurements and source hashes; do not relabel old endpoints as path dissipation. Full corrected BEM work replay remains pending."
+}

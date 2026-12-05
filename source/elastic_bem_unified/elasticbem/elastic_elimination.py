@@ -9,9 +9,42 @@ from .gravity import boundary_rhs
 from .precision import json_safe
 
 
+def active_directions(J,residual):
+    """Eliminate exact identity rows and restore their full Newton corrections."""
+    active=np.flatnonzero((np.diag(J)!=1.) | (np.count_nonzero(J,axis=1)!=1))
+    step=-residual.copy()
+    if not len(active):
+        yield 'elastic',step
+        return
+    reduced=J[np.ix_(active,active)]
+    step[active]=0.
+    rhs=-residual[active]-J[active]@step
+    try:
+        step[active]=np.linalg.solve(reduced,rhs)
+        if np.isfinite(step).all():yield 'active_newton',step.copy()
+    except np.linalg.LinAlgError:pass
+    # Damped least-squares steps are only tried after exact Newton failed
+    # the true residual line search. No trial is accepted from this model.
+    try:U,s,Vt=np.linalg.svd(reduced,full_matrices=False)
+    except np.linalg.LinAlgError:pass
+    else:
+        projected=U.T@rhs
+        for ratio in (1e-5,1e-3,.1,1.):
+            damping=max(1.,s[0])*ratio
+            step[active]=Vt.T@((s/(s*s+damping*damping))*projected)
+            yield 'active_damped',step.copy()
+    gradient=J.T@residual
+    action=J@gradient
+    if action@action>0:
+        yield 'residual_gradient',-gradient*((gradient@gradient)/(action@action))
+
+
 class ReducedElastoplasticProblem(DenseElastoplasticProblem):
     def __init__(self,model,fixed_sources=None):
         method=model.get('nonlinear',{}).get('method','reduced_lu')
+        active=model.get('nonlinear',{}).get('active_globalization',False)
+        if not isinstance(active,bool) or active and method!='reduced_lu':raise ValueError('Active globalization requires a dense reduced tangent.')
+        self.active_globalization=active
         if method not in ('reduced_lu','reduced_matrix_free'):raise ValueError('Unknown reduced method.')
         self.method=method;self.inner_log=[];self.factorizations=0
         specifications=model.get('regions')
@@ -88,6 +121,11 @@ class ReducedElastoplasticProblem(DenseElastoplasticProblem):
             epsilon=self.L@z+self.R@p+factor*self.known_strain
         update,trials,derivatives=self._local(epsilon,parent,jacobian)
         if not jacobian:return p-update,trials,z
+        if self.method=='reduced_lu' and self.active_globalization:
+            J=np.eye(self.np)
+            for i,D in enumerate(derivatives):
+                if np.any(D):J[i*self.kp:(i+1)*self.kp]-=D@self.S[i*self.ke:(i+1)*self.ke]
+            return p-update,trials,z,J
         B=np.zeros((self.np,self.ne))
         for i,D in enumerate(derivatives):B[i*self.kp:(i+1)*self.kp,i*self.ke:(i+1)*self.ke]=D
         if self.method=='reduced_lu':J=np.eye(self.np)-B@self.S
@@ -105,7 +143,7 @@ class ReducedElastoplasticProblem(DenseElastoplasticProblem):
         self._check_parent(parent)
         if not np.isfinite(factor) or factor<0:raise ValueError('Finite nonnegative load factor required.')
         before=parent.fingerprint();p=self.plastic_vector(parent.plastic_states);history=[];start=time.perf_counter()
-        inner_start=len(self.inner_log);last_norm=1.;strict=False
+        inner_start=len(self.inner_log);last_norm=1.;strict=False;accepted_directions=[]
         for iteration in range(self.maxiter+1):
             # Inexact inverse solves tighten with the outer residual. Before
             # accepting a candidate both inverse and residual are recomputed
@@ -121,21 +159,37 @@ class ReducedElastoplasticProblem(DenseElastoplasticProblem):
                     except ConstitutiveError as exc:raise NonlinearError(exc.code,str(exc),dict(parent_preserved=parent.fingerprint()==before)) from exc
                     norm=float(np.max(abs(residual)));history.append(norm);last_norm=norm
                 if norm<=self.tolerance:break
-            if iteration==self.maxiter:raise NonlinearError('NONLINEAR_LIMIT','Reduced Newton limit; accepted history unchanged.',dict(residual_history=history))
-            if self.method=='reduced_lu':
+            if iteration==self.maxiter:
+                detail=dict(residual_history=history)
+                if self.active_globalization:detail['accepted_directions']=accepted_directions
+                raise NonlinearError('NONLINEAR_LIMIT','Reduced Newton limit; accepted history unchanged.',detail)
+            if self.active_globalization:
+                directions=active_directions(J,residual)
+            elif self.method=='reduced_lu':
                 try:step=np.linalg.solve(J,-residual)
                 except np.linalg.LinAlgError as exc:raise NonlinearError('SINGULAR_JACOBIAN','Reduced tangent is singular; no collapse conclusion.') from exc
+                directions=[('newton',step)]
             else:
                 step,info=gmres(J,-residual,rtol=1e-9,atol=0,restart=min(self.np,100),maxiter=self.inner_maxiter)
                 check=float(np.linalg.norm(J@step+residual)/max(np.linalg.norm(residual),1e-300))
                 if info!=0 or not np.isfinite(check) or check>1e-7:
                     raise NonlinearError('INNER_TANGENT_UNMET','Reduced nonsymmetric Jv solve failed.',dict(info=int(info),relative_residual=check))
-            for cut in range(24):
-                candidate=p+step*2.**(-cut)
-                try:r,_,_=self.reduced_residual(candidate,factor,parent,1e-13 if strict else rtol)
-                except (ConstitutiveError,NonlinearError):continue
-                if np.linalg.norm(r)<(1-1e-4*2.**(-cut))*np.linalg.norm(residual):p=candidate;break
-            else:raise NonlinearError('LINE_SEARCH_UNRESOLVED','No residual-decreasing reduced trial; no history committed.',dict(residual_history=history))
+                directions=[('krylov',step)]
+            for kind,step in directions:
+                for cut in range(24):
+                    candidate=p+step*2.**(-cut)
+                    try:r,_,_=self.reduced_residual(candidate,factor,parent,1e-13 if strict else rtol)
+                    except (ConstitutiveError,NonlinearError):continue
+                    if np.linalg.norm(r)<(1-1e-4*2.**(-cut))*np.linalg.norm(residual):
+                        p=candidate
+                        if self.active_globalization:accepted_directions.append([kind,cut])
+                        break
+                else:continue
+                break
+            else:
+                detail=dict(residual_history=history)
+                if self.active_globalization:detail['accepted_directions']=accepted_directions
+                raise NonlinearError('LINE_SEARCH_UNRESOLVED','No residual-decreasing reduced trial; no history committed.',detail)
         candidate=CoupledState(self.signature,z,tuple(t.state for t in trials),parent.factors+(float(factor),))
         try:checks=self.certify(candidate)
         except NonlinearError:raise
@@ -145,6 +199,7 @@ class ReducedElastoplasticProblem(DenseElastoplasticProblem):
         assert parent.fingerprint()==before
         report=dict(converged=True,factor=float(factor),iterations=iteration,residual_history=history,seconds=time.perf_counter()-start,
                     parent_preserved=True,elastic_inverse_calls=len(self.inner_log)-inner_start,**checks)
+        if self.active_globalization:report['accepted_directions']=accepted_directions
         return CoupledTrial(candidate,trials,before,report)
 
     def solve_path(self,factors,parent=None):

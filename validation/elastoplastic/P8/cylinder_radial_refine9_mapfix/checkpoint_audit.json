@@ -1,0 +1,20 @@
+{
+  "scope": "Independent checkpoint postprocessing: polygon shoelace area times saved stress:plastic_strain. Agrees with finalized runner measures; no BEM/source kernel reuse.",
+  "area": 2.3524113679094554,
+  "plastic_work": 0.0007619218254979368,
+  "analytic_quarter_annulus_work": 0.0007750880588358103,
+  "work_relative_error": 0.016986758069333897,
+  "outer_active_support_radius": 1.1944444444444446,
+  "from_radial3": {
+    "stress": 3.3020826838649854e-05,
+    "displacement": 3.5438046587880135e-05
+  },
+  "input_LF_hashes": {
+    "input.json": "6b2e6c579f1e598fa09d2f1576cf4cc95408a4ed516633cf48d4f69fdbdd8d5c",
+    "accepted.json": "02ed848032ac73a4ca4f1d25a04d5b93f20681467ad54842b04d1fb6fe66e21f",
+    "fields.json": "2d2ba90e3187c06e40b9ac97df715a0728d4f87993f5a973f15867145b8a4db7"
+  },
+  "phase_gate": "UNMET; cumulative plastic dissipation remains unverified for this BEM path",
+  "final_runner_work_agreement": true,
+  "work_definition": "Endpoint sigma_final:epsilon_p_final indicator, not generally cumulative plastic dissipation"
+}

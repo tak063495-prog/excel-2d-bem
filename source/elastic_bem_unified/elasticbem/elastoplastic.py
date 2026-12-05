@@ -9,7 +9,6 @@ import hashlib,json,time
 import numpy as np
 from scipy.spatial import ConvexHull
 from .model import build,BoundaryActions
-from .material import Material
 from .precision import fields,json_safe
 from .gravity import boundary_rhs,measure
 from .operators import available_memory
@@ -66,6 +65,14 @@ class DenseElastoplasticProblem:
         self.d=model['dimension'];self.state=model.get('state','plane_strain') if self.d==2 else 'three_dimensional'
         if self.d not in (2,3) or not isinstance(model.get('regions'),list) or not model['regions']:
             raise ValueError('Dimension 2/3 and nonempty regions required.')
+        supports=[s for region in model.get('regions',[]) for s in region.get('plastic_support',[])]
+        self.relocated=any('virgin_collocation_point' in s for s in supports)
+        if self.relocated and (model.get('dimension')!=2 or any(s.get('degree',0)!=0 or 'history_point' in s for s in supports)):
+            raise ValueError('Relocated virgin collocation requires 2D P0 supports without retained history points.')
+        if self.relocated and (model.get('nonlinear',{}).get('method')=='reduced_fmm' or
+                               model.get('solver',{}).get('backend')=='fmm' or
+                               (model.get('adaptive_support') or {}).get('enabled','adaptive_support' in model)):
+            raise ValueError('Virgin collocation has been verified for fixed dense supports only.')
         self._validate_backend(model)
         if model.get('coupling_mode') not in (None,'dry') or model.get('hydraulic_active',False):
             raise ValueError('Hydraulic coupling is not implemented in P4.')
@@ -111,7 +118,20 @@ class DenseElastoplasticProblem:
 
     def _build_boundary(self,model):return build(model)
 
-    def _cell_points(self,ids):return np.array([self.bindings[i][1].center for i in ids])
+    def _cell_points(self,ids):
+        if not self.relocated:return np.array([self.bindings[i][1].center for i in ids])
+        if not hasattr(self,'virgin_locations'):
+            locations=np.array([cell.center for _,cell,_ in self.bindings])
+            for k,indices in enumerate(self.region_cells):
+                specs=self.model['regions'][k].get('plastic_support',[])
+                for i,spec in zip(indices,specs):
+                    if 'virgin_collocation_point' not in spec:continue
+                    cell=self.bindings[i][1];point=np.asarray(spec['virgin_collocation_point'],float)
+                    if point.shape!=(2,) or not np.isfinite(point).all() or np.max((point-cell.vertices[0])@cell.equations[:,:2].T+cell.equations[:,2])>=-1e-10*cell.scale:
+                        raise ValueError('Virgin collocation point must lie strictly inside its support.')
+                    locations[i]=point
+            locations.setflags(write=False);self.virgin_locations=locations
+        return self.virgin_locations[ids]
 
     def _support_cells(self,r,supports):
         mesh=r['mesh'];origin=mesh.vertices[0];local=mesh.vertices-origin
@@ -293,6 +313,9 @@ class DenseElastoplasticProblem:
 
     def _certify_source_stress(self,points,cell,P,mat):return source_fields(points,cell,P,mat).stress
 
+    def _certify_boundary_fields(self,points,mesh,mat,u,t):
+        return fields(points,mesh,mat,u,t)
+
     def certify(self,state):
         uu,tt=self.boundary_fields(state);boundary=0.;constitutive=0.;local_residual=0.;total_force=np.zeros(self.d);force_scale=0.
         for accepted,(_,cell,p) in zip(state.plastic_states,self.bindings):
@@ -312,7 +335,7 @@ class DenseElastoplasticProblem:
             ids=self.region_cells[k]
             if ids:
                 points=self._cell_points(ids)
-                _,stress,reports=fields(points,mesh,mat,uu[k],tt[k])
+                _,stress,reports=self._certify_boundary_fields(points,mesh,mat,uu[k],tt[k])
                 if not all(p['converged'] for p in reports):raise NonlinearError('POINT_QUADRATURE_UNMET','Final boundary field was not certified.')
                 for cell,P in sources:stress+=self._certify_source_stress(points,cell,P,mat)
                 for local,i in enumerate(ids):

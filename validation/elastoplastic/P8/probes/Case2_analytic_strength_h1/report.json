@@ -1,0 +1,9 @@
+{
+  "status": "UNDETERMINED",
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\validation\\elastoplastic\\P8\\reference\\run_analytic_strength.py\", line 26, in main\n    candidate,report=p.displacement_trial(state,control,target)\n                     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\validation\\elastoplastic\\P8\\reference\\analytic_strength.py\", line 61, in displacement_trial\n    if iteration==maxiter:raise RuntimeError('FEM_ANALYTIC_BRANCH_NEWTON_UNDETERMINED')\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: FEM_ANALYTIC_BRANCH_NEWTON_UNDETERMINED\n",
+  "Fs": null,
+  "seconds": 447.82830210006796,
+  "accepted_frames": 8,
+  "controller_LF_sha256": "8e239352b9fefbb54a9cb77d5125629ff77ffb9c093708bda092f78aed01fdbb",
+  "scope": "Experimental fixed-active-set parameter derivative; independent global FEM; shared MC point law; no Fs or P8 approval"
+}

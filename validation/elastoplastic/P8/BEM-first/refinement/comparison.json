@@ -1,0 +1,1779 @@
+{
+  "cylinders": {
+    "cylinder32-corrected": {
+      "supports": 640,
+      "angular": 32,
+      "increments": [
+        0.0,
+        0.0,
+        0.00023541237392404678,
+        0.000535987734291681
+      ],
+      "cumulative": 0.0007714001082157278,
+      "reference": 0.0007750880588358103,
+      "closed_form_reference": 0.0007750880588358652,
+      "relative_error": 0.0047581053249895495,
+      "stress_error": 0.01665642939518902,
+      "displacement_error": 0.0007791059291484562,
+      "front_error": 0.0009838835591465254,
+      "increment_sensitivity": 2.4554069608744144e-13,
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 2.439454888092385e-19,
+        "boundary_residual": 2.189064234638839e-15,
+        "constitutive_stress_residual": 6.942960832885507e-14,
+        "local_state_residual": 7.159863252834751e-16,
+        "relative_force_imbalance": 8.83578704284869e-08
+      }
+    },
+    "cylinder32-r24": {
+      "supports": 768,
+      "angular": 32,
+      "increments": [
+        0.0,
+        0.0,
+        0.0002324521122284749,
+        0.0005377408082890358
+      ],
+      "cumulative": 0.0007701929205175108,
+      "reference": 0.0007750880588358103,
+      "closed_form_reference": 0.0007750880588358652,
+      "relative_error": 0.006315589902974448,
+      "stress_error": 0.009064857487829864,
+      "displacement_error": 0.0008327320532013847,
+      "front_error": 0.005159486507317588,
+      "increment_sensitivity": 1.829449616877032e-12,
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 2.5209444911115377e-13,
+        "boundary_residual": 1.4252094717159737e-12,
+        "constitutive_stress_residual": 3.5889079994326997e-10,
+        "local_state_residual": 7.7591298441532e-16,
+        "relative_force_imbalance": 8.839762509657769e-08
+      }
+    },
+    "cylinder32-r27": {
+      "supports": 864,
+      "angular": 32,
+      "increments": [
+        0.0,
+        0.0,
+        0.0002343781052355769,
+        0.0005365933072146075
+      ],
+      "cumulative": 0.0007709714124501844,
+      "reference": 0.0007750880588358103,
+      "closed_form_reference": 0.0007750880588358652,
+      "relative_error": 0.005311198306691913,
+      "stress_error": 0.011422736770220628,
+      "displacement_error": 0.0007705821626142948,
+      "front_error": 0.001753978376810479,
+      "increment_sensitivity": 2.4152870017916124e-12,
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 7.51826443982917e-18,
+        "boundary_residual": 2.0107679227860967e-15,
+        "constitutive_stress_residual": 8.149248509138256e-14,
+        "local_state_residual": 8.803743082831599e-16,
+        "relative_force_imbalance": 8.843121977256158e-08
+      }
+    },
+    "cylinder32-band": {
+      "supports": 768,
+      "angular": 32,
+      "increments": [
+        0.0,
+        0.0,
+        0.0002353422222695007,
+        0.0005356988857205376
+      ],
+      "cumulative": 0.0007710411079900383,
+      "reference": 0.0007750880588358103,
+      "closed_form_reference": 0.0007750880588358652,
+      "relative_error": 0.005221278794890134,
+      "stress_error": 0.0021909062649092055,
+      "displacement_error": 0.0007168450649704143,
+      "front_error": 0.0036266391021731186,
+      "increment_sensitivity": 4.5808263407813805e-12,
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 7.970681821612238e-13,
+        "boundary_residual": 3.5073519390549674e-12,
+        "constitutive_stress_residual": 1.5897113878164436e-09,
+        "local_state_residual": 7.616059577953976e-16,
+        "relative_force_imbalance": 8.830836776900258e-08
+      }
+    },
+    "cylinder40-band": {
+      "status": "UNDETERMINED",
+      "reason": "PHYSICAL_RESIDUAL_UNMET",
+      "accepted_steps": 0
+    }
+  },
+  "slopes": {
+    "Case3-fixed-L3-corrected": {
+      "case": 3,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ],
+        [
+          0.7,
+          0.5
+        ],
+        [
+          0.7,
+          0.75
+        ],
+        [
+          0.7,
+          1.0
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": true,
+      "points": 50,
+      "supports": 114,
+      "corner_before": 0.12532806052412612,
+      "corner_after": 0.12532806052412734,
+      "all_before": 0.1736087996681753,
+      "all_after": 0.17360879966817508,
+      "per_frame_before": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        1.391379599547092e-13,
+        0.1736087996681753
+      ],
+      "per_frame_after": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        1.391379599547092e-13,
+        0.17360879966817508
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.17360879966638643,
+        "excess_kPa": 15.1723666963006,
+        "point": [
+          15.947023144428464,
+          4.028168293767154
+        ],
+        "step": 5,
+        "F": 0.7,
+        "gravity": 1.0
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 1.4773767062145615e-13,
+        "boundary_residual": 3.3751069530006037e-13,
+        "constitutive_stress_residual": 1.3526988907096109e-11,
+        "local_state_residual": 5.50110308477678e-16,
+        "relative_force_imbalance": 9.462272353667248e-09
+      },
+      "Fs": null
+    },
+    "Case3-fixed-L4-corrected": {
+      "case": 3,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ],
+        [
+          0.7,
+          0.5
+        ],
+        [
+          0.7,
+          0.75
+        ],
+        [
+          0.7,
+          1.0
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": true,
+      "points": 50,
+      "supports": 129,
+      "corner_before": 0.12532806052412612,
+      "corner_after": 0.1113889599017612,
+      "all_before": 0.1736087996681753,
+      "all_after": 0.1528073067751816,
+      "per_frame_before": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        1.391379599547092e-13,
+        0.1736087996681753
+      ],
+      "per_frame_after": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        1.391379599547092e-13,
+        0.1528073067751816
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.1528073067724669,
+        "excess_kPa": 12.918972258749022,
+        "point": [
+          15.947023144428464,
+          4.028168293767154
+        ],
+        "step": 5,
+        "F": 0.7,
+        "gravity": 1.0
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 1.4754443868926492e-13,
+        "boundary_residual": 3.370581443105027e-13,
+        "constitutive_stress_residual": 1.3509797599490041e-11,
+        "local_state_residual": 6.950733857912805e-16,
+        "relative_force_imbalance": 9.280388152605963e-09
+      },
+      "Fs": null
+    },
+    "Case1-corrected-L5": {
+      "case": 1,
+      "load_prefix": [
+        [
+          0.4,
+          0.1
+        ],
+        [
+          0.4,
+          0.25
+        ],
+        [
+          0.4,
+          0.5
+        ],
+        [
+          0.4,
+          0.75
+        ],
+        [
+          0.4,
+          1.0
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": true,
+      "points": 50,
+      "supports": 164,
+      "corner_before": 0.11383142515806857,
+      "corner_after": 0.09239093400896496,
+      "all_before": 0.15856130034460258,
+      "all_after": 0.13514767280550785,
+      "per_frame_before": [
+        4.079387550044532e-12,
+        8.093667307153641e-13,
+        9.7651237110253e-13,
+        3.0284863575791955e-13,
+        0.15856130034460258
+      ],
+      "per_frame_after": [
+        4.079387550044532e-12,
+        8.093667307153641e-13,
+        9.7651237110253e-13,
+        8.931188924407575e-13,
+        0.13514767280550785
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.13514767280121845,
+        "excess_kPa": 11.125695129344756,
+        "point": [
+          15.947023144428464,
+          4.028168293767154
+        ],
+        "step": 5,
+        "F": 0.4,
+        "gravity": 1.0
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 2.891648509181777e-14,
+        "boundary_residual": 3.5537655250106516e-16,
+        "constitutive_stress_residual": 5.530555730160917e-12,
+        "local_state_residual": 4.975932092614964e-16,
+        "relative_force_imbalance": 4.057219902315877e-09
+      },
+      "Fs": null
+    },
+    "Case2-corrected-L5": {
+      "case": 2,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ],
+        [
+          0.7,
+          0.5
+        ],
+        [
+          0.7,
+          0.75
+        ],
+        [
+          0.7,
+          1.0
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": true,
+      "points": 50,
+      "supports": 164,
+      "corner_before": 0.09133884848107991,
+      "corner_after": 0.0384489231328428,
+      "all_before": 0.12168995867139137,
+      "all_after": 0.07877268156128621,
+      "per_frame_before": [
+        7.982457277413941e-12,
+        1.5837163508857876e-12,
+        1.0918718584892445e-12,
+        0.027300742351106445,
+        0.12168995867139137
+      ],
+      "per_frame_after": [
+        7.982457277413941e-12,
+        1.5837163508857876e-12,
+        1.0918718584892445e-12,
+        0.027300742351106445,
+        0.07877268156128621
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.07877268155932947,
+        "excess_kPa": 5.8458852982064435,
+        "point": [
+          15.947023144428464,
+          4.028168293767154
+        ],
+        "step": 5,
+        "F": 0.7,
+        "gravity": 1.0
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 8.673617379884035e-19,
+        "boundary_residual": 2.5368127603903274e-16,
+        "constitutive_stress_residual": 1.2939548387432094e-13,
+        "local_state_residual": 5.132920479214742e-16,
+        "relative_force_imbalance": 4.018801809010554e-09
+      },
+      "Fs": null
+    },
+    "Case3-corrected-L5": {
+      "case": 3,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ],
+        [
+          0.7,
+          0.5
+        ],
+        [
+          0.7,
+          0.75
+        ],
+        [
+          0.7,
+          1.0
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": true,
+      "points": 50,
+      "supports": 144,
+      "corner_before": 0.12532806052412612,
+      "corner_after": 0.04202642835612354,
+      "all_before": 0.1736087996681753,
+      "all_after": 0.2820799325984163,
+      "per_frame_before": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        1.391379599547092e-13,
+        0.1736087996681753
+      ],
+      "per_frame_after": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        1.391379599547092e-13,
+        0.2820799325984163
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.04202642834674318,
+        "excess_kPa": 3.115688096963467,
+        "point": [
+          15.93,
+          4.03
+        ],
+        "step": 5,
+        "F": 0.7,
+        "gravity": 1.0
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 1.5178830414797062e-18,
+        "boundary_residual": 2.46460206109541e-16,
+        "constitutive_stress_residual": 5.795107462234435e-14,
+        "local_state_residual": 5.671754603421553e-16,
+        "relative_force_imbalance": 9.280388152605963e-09
+      },
+      "Fs": null
+    },
+    "Case4-corrected-L5": {
+      "case": 4,
+      "load_prefix": [
+        [
+          1.0,
+          0.1
+        ],
+        [
+          1.0,
+          0.25
+        ],
+        [
+          1.0,
+          0.5
+        ],
+        [
+          1.0,
+          0.75
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.2,
+          1.0
+        ]
+      ],
+      "reference_frames": 6,
+      "full_reference_prefix": true,
+      "points": 50,
+      "supports": 164,
+      "corner_before": 0.07753423376410044,
+      "corner_after": 0.045137131984234476,
+      "all_before": 0.11093206313367525,
+      "all_after": 0.08373780508355083,
+      "per_frame_before": [
+        5.7487182788781575e-12,
+        1.1405416811350096e-12,
+        1.100863477156802e-12,
+        3.4137092907081496e-13,
+        3.4165568176279625e-13,
+        0.11093206313367525
+      ],
+      "per_frame_after": [
+        5.7487182788781575e-12,
+        1.1405416811350096e-12,
+        1.100863477156802e-12,
+        3.4137092907081496e-13,
+        3.4165568176279625e-13,
+        0.08373780508355083
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.08373780508228668,
+        "excess_kPa": 6.586593388443735,
+        "point": [
+          15.947023144428464,
+          4.028168293767154
+        ],
+        "step": 6,
+        "F": 1.2,
+        "gravity": 1.0
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 4.3533406724307125e-13,
+        "boundary_residual": 1.0195663044019623e-14,
+        "constitutive_stress_residual": 1.1273668801642229e-10,
+        "local_state_residual": 4.578073628017576e-16,
+        "relative_force_imbalance": 4.018801809010554e-09
+      },
+      "Fs": null
+    },
+    "Case1-adaptive": {
+      "case": 1,
+      "load_prefix": [
+        [
+          0.4,
+          0.1
+        ],
+        [
+          0.4,
+          0.25
+        ],
+        [
+          0.4,
+          0.5
+        ],
+        [
+          0.4,
+          0.75
+        ],
+        [
+          0.4,
+          1.0
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": true,
+      "points": 50,
+      "supports": 470,
+      "corner_before": 0.11383142515806857,
+      "corner_after": 0.11492236642322917,
+      "all_before": 0.15856130034460258,
+      "all_after": 0.11492236642322917,
+      "per_frame_before": [
+        4.079387550044532e-12,
+        8.093667307153641e-13,
+        9.7651237110253e-13,
+        3.0284863575791955e-13,
+        0.15856130034460258
+      ],
+      "per_frame_after": [
+        4.714996398604924e-12,
+        1.1778603098686734e-12,
+        4.654229761302963e-13,
+        8.966739388474281e-12,
+        0.11492236642322917
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.1149223663956247,
+        "excess_kPa": 9.298327886635867,
+        "point": [
+          15.93,
+          4.03
+        ],
+        "step": 5,
+        "F": 0.4,
+        "gravity": 1.0
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 1.0155220306166945e-14,
+        "boundary_residual": 1.0235896881697912e-14,
+        "constitutive_stress_residual": 1.1221795984557264e-12,
+        "local_state_residual": 6.334336060660872e-16,
+        "relative_force_imbalance": 6.66665597450489e-09
+      },
+      "Fs": null
+    },
+    "Case2-adaptive": {
+      "case": 2,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ],
+        [
+          0.7,
+          0.5
+        ],
+        [
+          0.7,
+          0.75
+        ],
+        [
+          0.7,
+          1.0
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": true,
+      "points": 50,
+      "supports": 425,
+      "corner_before": 0.09133884848107991,
+      "corner_after": 0.06666556287234722,
+      "all_before": 0.12168995867139137,
+      "all_after": 0.06666556287234722,
+      "per_frame_before": [
+        7.982457277413941e-12,
+        1.5837163508857876e-12,
+        1.0918718584892445e-12,
+        0.027300742351106445,
+        0.12168995867139137
+      ],
+      "per_frame_after": [
+        9.226080483511052e-12,
+        2.3048528925604824e-12,
+        5.389891058646045e-13,
+        0.015300705316614451,
+        0.06666556287234722
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.06666556285096453,
+        "excess_kPa": 4.980661464324271,
+        "point": [
+          15.93,
+          4.03
+        ],
+        "step": 5,
+        "F": 0.7,
+        "gravity": 1.0
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 9.983821495224143e-15,
+        "boundary_residual": 2.5424123077503355e-16,
+        "constitutive_stress_residual": 2.3990155431868835e-12,
+        "local_state_residual": 5.436328702107765e-16,
+        "relative_force_imbalance": 5.328192798915775e-09
+      },
+      "Fs": null
+    },
+    "Case3-adaptive": {
+      "case": 3,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ],
+        [
+          0.7,
+          0.5
+        ],
+        [
+          0.7,
+          0.75
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": false,
+      "points": 50,
+      "supports": 720,
+      "corner_before": 1.3924401195923725e-13,
+      "corner_after": 1.6929691354849703e-11,
+      "all_before": 1.6335924327105698e-12,
+      "all_after": 2.375853045449217e-11,
+      "per_frame_before": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        1.391379599547092e-13
+      ],
+      "per_frame_after": [
+        4.0655494324978275e-12,
+        1.0156416177607797e-12,
+        4.976804932347431e-13,
+        2.375853045449217e-11
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.0,
+        "excess_kPa": 0.0,
+        "point": [
+          15.93,
+          3.91
+        ],
+        "step": 1,
+        "F": 0.7,
+        "gravity": 0.1
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 1.0240289519125589e-16,
+        "boundary_residual": 2.6561779587916844e-16,
+        "constitutive_stress_residual": 2.93099114302488e-13,
+        "local_state_residual": 7.548474302227836e-16,
+        "relative_force_imbalance": 1.9859997354410892e-09
+      },
+      "Fs": null,
+      "rejection": {
+        "code": "NONLINEAR_LIMIT",
+        "gravity": 1.0,
+        "F": 0.7,
+        "accepted_frames": 4
+      }
+    },
+    "Case4-adaptive": {
+      "case": 4,
+      "load_prefix": [
+        [
+          1.0,
+          0.1
+        ],
+        [
+          1.0,
+          0.25
+        ],
+        [
+          1.0,
+          0.5
+        ],
+        [
+          1.0,
+          0.75
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.2,
+          1.0
+        ]
+      ],
+      "reference_frames": 6,
+      "full_reference_prefix": true,
+      "points": 50,
+      "supports": 425,
+      "corner_before": 0.07753423376410044,
+      "corner_after": 0.06491723818263671,
+      "all_before": 0.11093206313367525,
+      "all_after": 0.06987229353853168,
+      "per_frame_before": [
+        5.7487182788781575e-12,
+        1.1405416811350096e-12,
+        1.100863477156802e-12,
+        3.4137092907081496e-13,
+        3.4165568176279625e-13,
+        0.11093206313367525
+      ],
+      "per_frame_after": [
+        6.644337178312047e-12,
+        1.6598818736837705e-12,
+        5.434201165402061e-13,
+        5.42352299564397e-13,
+        1.2705164272597794e-12,
+        0.06987229353853168
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.06491723816574434,
+        "excess_kPa": 5.036131910086585,
+        "point": [
+          15.93,
+          4.03
+        ],
+        "step": 6,
+        "F": 1.2,
+        "gravity": 1.0
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 3.689755139336774e-13,
+        "boundary_residual": 3.527590545895275e-16,
+        "constitutive_stress_residual": 6.845680069468544e-11,
+        "local_state_residual": 5.849036491884408e-16,
+        "relative_force_imbalance": 5.5107486212470206e-09
+      },
+      "Fs": null
+    },
+    "Case1-linear": {
+      "case": 1,
+      "load_prefix": [
+        [
+          0.4,
+          0.1
+        ],
+        [
+          0.4,
+          0.25
+        ],
+        [
+          0.4,
+          0.5
+        ],
+        [
+          0.4,
+          0.75
+        ],
+        [
+          0.4,
+          1.0
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": true,
+      "points": 50,
+      "supports": 94,
+      "corner_before": 0.11383142515806857,
+      "corner_after": 0.11383142515806494,
+      "all_before": 0.15856130034460258,
+      "all_after": 0.15856130034460103,
+      "per_frame_before": [
+        4.079387550044532e-12,
+        8.093667307153641e-13,
+        9.7651237110253e-13,
+        3.0284863575791955e-13,
+        0.15856130034460258
+      ],
+      "per_frame_after": [
+        4.079387550044532e-12,
+        8.093667307153641e-13,
+        9.7651237110253e-13,
+        3.0284863575791955e-13,
+        0.15856130034460103
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.15856130034446914,
+        "excess_kPa": 13.423249772579446,
+        "point": [
+          15.947023144428464,
+          4.028168293767154
+        ],
+        "step": 5,
+        "F": 0.4,
+        "gravity": 1.0
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 2.270048298641525e-18,
+        "boundary_residual": 1.622792134943175e-14,
+        "constitutive_stress_residual": 6.136575190200182e-14,
+        "local_state_residual": 4.1206852167445083e-16,
+        "relative_force_imbalance": 4.021706087672287e-09
+      },
+      "Fs": null
+    },
+    "Case2-linear": {
+      "case": 2,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ],
+        [
+          0.7,
+          0.5
+        ],
+        [
+          0.7,
+          0.75
+        ],
+        [
+          0.7,
+          1.0
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": true,
+      "points": 50,
+      "supports": 94,
+      "corner_before": 0.09133884848107991,
+      "corner_after": 0.09133884848107991,
+      "all_before": 0.12168995867139137,
+      "all_after": 0.12168995867139137,
+      "per_frame_before": [
+        7.982457277413941e-12,
+        1.5837163508857876e-12,
+        1.0918718584892445e-12,
+        0.027300742351106445,
+        0.12168995867139137
+      ],
+      "per_frame_after": [
+        7.982457277413941e-12,
+        1.5837163508857876e-12,
+        1.0918718584892445e-12,
+        0.027300742351106445,
+        0.12168995867139137
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.12168995867134595,
+        "excess_kPa": 10.21869481403079,
+        "point": [
+          15.947023144428464,
+          4.028168293767154
+        ],
+        "step": 5,
+        "F": 0.7,
+        "gravity": 1.0
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 0.0,
+        "boundary_residual": 2.5368127603903274e-16,
+        "constitutive_stress_residual": 7.780315797654044e-14,
+        "local_state_residual": 3.826894260307092e-16,
+        "relative_force_imbalance": 4.018801809010554e-09
+      },
+      "Fs": null
+    },
+    "Case3-linear": {
+      "case": 3,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ],
+        [
+          0.7,
+          0.5
+        ],
+        [
+          0.7,
+          0.75
+        ],
+        [
+          0.7,
+          1.0
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": true,
+      "points": 50,
+      "supports": 100,
+      "corner_before": 0.12532806052412612,
+      "corner_after": 0.1253280605241255,
+      "all_before": 0.1736087996681753,
+      "all_after": 0.17360879966817772,
+      "per_frame_before": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        1.391379599547092e-13,
+        0.1736087996681753
+      ],
+      "per_frame_after": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        1.391379599547092e-13,
+        0.17360879966817772
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.17360879966638876,
+        "excess_kPa": 15.172366696300813,
+        "point": [
+          15.947023144428464,
+          4.028168293767154
+        ],
+        "step": 5,
+        "F": 0.7,
+        "gravity": 1.0
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 1.4773752154365744e-13,
+        "boundary_residual": 3.366036009015044e-13,
+        "constitutive_stress_residual": 1.3527093178391262e-11,
+        "local_state_residual": 5.50103956547104e-16,
+        "relative_force_imbalance": 9.462272242888176e-09
+      },
+      "Fs": null
+    },
+    "Case4-linear": {
+      "case": 4,
+      "load_prefix": [
+        [
+          1.0,
+          0.1
+        ],
+        [
+          1.0,
+          0.25
+        ],
+        [
+          1.0,
+          0.5
+        ],
+        [
+          1.0,
+          0.75
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.2,
+          1.0
+        ]
+      ],
+      "reference_frames": 6,
+      "full_reference_prefix": true,
+      "points": 50,
+      "supports": 94,
+      "corner_before": 0.07753423376410044,
+      "corner_after": 0.07753423376410044,
+      "all_before": 0.11093206313367525,
+      "all_after": 0.11093206313367525,
+      "per_frame_before": [
+        5.7487182788781575e-12,
+        1.1405416811350096e-12,
+        1.100863477156802e-12,
+        3.4137092907081496e-13,
+        3.4165568176279625e-13,
+        0.11093206313367525
+      ],
+      "per_frame_after": [
+        5.7487182788781575e-12,
+        1.1405416811350096e-12,
+        1.100863477156802e-12,
+        3.4137092907081496e-13,
+        3.4165568176279625e-13,
+        0.11093206313367525
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.11093206313363076,
+        "excess_kPa": 9.315319937899613,
+        "point": [
+          15.947023144428464,
+          4.028168293767154
+        ],
+        "step": 6,
+        "F": 1.2,
+        "gravity": 1.0
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 0.0,
+        "boundary_residual": 2.5368127603903274e-16,
+        "constitutive_stress_residual": 7.656552245817488e-14,
+        "local_state_residual": 3.826894260307092e-16,
+        "relative_force_imbalance": 4.018801809010554e-09
+      },
+      "Fs": null
+    },
+    "Case1-fan": {
+      "case": 1,
+      "load_prefix": [
+        [
+          0.4,
+          0.1
+        ],
+        [
+          0.4,
+          0.25
+        ],
+        [
+          0.4,
+          0.5
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": false,
+      "points": 50,
+      "supports": 480,
+      "corner_before": 4.0699867751517755e-14,
+      "corner_after": 1.145733758390403e-11,
+      "all_before": 4.079387550044532e-12,
+      "all_after": 1.4148994770885132e-11,
+      "per_frame_before": [
+        4.079387550044532e-12,
+        8.093667307153641e-13,
+        9.7651237110253e-13
+      ],
+      "per_frame_after": [
+        4.703164526007153e-12,
+        9.232783525879373e-13,
+        1.4148994770885132e-11
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.0,
+        "excess_kPa": 0.0,
+        "point": [
+          15.93,
+          3.91
+        ],
+        "step": 1,
+        "F": 0.4,
+        "gravity": 0.1
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 7.798948661354166e-13,
+        "boundary_residual": 7.324913037929116e-16,
+        "constitutive_stress_residual": 2.349356596179705e-10,
+        "local_state_residual": 6.524257072923433e-16,
+        "relative_force_imbalance": 1.6885765214036901e-09
+      },
+      "Fs": null,
+      "rejection": {
+        "code": "LINE_SEARCH_UNRESOLVED",
+        "gravity": 0.75,
+        "F": 0.4,
+        "accepted_frames": 3
+      }
+    },
+    "Case2-fan": {
+      "case": 2,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": false,
+      "points": 50,
+      "supports": 471,
+      "corner_before": 4.548180392240318e-14,
+      "corner_after": 4.5963955392281654e-14,
+      "all_before": 7.982457277413941e-12,
+      "all_after": 9.202994889833013e-12,
+      "per_frame_before": [
+        7.982457277413941e-12,
+        1.5837163508857876e-12
+      ],
+      "per_frame_after": [
+        9.202994889833013e-12,
+        1.6864480722272519e-12
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.0,
+        "excess_kPa": 0.0,
+        "point": [
+          15.93,
+          3.91
+        ],
+        "step": 1,
+        "F": 0.7,
+        "gravity": 0.1
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 0.0,
+        "boundary_residual": 2.4773273314842136e-16,
+        "constitutive_stress_residual": 9.67667131422742e-13,
+        "local_state_residual": 4.690954978449369e-16,
+        "relative_force_imbalance": 1.7036886799613792e-09
+      },
+      "Fs": null,
+      "rejection": {
+        "code": "LINE_SEARCH_UNRESOLVED",
+        "gravity": 0.5,
+        "F": 0.7,
+        "accepted_frames": 2
+      }
+    },
+    "Case3-fan": {
+      "case": 3,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ],
+        [
+          0.7,
+          0.5
+        ],
+        [
+          0.7,
+          0.75
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": false,
+      "points": 50,
+      "supports": 520,
+      "corner_before": 1.3924401195923725e-13,
+      "corner_after": 1.392543605503309e-10,
+      "all_before": 1.6335924327105698e-12,
+      "all_after": 1.9446303983832583e-10,
+      "per_frame_before": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        1.391379599547092e-13
+      ],
+      "per_frame_after": [
+        1.8084815113372767e-12,
+        1.4471751741166979e-12,
+        7.882705480810333e-12,
+        1.9446303983832583e-10
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.0,
+        "excess_kPa": 0.0,
+        "point": [
+          15.93,
+          3.91
+        ],
+        "step": 1,
+        "F": 0.7,
+        "gravity": 0.1
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 4.602671325668051e-14,
+        "boundary_residual": 2.7170324290291294e-16,
+        "constitutive_stress_residual": 1.3175899777718669e-11,
+        "local_state_residual": 1.0280942289277e-15,
+        "relative_force_imbalance": 1.667712300627992e-09
+      },
+      "Fs": null,
+      "rejection": {
+        "code": "LINE_SEARCH_UNRESOLVED",
+        "gravity": 1.0,
+        "F": 0.7,
+        "accepted_frames": 4
+      }
+    },
+    "Case4-fan": {
+      "case": 4,
+      "load_prefix": [
+        [
+          1.0,
+          0.1
+        ],
+        [
+          1.0,
+          0.25
+        ],
+        [
+          1.0,
+          0.5
+        ]
+      ],
+      "reference_frames": 6,
+      "full_reference_prefix": false,
+      "points": 50,
+      "supports": 471,
+      "corner_before": 4.5854528762945026e-14,
+      "corner_after": 4.633821555959509e-14,
+      "all_before": 5.7487182788781575e-12,
+      "all_after": 6.627711248682495e-12,
+      "per_frame_before": [
+        5.7487182788781575e-12,
+        1.1405416811350096e-12,
+        1.100863477156802e-12
+      ],
+      "per_frame_after": [
+        6.627711248682495e-12,
+        1.2997863165295229e-12,
+        1.3753323148553278e-12
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.0,
+        "excess_kPa": 0.0,
+        "point": [
+          15.93,
+          3.91
+        ],
+        "step": 1,
+        "F": 1.0,
+        "gravity": 0.1
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 0.0,
+        "boundary_residual": 2.4773273314842136e-16,
+        "constitutive_stress_residual": 9.67667131422742e-13,
+        "local_state_residual": 4.690954978449369e-16,
+        "relative_force_imbalance": 1.7036886799613792e-09
+      },
+      "Fs": null,
+      "rejection": {
+        "code": "LINE_SEARCH_UNRESOLVED",
+        "gravity": 0.75,
+        "F": 1.0,
+        "accepted_frames": 3
+      }
+    },
+    "Case1-fan-active": {
+      "case": 1,
+      "load_prefix": [
+        [
+          0.4,
+          0.1
+        ],
+        [
+          0.4,
+          0.25
+        ],
+        [
+          0.4,
+          0.5
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": false,
+      "points": 50,
+      "supports": 480,
+      "corner_before": 4.0699867751517755e-14,
+      "corner_after": 1.145733758390403e-11,
+      "all_before": 4.079387550044532e-12,
+      "all_after": 1.4148994770885132e-11,
+      "per_frame_before": [
+        4.079387550044532e-12,
+        8.093667307153641e-13,
+        9.7651237110253e-13
+      ],
+      "per_frame_after": [
+        4.703164526007153e-12,
+        9.232783525879373e-13,
+        1.4148994770885132e-11
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.0,
+        "excess_kPa": 0.0,
+        "point": [
+          15.93,
+          3.91
+        ],
+        "step": 1,
+        "F": 0.4,
+        "gravity": 0.1
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 7.798948661354166e-13,
+        "boundary_residual": 7.324913037929116e-16,
+        "constitutive_stress_residual": 2.349356596179705e-10,
+        "local_state_residual": 6.524257072923433e-16,
+        "relative_force_imbalance": 1.6885765214036901e-09
+      },
+      "Fs": null,
+      "rejection": {
+        "code": "NONLINEAR_LIMIT",
+        "gravity": 0.75,
+        "F": 0.4,
+        "accepted_frames": 3
+      }
+    },
+    "Case2-fan-active": {
+      "case": 2,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": false,
+      "points": 50,
+      "supports": 471,
+      "corner_before": 4.548180392240318e-14,
+      "corner_after": 4.5963955392281654e-14,
+      "all_before": 7.982457277413941e-12,
+      "all_after": 9.202994889833013e-12,
+      "per_frame_before": [
+        7.982457277413941e-12,
+        1.5837163508857876e-12
+      ],
+      "per_frame_after": [
+        9.202994889833013e-12,
+        1.6864480722272519e-12
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.0,
+        "excess_kPa": 0.0,
+        "point": [
+          15.93,
+          3.91
+        ],
+        "step": 1,
+        "F": 0.7,
+        "gravity": 0.1
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 0.0,
+        "boundary_residual": 2.4773273314842136e-16,
+        "constitutive_stress_residual": 9.67667131422742e-13,
+        "local_state_residual": 4.690954978449369e-16,
+        "relative_force_imbalance": 1.7036886799613792e-09
+      },
+      "Fs": null,
+      "rejection": {
+        "code": "NONLINEAR_LIMIT",
+        "gravity": 0.5,
+        "F": 0.7,
+        "accepted_frames": 2
+      }
+    },
+    "Case3-fan-active": {
+      "case": 3,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ],
+        [
+          0.7,
+          0.5
+        ],
+        [
+          0.7,
+          0.75
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": false,
+      "points": 50,
+      "supports": 520,
+      "corner_before": 1.3924401195923725e-13,
+      "corner_after": 1.392543605503309e-10,
+      "all_before": 1.6335924327105698e-12,
+      "all_after": 1.9446303983832583e-10,
+      "per_frame_before": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        1.391379599547092e-13
+      ],
+      "per_frame_after": [
+        1.8084815113372767e-12,
+        1.4471751741166979e-12,
+        7.882705480810333e-12,
+        1.9446303983832583e-10
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.0,
+        "excess_kPa": 0.0,
+        "point": [
+          15.93,
+          3.91
+        ],
+        "step": 1,
+        "F": 0.7,
+        "gravity": 0.1
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 4.602671325668051e-14,
+        "boundary_residual": 2.7170324290291294e-16,
+        "constitutive_stress_residual": 1.3175899777718669e-11,
+        "local_state_residual": 1.0280942289277e-15,
+        "relative_force_imbalance": 1.667712300627992e-09
+      },
+      "Fs": null,
+      "rejection": {
+        "code": "NONLINEAR_LIMIT",
+        "gravity": 1.0,
+        "F": 0.7,
+        "accepted_frames": 4
+      }
+    },
+    "Case4-fan-active": {
+      "case": 4,
+      "load_prefix": [
+        [
+          1.0,
+          0.1
+        ],
+        [
+          1.0,
+          0.25
+        ],
+        [
+          1.0,
+          0.5
+        ]
+      ],
+      "reference_frames": 6,
+      "full_reference_prefix": false,
+      "points": 50,
+      "supports": 471,
+      "corner_before": 4.5854528762945026e-14,
+      "corner_after": 4.633821555959509e-14,
+      "all_before": 5.7487182788781575e-12,
+      "all_after": 6.627711248682495e-12,
+      "per_frame_before": [
+        5.7487182788781575e-12,
+        1.1405416811350096e-12,
+        1.100863477156802e-12
+      ],
+      "per_frame_after": [
+        6.627711248682495e-12,
+        1.2997863165295229e-12,
+        1.3753323148553278e-12
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.0,
+        "excess_kPa": 0.0,
+        "point": [
+          15.93,
+          3.91
+        ],
+        "step": 1,
+        "F": 1.0,
+        "gravity": 0.1
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 0.0,
+        "boundary_residual": 2.4773273314842136e-16,
+        "constitutive_stress_residual": 9.67667131422742e-13,
+        "local_state_residual": 4.690954978449369e-16,
+        "relative_force_imbalance": 1.7036886799613792e-09
+      },
+      "Fs": null,
+      "rejection": {
+        "code": "NONLINEAR_LIMIT",
+        "gravity": 0.75,
+        "F": 1.0,
+        "accepted_frames": 3
+      }
+    },
+    "Case3-adaptive-extended": {
+      "full_reference_prefix": false,
+      "accepted_frames": 4,
+      "verified_parent": "Case3-adaptive",
+      "holdout_measured": false,
+      "rejection": {
+        "code": "LINE_SEARCH_UNRESOLVED",
+        "gravity": 1.0,
+        "F": 0.7,
+        "accepted_frames": 4
+      }
+    },
+    "Case3-trained-linear": {
+      "case": 3,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ],
+        [
+          0.7,
+          0.5
+        ],
+        [
+          0.7,
+          0.75
+        ],
+        [
+          0.7,
+          1.0
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": true,
+      "points": 50,
+      "supports": 162,
+      "corner_before": 0.12532806052412612,
+      "corner_after": 0.03810885644765239,
+      "all_before": 0.1736087996681753,
+      "all_after": 0.3607026793297346,
+      "per_frame_before": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        1.391379599547092e-13,
+        0.1736087996681753
+      ],
+      "per_frame_after": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        0.09934845721099086,
+        0.3607026793297346
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.214869193148781,
+        "excess_kPa": 12.245460743026754,
+        "point": [
+          16.05821774357656,
+          3.98548468626402
+        ],
+        "step": 5,
+        "F": 0.7,
+        "gravity": 1.0
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 1.7780915628762273e-17,
+        "boundary_residual": 1.0379406099651497e-14,
+        "constitutive_stress_residual": 2.0510732324106956e-13,
+        "local_state_residual": 5.963962735536451e-16,
+        "relative_force_imbalance": 9.280387959954812e-09
+      },
+      "Fs": null
+    },
+    "Case3-trained-split": {
+      "case": 3,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ],
+        [
+          0.7,
+          0.5
+        ],
+        [
+          0.7,
+          0.75
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": false,
+      "points": 50,
+      "supports": 231,
+      "corner_before": 1.3924401195923725e-13,
+      "corner_after": 5.0300486575128356e-12,
+      "all_before": 1.6335924327105698e-12,
+      "all_after": 6.913917287054202e-12,
+      "per_frame_before": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        1.391379599547092e-13
+      ],
+      "per_frame_after": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        6.913917287054202e-12
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.0,
+        "excess_kPa": 0.0,
+        "point": [
+          15.93,
+          3.91
+        ],
+        "step": 1,
+        "F": 0.7,
+        "gravity": 0.1
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 3.870601755773251e-17,
+        "boundary_residual": 2.4442834758962427e-16,
+        "constitutive_stress_residual": 1.509507938273325e-13,
+        "local_state_residual": 5.2110765448758675e-16,
+        "relative_force_imbalance": 1.8781499040641337e-08
+      },
+      "Fs": null,
+      "rejection": {
+        "code": "LINE_SEARCH_UNRESOLVED",
+        "gravity": 1.0,
+        "F": 0.7,
+        "accepted_frames": 4
+      }
+    },
+    "Case3-trained-split-active": {
+      "case": 3,
+      "load_prefix": [
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.7,
+          0.25
+        ],
+        [
+          0.7,
+          0.5
+        ],
+        [
+          0.7,
+          0.75
+        ]
+      ],
+      "reference_frames": 5,
+      "full_reference_prefix": false,
+      "points": 50,
+      "supports": 231,
+      "corner_before": 1.3924401195923725e-13,
+      "corner_after": 5.0300486575128356e-12,
+      "all_before": 1.6335924327105698e-12,
+      "all_after": 6.913917287054202e-12,
+      "per_frame_before": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        1.391379599547092e-13
+      ],
+      "per_frame_after": [
+        1.6335924327105698e-12,
+        5.833632878123038e-13,
+        1.1667265756246077e-12,
+        6.913917287054202e-12
+      ],
+      "direct_yield_witness": {
+        "relative_excess": 0.0,
+        "excess_kPa": 0.0,
+        "point": [
+          15.93,
+          3.91
+        ],
+        "step": 1,
+        "F": 0.7,
+        "gravity": 0.1
+      },
+      "maximum_physical_checks": {
+        "maximum_final_nonlinear_residual": 3.870601755773251e-17,
+        "boundary_residual": 2.4442834758962427e-16,
+        "constitutive_stress_residual": 1.509507938273325e-13,
+        "local_state_residual": 5.2110765448758675e-16,
+        "relative_force_imbalance": 1.8781499040641337e-08
+      },
+      "Fs": null,
+      "rejection": {
+        "code": "NONLINEAR_LIMIT",
+        "gravity": 1.0,
+        "F": 0.7,
+        "accepted_frames": 4
+      }
+    }
+  },
+  "matched_cylinder_fields": {
+    "cylinder_incremental_dissipation -> cylinder32-corrected": {
+      "displacement": 0.0017203071756408542,
+      "stress": 0.021589928568138694
+    },
+    "cylinder_incremental_dissipation -> cylinder32-r24": {
+      "displacement": 0.001666810297263353,
+      "stress": 0.0046665520922599835
+    },
+    "cylinder32-corrected -> cylinder32-r24": {
+      "displacement": 5.370369656410157e-05,
+      "stress": 0.02556258034845362
+    },
+    "cylinder_incremental_dissipation -> cylinder32-r27": {
+      "displacement": 0.0017288852443416087,
+      "stress": 0.016301974030084362
+    },
+    "cylinder32-r24 -> cylinder32-r27": {
+      "displacement": 6.45842722066237e-05,
+      "stress": 0.020511083464409482
+    },
+    "cylinder_incremental_dissipation -> cylinder32-band": {
+      "displacement": 0.0017832634148308756,
+      "stress": 0.007032438077130824
+    },
+    "cylinder32-r27 -> cylinder32-band": {
+      "displacement": 5.7623349254867716e-05,
+      "stress": 0.009370959827355203
+    },
+    "cylinder32-r24 -> cylinder32-band": {
+      "displacement": 0.0001221279804642669,
+      "stress": 0.011060053194390077
+    }
+  },
+  "tolerance": 0.01,
+  "Fs": null
+}

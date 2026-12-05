@@ -1,0 +1,7 @@
+{
+  "status": "FAIL",
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_boundary_map_roundoff.py\", line 45, in run\n    try:BoundaryStrainMap([points[0]],mesh,mat,mesh.scale,30000.,stress_tol=1e-12)\n        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\interior_maps.py\", line 82, in __init__\n    raise exc\nRuntimeError: Boundary strain-map quadrature tolerance unmet.\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_boundary_map_roundoff.py\", line 60, in main\n    try:result=dict(status='PASS',detail=run())\n                                         ~~~^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_boundary_map_roundoff.py\", line 47, in run\n    assert hasattr(exc,'report') and exc.report['maximum_column_stress_change_kPa']>exc.report['tolerance_kPa']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "seconds": 34.69541609985754,
+  "source_sha": "1425a5678454ccd26fa168338e0692a94327d37e",
+  "source_LF_sha256": "96734d90be94af2c6a70dd61a79ac498f34c387c092f13d0c9a4f9dd49e2a2e4"
+}

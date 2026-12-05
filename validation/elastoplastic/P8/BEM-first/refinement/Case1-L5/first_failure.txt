@@ -1,0 +1,30 @@
+Traceback (most recent call last):
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\elastic_elimination.py", line 114, in trial
+    try:residual,trials,z,J=self.reduced_residual(p,factor,parent,rtol,True)
+                            ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\elastic_elimination.py", line 89, in reduced_residual
+    update,trials,derivatives=self._local(epsilon,parent,jacobian)
+                              ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\elastoplastic.py", line 212, in _local
+    trial=integrate(strain if self.d==3 else strain[:2,:2],p,parent.plastic_states[i],self.state)
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\constitutive_mc.py", line 244, in integrate
+    s,multipliers,active,J,branch=_principal_return(s_trial,parameters)
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\constitutive_mc.py", line 147, in _principal_return
+    raise ConstitutiveError('NO_ADMISSIBLE_RETURN','No admissible MC flow return; in particular psi=0 cannot remove a hydrostatic tensile trial above the apex.')
+elasticbem.constitutive_mc.ConstitutiveError: No admissible MC flow return; in particular psi=0 cannot remove a hydrostatic tensile trial above the apex.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Work\excel-2d-bem\validation\elastoplastic\P8\BEM-first\refine_corner.py", line 83, in <module>
+  File "D:\Work\excel-2d-bem\validation\elastoplastic\P8\BEM-first\refine_corner.py", line 66, in run
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\strength_reduction.py", line 103, in trial_gravity
+    return self._trial('gravity',parent.current.strength_factor,float(load_factor),parent)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\strength_reduction.py", line 114, in _trial
+    fixed=p.trial(load_factor,parent.current.coupled)
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\elastic_elimination.py", line 115, in trial
+    except ConstitutiveError as exc:raise NonlinearError(exc.code,str(exc),dict(parent_preserved=parent.fingerprint()==before)) from exc
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+elasticbem.elastoplastic.NonlinearError: No admissible MC flow return; in particular psi=0 cannot remove a hydrostatic tensile trial above the apex.

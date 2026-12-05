@@ -1,0 +1,204 @@
+{
+  "phase": "P8",
+  "status": "UNMET",
+  "main_merge_allowed": false,
+  "P9_advance_allowed": false,
+  "scope": "Benchmark phase decision only. Passing software regressions or individual equilibria do not imply benchmark/Fs convergence.",
+  "physical_tolerances": {
+    "boundary": 1e-08,
+    "constitutive": 1e-08,
+    "local_state": 1e-08,
+    "force_balance": 1e-07
+  },
+  "gates": [
+    {
+      "id": "cylinder",
+      "status": "UNMET",
+      "evidence": "BEM-first/refinement/cylinder32-band/report.json",
+      "stress_relative_error": 0.0021909062649092055,
+      "displacement_relative_error": 0.0007168450649704143,
+      "spatial_stress_difference": 0.007032438077130824,
+      "reason": "32-sector inner-band mesh meets the four analytic targets. Graded radial 24 to 27 layers changes the 25-point stress field by 2.051%; the 40-sector angular trial fails the physical force balance on the first elastic step.",
+      "latest_evidence": "BEM-first/refinement/cylinder32-band/report.json",
+      "latest_endpoint_work_indicator_error": 0.01698675806933334,
+      "endpoint_indicator_definition": "Final sigma:total epsilon_p, not generally path dissipation",
+      "plastic_work_relative_error_definition": "Earlier reported field is an endpoint indicator; no cumulative-dissipation PASS",
+      "earlier_endpoint_work_indicator_relative_error": 0.016526314418696175,
+      "latest_cumulative_dissipation_evidence": "BEM-first/refinement/cylinder32-band/work_history.json",
+      "latest_cumulative_dissipation_error": 0.005221278794890134,
+      "latest_cumulative_dissipation": 0.0007710411079900383,
+      "latest_dissipation_definition": "Cumulative accepted sigma_new:delta_epsilon_p",
+      "earlier_spatial_measurement": {
+        "evidence": "cylinder_radial_refine3_aligned_coef1e-7/report.json",
+        "stress_relative_error": 0.005370644069950486,
+        "displacement_relative_error": 0.0024651762541826757,
+        "spatial_stress_difference": 0.03809672240570806
+      },
+      "radial_27_evidence": "BEM-first/refinement/cylinder32-r27/report.json",
+      "angular_40_evidence": "BEM-first/refinement/cylinder40-band/report.json",
+      "radial_24_to_27_stress_difference": 0.020511083464409482,
+      "angular_40_first_step_force_residual": 1.1683712831957546e-07
+    },
+    {
+      "id": "strip_footing",
+      "status": "UNMET",
+      "reason": "No limit plateau, domain/support convergence or mechanism certification."
+    },
+    {
+      "id": "SRM_Case1_4",
+      "status": "UNMET",
+      "Fs": {
+        "Case1": null,
+        "Case2": null,
+        "Case3": null,
+        "Case4": null
+      },
+      "Case3_common_control_F_relative_differences": [
+        0.03010709088538058,
+        0.024642219644487658,
+        0.03681646665000311
+      ],
+      "reason": "BEM spatial difference and unresolved branches; independent static roots are not Fs.",
+      "fixed_boundary_L5_comparison": "BEM-first/refinement/matched-L5.json",
+      "adaptive_comparison": "BEM-first/refinement/matched-adaptive.json",
+      "case3_full_support_audit": "BEM-first/refinement/Case3-corrected-L5/support_monitor/report.json",
+      "fixed_N_relocation": "BEM-first/r_adaptivity/report.json",
+      "fixed_N_Case3_R1_maximum_at_fixed50": 0.1407,
+      "fixed_N_Case3_R1_maximum_at_1152": 0.4938
+    },
+    {
+      "id": "mixed_slope",
+      "status": "UNMET",
+      "reason": "Full gravity equilibrium at initialF=.4 only; no Fs or spatial convergence."
+    },
+    {
+      "id": "3D_foundation",
+      "status": "UNMET",
+      "evidence": "probes/foundation3d_elastic_refine1/report.json",
+      "relative_force_imbalance": 0.0026679581211598888,
+      "reason": "Elastic force balance exceeds1e-7; MC branch not certified."
+    },
+    {
+      "id": "3D_mixed",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "frozen_full_regression_and_final_static_review",
+      "status": "NOT_RUN",
+      "reason": "Mandatory physical/benchmark gates must complete first; preliminary targeted reviews are separate."
+    }
+  ],
+  "latest_fine_cylinder": {
+    "path": "cylinder_radial_refine9_mapfix",
+    "status": "COMPLETED_EQUILIBRIA_ONLY",
+    "frozen_source_sha": "ba7efd7ccc433074d906e8b70f751236189c98f9",
+    "all_physical_trials_passed": true,
+    "stress_relative_error": 0.005364401483791234,
+    "displacement_relative_error": 0.0024977546301601155,
+    "plastic_radius_relative_error": 0.0010197805232998879,
+    "from_radial3": {
+      "stress": 3.3020826838649854e-05,
+      "displacement": 3.5438046587880135e-05
+    },
+    "increment_history_relative_difference": 1.2649782261745756e-08,
+    "endpoint_work_relative_error": 0.01698675806933334,
+    "incremental_plastic_dissipation_status": "Earlier run preserved. Corrected full replay now stored in BEM-first/B0/cylinder_incremental_dissipation; true dissipation error 1.699%, target unmet."
+  },
+  "separate_prerequisite_repairs": {
+    "PR13": "MERGED",
+    "main_sha": "d656b0cb3afb5d34336d0a66b82e238d2895ddd5"
+  },
+  "corrected_work_accumulation": {
+    "status": "IMPLEMENTED_TARGETED_CHECKS_PASS",
+    "nonzero_rotating_flow": "regression/benchmark_history/report.json",
+    "actual_CLI_frame_persistence": "regression/benchmark_frames_zero/audit.json",
+    "full_BEM_dissipation_replay": "COMPLETED; true dissipation target UNMET",
+    "full_BEM_evidence": "BEM-first/B0/cylinder_incremental_dissipation/report.json"
+  },
+  "BEM_first_progress": {
+    "source_implementation": "fbb33b66bc946ef00cd4b4084ff4a93cd56e49a2",
+    "evidence": "BEM-first/README.md",
+    "polynomial_scope": "Fixed triangular P1/P2 nonlinear material states and independent finite path replay; no P8 phase PASS",
+    "Case3_history_correction": "BEM-first/B1/Case3_history_correction.json",
+    "last_equilibrium_F_boundary_h05_support_h4": {
+      "Case1": 0.845,
+      "Case2": 1.7,
+      "Case4": 2.9
+    },
+    "equilibrium_scope": "Spatial/stability/Fs not established. All Fs remain null.",
+    "independent_corner_witnesses": {
+      "1": {
+        "status": "SPATIAL_GATE_UNMET_WITNESS",
+        "maximum_relative_monitor_indicator": 0.11383142515811998,
+        "evidence": "BEM-first/B1/Case1_corner_witness/report.json"
+      },
+      "2": {
+        "status": "SPATIAL_GATE_UNMET_WITNESS",
+        "maximum_relative_monitor_indicator": 0.09133884848107991,
+        "evidence": "BEM-first/B1/Case2_corner_witness/report.json"
+      },
+      "3": {
+        "status": "SPATIAL_GATE_UNMET_WITNESS",
+        "maximum_relative_monitor_indicator": 0.12532806052525233,
+        "evidence": "BEM-first/B1/Case3_corner_witness/report.json"
+      },
+      "4": {
+        "status": "SPATIAL_GATE_UNMET_WITNESS",
+        "maximum_relative_monitor_indicator": 0.07753423376410044,
+        "evidence": "BEM-first/B1/Case4_corner_witness/report.json"
+      }
+    },
+    "independent_P2_crosscheck": "BEM-first/B1/corner_P2_crosscheck/report.json"
+  },
+  "latest_cumulative_cylinder": {
+    "path": "BEM-first/refinement/cylinder32-band",
+    "all_physical_trials_passed": true,
+    "stress_relative_error": 0.0021909062649092055,
+    "displacement_relative_error": 0.0007168450649704143,
+    "mechanism": {
+      "work_definition": "Cumulative accepted sigma_new:delta_epsilon_p",
+      "endpoint_stress_plastic_strain_work": 0.0007710411079900249,
+      "active_cells": 512,
+      "outer_active_support_radius": 1.2000000000000002,
+      "reference_plastic_radius": 1.1956637590583479,
+      "radius_relative_error": 0.0036266391021731186,
+      "plastic_work": 0.0007710411079900381,
+      "reference_plastic_work": 0.0007750880588358103,
+      "work_relative_error": 0.005221278794890414,
+      "reference_quadrature_error": 8.605206090315346e-18
+    },
+    "increment_dissipation_difference": 4.5808263407813805e-12,
+    "comparison_from_accepted_768_point_baseline": {
+      "displacement": 0.0017832634148308756,
+      "stress": 0.007032438077130824
+    },
+    "comparison_from_graded_24_layers": {
+      "displacement": 0.0001221279804642669,
+      "stress": 0.011060053194390077
+    },
+    "closed_form_reference": 0.0007750880588358652,
+    "status": "UNMET; joint spatial convergence under investigation"
+  },
+  "previous_cumulative_cylinder": {
+    "path": "BEM-first/B0/cylinder_incremental_dissipation",
+    "frozen_source_sha": "cd528c4421db85e17acaa65c3a681a3e8888b902",
+    "all_physical_trials_passed": true,
+    "stress_relative_error": 0.005364401483791234,
+    "displacement_relative_error": 0.0024977546301601155,
+    "mechanism": {
+      "work_definition": "Cumulative accepted sigma_new:delta_epsilon_p",
+      "endpoint_stress_plastic_strain_work": 0.0007619218254979372,
+      "active_cells": 448,
+      "outer_active_support_radius": 1.1944444444444446,
+      "reference_plastic_radius": 1.1956637590583479,
+      "radius_relative_error": 0.0010197805232998879,
+      "plastic_work": 0.0007619218254979371,
+      "reference_plastic_work": 0.0007750880588358103,
+      "work_relative_error": 0.016986758069333478,
+      "reference_quadrature_error": 8.605206090315346e-18
+    },
+    "increment_dissipation_difference": 7.11491741148738e-15,
+    "status": "UNMET; true cumulative dissipation error above1% and remaining spatial/geometry evidence required"
+  },
+  "targeted_post_regression_review": "BEM-first/refinement/post_regression_static_review.json"
+}

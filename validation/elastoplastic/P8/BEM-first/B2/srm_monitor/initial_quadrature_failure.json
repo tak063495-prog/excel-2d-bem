@@ -1,0 +1,26 @@
+{
+  "status": "FAIL",
+  "tests": [
+    {
+      "status": "PASS",
+      "degree": 1,
+      "maximum_monitor_error": 7.406986251485158e-11,
+      "replayed_frames": 5,
+      "quadrature_failure_rollback": true,
+      "seconds": 7.903251100098714
+    },
+    {
+      "status": "FAIL",
+      "degree": 2,
+      "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\verify_polynomial_srm.py\", line 33, in main\n    model=column(degree);solver=StrengthReduction(model,.5);state=solver.initial_state()\n                                ~~~~~~~~~~~~~~~~~^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\strength_reduction.py\", line 70, in __init__\n    self.problem=benchmark_problem(model)\n                 ~~~~~~~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\parallel_benchmark.py\", line 85, in benchmark_problem\n    return PolynomialBenchmarkProblem(model)\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\polynomial_problem.py\", line 22, in __init__\n    super().__init__(model,boundary_bundle=boundary_bundle)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\adaptive_problem.py\", line 43, in __init__\n    super().__init__(model)\n    ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py\", line 32, in __init__\n    super().__init__(model)\n    ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\elastoplastic.py\", line 104, in __init__\n    self._groups();self._assemble()\n                   ~~~~~~~~~~~~~~^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\benchmark_problem.py\", line 72, in _assemble\n    self._assemble_sources()\n    ~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\polynomial_problem.py\", line 41, in _assemble_sources\n    u,reports=source_displacement(r['mesh'].x,patch.cell,P,r['mat']);self.Q[offsets[k]:offsets[k+1],column]=u.ravel()/self.length;self.source_reports.extend(reports)\n              ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\plastic_integrals.py\", line 95, in source_displacement\n    else: raise RuntimeError(f'Plastic displacement quadrature tolerance unmet at {world.tolist()}: last change {error:.6g}, target {atol+rtol*np.linalg.norm(total):.6g}.')\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Plastic displacement quadrature tolerance unmet at [1.0, 0.9583333333333333]: last change 2.40643e-14, target 6.50108e-13.\n",
+      "seconds": 1.3832196998409927
+    }
+  ],
+  "source_hashes": {
+    "polynomial_state.py": "c14a445311934227e4d6445c0d61803f649c9571064a78e99eb2c0d734e1e55b",
+    "polynomial_problem.py": "df78e8be984613cbf76a4d50cd45d0a9bb81210aa8a81727dda7bf39c60baa46",
+    "polynomial_monitor.py": "6d201d8d87fd8c12122a798cbffcd7312d369e724234a19e31c411a84be9da02",
+    "srm_monitor.py": "bca255bf35a400396f8dcc45faa5be3471b082caaa2367d31c1c96fc8bb9d055",
+    "parallel_benchmark.py": "3975f2166c92102f71a1d5b37acee81d6f42c99b9916ef1605e020e136273402"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "status": "TARGETED_POST_REGRESSION_REVIEW_COMPLETE",
+  "numeric_source_commit": "fbb33b66bc946ef00cd4b4084ff4a93cd56e49a2",
+  "reviewed_source_LF_sha256": {
+    "source/elastic_bem_unified/elasticbem/polynomial_state.py": "9d0c425cfb899f869c27b233762137b9dcda0fdfa6474304e1d5d1d09e4d372e",
+    "source/elastic_bem_unified/elasticbem/polynomial_problem.py": "681f9bbfea20182b9a22a614bd343303134ee86231ca924183a15a71c7357d57",
+    "source/elastic_bem_unified/elasticbem/polynomial_monitor.py": "7a4e7ee01bd5b71677fa7e0e30366aa41870678bc3d0a6883b91f87cac065e99",
+    "source/elastic_bem_unified/elasticbem/parallel_benchmark.py": "3975f2166c92102f71a1d5b37acee81d6f42c99b9916ef1605e020e136273402",
+    "source/elastic_bem_unified/elasticbem/plastic_integrals.py": "b40fbf8f3554e23743ebf457a55a3514fc8c497e37b56bb27e1fb5088e2b4864",
+    "source/elastic_bem_unified/elasticbem/srm_monitor.py": "bca255bf35a400396f8dcc45faa5be3471b082caaa2367d31c1c96fc8bb9d055"
+  },
+  "reviewed_topics": [
+    "Physical Cartesian polynomial basis, local affine coordinate map, positive nodal quadrature and actual support versus history-location cardinality",
+    "Q/R signs, physical tensor shear order, plane-stress condensation and full/reduced/matrix-free tangent consistency",
+    "Independent virgin monitor replay, per-frame strength parameters, rollback on quadrature errors and no residual averaging",
+    "Original source-displacement defaults and tolerances preserved; higher levels add refinement only",
+    "Default P0/parallel/restart paths and original numerical gates retained",
+    "Corner witness input/state signatures, full selected-point replay and independent general-P2 source comparison",
+    "Fs versus accepted roots, partial sweep disclosure, plotted branch/monitor frame labels and original evidence preservation"
+  ],
+  "resolved_findings": [
+    {
+      "item": "Initial principal-gap logger TypeError",
+      "resolution": "Original archived and classified as instrumentation error; corrected v2 numerically replayed"
+    },
+    {
+      "item": "Incorrect Case3 narrative stop load",
+      "resolution": "Preserved accepted checkpoint shows .8 accepted and .85 unresolved; .8 exact fingerprint reproduced; .85 Dense/reduced both reproduced"
+    },
+    {
+      "item": "Converged Newton-step relative ratio",
+      "resolution": "Original near-roundoff ratio retained with interpretation; actual stop uses first Newton iterate and records absolute correction difference"
+    },
+    {
+      "item": "High-order monitor cannot use constant sources",
+      "resolution": "Explicit polynomial dispatch and fresh general P2 fields, with rollback regression"
+    },
+    {
+      "item": "P2 displacement refinement exhausted",
+      "resolution": "Extra levels enabled only explicitly for polynomial coupling; unchanged tolerances and two-refinement criterion, original failure retained"
+    },
+    {
+      "item": "Stopped sweep report schema",
+      "resolution": "Collector handles explicit incomplete sweep records without duplicate case keys"
+    },
+    {
+      "item": "Raw archived renderer hash and EOL",
+      "resolution": "Original raw bytes preserved using local gitattributes; current renderers record LF hashes"
+    }
+  ],
+  "metadata_only_driver_update": {
+    "file": "source/elastic_bem_unified/run_benchmark.py",
+    "LF_sha256": "fa5c4410e72e0ea50848df3e5ae1eb83e66c8bd79e11067aa853f43e1d534e93",
+    "changes": "Separate physical supports, material points and eigenstress unknowns in output; count active physical patches correctly; save nodal approximation metadata for fixed/SRM runs.",
+    "verification": "Reviewed diff contains only reporting and metadata writes; Python compilation and CLI help passed. Numerical solver modules and tested histories unchanged."
+  },
+  "known_defects_in_reviewed_supported_scope": [],
+  "phase_release_review_complete": false,
+  "limitations": [
+    "Windows targeted regressions only; full P8 Windows/Linux frozen release checks not completed",
+    "Native quadrilateral and3D high-order states, hp transfer/replay, FMM integration and limit/stability/Fs certification remain incomplete",
+    "All slope corner witnesses exceed1%; corrected cylinder dissipation error1.699%; 3D and other mandatory gates remain unmet",
+    "Full dense off-node sweeps stopped after separate violation witnesses; no invented partial field maxima",
+    "Single overlapping cylinder timings are not matching-accuracy speed evidence; repeated total time/peak RSS campaign remains pending"
+  ],
+  "evidence": "results.json",
+  "main_merge_allowed": false,
+  "P9_advance_allowed": false
+}
