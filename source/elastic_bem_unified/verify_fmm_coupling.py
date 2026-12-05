@@ -61,9 +61,11 @@ def faults():
         assert before==old.fingerprint()==regions[0]['coupled_history'].fingerprint()
         assert report['accepted_factors']==[.25] and 'UNDETERMINED' in report['failure']['classification']
         rows.append(dict(test=name,code=code,parent_unchanged=True))
-    original=_DirectBoundary.apply
-    def corrupt(self,t,u):return original(self,t,u)+.01
-    with patch.object(_DirectBoundary,'apply',corrupt):regions,u,t,report=problem.solve_path([.5],old)
+    original=_DirectBoundary.apply_split
+    def corrupt(self,t,u):
+        displacement,traction=original(self,t,u)
+        return displacement+.01,traction
+    with patch.object(_DirectBoundary,'apply_split',corrupt):regions,u,t,report=problem.solve_path([.5],old)
     assert report['error_code']=='PHYSICAL_RESIDUAL_UNMET' and before==old.fingerprint(),report
     rows.append(dict(test='independent boundary catches corrupted final action',parent_unchanged=True))
     # A support-only refinement shares A/boundary trees, rebuilds Q/R and L.

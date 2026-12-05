@@ -113,6 +113,34 @@ class BoundaryActions:
                 B=np.block([[oa.diagH[i],-oa.diagG[i]*scale],[ob.diagH[j],ob.diagG[j]*scale]])
             self.local_preconditioners.append((rows,c,np.linalg.pinv(B,rcond=1e-12)))
 
+        # Compile the fixed gather/scatter layout once for Krylov matvecs.
+        u_indices=[np.zeros(v.shape,dtype=np.intp) for v in self.u0]
+        t_indices=[np.zeros_like(v) for v in u_indices]
+        u_scales=[np.zeros_like(v) for v in self.u0]
+        t_scales=[np.zeros_like(v) for v in self.t0]
+        for kind,nodes,c,scale in self.groups:
+            components=np.arange(c,c+d)
+            if kind=='external':
+                k,i=nodes[0]; mask=regions[k]['mask'][i]
+                u_indices[k][i]=t_indices[k][i]=components
+                u_scales[k][i]=~mask
+                t_scales[k][i]=np.where(mask,scale,0.)
+            else:
+                (a,i),(b,j)=nodes
+                u_indices[a][i]=u_indices[b][j]=components
+                t_indices[a][i]=t_indices[b][j]=components+d
+                u_scales[a][i]=u_scales[b][j]=1.
+                t_scales[a][i]=scale
+                t_scales[b][j]=-scale
+        self._displacement_layout=list(zip(u_indices,u_scales))
+        self._traction_layout=list(zip(t_indices,t_scales))
+        self._preconditioner_batches=[]
+        for width in (d,2*d):
+            batch=[(rows,c,inv) for rows,c,inv in self.local_preconditioners if len(rows)==width]
+            if batch:
+                rows,starts,inverse=map(np.asarray,zip(*batch))
+                self._preconditioner_batches.append((rows,starts[:,None]+np.arange(width),inverse))
+
     def _vector(self,z):
         if np.iscomplexobj(z):raise ValueError('Real finite boundary unknowns required.')
         value=np.asarray(z,float)
@@ -122,14 +150,20 @@ class BoundaryActions:
 
     def decode(self,z):
         z=self._vector(z)
-        d=self.d;uu=[np.zeros_like(v) for v in self.u0];tt=[np.zeros_like(v) for v in self.t0]
-        for kind,nodes,c,scale in self.groups:
-            if kind=='external':
-                k,i=nodes[0];mask=self.regions[k]['mask'][i]
-                tt[k][i]=np.where(mask,z[c:c+d]*scale,0.);uu[k][i]=np.where(mask,0.,z[c:c+d])
-            else:
-                (a,i),(b,j)=nodes;uu[a][i]=uu[b][j]=z[c:c+d];tt[a][i]=z[c+d:c+2*d]*scale;tt[b][j]=-tt[a][i]
+        uu=[z[indices]*scales for indices,scales in self._displacement_layout]
+        tt=[z[indices]*scales for indices,scales in self._traction_layout]
         return uu,tt
+
+    def scatter_regional_columns(self, output, rows, region, displacement, traction, scale):
+        """Add a regional linear field map in the global boundary coordinates."""
+        for matrix,layout in ((displacement,self._displacement_layout),
+                              (traction,self._traction_layout)):
+            indices,weights=layout[region]
+            indices=indices.ravel();weights=weights.ravel()
+            active=weights!=0
+            # A connected interface uses one occurrence per region, with
+            # separate displacement and signed traction coordinates.
+            output[np.ix_(rows,indices[active])]+=matrix[:,active]*(scale*weights[active])
 
     def apply(self,uu,tt):
         uu,tt=list(uu),list(tt)
@@ -144,7 +178,8 @@ class BoundaryActions:
     def pre(self,v):
         v=self._vector(v)
         out=np.zeros(self.n)
-        for rows,c,inv in self.local_preconditioners:out[c:c+len(rows)]=inv@v[rows]
+        for rows,columns,inverse in self._preconditioner_batches:
+            out[columns]=(inverse@v[rows,None])[...,0]
         return out
 
     def operator(self):return LinearOperator((self.n,self.n),matvec=self.matvec,dtype=float)
