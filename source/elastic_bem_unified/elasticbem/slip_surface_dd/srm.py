@@ -8,19 +8,28 @@ from ..gravity import measure
 
 def force_balance(problem, result):
     records = []
+    net_force = np.zeros(2)
+    net_scale = 0.
     for region, traction in zip(problem.regions, result.traction):
         mesh = region["mesh"]
-        point, weight = mesh.regular_rule(8)
+        point, weight = mesh.regular_rule(32)
         basis = mesh.shape(point)
-        panel_force = []
+        boundary = np.zeros(2)
+        boundary_scale = 0.
         for index, nodal in enumerate(traction.reshape(-1, mesh.nfield, 2)):
             _, jac, _ = mesh.geometry(index, point)
-            panel_force.append((weight * jac) @ (basis @ nodal))
-        boundary = np.sum(panel_force, axis=0)
+            evaluated = basis @ nodal
+            boundary += (weight * jac) @ evaluated
+            boundary_scale += (weight * jac) @ np.linalg.norm(evaluated, axis=1)
         body = measure(mesh) * region["mat"].body_force
-        scale = max(np.linalg.norm(body) + np.linalg.norm(panel_force, axis=1).sum(), 1.)
+        scale = np.linalg.norm(body) + boundary_scale
+        net_force += boundary + body
+        net_scale += scale
         records.append(dict(region=region["name"], boundary_force=boundary, body_force=body,
-                            relative_error=float(np.linalg.norm(boundary + body) / scale)))
+                            residual_force=boundary + body, normalization_kN_m=scale,
+                            relative_error=float(np.linalg.norm(boundary + body) / max(scale, 1e-12))))
+    records.append(dict(region="whole_model", residual_force=net_force, normalization_kN_m=net_scale,
+                        relative_error=float(np.linalg.norm(net_force) / max(net_scale, 1e-12))))
     return records
 
 

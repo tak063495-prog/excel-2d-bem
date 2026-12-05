@@ -61,9 +61,10 @@ def draw(name, boundary, cases):
     (HERE / name).write_text('<svg xmlns="http://www.w3.org/2000/svg" width="810" height="470">' + "\n".join(lines) + "</svg>\n")
 
 
-def run(quick=False):
+def run(quick=False, sensitivity=False):
+    levels = CONFIG["slope_sensitivity_levels"] if sensitivity else CONFIG["slope_levels"]
     rows = []
-    for mesh_spacing, search_spacing in CONFIG["slope_levels"][:1 if quick else None]:
+    for mesh_spacing, search_spacing in levels[:1 if quick else None]:
         model = slope_model(mesh_spacing)
         regions, u, t, report = solve_model(model)
         if not report["converged"]:
@@ -100,7 +101,9 @@ def run(quick=False):
                          direct_to_P0_relative_L2=direct_error,
                          direct_to_P0_pass=bool(all(p["converged"] for p in p0_check) and direct_error <= 1e-6),
                          cases=cases))
-    if not quick:
+    if sensitivity and not quick:
+        write_json("v1-sensitivity.json", rows)
+    elif not quick:
         draw("v1-slope-lines.svg", MANIFEST["vertices"],
              [(f"{c['id']}  {c['ratio']:.4f}", c["line_m"]) for c in rows[-1]["cases"]])
         write_json("v1.json", rows)
@@ -109,5 +112,7 @@ def run(quick=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--quick", action="store_true")
+    parser.add_argument("--sensitivity", action="store_true")
+    args = parser.parse_args()
     with threadpool_limits(limits=1):
-        run(parser.parse_args().quick)
+        run(args.quick, args.sensitivity)
