@@ -1,0 +1,423 @@
+"""Frictional DD surface with tension cut-off (opening) and path following.
+
+Extends ClosedInterface (zero normal jump everywhere) by a nodal normal gap g >= 0 with the
+contact complementarity  g >= 0, p >= 0, g p = 0  written as  min(g/L, p/E) = 0  (semi-smooth).
+Open nodes carry no traction (Coulomb limit set to 0, so shear = 0); closed nodes follow the
+Coulomb law of ClosedInterface. The normal-jump response is built exactly like the tangential
+one (H-matrix column times the node normal on side A); the gap orientation is chosen so that an
+opening reduces the compression at that node (checked at construction).
+
+Path following: unknowns (slip increment, gap increment, lambda = 1/F) with a semi-smooth Newton
+method on the full generalized Jacobian, displacement control (prescribed mean signed slip) or
+Crisfield arc-length control. Acceptance report fields extend ClosedInterface.solve with the same
+1e-8 thresholds: boundary_relative, constitutive_relative (Coulomb + complementarity),
+normal_jump_relative on CLOSED nodes, penetration_relative (negative gap), tension_relative on
+closed nodes, open_traction_relative (traction on open nodes).
+"""
+import numpy as np
+from scipy.linalg import lu_solve
+
+from .contact import ContactResult
+from .path import PathFailure
+
+
+class OpeningInterface:
+    def __init__(self, closed):
+        self.c = closed
+        action = closed.boundary
+        n = closed.count
+        rhs = np.zeros((action.n, n))
+        for col, (a, i, b, j) in enumerate(action.pairs):
+            op = closed.regions[a]["op"]
+            start, end = action.offsets[a:a + 2]
+            rhs[start:end, col] = op.Hmatrix[:, 2 * i:2 * i + 2] @ closed.normal[col]
+        resp = lu_solve(closed.factor, -rhs)
+        groups = [g for g in action.groups if g[0] == "interface"]
+        columns = np.array([c for _, _, c, _ in groups])
+        scales = np.array([s for _, _, _, s in groups])
+        rows = columns[:, None] + [2, 3]
+        infl = resp[rows] * scales[:, None, None]
+        sn = np.einsum("ni,nik->nk", closed.tangent, infl)
+        pn = -np.einsum("ni,nik->nk", closed.normal, infl)
+        # orientation: gap = orient * (normal jump along side-A normal); opening must relieve compression
+        self.orient = -1. if np.mean(np.diag(pn)) > 0 else 1.
+        self.normal_response = resp * self.orient
+        self.Sg, self.Pg = sn * self.orient, pn * self.orient
+        if not np.mean(np.diag(self.Pg)) < 0:
+            raise ValueError("Opening does not reduce compression; check the normal orientation.")
+        self.n = n
+        self.s0 = np.sum(closed.tangent * closed.base_traction, axis=1)
+        self.p0 = -np.sum(closed.normal * closed.base_traction, axis=1)
+        # Irreversible tension cut-off (interface damage): a node whose compression reaches zero
+        # loses its cohesion; friction remains if it re-closes. Set by follow(debond=True).
+        self.debonded = np.zeros(n, bool)
+        # event mode: bonded (not yet debonded) nodes are kept closed (zero gap); a bonded node
+        # whose compression would become negative triggers a debond event at p = 0 (tension-crack
+        # initiation: cohesion lost, friction kept, opening allowed by complementarity).
+        self.event_mode = False
+
+    def _state(self, prev_t, prev_g, ut, ug):
+        c = self.c
+        L = c.length_scale
+        jt, g = prev_t + L * ut, prev_g + L * ug
+        s = self.s0 + c.shear_response @ jt + self.Sg @ g
+        p = self.p0 + c.pressure_response @ jt + self.Pg @ g
+        return jt, g, s, p
+
+    def residual(self, law, prev_t, prev_g, ut, ug, lam, jacobian=False, pressure=0.):
+        c, n = self.c, self.n
+        E, L = c.stress_scale, c.length_scale
+        jt, g, s, p = self._state(prev_t, prev_g, ut, ug)
+        closed = (g / L <= (p - pressure) / E) | (self.event_mode & ~self.debonded)
+        strength = law.cohesion * ~self.debonded + law.friction * np.maximum(p - pressure, 0)
+        lim = np.where(closed, lam * strength / E, 0.)
+        target = s / E - ut
+        Rt = s / E - np.clip(target, -lim, lim)
+        Rn = np.where(closed, g / L, (p - pressure) / E)
+        R = np.r_[Rt, Rn]
+        if not jacobian:
+            return R
+        up, dn = target > lim, target < -lim
+        St, Sg = c.shear_response * L / E, self.Sg * L / E
+        Pt, Pg = c.pressure_response * L / E, self.Pg * L / E
+        fr = (lam * law.friction * ((p > pressure) & closed))[:, None]
+        sgn = np.where(up, 1., np.where(dn, -1., 0.))[:, None]
+        slide = (up | dn)[:, None]
+        I = np.eye(n)
+        Jtt = np.where(slide, St - sgn * fr * Pt, I)
+        Jtg = np.where(slide, Sg - sgn * fr * Pg, 0.)
+        Jnt = np.where(closed[:, None], 0., Pt)
+        Jng = np.where(closed[:, None], I, Pg)
+        dl = np.where(up & closed, -strength / E, np.where(dn & closed, strength / E, 0.))
+        J = np.block([[Jtt, Jtg], [Jnt, Jng]])
+        return R, J, np.r_[dl, np.zeros(n)], (up | dn), ~closed
+
+    def first_slip_lambda(self, law, pressure=0.):
+        strength = law.cohesion + law.friction * np.maximum(self.p0 - pressure, 0)
+        return float(1 / np.min(strength / np.maximum(np.abs(self.s0), 1e-300)))
+
+    def step(self, law, prev_t, prev_g, lam_prev, control, guess=None, tol=1e-9, max_iter=100, pressure=0., floor=None):
+        n, L = self.n, self.c.length_scale
+        x = np.zeros(2 * n) if guess is None else np.array(guess[0], float)
+        lam = lam_prev if guess is None else float(guess[1])
+
+        def full(x, lam):
+            R, J, dl, slide, opened = self.residual(law, prev_t, prev_g, x[:n], x[n:], lam, True, pressure)
+            if control[0] == "displacement":
+                _, sigma, m = control
+                gval = (sigma * np.mean(prev_t + L * x[:n]) - m) / L
+                gx = np.r_[np.full(n, sigma / n), np.zeros(n)]
+                gl = 0.
+            elif control[0] == "linear":
+                # linear constraint on the step increment (x in units of L, lambda):
+                # cx . x + cl * (lam - lam_prev) = rhs   (pseudo-arc-length / node control)
+                _, cx, cl, rhs = control
+                gval = float(cx @ x + cl * (lam - lam_prev) - rhs)
+                gx, gl = cx, cl
+            else:
+                _, ds, psi, _ = control
+                dj = L * x[:n]
+                a = np.sqrt(np.mean(dj ** 2) + (psi * (lam - lam_prev)) ** 2)
+                gval = (a - ds) / L
+                gx = np.r_[dj / n / max(a, 1e-300), np.zeros(n)]
+                gl = psi ** 2 * (lam - lam_prev) / max(a, 1e-300) / L
+            F = np.r_[R, gval]
+            Jf = np.zeros((2 * n + 1, 2 * n + 1))
+            Jf[:2 * n, :2 * n], Jf[:2 * n, -1], Jf[-1, :2 * n], Jf[-1, -1] = J, dl, gx, gl
+            return F, Jf, slide, opened
+
+        F, Jf, slide, opened = full(x, lam)
+        norm = np.max(abs(F))
+        merit = np.linalg.norm(F)  # line-search merit: 2-norm (smooth a.e.); convergence test: max-norm
+        best = (norm, x, lam, slide, opened)
+        nonmono = 0
+        for it in range(max_iter):
+            if norm <= tol:
+                return x, lam, it, slide, opened
+            try:
+                d = np.linalg.solve(Jf, -F)
+            except np.linalg.LinAlgError:
+                d = np.linalg.lstsq(Jf, -F, rcond=None)[0]
+            t = 1.
+            while t > 1e-6:
+                xn, ln = x + t * d[:-1], lam + t * d[-1]
+                if ln > 0:
+                    Fn, Jn, sn, on = full(xn, ln)
+                    nn = np.max(abs(Fn))
+                    mn = np.linalg.norm(Fn)
+                    if mn < (1 - 1e-4 * t) * merit or nn <= tol:
+                        break
+                t *= .5
+            else:
+                # non-monotone fallback: full semi-smooth Newton step (the equations are piecewise
+                # bilinear; full steps change the stick/slip/open sets), bounded by max_iter
+                xn, ln = x + d[:-1], lam + d[-1]
+                if not ln > 0:
+                    raise PathFailure(f"line search failed at iteration {it}, residual {norm:.3e}")
+                Fn, Jn, sn, on = full(xn, ln)
+                nn = np.max(abs(Fn))
+                mn = np.linalg.norm(Fn)
+                nonmono += 1
+                if nonmono > 30 or not np.isfinite(nn):
+                    raise PathFailure(f"line search failed at iteration {it}, residual {norm:.3e}")
+            x, lam, F, Jf, slide, opened, norm, merit = xn, ln, Fn, Jn, sn, on, nn, mn
+            if norm < best[0]:
+                best = (norm, x, lam, slide, opened)
+        if norm <= tol:
+            # NOTE 2026-12-06 04:55: accepting stagnated iterates at the 1e-8 report floor was tried and
+            # REJECTED: with dm ~1e-9 L it admitted spurious states (F 2.770 -> 0.056, 1 sliding node).
+            return x, lam, max_iter, slide, opened
+        if floor is not None and best[0] <= floor:
+            # stagnation floor relative to the step (follow2 floor_accept): best iterate, re-checked by
+            # finish() against the unchanged 1e-8 report thresholds
+            return best[1], best[2], max_iter, best[3], best[4]
+        raise PathFailure(f"no convergence in {max_iter} iterations, residual {norm:.3e}")
+
+    def finish(self, law, prev_t, prev_g, x, lam, iterations=0, pressure=0.):
+        c, n = self.c, self.n
+        L, E = c.length_scale, c.stress_scale
+        jt, g = prev_t + L * x[:n], prev_g + L * x[n:]
+        z = c.bonded + c.response @ jt + self.normal_response @ g
+        uu, tt = c.boundary.decode(z)
+        uu = [v + o for v, o in zip(uu, c.boundary.u0)]
+        tt = [v + o for v, o in zip(tt, c.boundary.t0)]
+        for node, (a, i, b, j) in enumerate(c.boundary.pairs):
+            uu[a][i] += c.tangent[node] * jt[node] + c.normal[node] * self.orient * g[node]
+        it_ = np.array([tt[a][i] for a, i, b, j in c.boundary.pairs])
+        dj = np.array([uu[a][i] - uu[b][j] for a, i, b, j in c.boundary.pairs])
+        shear = np.sum(it_ * c.tangent, axis=1)
+        comp = -np.sum(it_ * c.normal, axis=1)
+        gap = self.orient * np.sum(dj * c.normal, axis=1)
+        closed = (gap / L <= (comp - pressure) / E) | (self.event_mode & ~self.debonded)
+        red = law.reduced(1 / lam)
+        cap = np.where(closed, red.cohesion * ~self.debonded + red.friction * np.maximum(comp - pressure, 0), 0.)
+        berr = np.linalg.norm(c.boundary.apply(uu, tt) - c.rhs)
+        bscale = max(np.linalg.norm(c.rhs), np.linalg.norm(c.boundary.apply(c.boundary.u0, c.boundary.t0)),
+                     L * np.finfo(float).eps)
+        R = self.residual(law, prev_t, prev_g, x[:n], x[n:], lam, False, pressure)
+        values = dict(boundary_relative=float(berr / bscale), constitutive_relative=float(np.max(abs(R))),
+                      normal_jump_relative=float(np.max(np.abs(gap[closed]), initial=0) / L),
+                      penetration_relative=float(max(0, -np.min(gap)) / L),
+                      tension_relative=float(max(0, np.max(pressure - comp[closed], initial=0)) / E),
+                      open_traction_relative=float(np.max(np.hypot(shear, comp)[~closed], initial=0) / E),
+                      open_nodes=int(np.count_nonzero(~closed)), iterations=iterations, message="semi-smooth Newton")
+        values["converged"] = all(values[k] <= 1e-8 for k in (
+            "boundary_relative", "constitutive_relative", "normal_jump_relative", "penetration_relative",
+            "tension_relative", "open_traction_relative"))
+        return ContactResult(uu, tt, jt, shear, comp, cap, abs(x[:n]) > 1e-8, values), gap
+
+    def follow(self, law, *, mode="displacement", dm0=None, m_max=None, max_steps=300, grow=1.5,
+               plateau_tol=1e-5, plateau_steps=4, psi=None, m_min=None, pressure=0., callback=None,
+               debond=False, debond_tol=1e-5):
+        n, L = self.n, self.c.length_scale
+        sigma = -np.sign(np.sum(self.s0)) or 1.
+        lam = self.first_slip_lambda(law, pressure)
+        pt, pg = np.zeros(n), np.zeros(n)
+        dm = dm0 or 1e-6 * L
+        m_max = m_max or .5 * L
+        psi = psi or 1e-3 * L
+        m_min = 1e-4 * L if m_min is None else m_min
+        last = (np.zeros(n), -1.)
+        guess = None if mode == "displacement" else (np.zeros(2 * n), lam - .5 * dm / psi)
+        steps, status, m = [], "STEP_CAP", 0.
+        self.debonded[:] = False
+        self.event_mode = bool(debond)
+        self.events = []
+        self.failures = []
+        tension_node = None
+        last_p = self.p0.copy()
+        dm_ok = dm
+        while len(steps) < max_steps:
+            control = ("displacement", sigma, m + dm) if mode == "displacement" else ("arclength", dm, psi, last)
+            if dm >= 1e-8 * L:
+                tension_node = None
+            try:
+                x, ln, its, slide, opened = self.step(law, pt, pg, lam, control, guess, pressure=pressure)
+                if mode == "arclength" and steps and np.mean(L * x[:n] * last[0]) + psi ** 2 * (ln - lam) * last[1] < 0:
+                    raise PathFailure("backward arc-length root")
+                if mode == "arclength" and not steps and sigma * np.mean(x[:n]) < 0:
+                    raise PathFailure("first arc-length step must increase the mean slip")
+                if mode == "displacement" and dm > 1e-6 * L and sigma * np.mean(L * x[:n]) < .5 * dm:
+                    raise PathFailure("no control progress")
+                if self.event_mode:
+                    _, _, _, ptry = self._state(pt, pg, x[:n], x[n:])
+                    bonded = np.flatnonzero(~self.debonded)
+                    neg = bonded[(ptry[bonded] - pressure) < 0]
+                    if len(neg):
+                        tension_node = int(neg[np.argmin(ptry[neg])])
+                        raise PathFailure("bonded node in tension")
+                result, gap = self.finish(law, pt, pg, x, ln, its, pressure)
+                if not result.report["converged"]:
+                    raise PathFailure("state failed the contact report")
+            except PathFailure as error:
+                self.failures.append(dict(after_step=len(steps), dm=float(dm), reason=str(error)))
+                if debond and law.cohesion > 0 and dm < 1e-8 * L and tension_node is not None:
+                    k = tension_node
+                    self.debonded[k] = True
+                    self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=int(k),
+                                            compression_kPa_last=float(last_p[k]), reason=str(error)))
+                    tension_node = None
+                    dm = dm_ok
+                    guess = None
+                    continue
+                dm *= .25
+                guess = None if mode == "displacement" else (np.zeros(2 * n), lam - .5 * dm / psi * np.sign(last[1] or -1))
+                if dm < 1e-12 * L:
+                    status = f"FAILED: {error}"
+                    break
+                continue
+            inc = (L * x[:n], ln - lam)
+            xinc = x.copy()
+            pt, pg, lam, last = result.jump.copy(), pg + L * x[n:], ln, inc
+            m = float(sigma * np.mean(pt))
+            last_p = result.compression.copy()
+            dm_ok = dm
+            rec = dict(debonded_nodes=int(self.debonded.sum()), F=1 / lam, lam=lam, mean_slip_m=m, max_slip_m=float(np.max(abs(pt))),
+                       sliding_nodes=int(np.count_nonzero(slide & ~opened)), open_nodes=int(np.count_nonzero(opened)),
+                       nodes=n, newton_iterations=its, step_control=dm, result=result, max_gap_m=float(np.max(pg)))
+            steps.append(rec)
+            if callback:
+                callback(rec)
+            dm = dm * (grow if its <= 6 else 1.)
+            if mode == "arclength":
+                scale = dm / max(np.sqrt(np.mean(inc[0] ** 2) + (psi * inc[1]) ** 2), 1e-300)
+            else:
+                scale = dm / max(abs(sigma * np.mean(inc[0])), 1e-300)
+            guess = (xinc * scale, lam + inc[1] * scale)
+            Fs = [s["F"] for s in steps]
+            if len(Fs) > plateau_steps and m >= m_min:
+                recent = np.array(Fs[-plateau_steps - 1:])
+                mech = rec["sliding_nodes"] + rec["open_nodes"] == n
+                if mech and np.max(abs(np.diff(recent))) / recent[-1] < plateau_tol:
+                    status = "PLATEAU"
+                    break
+                k = int(np.argmax(Fs))
+                if k < len(Fs) - plateau_steps and Fs[-1] < Fs[k] * (1 - plateau_tol):
+                    status = "PEAK"
+                    break
+            if m >= m_max:
+                status = "SLIP_CAP"
+                break
+        return steps, status
+
+
+    def follow2(self, law, *, control="arclength", ds0=None, max_steps=400, grow=1.2, plateau_tol=1e-5,
+                plateau_steps=4, m_max=None, m_min=None, pressure=0., callback=None, debond=False,
+                psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False):
+        """Path following v2 (2026-12-06).
+
+        control:
+          "arclength"  Keller pseudo-arc-length: linear constraint  t . (dx, dlam)_W = ds  with t the
+                       previous converged secant, W-norm  |v|^2 = mean(dx_t^2) + mean(dx_g^2) + psi^2 dlam^2
+                       (gap increments included), psi = rms(slip increment)/|dlam| of the previous step
+                       (slip/F scaling), clipped to psi_bounds. The constraint is linear, so there is one
+                       root, and it passes turning points (snap-back in mean slip or in F).
+          "node"       displacement control on the signed slip of one node (default: the node with the
+                       largest slip after the first step, normally the toe).
+          "mean"       displacement control on mean slip (as follow()).
+        Step growth <= grow (1.2) when Newton converges in <= 6 iterations; the first step is always
+        mean-slip displacement control (establishes the secant). unknown_scale: Newton tolerance is
+        additionally tightened to 1e-3 * step size (in L units) so that the stick residual (= slip
+        increment) stays small relative to the step. floor_accept: when Newton stagnates, its best
+        iterate is accepted if its residual <= min(1e-8, 1e-3 * step) (step-relative, so tiny steps
+        cannot admit spurious states as in the rejected 04:55 experiment); finish() still applies the
+        1e-8 report thresholds.
+        """
+        n, L = self.n, self.c.length_scale
+        sigma = -np.sign(np.sum(self.s0)) or 1.
+        lam = self.first_slip_lambda(law, pressure)
+        pt, pg = np.zeros(n), np.zeros(n)
+        ds = (ds0 or 1e-6 * L) / L  # in L units
+        m_max = m_max or .5 * L
+        m_min = 1e-4 * L if m_min is None else m_min
+        steps, status, m = [], "STEP_CAP", 0.
+        self.debonded[:] = False
+        self.event_mode = bool(debond)
+        self.events, self.failures = [], []
+        tension_node = None
+        sec = None  # previous secant (x, dlam)
+        psi = None
+        last_p = self.p0.copy()
+        guess = None
+        k_node = node
+        while len(steps) < max_steps:
+            if sec is None or control == "mean":
+                cx = np.r_[np.full(n, sigma / n), np.zeros(n)]
+                ctl, w = ("linear", cx, 0., ds), None
+            elif control == "node":
+                cx = np.zeros(2 * n)
+                cx[k_node] = sigma
+                ctl = ("linear", cx, 0., ds)
+            else:
+                xs, dl = sec
+                rms = np.sqrt(np.mean(xs[:n] ** 2))
+                psi = float(np.clip(rms / max(abs(dl), 1e-300), *psi_bounds))
+                nrm = np.sqrt(np.mean(xs[:n] ** 2) + np.mean(xs[n:] ** 2) + (psi * dl) ** 2)
+                tx, tl = xs / nrm, dl / nrm
+                ctl = ("linear", tx / n, psi ** 2 * tl, ds)
+                if guess is None:
+                    guess = (tx * ds, lam + tl * ds)
+            if ds >= 1e-8:
+                tension_node = None
+            step_tol = min(tol, 1e-3 * ds) if unknown_scale else tol
+            try:
+                x, ln, its, slide, opened = self.step(law, pt, pg, lam, ctl, guess, tol=step_tol, pressure=pressure,
+                                                      floor=min(1e-8, 1e-3 * ds) if floor_accept else None)
+                if self.event_mode:
+                    _, _, _, ptry = self._state(pt, pg, x[:n], x[n:])
+                    bonded = np.flatnonzero(~self.debonded)
+                    neg = bonded[(ptry[bonded] - pressure) < 0]
+                    if len(neg):
+                        tension_node = int(neg[np.argmin(ptry[neg])])
+                        raise PathFailure("bonded node in tension")
+                result, gap = self.finish(law, pt, pg, x, ln, its, pressure)
+                if not result.report["converged"]:
+                    raise PathFailure("state failed the contact report")
+            except PathFailure as error:
+                self.failures.append(dict(after_step=len(steps), ds=float(ds * L), reason=str(error)))
+                if debond and law.cohesion > 0 and ds < 1e-8 and tension_node is not None:
+                    k = tension_node
+                    self.debonded[k] = True
+                    self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=int(k),
+                                            compression_kPa_last=float(last_p[k]), reason=str(error)))
+                    tension_node = None
+                    ds = ds_ok
+                    guess = None
+                    continue
+                ds *= .25
+                guess = None
+                if ds < 1e-12:
+                    status = f"FAILED: {error}"
+                    break
+                continue
+            sec = (x.copy(), ln - lam)
+            pt, pg, lam = result.jump.copy(), pg + L * x[n:], ln
+            if k_node is None:
+                k_node = int(np.argmax(abs(pt)))
+            m = float(sigma * np.mean(pt))
+            last_p = result.compression.copy()
+            ds_ok = ds
+            rec = dict(debonded_nodes=int(self.debonded.sum()), F=1 / lam, lam=lam, mean_slip_m=m,
+                       max_slip_m=float(np.max(abs(pt))), control_node=k_node, psi=psi,
+                       sliding_nodes=int(np.count_nonzero(slide & ~opened)), open_nodes=int(np.count_nonzero(opened)),
+                       nodes=n, newton_iterations=its, step_control=ds * L, result=result, max_gap_m=float(np.max(pg)))
+            steps.append(rec)
+            if callback:
+                callback(rec)
+            ds = ds * (grow if its <= 6 else (1. if its <= 15 else .7))
+            guess = None if control != "arclength" or sec is None else None
+            Fs = [r["F"] for r in steps]
+            if len(Fs) > plateau_steps and m >= m_min:
+                recent = np.array(Fs[-plateau_steps - 1:])
+                mech = rec["sliding_nodes"] + rec["open_nodes"] == n
+                if mech and np.max(abs(np.diff(recent))) / recent[-1] < plateau_tol:
+                    status = "PLATEAU"
+                    break
+                k = int(np.argmax(Fs))
+                if k < len(Fs) - plateau_steps and Fs[-1] < Fs[k] * (1 - plateau_tol):
+                    status = "PEAK"
+                    break
+            if m >= m_max:
+                status = "SLIP_CAP"
+                break
+        return steps, status

@@ -1,0 +1,1587 @@
+{
+  "scope": "P7 individual source actions only; not full P7 gate",
+  "status": "PASS",
+  "cases": [
+    {
+      "test": "conservative exclusive partitions",
+      "status": "PASS",
+      "detail": [
+        {
+          "targets": 81,
+          "sources": 67,
+          "target_nodes": 67,
+          "source_nodes": 57,
+          "near_blocks": 481,
+          "far_blocks": 849,
+          "near_pairs": 2336,
+          "far_pairs": 3091,
+          "conservative_whole_source_envelopes": true,
+          "signature": "79f3dbaf8cce165eba78512fe1be7744038c4f5b2ee798f3b3ee934a6b20e094"
+        },
+        {
+          "targets": 81,
+          "sources": 67,
+          "target_nodes": 73,
+          "source_nodes": 65,
+          "near_blocks": 760,
+          "far_blocks": 1096,
+          "near_pairs": 3173,
+          "far_pairs": 2254,
+          "conservative_whole_source_envelopes": true,
+          "signature": "f21b850ca53fa2eda89e12fd086ee00555309202417ad3c77fe2c25d382f0257"
+        }
+      ],
+      "seconds": 0.029510635002225172
+    },
+    {
+      "test": "2D point hierarchy and sweep",
+      "status": "PASS",
+      "detail": [
+        {
+          "p": 4,
+          "theta": 0.55,
+          "leaf": 4,
+          "errors": {
+            "far_u": 0.0005712561749386082,
+            "far_gradient": 0.0024873327724203634,
+            "full_u": 0.00043240565250174834,
+            "full_gradient": 0.0008990559102615204
+          },
+          "absolute_error_max": {
+            "u": 7.555511131436619e-08,
+            "gradient": 6.725960656290479e-07
+          },
+          "arrays": {
+            "file": "validation/elastoplastic/P7/action_arrays/point_2d_p4_theta0.55_leaf4.npz",
+            "sha256": "b638a82142e779de130e43b228b2374f1b04ea8a7ac47fda81be59b857ea7972"
+          },
+          "acceptance": "calibration only",
+          "stats": {
+            "targets": 52,
+            "sources": 48,
+            "target_nodes": 29,
+            "source_nodes": 35,
+            "near_blocks": 33,
+            "far_blocks": 128,
+            "near_pairs": 226,
+            "far_pairs": 2270,
+            "conservative_whole_source_envelopes": true,
+            "plan_signature": "30fcdddfc99ea01c193dd8f5eae8ecc6a663c112c6db0ff6048a4d4d2288ad60",
+            "p": 4,
+            "mode": "both",
+            "signature": "cc83ce34b4e57f66e0142279c07a15686f2b6be2cc74746ece22872a78c77b88",
+            "hierarchy_MB": 0.12744140625,
+            "m2l_cache_MB": 3.0,
+            "cache_hits": 0,
+            "cache_misses": 128,
+            "translations": 128,
+            "last_counts": {
+              "P2M": 22,
+              "M2M": 34,
+              "M2L": 128,
+              "L2L": 28,
+              "L2P": 21,
+              "P2P": 0
+            },
+            "last_far_seconds": 0.10616880299858167,
+            "scope": "far fields only; caller adds disjoint direct near action and local terms",
+            "global_dense_matrix": false
+          }
+        },
+        {
+          "p": 8,
+          "theta": 0.25,
+          "leaf": 4,
+          "errors": {
+            "far_u": 1.4350161090631527e-09,
+            "far_gradient": 1.253574419985764e-08,
+            "full_u": 7.734889796103321e-10,
+            "full_gradient": 2.439653115041211e-09
+          },
+          "absolute_error_max": {
+            "u": 1.4503849171481308e-13,
+            "gradient": 1.7822547365882457e-12
+          },
+          "arrays": {
+            "file": "validation/elastoplastic/P7/action_arrays/point_2d_p8_theta0.25_leaf4.npz",
+            "sha256": "dd8eaf70406171d41e0b87f3fb8659589bfcef43f5ab8aab2081d5175c2f7395"
+          },
+          "acceptance": "PASS",
+          "stats": {
+            "targets": 52,
+            "sources": 48,
+            "target_nodes": 29,
+            "source_nodes": 35,
+            "near_blocks": 136,
+            "far_blocks": 167,
+            "near_pairs": 998,
+            "far_pairs": 1498,
+            "conservative_whole_source_envelopes": true,
+            "plan_signature": "c3134e8de99949a8f8e3c4634bf6a093b0d931850983a4942baa750c7f726dd9",
+            "p": 8,
+            "mode": "both",
+            "signature": "0e583324a7f692e1509a2684b0e7b70169192db15728f6107b9664d0bc8a5f38",
+            "hierarchy_MB": 1.962890625,
+            "m2l_cache_MB": 15.75,
+            "cache_hits": 0,
+            "cache_misses": 167,
+            "translations": 167,
+            "last_counts": {
+              "P2M": 22,
+              "M2M": 34,
+              "M2L": 167,
+              "L2L": 28,
+              "L2P": 21,
+              "P2P": 0
+            },
+            "last_far_seconds": 0.7867620719989645,
+            "scope": "far fields only; caller adds disjoint direct near action and local terms",
+            "global_dense_matrix": false
+          }
+        },
+        {
+          "p": 8,
+          "theta": 0.25,
+          "leaf": 8,
+          "errors": {
+            "far_u": 1.4893359917828479e-09,
+            "far_gradient": 1.0848173748096109e-08,
+            "full_u": 6.757799183118699e-10,
+            "full_gradient": 1.3679475889405097e-09
+          },
+          "absolute_error_max": {
+            "u": 1.0572504480774788e-13,
+            "gradient": 8.839859522006589e-13
+          },
+          "arrays": {
+            "file": "validation/elastoplastic/P7/action_arrays/point_2d_p8_theta0.25_leaf8.npz",
+            "sha256": "0dd6d227599c096cecb1e735146cec565089e82661f9bca022aadb5027f33dcb"
+          },
+          "acceptance": "PASS",
+          "stats": {
+            "targets": 52,
+            "sources": 48,
+            "target_nodes": 21,
+            "source_nodes": 25,
+            "near_blocks": 122,
+            "far_blocks": 74,
+            "near_pairs": 1561,
+            "far_pairs": 935,
+            "conservative_whole_source_envelopes": true,
+            "plan_signature": "c0b51abcbced922e5de0ee54fc5c35d3362a7ba65e75d1be254eacd875a793c3",
+            "p": 8,
+            "mode": "both",
+            "signature": "4f3db9cf58c081803ddce57be5ec5bf942556dee5c8b09cfabaa1f9bfe7abd1f",
+            "hierarchy_MB": 1.400390625,
+            "m2l_cache_MB": 15.75,
+            "cache_hits": 0,
+            "cache_misses": 74,
+            "translations": 74,
+            "last_counts": {
+              "P2M": 16,
+              "M2M": 24,
+              "M2L": 74,
+              "L2L": 20,
+              "L2P": 16,
+              "P2P": 0
+            },
+            "last_far_seconds": 0.33821823700054665,
+            "scope": "far fields only; caller adds disjoint direct near action and local terms",
+            "global_dense_matrix": false
+          }
+        }
+      ],
+      "seconds": 1.3693231079996622
+    },
+    {
+      "test": "3D point hierarchy and sweep",
+      "status": "PASS",
+      "detail": [
+        {
+          "p": 4,
+          "theta": 0.55,
+          "leaf": 4,
+          "errors": {
+            "far_u": 0.000721987355917277,
+            "far_gradient": 0.005554975264623552,
+            "full_u": 0.0004674367365062876,
+            "full_gradient": 0.0005631287694606456
+          },
+          "absolute_error_max": {
+            "u": 8.569262606956599e-08,
+            "gradient": 4.7671227093611356e-07
+          },
+          "arrays": {
+            "file": "validation/elastoplastic/P7/action_arrays/point_3d_p4_theta0.55_leaf4.npz",
+            "sha256": "e53b984c8d52994e11bf4145ba5ac6c53e2aeaba5ac772b9fc8b92a346801163"
+          },
+          "acceptance": "calibration only",
+          "stats": {
+            "targets": 52,
+            "sources": 48,
+            "target_nodes": 42,
+            "source_nodes": 39,
+            "near_blocks": 40,
+            "far_blocks": 274,
+            "near_pairs": 260,
+            "far_pairs": 2236,
+            "conservative_whole_source_envelopes": true,
+            "plan_signature": "955a76a535cce15997eeae73dd665b4e078234176b3f600feabf494ccc2e38dd",
+            "p": 4,
+            "mode": "both",
+            "signature": "1101206dc834e835943077a3c202c6dd2d623bbca73a6aef2382d704009e4baa",
+            "hierarchy_MB": 2.494140625,
+            "m2l_cache_MB": 15.75,
+            "cache_hits": 0,
+            "cache_misses": 274,
+            "translations": 274,
+            "last_counts": {
+              "P2M": 28,
+              "M2M": 38,
+              "M2L": 274,
+              "L2L": 41,
+              "L2P": 34,
+              "P2P": 0
+            },
+            "last_far_seconds": 2.4823557390009228,
+            "scope": "far fields only; caller adds disjoint direct near action and local terms",
+            "global_dense_matrix": false
+          }
+        },
+        {
+          "p": 6,
+          "theta": 0.25,
+          "leaf": 4,
+          "errors": {
+            "far_u": 1.13692184952193e-07,
+            "far_gradient": 9.484425951711816e-07,
+            "full_u": 7.431443327173817e-08,
+            "full_gradient": 8.141291592023245e-08
+          },
+          "absolute_error_max": {
+            "u": 8.796168852773603e-12,
+            "gradient": 5.7134515499111414e-11
+          },
+          "arrays": {
+            "file": "validation/elastoplastic/P7/action_arrays/point_3d_p6_theta0.25_leaf4.npz",
+            "sha256": "94c5a17bd0790a270a147f15be6c0b5dac5109c8a500ead398c3b1bae22d948d"
+          },
+          "acceptance": "PASS",
+          "stats": {
+            "targets": 52,
+            "sources": 48,
+            "target_nodes": 42,
+            "source_nodes": 39,
+            "near_blocks": 153,
+            "far_blocks": 451,
+            "near_pairs": 797,
+            "far_pairs": 1699,
+            "conservative_whole_source_envelopes": true,
+            "plan_signature": "5c43ec7acff2b9f29ec8919d73ca3d9cfed73c032d5901c542751a3ba90b052d",
+            "p": 6,
+            "mode": "both",
+            "signature": "cc091867beb7e32a7116f1d6fc032e4cb2a36f33bb57cfb00fb4d655f14b7ef9",
+            "hierarchy_MB": 28.206298828125,
+            "m2l_cache_MB": 12.814453125,
+            "cache_hits": 0,
+            "cache_misses": 451,
+            "translations": 451,
+            "last_counts": {
+              "P2M": 28,
+              "M2M": 38,
+              "M2L": 451,
+              "L2L": 41,
+              "L2P": 34,
+              "P2P": 0
+            },
+            "last_far_seconds": 28.640240009997797,
+            "scope": "far fields only; caller adds disjoint direct near action and local terms",
+            "global_dense_matrix": false
+          }
+        },
+        {
+          "p": 6,
+          "theta": 0.25,
+          "leaf": 8,
+          "errors": {
+            "far_u": 6.960031019290338e-08,
+            "far_gradient": 7.015171613558038e-07,
+            "full_u": 3.574196099662525e-08,
+            "full_gradient": 4.2692045263864673e-08
+          },
+          "absolute_error_max": {
+            "u": 6.635595901688298e-12,
+            "gradient": 4.128012667878345e-11
+          },
+          "arrays": {
+            "file": "validation/elastoplastic/P7/action_arrays/point_3d_p6_theta0.25_leaf8.npz",
+            "sha256": "da5fbbacf9f9ec3bb07585d4c3e202712c9c83f891daf15f7a8935c48fdbc176"
+          },
+          "acceptance": "PASS",
+          "stats": {
+            "targets": 52,
+            "sources": 48,
+            "target_nodes": 20,
+            "source_nodes": 23,
+            "near_blocks": 145,
+            "far_blocks": 102,
+            "near_pairs": 1947,
+            "far_pairs": 549,
+            "conservative_whole_source_envelopes": true,
+            "plan_signature": "ae810053e6cbcaf9e23f455b0dbb1d363b613298a08b1d9ee34f2a4d91eb2837",
+            "p": 6,
+            "mode": "both",
+            "signature": "f1031693c42972dc9ba5f00c3fd7939c302c491ec4189367ee92ed79af5e3dc2",
+            "hierarchy_MB": 14.679931640625,
+            "m2l_cache_MB": 12.814453125,
+            "cache_hits": 0,
+            "cache_misses": 102,
+            "translations": 102,
+            "last_counts": {
+              "P2M": 17,
+              "M2M": 22,
+              "M2L": 102,
+              "L2L": 19,
+              "L2P": 17,
+              "P2P": 0
+            },
+            "last_far_seconds": 6.323720710999623,
+            "scope": "far fields only; caller adds disjoint direct near action and local terms",
+            "global_dense_matrix": false
+          }
+        }
+      ],
+      "seconds": 37.83381694499985
+    },
+    {
+      "test": "2D gravity order0",
+      "status": "PASS",
+      "detail": {
+        "errors": {
+          "u": 8.597868158770132e-10,
+          "gradient": 6.344126462192232e-09
+        },
+        "absolute_error_max": {
+          "u": 3.956343716179922e-13,
+          "gradient": 2.0390806827318836e-12
+        },
+        "arrays": {
+          "file": "validation/elastoplastic/P7/action_arrays/gravity_2d_order0.npz",
+          "sha256": "e5588949753ce2c233e31a4829680fc4eb7f22a66288b3d171f2431db5a4b5b9"
+        },
+        "stats": {
+          "active": true,
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "moment_last_change": 4.2273553798194315e-15,
+          "near_last_change": 2.0328790734103208e-20,
+          "evaluated_points": 5048,
+          "near_points": 3704,
+          "relative_quadrature_tolerance": 1e-10,
+          "absolute_quadrature_tolerance": 1e-13,
+          "setup_seconds": 0.015680215001339093,
+          "total_seconds": 1.1589988420018926,
+          "direct_near_pairs": 35,
+          "targets": 8,
+          "sources": 32,
+          "target_nodes": 17,
+          "source_nodes": 61,
+          "near_blocks": 35,
+          "far_blocks": 183,
+          "near_pairs": 35,
+          "far_pairs": 221,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "c327014eae9c8c99348ea65205f2b29df016abf8f6574920534f1c3307031657",
+          "p": 8,
+          "mode": "both",
+          "signature": "4c45c27e998fa98ca18500ddd0df5fabdb3bc8f18ac261270e7cb065dd37ce6f",
+          "hierarchy_MB": 2.37890625,
+          "m2l_cache_MB": 68.625,
+          "cache_hits": 0,
+          "cache_misses": 183,
+          "translations": 183,
+          "last_counts": {
+            "P2M": 32,
+            "M2M": 60,
+            "M2L": 183,
+            "L2L": 16,
+            "L2P": 8,
+            "P2P": 35
+          },
+          "last_far_seconds": 1.1219986619980773,
+          "scope": "full gravity action: far hierarchy, disjoint direct near blocks and exact 2D log correction",
+          "global_dense_matrix": false
+        }
+      },
+      "seconds": 1.2874139900013688
+    },
+    {
+      "test": "2D gravity order2",
+      "status": "PASS",
+      "detail": {
+        "errors": {
+          "u": 8.697068906149299e-10,
+          "gradient": 6.6161735152231146e-09
+        },
+        "absolute_error_max": {
+          "u": 3.9563441227557367e-13,
+          "gradient": 2.039080614969248e-12
+        },
+        "arrays": {
+          "file": "validation/elastoplastic/P7/action_arrays/gravity_2d_order2.npz",
+          "sha256": "361c3537d6f322c67e6c0f88eb7602913de18732c2f5e6e5b75e41debc869f76"
+        },
+        "stats": {
+          "active": true,
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "moment_last_change": 2.990800296185638e-15,
+          "near_last_change": 2.0328790734103208e-20,
+          "evaluated_points": 5814,
+          "near_points": 4086,
+          "relative_quadrature_tolerance": 1e-10,
+          "absolute_quadrature_tolerance": 1e-13,
+          "setup_seconds": 0.01625816899831989,
+          "total_seconds": 1.8156197619973682,
+          "direct_near_pairs": 35,
+          "targets": 8,
+          "sources": 32,
+          "target_nodes": 17,
+          "source_nodes": 61,
+          "near_blocks": 35,
+          "far_blocks": 182,
+          "near_pairs": 35,
+          "far_pairs": 221,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "b5da7f1fc9d1d79e40c73594b0b44cb586d3e2cf9496a440e267d1dc5191d714",
+          "p": 8,
+          "mode": "both",
+          "signature": "cddb77ca08ebad3f434e9e859e4e35409bfbd5e129ab1d5f73c8c3390da6384f",
+          "hierarchy_MB": 2.37890625,
+          "m2l_cache_MB": 68.25,
+          "cache_hits": 0,
+          "cache_misses": 182,
+          "translations": 182,
+          "last_counts": {
+            "P2M": 32,
+            "M2M": 60,
+            "M2L": 182,
+            "L2L": 16,
+            "L2P": 8,
+            "P2P": 35
+          },
+          "last_far_seconds": 1.7275520779985527,
+          "scope": "full gravity action: far hierarchy, disjoint direct near blocks and exact 2D log correction",
+          "global_dense_matrix": false
+        }
+      },
+      "seconds": 2.0029036400010227
+    },
+    {
+      "test": "3D gravity order0",
+      "status": "PASS",
+      "detail": {
+        "errors": {
+          "u": 1.0525676664829947e-08,
+          "gradient": 2.1617454702693786e-07
+        },
+        "absolute_error_max": {
+          "u": 2.9077726283657096e-12,
+          "gradient": 3.3398274312704083e-11
+        },
+        "arrays": {
+          "file": "validation/elastoplastic/P7/action_arrays/gravity_3d_order0.npz",
+          "sha256": "560cad8b4e4b690cd99f87900218f31377f74817e4a97f50e292912d5df9825a"
+        },
+        "stats": {
+          "active": true,
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "moment_last_change": 3.292624885466926e-16,
+          "near_last_change": 6.624839895100445e-19,
+          "evaluated_points": 1169976,
+          "near_points": 1055544,
+          "relative_quadrature_tolerance": 1e-10,
+          "absolute_quadrature_tolerance": 1e-13,
+          "setup_seconds": 0.3242921019991627,
+          "total_seconds": 26.04554466499758,
+          "direct_near_pairs": 818,
+          "targets": 8,
+          "sources": 192,
+          "target_nodes": 13,
+          "source_nodes": 318,
+          "near_blocks": 818,
+          "far_blocks": 520,
+          "near_pairs": 818,
+          "far_pairs": 718,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "cd603bedfaf7ea24d3842f1b0fcda9d1878c70e6634a0ac5df4dcf34cdfc4647",
+          "p": 6,
+          "mode": "both",
+          "signature": "681e4ce43d3eafacca1912841ab9d76ef04aa1ff18fbdc3c3035447ce3ccabae",
+          "hierarchy_MB": 117.123046875,
+          "m2l_cache_MB": 115.330078125,
+          "cache_hits": 0,
+          "cache_misses": 285,
+          "translations": 285,
+          "last_counts": {
+            "P2M": 192,
+            "M2M": 317,
+            "M2L": 520,
+            "L2L": 12,
+            "L2P": 8,
+            "P2P": 818
+          },
+          "last_far_seconds": 21.731296647001727,
+          "scope": "full gravity action: far hierarchy, disjoint direct near blocks and exact 2D log correction",
+          "global_dense_matrix": false
+        }
+      },
+      "seconds": 29.949040310999408
+    },
+    {
+      "test": "3D gravity order2",
+      "status": "PASS",
+      "detail": {
+        "errors": {
+          "u": 1.0532858046774142e-08,
+          "gradient": 2.200238200594277e-07
+        },
+        "absolute_error_max": {
+          "u": 2.9077725199454924e-12,
+          "gradient": 3.339827428559903e-11
+        },
+        "arrays": {
+          "file": "validation/elastoplastic/P7/action_arrays/gravity_3d_order2.npz",
+          "sha256": "cce6a5632c3d6b0d1d835891da3e3cf3e8f886a5319e5c838ccb24e192a3f9e4"
+        },
+        "stats": {
+          "active": true,
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "moment_last_change": 2.3610001418949937e-15,
+          "near_last_change": 6.624844031003508e-19,
+          "evaluated_points": 1743544,
+          "near_points": 1511608,
+          "relative_quadrature_tolerance": 1e-10,
+          "absolute_quadrature_tolerance": 1e-13,
+          "setup_seconds": 0.08671376300117117,
+          "total_seconds": 21.13232582600176,
+          "direct_near_pairs": 810,
+          "targets": 8,
+          "sources": 192,
+          "target_nodes": 13,
+          "source_nodes": 318,
+          "near_blocks": 810,
+          "far_blocks": 523,
+          "near_pairs": 810,
+          "far_pairs": 726,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "38cedd7986c98999ebfb450c20e1f281d1fe9b62e5b51fff9bcb4b6b816772be",
+          "p": 6,
+          "mode": "both",
+          "signature": "98ac6d4a71faa60a8b16e732c665e74e16d2445daa27e4ca78cdecd8cab2e873",
+          "hierarchy_MB": 117.123046875,
+          "m2l_cache_MB": 115.330078125,
+          "cache_hits": 0,
+          "cache_misses": 294,
+          "translations": 294,
+          "last_counts": {
+            "P2M": 192,
+            "M2M": 317,
+            "M2L": 523,
+            "L2L": 12,
+            "L2P": 8,
+            "P2P": 810
+          },
+          "last_far_seconds": 17.8715077199995,
+          "scope": "full gravity action: far hierarchy, disjoint direct near blocks and exact 2D log correction",
+          "global_dense_matrix": false
+        }
+      },
+      "seconds": 24.33126910699866
+    },
+    {
+      "test": "2D plane_strain polynomial degree0",
+      "status": "PASS",
+      "detail": {
+        "errors": {
+          "u": 2.4430423282883504e-15,
+          "gradient": 3.1609944598645914e-17,
+          "stress": 1.964882709808329e-16,
+          "far_u": 2.8221916192862536e-14,
+          "far_gradient": 3.2726932971690874e-14,
+          "far_stress": 2.8055378927640785e-14
+        },
+        "absolute_error_max": {
+          "u": 1.1943164556285635e-19,
+          "gradient": 1.8748875764126925e-20,
+          "stress": 1.7763568394002505e-15
+        },
+        "arrays": {
+          "file": "validation/elastoplastic/P7/action_arrays/plastic_2d_plane_strain_degree0.npz",
+          "sha256": "b7aad22119e5a64f6f9144fa87903adde03c576924c57edd2cd2570bec2be50f"
+        },
+        "stats": {
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "degree": 0,
+          "moment_last_change": 1.3417705839606522e-14,
+          "moment_points": 504,
+          "near_points": 2880,
+          "total_seconds": 0.12546298400047817,
+          "local_eigenstress_retained": true,
+          "logarithmic_correction_retained": true,
+          "targets": 5,
+          "sources": 3,
+          "target_nodes": 10,
+          "source_nodes": 8,
+          "near_blocks": 9,
+          "far_blocks": 6,
+          "near_pairs": 9,
+          "far_pairs": 6,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "bd1efb4af76495c43a6471d58a2ad3654d2c9f9743034b762478aba85dfd7329",
+          "p": 8,
+          "mode": "both",
+          "signature": "bb6a65694cf2a4846657099a5dd07904a8766b48aaac6138bbc3addf823d0656",
+          "hierarchy_MB": 0.50244140625,
+          "m2l_cache_MB": 2.25,
+          "cache_hits": 0,
+          "cache_misses": 6,
+          "translations": 6,
+          "last_counts": {
+            "P2M": 3,
+            "M2M": 7,
+            "M2L": 6,
+            "L2L": 9,
+            "L2P": 5,
+            "P2P": 9
+          },
+          "last_far_seconds": 0.055899081999086775,
+          "scope": "polynomial source action with certified direct near blocks; FMM error requires independent comparison",
+          "global_dense_matrix": false
+        }
+      },
+      "seconds": 0.27501161200052593
+    },
+    {
+      "test": "2D plane_strain polynomial degree1",
+      "status": "PASS",
+      "detail": {
+        "errors": {
+          "u": 7.96823597588165e-15,
+          "gradient": 7.881123741191122e-16,
+          "stress": 8.374669866421036e-16,
+          "far_u": 1.5133947706288822e-13,
+          "far_gradient": 5.864668519668675e-13,
+          "far_stress": 8.328337772269241e-13
+        },
+        "absolute_error_max": {
+          "u": 5.21772295508649e-19,
+          "gradient": 3.382837833096862e-19,
+          "stress": 8.082076674575944e-15
+        },
+        "arrays": {
+          "file": "validation/elastoplastic/P7/action_arrays/plastic_2d_plane_strain_degree1.npz",
+          "sha256": "a0eeb16bd46cca00c9b97fa91d39f5ca65e0c26f01beefcc0bb341f3973439e8"
+        },
+        "stats": {
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "degree": 1,
+          "moment_last_change": 2.1344980304992814e-14,
+          "moment_points": 504,
+          "near_points": 2880,
+          "total_seconds": 0.11079230399991502,
+          "local_eigenstress_retained": true,
+          "logarithmic_correction_retained": true,
+          "targets": 5,
+          "sources": 3,
+          "target_nodes": 10,
+          "source_nodes": 8,
+          "near_blocks": 9,
+          "far_blocks": 6,
+          "near_pairs": 9,
+          "far_pairs": 6,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "bd1efb4af76495c43a6471d58a2ad3654d2c9f9743034b762478aba85dfd7329",
+          "p": 8,
+          "mode": "both",
+          "signature": "5f519ab5f4783553c6a499982b6f2d372fadf6892135097f9c13941fa76d65c6",
+          "hierarchy_MB": 0.50244140625,
+          "m2l_cache_MB": 2.25,
+          "cache_hits": 0,
+          "cache_misses": 6,
+          "translations": 6,
+          "last_counts": {
+            "P2M": 3,
+            "M2M": 7,
+            "M2L": 6,
+            "L2L": 9,
+            "L2P": 5,
+            "P2P": 9
+          },
+          "last_far_seconds": 0.05816941900047823,
+          "scope": "polynomial source action with certified direct near blocks; FMM error requires independent comparison",
+          "global_dense_matrix": false
+        }
+      },
+      "seconds": 0.1954328890024044
+    },
+    {
+      "test": "2D plane_strain polynomial degree2",
+      "status": "PASS",
+      "detail": {
+        "errors": {
+          "u": 1.5739560565494634e-13,
+          "gradient": 8.03778852999081e-15,
+          "stress": 6.182832004593048e-15,
+          "far_u": 1.6088904998321867e-12,
+          "far_gradient": 7.759852408100573e-12,
+          "far_stress": 7.538394745377283e-12
+        },
+        "absolute_error_max": {
+          "u": 6.69494841509799e-18,
+          "gradient": 3.4677528860591056e-18,
+          "stress": 6.753451964325308e-14
+        },
+        "arrays": {
+          "file": "validation/elastoplastic/P7/action_arrays/plastic_2d_plane_strain_degree2.npz",
+          "sha256": "48ec0543d497c00368298585f88d6c59a00bf8def5c9d823e63de1c41408ed6b"
+        },
+        "stats": {
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "degree": 2,
+          "moment_last_change": 7.425659665241485e-14,
+          "moment_points": 504,
+          "near_points": 2880,
+          "total_seconds": 0.07332112000221969,
+          "local_eigenstress_retained": true,
+          "logarithmic_correction_retained": true,
+          "targets": 5,
+          "sources": 3,
+          "target_nodes": 10,
+          "source_nodes": 8,
+          "near_blocks": 9,
+          "far_blocks": 6,
+          "near_pairs": 9,
+          "far_pairs": 6,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "bd1efb4af76495c43a6471d58a2ad3654d2c9f9743034b762478aba85dfd7329",
+          "p": 8,
+          "mode": "both",
+          "signature": "dae7e0eb100679ded89e0894ee3402f2745c7a2c249358bee99bf20573d1dc93",
+          "hierarchy_MB": 0.50244140625,
+          "m2l_cache_MB": 2.25,
+          "cache_hits": 0,
+          "cache_misses": 6,
+          "translations": 6,
+          "last_counts": {
+            "P2M": 3,
+            "M2M": 7,
+            "M2L": 6,
+            "L2L": 9,
+            "L2P": 5,
+            "P2P": 9
+          },
+          "last_far_seconds": 0.029928433999884874,
+          "scope": "polynomial source action with certified direct near blocks; FMM error requires independent comparison",
+          "global_dense_matrix": false
+        }
+      },
+      "seconds": 0.1614085889996204
+    },
+    {
+      "test": "2D plane_stress polynomial degree0",
+      "status": "PASS",
+      "detail": {
+        "errors": {
+          "u": 4.116167132569594e-15,
+          "gradient": 2.0391001079154762e-17,
+          "stress": 2.4943412136469095e-16,
+          "far_u": 4.972038440707206e-14,
+          "far_gradient": 2.5361173412985243e-14,
+          "far_stress": 2.276095533312176e-14
+        },
+        "absolute_error_max": {
+          "u": 1.6284208410963924e-19,
+          "gradient": 1.2890782666026383e-20,
+          "stress": 1.7763568394002505e-15
+        },
+        "arrays": {
+          "file": "validation/elastoplastic/P7/action_arrays/plastic_2d_plane_stress_degree0.npz",
+          "sha256": "86174515c908b0cd355a68cdb8a2350925475a87aceb5e3370090c3935a1e96f"
+        },
+        "stats": {
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "degree": 0,
+          "moment_last_change": 1.3979786951379503e-14,
+          "moment_points": 504,
+          "near_points": 2880,
+          "total_seconds": 0.05751067599703674,
+          "local_eigenstress_retained": true,
+          "logarithmic_correction_retained": true,
+          "targets": 5,
+          "sources": 3,
+          "target_nodes": 10,
+          "source_nodes": 8,
+          "near_blocks": 9,
+          "far_blocks": 6,
+          "near_pairs": 9,
+          "far_pairs": 6,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "bd1efb4af76495c43a6471d58a2ad3654d2c9f9743034b762478aba85dfd7329",
+          "p": 8,
+          "mode": "both",
+          "signature": "81bce1581c72d4d7cdfc98e7aafc3eb44d6c695e52b6ccb26a1637147f5f632d",
+          "hierarchy_MB": 0.50244140625,
+          "m2l_cache_MB": 2.25,
+          "cache_hits": 0,
+          "cache_misses": 6,
+          "translations": 6,
+          "last_counts": {
+            "P2M": 3,
+            "M2M": 7,
+            "M2L": 6,
+            "L2L": 9,
+            "L2P": 5,
+            "P2P": 9
+          },
+          "last_far_seconds": 0.02554707599847461,
+          "scope": "polynomial source action with certified direct near blocks; FMM error requires independent comparison",
+          "global_dense_matrix": false
+        }
+      },
+      "seconds": 0.12746177700319095
+    },
+    {
+      "test": "2D plane_stress polynomial degree1",
+      "status": "PASS",
+      "detail": {
+        "errors": {
+          "u": 9.339405920268851e-15,
+          "gradient": 7.030833438068725e-16,
+          "stress": 9.135209679538839e-16,
+          "far_u": 1.5640070534236196e-13,
+          "far_gradient": 5.583860419751607e-13,
+          "far_stress": 8.192219821067931e-13
+        },
+        "absolute_error_max": {
+          "u": 5.13301966036106e-19,
+          "gradient": 3.3023697031077034e-19,
+          "stress": 7.971054372113429e-15
+        },
+        "arrays": {
+          "file": "validation/elastoplastic/P7/action_arrays/plastic_2d_plane_stress_degree1.npz",
+          "sha256": "addb8839157ab645fc4e428b61dc64f9c4ada1f899ff7d0a242e8146e183ac78"
+        },
+        "stats": {
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "degree": 1,
+          "moment_last_change": 2.808062580990924e-14,
+          "moment_points": 504,
+          "near_points": 2880,
+          "total_seconds": 0.1262624240007426,
+          "local_eigenstress_retained": true,
+          "logarithmic_correction_retained": true,
+          "targets": 5,
+          "sources": 3,
+          "target_nodes": 10,
+          "source_nodes": 8,
+          "near_blocks": 9,
+          "far_blocks": 6,
+          "near_pairs": 9,
+          "far_pairs": 6,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "bd1efb4af76495c43a6471d58a2ad3654d2c9f9743034b762478aba85dfd7329",
+          "p": 8,
+          "mode": "both",
+          "signature": "2746026d9da663c1fb93ce3b4e3d3f84cad9a03b80f34b50c5fd360f5157824c",
+          "hierarchy_MB": 0.50244140625,
+          "m2l_cache_MB": 2.25,
+          "cache_hits": 0,
+          "cache_misses": 6,
+          "translations": 6,
+          "last_counts": {
+            "P2M": 3,
+            "M2M": 7,
+            "M2L": 6,
+            "L2L": 9,
+            "L2P": 5,
+            "P2P": 9
+          },
+          "last_far_seconds": 0.055646762000833405,
+          "scope": "polynomial source action with certified direct near blocks; FMM error requires independent comparison",
+          "global_dense_matrix": false
+        }
+      },
+      "seconds": 0.2821127739989606
+    },
+    {
+      "test": "2D plane_stress polynomial degree2",
+      "status": "PASS",
+      "detail": {
+        "errors": {
+          "u": 1.7282723773038472e-13,
+          "gradient": 5.374909364620499e-15,
+          "stress": 6.110700282090123e-15,
+          "far_u": 2.0483150267211854e-12,
+          "far_gradient": 5.6150500187614325e-12,
+          "far_stress": 5.493504534208543e-12
+        },
+        "absolute_error_max": {
+          "u": 1.1497625226029873e-17,
+          "gradient": 2.600391148070702e-18,
+          "stress": 4.470382397592232e-14
+        },
+        "arrays": {
+          "file": "validation/elastoplastic/P7/action_arrays/plastic_2d_plane_stress_degree2.npz",
+          "sha256": "373c3e5bc8e3ad3a176265893197c3d2b217fa932715a3e4ff00b9cb3ab152e7"
+        },
+        "stats": {
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "degree": 2,
+          "moment_last_change": 9.144997570018177e-14,
+          "moment_points": 504,
+          "near_points": 2880,
+          "total_seconds": 0.11732373500126414,
+          "local_eigenstress_retained": true,
+          "logarithmic_correction_retained": true,
+          "targets": 5,
+          "sources": 3,
+          "target_nodes": 10,
+          "source_nodes": 8,
+          "near_blocks": 9,
+          "far_blocks": 6,
+          "near_pairs": 9,
+          "far_pairs": 6,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "bd1efb4af76495c43a6471d58a2ad3654d2c9f9743034b762478aba85dfd7329",
+          "p": 8,
+          "mode": "both",
+          "signature": "e4acbfec0cc1f4c09a32e97f9ea9b196926c21820d3c060faf248bc47c2ad2a6",
+          "hierarchy_MB": 0.50244140625,
+          "m2l_cache_MB": 2.25,
+          "cache_hits": 0,
+          "cache_misses": 6,
+          "translations": 6,
+          "last_counts": {
+            "P2M": 3,
+            "M2M": 7,
+            "M2L": 6,
+            "L2L": 9,
+            "L2P": 5,
+            "P2P": 9
+          },
+          "last_far_seconds": 0.056005452999670524,
+          "scope": "polynomial source action with certified direct near blocks; FMM error requires independent comparison",
+          "global_dense_matrix": false
+        }
+      },
+      "seconds": 0.21247817300172755
+    },
+    {
+      "test": "3D three_dimensional polynomial degree0",
+      "status": "PASS",
+      "detail": {
+        "errors": {
+          "u": 7.0643919966734075e-15,
+          "gradient": 1.8749792257152813e-16,
+          "stress": 2.309338920022675e-16,
+          "far_u": 1.1077575029645169e-12,
+          "far_gradient": 5.51796520734705e-12,
+          "far_stress": 5.018700455635006e-12
+        },
+        "absolute_error_max": {
+          "u": 1.1930591410974829e-19,
+          "gradient": 5.421010862427522e-20,
+          "stress": 2.220446049250313e-15
+        },
+        "arrays": {
+          "file": "validation/elastoplastic/P7/action_arrays/plastic_3d_three_dimensional_degree0.npz",
+          "sha256": "47a87811cd0053adf9e17c9a2b0482b9375f028d7cd595ab15640a84eae2e81b"
+        },
+        "stats": {
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "degree": 0,
+          "moment_last_change": 5.2529597640153416e-15,
+          "moment_points": 21456,
+          "near_points": 216048,
+          "total_seconds": 0.9300360209999781,
+          "local_eigenstress_retained": true,
+          "logarithmic_correction_retained": true,
+          "targets": 5,
+          "sources": 3,
+          "target_nodes": 10,
+          "source_nodes": 8,
+          "near_blocks": 9,
+          "far_blocks": 6,
+          "near_pairs": 9,
+          "far_pairs": 6,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "2ffb6c991df36f1fa0bc1f99b70c40be1fb7643a11cb591b32d27505d735c397",
+          "p": 6,
+          "mode": "both",
+          "signature": "cc10b7be4e7e1c92bbb63c5c49122f434a7d6fddf23676a58aa613caa6cb1bdd",
+          "hierarchy_MB": 5.70355224609375,
+          "m2l_cache_MB": 12.814453125,
+          "cache_hits": 0,
+          "cache_misses": 6,
+          "translations": 6,
+          "last_counts": {
+            "P2M": 3,
+            "M2M": 7,
+            "M2L": 6,
+            "L2L": 9,
+            "L2P": 5,
+            "P2P": 9
+          },
+          "last_far_seconds": 0.3352113740002096,
+          "scope": "polynomial source action with certified direct near blocks; FMM error requires independent comparison",
+          "global_dense_matrix": false
+        }
+      },
+      "seconds": 1.668573065999226
+    },
+    {
+      "test": "3D three_dimensional polynomial degree1",
+      "status": "PASS",
+      "detail": {
+        "errors": {
+          "u": 2.8652320189050934e-14,
+          "gradient": 1.803057332615446e-15,
+          "stress": 1.2427885786991732e-15,
+          "far_u": 5.6911855919317616e-11,
+          "far_gradient": 7.075527570887456e-11,
+          "far_stress": 1.29183224330173e-10
+        },
+        "absolute_error_max": {
+          "u": 1.3975381885205913e-18,
+          "gradient": 5.544302132728551e-19,
+          "stress": 1.268282760714598e-14
+        },
+        "arrays": {
+          "file": "validation/elastoplastic/P7/action_arrays/plastic_3d_three_dimensional_degree1.npz",
+          "sha256": "1839cfc4ce6fc4d7dcc2e00c69a5b7abb922335972a1a27cbd5ffabd09fe2059"
+        },
+        "stats": {
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "degree": 1,
+          "moment_last_change": 1.3770658050692152e-14,
+          "moment_points": 21456,
+          "near_points": 209136,
+          "total_seconds": 0.8885751439993328,
+          "local_eigenstress_retained": true,
+          "logarithmic_correction_retained": true,
+          "targets": 5,
+          "sources": 3,
+          "target_nodes": 10,
+          "source_nodes": 8,
+          "near_blocks": 9,
+          "far_blocks": 6,
+          "near_pairs": 9,
+          "far_pairs": 6,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "2ffb6c991df36f1fa0bc1f99b70c40be1fb7643a11cb591b32d27505d735c397",
+          "p": 6,
+          "mode": "both",
+          "signature": "01bb2f599a277975be38d5bcc581f7436223de68652ebb2b90cbc4958389500f",
+          "hierarchy_MB": 5.70355224609375,
+          "m2l_cache_MB": 12.814453125,
+          "cache_hits": 0,
+          "cache_misses": 6,
+          "translations": 6,
+          "last_counts": {
+            "P2M": 3,
+            "M2M": 7,
+            "M2L": 6,
+            "L2L": 9,
+            "L2P": 5,
+            "P2P": 9
+          },
+          "last_far_seconds": 0.2860022109998681,
+          "scope": "polynomial source action with certified direct near blocks; FMM error requires independent comparison",
+          "global_dense_matrix": false
+        }
+      },
+      "seconds": 1.761883080998814
+    },
+    {
+      "test": "3D three_dimensional polynomial degree2",
+      "status": "PASS",
+      "detail": {
+        "errors": {
+          "u": 9.632685661032788e-14,
+          "gradient": 1.2904186368955114e-14,
+          "stress": 1.0672798368142578e-14,
+          "far_u": 7.005372839329825e-11,
+          "far_gradient": 4.999478787597184e-10,
+          "far_stress": 7.709243690787648e-10
+        },
+        "absolute_error_max": {
+          "u": 2.9016172399380126e-18,
+          "gradient": 5.481512713586029e-18,
+          "stress": 1.3331943852384377e-13
+        },
+        "arrays": {
+          "file": "validation/elastoplastic/P7/action_arrays/plastic_3d_three_dimensional_degree2.npz",
+          "sha256": "330f2e3a1bbca227ce5fe4968397610f11af788d9853b3968b028564ec0388c8"
+        },
+        "stats": {
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "degree": 2,
+          "moment_last_change": 1.6170393628103025e-14,
+          "moment_points": 21456,
+          "near_points": 209136,
+          "total_seconds": 1.6039383780007483,
+          "local_eigenstress_retained": true,
+          "logarithmic_correction_retained": true,
+          "targets": 5,
+          "sources": 3,
+          "target_nodes": 10,
+          "source_nodes": 8,
+          "near_blocks": 9,
+          "far_blocks": 6,
+          "near_pairs": 9,
+          "far_pairs": 6,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "2ffb6c991df36f1fa0bc1f99b70c40be1fb7643a11cb591b32d27505d735c397",
+          "p": 6,
+          "mode": "both",
+          "signature": "0f06c1aa1c73bef7cef2de142b13f1e72e7c0fbcc030f9770316ed162a1a49b4",
+          "hierarchy_MB": 5.70355224609375,
+          "m2l_cache_MB": 12.814453125,
+          "cache_hits": 0,
+          "cache_misses": 6,
+          "translations": 6,
+          "last_counts": {
+            "P2M": 3,
+            "M2M": 7,
+            "M2L": 6,
+            "L2L": 9,
+            "L2P": 5,
+            "P2P": 9
+          },
+          "last_far_seconds": 0.5884285560023272,
+          "scope": "polynomial source action with certified direct near blocks; FMM error requires independent comparison",
+          "global_dense_matrix": false
+        }
+      },
+      "seconds": 2.9841825600015
+    },
+    {
+      "test": "2D fixed linear near/far action",
+      "status": "PASS",
+      "detail": [
+        {
+          "strain": false,
+          "linearity_error": 1.6670627775588317e-15,
+          "direct_error": 2.843339671426686e-15,
+          "absolute_error_max": 5.212844045310305e-16,
+          "stats": {
+            "targets": 5,
+            "sources": 3,
+            "target_nodes": 10,
+            "source_nodes": 8,
+            "near_blocks": 9,
+            "far_blocks": 6,
+            "near_pairs": 9,
+            "far_pairs": 6,
+            "conservative_whole_source_envelopes": true,
+            "plan_signature": "bd1efb4af76495c43a6471d58a2ad3654d2c9f9743034b762478aba85dfd7329",
+            "p": 8,
+            "mode": "displacement",
+            "signature": "8d8a7b7f2bfdac3c4f4ba0fd0d1f9d79283da9a88af99d670240131208b455b6",
+            "hierarchy_MB": 0.50244140625,
+            "m2l_cache_MB": 0.75,
+            "cache_hits": 30,
+            "cache_misses": 6,
+            "translations": 6,
+            "last_counts": {
+              "P2M": 3,
+              "M2M": 7,
+              "M2L": 6,
+              "L2L": 9,
+              "L2P": 5,
+              "P2P": 9
+            },
+            "last_far_seconds": 0.00020398999913595617,
+            "scope": "fixed constant-source action with explicitly stored direct near blocks",
+            "global_dense_matrix": false,
+            "fixed_linear_quadrature": true,
+            "setup_seconds": 0.03820783099945402,
+            "near_entries": 72,
+            "near_density": 0.6,
+            "direct_near_storage_MB": 0.000865936279296875,
+            "moment_templates_MB": 0.01171875,
+            "moment_last_change": 5.90835249052552e-11,
+            "moment_points": 504,
+            "calls": 6,
+            "matvec_seconds": 0.007760890995996306
+          }
+        },
+        {
+          "strain": true,
+          "linearity_error": 1.7729110067272332e-16,
+          "direct_error": 1.6204811150202615e-15,
+          "absolute_error_max": 1.6653345369377348e-15,
+          "stats": {
+            "targets": 5,
+            "sources": 3,
+            "target_nodes": 10,
+            "source_nodes": 8,
+            "near_blocks": 9,
+            "far_blocks": 6,
+            "near_pairs": 9,
+            "far_pairs": 6,
+            "conservative_whole_source_envelopes": true,
+            "plan_signature": "bd1efb4af76495c43a6471d58a2ad3654d2c9f9743034b762478aba85dfd7329",
+            "p": 8,
+            "mode": "both",
+            "signature": "81bce1581c72d4d7cdfc98e7aafc3eb44d6c695e52b6ccb26a1637147f5f632d",
+            "hierarchy_MB": 0.50244140625,
+            "m2l_cache_MB": 2.25,
+            "cache_hits": 30,
+            "cache_misses": 6,
+            "translations": 6,
+            "last_counts": {
+              "P2M": 3,
+              "M2M": 7,
+              "M2L": 6,
+              "L2L": 9,
+              "L2P": 5,
+              "P2P": 9
+            },
+            "last_far_seconds": 0.0002808680001180619,
+            "scope": "fixed constant-source action with explicitly stored direct near blocks",
+            "global_dense_matrix": false,
+            "fixed_linear_quadrature": true,
+            "setup_seconds": 0.02587239200147451,
+            "near_entries": 108,
+            "near_density": 0.6,
+            "direct_near_storage_MB": 0.0012969970703125,
+            "moment_templates_MB": 0.01171875,
+            "moment_last_change": 5.90835249052552e-11,
+            "moment_points": 504,
+            "calls": 6,
+            "matvec_seconds": 0.056169625004258705
+          }
+        }
+      ],
+      "seconds": 0.304602017000434
+    },
+    {
+      "test": "3D fixed linear near/far action",
+      "status": "PASS",
+      "detail": [
+        {
+          "strain": false,
+          "linearity_error": 2.5459150965674614e-16,
+          "direct_error": 2.1484161751703492e-14,
+          "absolute_error_max": 1.0603497246908233e-15,
+          "stats": {
+            "targets": 5,
+            "sources": 3,
+            "target_nodes": 10,
+            "source_nodes": 8,
+            "near_blocks": 9,
+            "far_blocks": 6,
+            "near_pairs": 9,
+            "far_pairs": 6,
+            "conservative_whole_source_envelopes": true,
+            "plan_signature": "2ffb6c991df36f1fa0bc1f99b70c40be1fb7643a11cb591b32d27505d735c397",
+            "p": 6,
+            "mode": "displacement",
+            "signature": "9a3b10208a8908005ac619cb78430911d156ac22b3a7c4eebfa7a331e21b547e",
+            "hierarchy_MB": 5.70355224609375,
+            "m2l_cache_MB": 12.814453125,
+            "cache_hits": 0,
+            "cache_misses": 36,
+            "translations": 6,
+            "last_counts": {
+              "P2M": 3,
+              "M2M": 7,
+              "M2L": 6,
+              "L2L": 9,
+              "L2P": 5,
+              "P2P": 9
+            },
+            "last_far_seconds": 0.05438772000343306,
+            "scope": "fixed constant-source action with explicitly stored direct near blocks",
+            "global_dense_matrix": false,
+            "fixed_linear_quadrature": true,
+            "setup_seconds": 0.7522530520000146,
+            "near_entries": 162,
+            "near_density": 0.6,
+            "direct_near_storage_MB": 0.00191497802734375,
+            "moment_templates_MB": 0.0889892578125,
+            "moment_last_change": 1.9715092827108995e-11,
+            "moment_points": 21456,
+            "calls": 6,
+            "matvec_seconds": 0.3450720530017861
+          }
+        },
+        {
+          "strain": true,
+          "linearity_error": 1.413121763249742e-16,
+          "direct_error": 1.735152190080501e-15,
+          "absolute_error_max": 2.4424906541753444e-15,
+          "stats": {
+            "targets": 5,
+            "sources": 3,
+            "target_nodes": 10,
+            "source_nodes": 8,
+            "near_blocks": 9,
+            "far_blocks": 6,
+            "near_pairs": 9,
+            "far_pairs": 6,
+            "conservative_whole_source_envelopes": true,
+            "plan_signature": "2ffb6c991df36f1fa0bc1f99b70c40be1fb7643a11cb591b32d27505d735c397",
+            "p": 6,
+            "mode": "both",
+            "signature": "5d5c14d6156c54986a0fdee498272ffd57cd54bb4d07a3501cf93a7bf2a72751",
+            "hierarchy_MB": 5.70355224609375,
+            "m2l_cache_MB": 12.814453125,
+            "cache_hits": 0,
+            "cache_misses": 36,
+            "translations": 6,
+            "last_counts": {
+              "P2M": 3,
+              "M2M": 7,
+              "M2L": 6,
+              "L2L": 9,
+              "L2P": 5,
+              "P2P": 9
+            },
+            "last_far_seconds": 0.2944961510002031,
+            "scope": "fixed constant-source action with explicitly stored direct near blocks",
+            "global_dense_matrix": false,
+            "fixed_linear_quadrature": true,
+            "setup_seconds": 1.4633386700006668,
+            "near_entries": 324,
+            "near_density": 0.6,
+            "direct_near_storage_MB": 0.003826141357421875,
+            "moment_templates_MB": 0.0889892578125,
+            "moment_last_change": 1.9715092827108995e-11,
+            "moment_points": 21456,
+            "calls": 6,
+            "matvec_seconds": 2.2184297720014
+          }
+        }
+      ],
+      "seconds": 6.55770612500055
+    },
+    {
+      "test": "translations and face side limits",
+      "status": "PASS",
+      "detail": [
+        {
+          "dimension": 2,
+          "translation_error": 1.4834254975055902e-10,
+          "face_displacement_error": 0.0
+        },
+        {
+          "dimension": 3,
+          "translation_error": 9.420098628287903e-10,
+          "face_displacement_error": 0.0
+        }
+      ],
+      "seconds": 3.682426552000834
+    },
+    {
+      "test": "curved and shifted gravity",
+      "status": "PASS",
+      "detail": {
+        "curved_error": 6.939462306912268e-10,
+        "translation_error": 0.0,
+        "curved_stats": {
+          "active": true,
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "moment_last_change": 1.762671856825437e-14,
+          "near_last_change": 4.0657581468206416e-20,
+          "evaluated_points": 1536,
+          "near_points": 1536,
+          "relative_quadrature_tolerance": 1e-10,
+          "absolute_quadrature_tolerance": 1e-13,
+          "setup_seconds": 0.005523648000234971,
+          "total_seconds": 0.02297108700076933,
+          "direct_near_pairs": 24,
+          "targets": 3,
+          "sources": 16,
+          "target_nodes": 6,
+          "source_nodes": 31,
+          "near_blocks": 24,
+          "far_blocks": 20,
+          "near_pairs": 24,
+          "far_pairs": 24,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "a3e28999723594637f3e0477c1eab24d5003987a5bec4af2ea021219b8f54332",
+          "p": 8,
+          "mode": "both",
+          "signature": "e6c9d49f02fc2f989e8fb1971047f6ff23e08a04ff766f55192c1b8ee77e0ebe",
+          "hierarchy_MB": 1.09521484375,
+          "m2l_cache_MB": 7.5,
+          "cache_hits": 20,
+          "cache_misses": 20,
+          "translations": 20,
+          "last_counts": {
+            "P2M": 16,
+            "M2M": 30,
+            "M2L": 20,
+            "L2L": 5,
+            "L2P": 3,
+            "P2P": 24
+          },
+          "last_far_seconds": 0.001757172001816798,
+          "scope": "full gravity action: far hierarchy, disjoint direct near blocks and exact 2D log correction",
+          "global_dense_matrix": false
+        },
+        "repeat_bitwise": true
+      },
+      "seconds": 0.6976262700009102
+    },
+    {
+      "test": "curved 3D gravity Bernstein envelopes",
+      "status": "PASS",
+      "detail": {
+        "error": 1.890555195991803e-06,
+        "stats": {
+          "active": true,
+          "quadrature_converged": true,
+          "fmm_error_certified": false,
+          "independent_direct_comparison_required": true,
+          "moment_last_change": 1.716660497133234e-13,
+          "near_last_change": 1.951563910473908e-18,
+          "evaluated_points": 34304,
+          "near_points": 24640,
+          "relative_quadrature_tolerance": 1e-10,
+          "absolute_quadrature_tolerance": 1e-13,
+          "setup_seconds": 0.012221607001265511,
+          "total_seconds": 0.8960580159982783,
+          "direct_near_pairs": 16,
+          "targets": 3,
+          "sources": 8,
+          "target_nodes": 8,
+          "source_nodes": 18,
+          "near_blocks": 16,
+          "far_blocks": 2,
+          "near_pairs": 16,
+          "far_pairs": 8,
+          "conservative_whole_source_envelopes": true,
+          "plan_signature": "db0058bb2fdca2aa1a3ffdce6ac81c7856d2294761de8718097649e6e030a01a",
+          "p": 6,
+          "mode": "both",
+          "signature": "9fc01d41c9ce1e995ff3c5e3d808daeb7ba6dbb2589044f67d47ca65cfd57776",
+          "hierarchy_MB": 8.54791259765625,
+          "m2l_cache_MB": 25.62890625,
+          "cache_hits": 0,
+          "cache_misses": 2,
+          "translations": 2,
+          "last_counts": {
+            "P2M": 8,
+            "M2M": 17,
+            "M2L": 2,
+            "L2L": 7,
+            "L2P": 3,
+            "P2P": 16
+          },
+          "last_far_seconds": 0.10151711499929661,
+          "scope": "full gravity action: far hierarchy, disjoint direct near blocks and exact 2D log correction",
+          "global_dense_matrix": false
+        }
+      },
+      "seconds": 1.1223670090002997
+    },
+    {
+      "test": "guards",
+      "status": "PASS",
+      "detail": {
+        "rejected": 10,
+        "zero_gravity_exact": true,
+        "distinct_cache_contexts": 4
+      },
+      "seconds": 0.005468762999953469
+    }
+  ],
+  "seconds": 116.84933106199969,
+  "python": "3.13.5",
+  "platform": "Linux-6.12.113+-x86_64-with-glibc2.41",
+  "blas": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "/usr/local/lib/python3.13/dist-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+      "version": "0.3.34.237.2",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "/home/box/.local/lib/python3.13/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+      "version": "0.3.31.dev",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    }
+  ],
+  "base_sha": "fe6ffec0e60784a92a5139981031902a9871beab",
+  "source_sha256_lf": {
+    "source/elastic_bem_unified/elasticbem/constitutive_mc.py": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+    "source/elastic_bem_unified/elasticbem/plastic_fmm.py": "fb3ac12bd7c8a5b6bb51ebe33aa5d4a5226b94dab82f3d47e63e4b3154a698eb",
+    "source/elastic_bem_unified/elasticbem/srm_acceptance.py": "73d57fe16e48b90cd46d549a0cc713b8fd6577ff6989c91a1491a3b6854b977f",
+    "source/elastic_bem_unified/elasticbem/__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c",
+    "source/elastic_bem_unified/elasticbem/model.py": "b1866d58cd184b435ec93314c6f82d0f9510709ec8ec89ef0acefe61dddcf16e",
+    "source/elastic_bem_unified/elasticbem/constant_source_action.py": "d9eab6276f7d2a9d3e1898adab6171ecf583397e9da72a9fa81a09c4429e776e",
+    "source/elastic_bem_unified/elasticbem/plastic_support.py": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+    "source/elastic_bem_unified/elasticbem/gravity_fmm.py": "723301c55e747593139a7d06a612daaa0e96eb24a7e3a8ce0257f1400150d483",
+    "source/elastic_bem_unified/elasticbem/elastoplastic.py": "0b0d8d4589f9b8eb98088e195d213c6d6d7a949915fc37a0925398e57c292d6f",
+    "source/elastic_bem_unified/elasticbem/adaptive_boundary.py": "9d6cd3ffabcbb9c62076eb0b5b9a700d0817bcf20cc19296828914db46c2916e",
+    "source/elastic_bem_unified/elasticbem/analytic_sources2d.py": "4a0dd60745d0906eea33b1d579d6a25b89b0a47ff7600c2ece20920849009d31",
+    "source/elastic_bem_unified/elasticbem/plastic_integrals.py": "0a8310038f5e401089735766a83a4259b73d691a347030642ca9971aab45b6cb",
+    "source/elastic_bem_unified/elasticbem/tree.py": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865",
+    "source/elastic_bem_unified/elasticbem/meshes.py": "3a37759ad1314440df8e0ad4d46ccfdced7f696eb5674b13c87df43db93544fb",
+    "source/elastic_bem_unified/elasticbem/operators.py": "cb24e97d1317dc0e8921bf2096e7928249eb895cb699ac44f7fa4a4a7f561dd4",
+    "source/elastic_bem_unified/elasticbem/fmm_elastoplastic.py": "6f1b2b8afea772b4599ec872365199f500cf952dfc60343fee14656ca116e390",
+    "source/elastic_bem_unified/elasticbem/io.py": "0141152c31ed9fb4f380145cb72c5477d1fe05805b262cc31231e466260f7564",
+    "source/elastic_bem_unified/elasticbem/material.py": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f",
+    "source/elastic_bem_unified/elasticbem/adaptive_problem.py": "e5be35648905315b6ed562a5c07873385ca09c00b6deaf9fb374890a60c77992",
+    "source/elastic_bem_unified/elasticbem/plastic_matrices.py": "4355d90f3a693c1ffcf5a7ad472fc528d750e5d43fba3b7e7c1c507ad433549c",
+    "source/elastic_bem_unified/elasticbem/adaptive_support.py": "218fe346345cfe3996385c3cf594035f672282b812073b189f09b5b1c1d985c2",
+    "source/elastic_bem_unified/elasticbem/rules.py": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+    "source/elastic_bem_unified/elasticbem/interior_maps.py": "030b93e8a4096bd620b794bc4c27683017b9ff197621bb57313457e71ad337ec",
+    "source/elastic_bem_unified/elasticbem/adaptive_geometry.py": "901d29d1c90a4c3150f53e36462dc75f6d709386c7482d2a3f67bd4652a1cf16",
+    "source/elastic_bem_unified/elasticbem/source_tree.py": "294518950357af80c5b42ba493c2568351ad33c49bae9778de23ca064f7088b8",
+    "source/elastic_bem_unified/elasticbem/source_fmm.py": "e9f3ae410e06f056cee9fc8952a02786c17da5c252cb893cde7c3e52f777cc45",
+    "source/elastic_bem_unified/elasticbem/plastic_fields.py": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+    "source/elastic_bem_unified/elasticbem/elastic_elimination.py": "fd92cada2da71646ce067b10f17907e774f3bd78bfb24c40eb2d9e3fbb8d23a1",
+    "source/elastic_bem_unified/elasticbem/precision.py": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+    "source/elastic_bem_unified/elasticbem/gravity.py": "e5a4dd29baad29eac4bca7d060ed07e88b4e21387b731c0e142046197aacba67"
+  }
+}
