@@ -1,5 +1,4 @@
 """The same dense/FMM implementation for 2D/3D, constant/quadratic fields."""
-from collections import OrderedDict
 import time,os
 import numpy as np
 from scipy.sparse import bsr_matrix
@@ -63,7 +62,7 @@ class FMM:
     def __init__(self,mesh,mat,p=None,leaf=24,theta=.7,cache_mb=128,plan=None):
         mesh=mesh.recentered()
         d=mesh.dimension; p=p or (6 if d==2 else 4); self.mesh=mesh; self.mat=mat; self.cheb=Chebyshev(p,d); q=self.cheb.q; self.plan=plan or InteractionPlan(mesh,leaf,theta); plan=self.plan
-        self.nodes=plan.nodes; self.leaves=plan.leaves; self.root=plan.root; self.far=plan.far; self.near_count=len(plan.near); self.cache=OrderedDict(); self.cache_size=0; self.cache_limit=int(cache_mb*1024**2); self.hits=0; self.misses=0
+        self.nodes=plan.nodes; self.leaves=plan.leaves; self.root=plan.root; self.far=plan.far; self.near_count=len(plan.near); self.cache={}; self.cache_size=0; self.cache_limit=int(cache_mb*1024**2); self.hits=0; self.misses=0
         if self.far:
             for node in self.nodes: node.knots=node.center+node.half*self.cheb.grid
             z,w=mesh.regular_rule(max(24,2*p+4) if d==2 else max(12,2*p+4)); k=mesh.nfield
@@ -99,10 +98,12 @@ class FMM:
         self.diagH=localT+self.correction
     def m2l(self,a,b):
         key=self.plan.key(a,b)
-        if key in self.cache: self.hits+=1; self.cache.move_to_end(key); return self.cache[key]
+        if key in self.cache: self.hits+=1; return self.cache[key]
         self.misses+=1; q=self.cheb.q; d=self.mesh.dimension; U,D=kernels(a.knots,b.knots,self.mat); K=np.concatenate([U,D.reshape(q,q,d,d*d)],axis=-1).transpose(0,2,1,3).reshape(d*q,(d+d*d)*q); K=np.ascontiguousarray(K)
-        if K.nbytes<=self.cache_limit:
-            while self.cache and self.cache_size+K.nbytes>self.cache_limit: _,old=self.cache.popitem(last=False); self.cache_size-=old.nbytes
+        # A full matvec sweeps the same translation keys in the same order.
+        # Keep the resident subset when the complete sweep exceeds the cache.
+        # Evicting it would make a sequential sweep miss on every key.
+        if self.cache_size+K.nbytes<=self.cache_limit:
             self.cache[key]=K; self.cache_size+=K.nbytes
         return K
     def raw(self,t,u):
