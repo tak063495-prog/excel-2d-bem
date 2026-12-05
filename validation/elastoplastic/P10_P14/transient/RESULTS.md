@@ -1,6 +1,17 @@
 # 非定常浸透と線形圧密の Linux 回帰
 
-[工程別回帰](base_regression.json) の98件は全件合格し、P10、P11、P12 が PASS。P12片面排水の境界4段階・時間3段階と粗い分割での失敗も [single_drain.json](single_drain.json) に収録した。時間16、32、64分割で最終圧力の誤差は3.08%、1.56%、0.786%。
+[最新の工程別回帰105件](report.json)は Linux・Python 3.14.8 で全件合格した。実行コードは `b79d69fb4b403c9dd28f64c2c3460d86e04ccee4`。照合対象15ファイルの SHA-256 はGitHub上の同コミットと一致した。適用した[P8–P19統一V&V・用途別合格基準v3](https://github.com/tak063495-prog/excel-2d-bem/blob/c4c0c3223fca2f4d6a2043869e94e634711b4cc1/docs/elastoplastic_bem/P8_P19_VALIDATION_POLICY_V3.md)の数値閾値を維持した。
+
+| 工程 | 用途別判定 | 件数 | 確認範囲 |
+|---|---|---:|---|
+| P10 | PASS | 24 | 2D・3Dの定常多領域浸透、純Neumann、界面流量 |
+| P11 | PASS | 10 | 静水圧・浸透流、異材接着、独立FEMの応力と変位 |
+| P12 | PASS | 39 | 非定常拡散、時間・空間収束、初期境界層、片面排水、増分・累積質量 |
+| P13 | PASS | 16 | 平面ひずみTerzaghi、固定応力法・一括解法の全249増分比較 |
+| P14 | PASS（記載用途） | 16 | 平面ひずみMandel、球対称の3D境界積分Cryer、汎用3D非排水柱、異材・低貯留・低透水 |
+| 汎用3Dの多面体Cryer | FAIL | 別診断 | 四面体支持を持つ球八分体で、初回増分が独立質量基準を超過 |
+
+[前段の回帰98件](base_regression.json)も保存した。P12片面排水の境界4段階・時間3段階と粗い分割での失敗は [single_drain.json](single_drain.json) に収録した。時間16、32、64分割で最終圧力の誤差は3.08%、1.56%、0.786%だった。
 
 ## 計算履歴
 
