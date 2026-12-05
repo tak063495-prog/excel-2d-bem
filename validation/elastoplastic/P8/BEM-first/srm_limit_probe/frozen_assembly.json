@@ -1,0 +1,38 @@
+{
+  "F": 1.2160668267004129,
+  "cases": [
+    {
+      "variant": "original",
+      "integration": {
+        "boundary_order": 32,
+        "self_order": 96
+      },
+      "normalized_boundary_action_difference": 0.0,
+      "maximum_boundary_action_difference_m": 0.0,
+      "seconds": 9.9739544869999
+    },
+    {
+      "variant": "regular_only",
+      "integration": {
+        "boundary_order": 64,
+        "self_order": 96
+      },
+      "normalized_boundary_action_difference": 3.305658678060099e-16,
+      "maximum_boundary_action_difference_m": 1.1102230246251565e-16,
+      "seconds": 19.52817802699974
+    },
+    {
+      "variant": "near_and_self_only",
+      "integration": {
+        "boundary_order": 32,
+        "self_order": 96,
+        "boundary_de_level": 4
+      },
+      "normalized_boundary_action_difference": 6.740626543591731e-14,
+      "maximum_boundary_action_difference_m": 3.091971123581061e-14,
+      "seconds": 14.658970486999351
+    }
+  ],
+  "archived_frame": "fed38baf88a0462d0ecb9a21f3a211adfe70f86d072cea2410ece8f45aff602e",
+  "scope": "H and G assembly on fixed Cauchy traces; source and strain-map assembly are excluded."
+}
