@@ -24,3 +24,5 @@ PYTHONPATH=source/elastic_bem_unified python validation/elastoplastic/P17/check.
 ```
 
 The kernel report includes finite-difference PDE and derivative checks, small-sphere point-source normalization, signed planar trace jumps, weighted reciprocity, Kelvin/Laplace limits, compact smooth load convolution and affine boundary-plus-history reconstruction in both dimensions. The inherited Terzaghi and Mandel regressions exercise the existing P13/P14 solver. P17 does not yet have a finite-domain collocation solver with this coupled kernel, so direct kernel-based Terzaghi/Mandel comparisons and their refinement gates remain open. The formal P16 prerequisite on the current main specification remains open.
+
+All 16 selected inherited checks passed, including the existing Terzaghi and Mandel history regressions. See [metrics](legacy_regression.json) and [log](legacy_regression.log).
