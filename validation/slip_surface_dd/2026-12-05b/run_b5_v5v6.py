@@ -28,7 +28,7 @@ CONDITIONS = [(edge["type"], edge["values"]) for edge in MANIFEST["edges"]]
 INITIAL = MANIFEST["proposed_search"]["initial_stable_F"]
 
 
-def run(cases, spacing, end_spacing, iterations):
+def run(cases, spacing, end_spacing, iterations, factor_of_ratio=None, tag=""):
     cache = FieldCache(*solve(slope_model(.5)))
     ground = CONFIG["slope_ground_m"]
     t0 = time.time()
@@ -37,7 +37,7 @@ def run(cases, spacing, end_spacing, iterations):
     build_s = time.time() - t0
     refine_path = HERE / "b1-slope-refine.json"
     refined = json.loads(refine_path.read_text()) if refine_path.exists() else {}
-    out_path = HERE / "b5-v5-v6.json"
+    out_path = HERE / f"b5-v5-v6{tag}.json"
     out = json.loads(out_path.read_text()) if out_path.exists() else dict(rows=[])
     out.update(contact_spacing_m=spacing, contact_end_spacing_m=end_spacing, search=dict(grid_m=.5, reach=6))
     for index in cases:
@@ -62,7 +62,10 @@ def run(cases, spacing, end_spacing, iterations):
         shear, normal = np.abs(first.result.shear), np.asarray(first.result.compression)
         significant = shear > 1e-8
         onset = float(np.min(law.strength(normal[significant]) / shear[significant]))
-        factor = max(INITIAL[index], 1.05 * onset)
+        # NOTE (2026-12-05b review): on sliding nodes of the first trial |shear| = strength/F, so this
+        # "onset" equals the first trial factor (circular). The bonded first-slip factor is recorded by
+        # run_b5_onset.py. --factor-of-ratio k runs V5 at F = k * elastic R (near-limit redistribution).
+        factor = max(INITIAL[index], 1.05 * onset) if factor_of_ratio is None else factor_of_ratio * result.ratio
         # V5 re-search under redistributed stresses
         t2 = time.time()
         status, steps = iterate_surface(graph, nodes, ground, build, law, factor, guard=.05,
@@ -94,7 +97,7 @@ def run(cases, spacing, end_spacing, iterations):
                    timing=timing)
         out["rows"] = [r for r in out["rows"] if r["id"] != case["id"]] + [row]
         out["stress"] = cache.report()
-        write_json("b5-v5-v6.json", out)
+        write_json(f"b5-v5-v6{tag}.json", out)
         print(f"{case['id']}: elastic R={result.ratio:.5f} band={row['in_5pct_band']} | V4 accepted "
               f"{len(row['v4']['accepted'])}/{len(diag)} first force={row['v4']['first_trial_max_force_rel']:.3e} | "
               f"V5 F={factor:.4f} {status} steps={len(steps)} sliding={row['v5']['sliding']} "
@@ -108,6 +111,10 @@ if __name__ == "__main__":
     parser.add_argument("--spacing", type=float, default=.5)
     parser.add_argument("--end-spacing", type=float, default=None)
     parser.add_argument("--iterations", type=int, default=3)
+    parser.add_argument("--factor-of-ratio", type=float, default=None,
+                        help="V5 at F = k * elastic R instead of the legacy max(initial F, 1.05*onset)")
     args = parser.parse_args()
+    tag = "" if args.factor_of_ratio is None else f"-k{args.factor_of_ratio:g}"
     with threadpool_limits(limits=4):
-        run([int(c) for c in args.cases.split(",")], args.spacing, args.end_spacing, args.iterations)
+        run([int(c) for c in args.cases.split(",")], args.spacing, args.end_spacing, args.iterations,
+            args.factor_of_ratio, tag)
