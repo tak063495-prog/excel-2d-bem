@@ -1,0 +1,625 @@
+{
+  "status": "PASS",
+  "basis": [
+    {
+      "degree": 1,
+      "positive_quadrature_moment_error": 5.551115123125783e-17,
+      "maximum_manufactured_tensor_error": 6.661338147750939e-16,
+      "Vandermonde_condition": 6.000000000352354
+    },
+    {
+      "degree": 2,
+      "positive_quadrature_moment_error": 1.1102230246251565e-16,
+      "maximum_manufactured_tensor_error": 1.3322676295501878e-15,
+      "Vandermonde_condition": 45.43057481035502
+    }
+  ],
+  "cases": [
+    {
+      "status": "PASS",
+      "detail": {
+        "degree": 1,
+        "state": "plane_strain",
+        "full_reduced_boundary_difference": 1.2578261722263415e-15,
+        "full_reduced_history_maximum_difference": 1.734723475976807e-18,
+        "manufactured_stress_error": 4.53539418708548e-11,
+        "reduced_Jv_difference": 2.212117335643999e-10,
+        "full_Schur_step_difference": 4.964559236165547e-16,
+        "physical_checks": {
+          "converged": true,
+          "factor": 0.5,
+          "iterations": 1,
+          "residual_history": [
+            0.0019743589744092875,
+            1.3010426069826053e-18
+          ],
+          "seconds": 0.44499119999818504,
+          "parent_preserved": true,
+          "elastic_inverse_calls": 0,
+          "boundary_residual": 3.826116479366682e-14,
+          "constitutive_stress_residual": 1.908801110922808e-15,
+          "local_state_residual": 4.0413448057334746e-16,
+          "relative_force_imbalance": 6.547243992980566e-17,
+          "force_imbalance_kN": [
+            0.0,
+            1.4210854715202004e-14
+          ]
+        },
+        "approximation": {
+          "physical_supports": 2,
+          "material_points": 6,
+          "unknown_eigenstress_values": 24,
+          "groups": [
+            {
+              "region": 0,
+              "degree": 1,
+              "state_ids": [
+                0,
+                1,
+                2
+              ],
+              "points": [
+                [
+                  0.3333333333333333,
+                  0.16666666666666666
+                ],
+                [
+                  0.8333333333333333,
+                  0.16666666666666666
+                ],
+                [
+                  0.8333333333333333,
+                  0.6666666666666666
+                ]
+              ],
+              "weights": [
+                0.16666666666666663,
+                0.16666666666666663,
+                0.16666666666666663
+              ],
+              "Vandermonde_condition": 6.000000000000001,
+              "frame_condition": 2.6180339887498953
+            },
+            {
+              "region": 0,
+              "degree": 1,
+              "state_ids": [
+                3,
+                4,
+                5
+              ],
+              "points": [
+                [
+                  0.16666666666666666,
+                  0.3333333333333333
+                ],
+                [
+                  0.6666666666666666,
+                  0.8333333333333333
+                ],
+                [
+                  0.16666666666666666,
+                  0.8333333333333333
+                ]
+              ],
+              "weights": [
+                0.16666666666666663,
+                0.16666666666666663,
+                0.16666666666666663
+              ],
+              "Vandermonde_condition": 6.000000000000001,
+              "frame_condition": 2.618033988749895
+            }
+          ],
+          "scope": "Fixed triangular nodal P1/P2; independent off-node constitutive/yield monitoring and spatial convergence still required"
+        }
+      },
+      "seconds": 4.655880100093782
+    },
+    {
+      "status": "PASS",
+      "detail": {
+        "degree": 1,
+        "state": "plane_stress",
+        "full_reduced_boundary_difference": 4.704113216282971e-15,
+        "full_reduced_history_maximum_difference": 1.1492543028346347e-17,
+        "manufactured_stress_error": 1.0942289822939355e-12,
+        "reduced_Jv_difference": 2.9966208765947403e-10,
+        "full_Schur_step_difference": 1.2443661518902895e-14,
+        "physical_checks": {
+          "converged": true,
+          "factor": 0.5,
+          "iterations": 1,
+          "residual_history": [
+            0.001974358974405483,
+            1.734723475976807e-18
+          ],
+          "seconds": 0.5275329002179205,
+          "parent_preserved": true,
+          "elastic_inverse_calls": 0,
+          "boundary_residual": 1.6982655956188797e-13,
+          "constitutive_stress_residual": 8.938005586915447e-15,
+          "local_state_residual": 3.05777269906251e-15,
+          "relative_force_imbalance": 7.850462292963972e-16,
+          "force_imbalance_kN": [
+            -3.552713678800501e-14,
+            2.6645352591003757e-14
+          ]
+        },
+        "approximation": {
+          "physical_supports": 2,
+          "material_points": 6,
+          "unknown_eigenstress_values": 24,
+          "groups": [
+            {
+              "region": 0,
+              "degree": 1,
+              "state_ids": [
+                0,
+                1,
+                2
+              ],
+              "points": [
+                [
+                  0.3333333333333333,
+                  0.16666666666666666
+                ],
+                [
+                  0.8333333333333333,
+                  0.16666666666666666
+                ],
+                [
+                  0.8333333333333333,
+                  0.6666666666666666
+                ]
+              ],
+              "weights": [
+                0.16666666666666663,
+                0.16666666666666663,
+                0.16666666666666663
+              ],
+              "Vandermonde_condition": 6.000000000000001,
+              "frame_condition": 2.6180339887498953
+            },
+            {
+              "region": 0,
+              "degree": 1,
+              "state_ids": [
+                3,
+                4,
+                5
+              ],
+              "points": [
+                [
+                  0.16666666666666666,
+                  0.3333333333333333
+                ],
+                [
+                  0.6666666666666666,
+                  0.8333333333333333
+                ],
+                [
+                  0.16666666666666666,
+                  0.8333333333333333
+                ]
+              ],
+              "weights": [
+                0.16666666666666663,
+                0.16666666666666663,
+                0.16666666666666663
+              ],
+              "Vandermonde_condition": 6.000000000000001,
+              "frame_condition": 2.618033988749895
+            }
+          ],
+          "scope": "Fixed triangular nodal P1/P2; independent off-node constitutive/yield monitoring and spatial convergence still required"
+        }
+      },
+      "seconds": 5.296321799978614
+    },
+    {
+      "status": "PASS",
+      "detail": {
+        "degree": 2,
+        "state": "plane_strain",
+        "full_reduced_boundary_difference": 1.349689363313764e-15,
+        "full_reduced_history_maximum_difference": 2.6020852139652106e-18,
+        "manufactured_stress_error": 3.8530681987888746e-11,
+        "reduced_Jv_difference": 2.6400848150247417e-10,
+        "full_Schur_step_difference": 2.2999410682703975e-15,
+        "physical_checks": {
+          "converged": true,
+          "factor": 0.5,
+          "iterations": 1,
+          "residual_history": [
+            0.0019743589744259347,
+            1.734723475976807e-18
+          ],
+          "seconds": 0.8307125999126583,
+          "parent_preserved": true,
+          "elastic_inverse_calls": 0,
+          "boundary_residual": 6.859442341969297e-14,
+          "constitutive_stress_residual": 5.529836584216723e-15,
+          "local_state_residual": 3.7057082931911603e-16,
+          "relative_force_imbalance": 2.269507951980165e-16,
+          "force_imbalance_kN": [
+            -2.1316282072803006e-14,
+            4.440892098500626e-14
+          ]
+        },
+        "approximation": {
+          "physical_supports": 2,
+          "material_points": 12,
+          "unknown_eigenstress_values": 48,
+          "groups": [
+            {
+              "region": 0,
+              "degree": 2,
+              "state_ids": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "points": [
+                [
+                  0.5540515090840354,
+                  0.10810301816807077
+                ],
+                [
+                  0.5540515090840354,
+                  0.4459484909159646
+                ],
+                [
+                  0.8918969818319292,
+                  0.4459484909159646
+                ],
+                [
+                  0.9084237864902285,
+                  0.816847572980457
+                ],
+                [
+                  0.9084237864902285,
+                  0.09157621350977152
+                ],
+                [
+                  0.18315242701954304,
+                  0.09157621350977152
+                ]
+              ],
+              "weights": [
+                0.11169079483900518,
+                0.11169079483900518,
+                0.11169079483900518,
+                0.054975871827661456,
+                0.054975871827661456,
+                0.054975871827661456
+              ],
+              "Vandermonde_condition": 45.43057480704745,
+              "frame_condition": 2.6180339887498953
+            },
+            {
+              "region": 0,
+              "degree": 2,
+              "state_ids": [
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "points": [
+                [
+                  0.4459484909159646,
+                  0.5540515090840354
+                ],
+                [
+                  0.10810301816807077,
+                  0.5540515090840354
+                ],
+                [
+                  0.4459484909159646,
+                  0.8918969818319292
+                ],
+                [
+                  0.09157621350977152,
+                  0.9084237864902285
+                ],
+                [
+                  0.816847572980457,
+                  0.9084237864902285
+                ],
+                [
+                  0.09157621350977152,
+                  0.18315242701954304
+                ]
+              ],
+              "weights": [
+                0.11169079483900518,
+                0.11169079483900518,
+                0.11169079483900518,
+                0.054975871827661456,
+                0.054975871827661456,
+                0.054975871827661456
+              ],
+              "Vandermonde_condition": 45.4305748070474,
+              "frame_condition": 2.618033988749895
+            }
+          ],
+          "scope": "Fixed triangular nodal P1/P2; independent off-node constitutive/yield monitoring and spatial convergence still required"
+        }
+      },
+      "seconds": 14.159803600050509
+    },
+    {
+      "status": "PASS",
+      "detail": {
+        "degree": 2,
+        "state": "plane_stress",
+        "full_reduced_boundary_difference": 7.358610416743251e-15,
+        "full_reduced_history_maximum_difference": 8.348356728138384e-17,
+        "manufactured_stress_error": 1.3453818110606683e-12,
+        "reduced_Jv_difference": 4.284883105801767e-10,
+        "full_Schur_step_difference": 4.013045716281905e-14,
+        "physical_checks": {
+          "converged": true,
+          "factor": 0.5,
+          "iterations": 1,
+          "residual_history": [
+            0.0019743589744167403,
+            1.951563910473908e-18
+          ],
+          "seconds": 0.9788569998927414,
+          "parent_preserved": true,
+          "elastic_inverse_calls": 0,
+          "boundary_residual": 5.659014213322643e-13,
+          "constitutive_stress_residual": 2.3992163594197157e-14,
+          "local_state_residual": 2.850831365766746e-15,
+          "relative_force_imbalance": 4.965068306266865e-16,
+          "force_imbalance_kN": [
+            -2.3092638912203256e-14,
+            1.5987211554602254e-14
+          ]
+        },
+        "approximation": {
+          "physical_supports": 2,
+          "material_points": 12,
+          "unknown_eigenstress_values": 48,
+          "groups": [
+            {
+              "region": 0,
+              "degree": 2,
+              "state_ids": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "points": [
+                [
+                  0.5540515090840354,
+                  0.10810301816807077
+                ],
+                [
+                  0.5540515090840354,
+                  0.4459484909159646
+                ],
+                [
+                  0.8918969818319292,
+                  0.4459484909159646
+                ],
+                [
+                  0.9084237864902285,
+                  0.816847572980457
+                ],
+                [
+                  0.9084237864902285,
+                  0.09157621350977152
+                ],
+                [
+                  0.18315242701954304,
+                  0.09157621350977152
+                ]
+              ],
+              "weights": [
+                0.11169079483900518,
+                0.11169079483900518,
+                0.11169079483900518,
+                0.054975871827661456,
+                0.054975871827661456,
+                0.054975871827661456
+              ],
+              "Vandermonde_condition": 45.43057480704745,
+              "frame_condition": 2.6180339887498953
+            },
+            {
+              "region": 0,
+              "degree": 2,
+              "state_ids": [
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "points": [
+                [
+                  0.4459484909159646,
+                  0.5540515090840354
+                ],
+                [
+                  0.10810301816807077,
+                  0.5540515090840354
+                ],
+                [
+                  0.4459484909159646,
+                  0.8918969818319292
+                ],
+                [
+                  0.09157621350977152,
+                  0.9084237864902285
+                ],
+                [
+                  0.816847572980457,
+                  0.9084237864902285
+                ],
+                [
+                  0.09157621350977152,
+                  0.18315242701954304
+                ]
+              ],
+              "weights": [
+                0.11169079483900518,
+                0.11169079483900518,
+                0.11169079483900518,
+                0.054975871827661456,
+                0.054975871827661456,
+                0.054975871827661456
+              ],
+              "Vandermonde_condition": 45.4305748070474,
+              "frame_condition": 2.618033988749895
+            }
+          ],
+          "scope": "Fixed triangular nodal P1/P2; independent off-node constitutive/yield monitoring and spatial convergence still required"
+        }
+      },
+      "seconds": 15.471385199809447
+    },
+    {
+      "status": "PASS",
+      "degree": 1,
+      "test": "matrix_free",
+      "detail": {
+        "boundary_difference": 2.266427543204846e-12,
+        "history_maximum_difference": 5.622021945206335e-15,
+        "physical_checks": {
+          "converged": true,
+          "factor": 0.5,
+          "iterations": 1,
+          "residual_history": [
+            0.001974358974409294,
+            5.421796909002574e-15,
+            5.394041333386945e-15
+          ],
+          "seconds": 0.4750555001664907,
+          "parent_preserved": true,
+          "elastic_inverse_calls": 7,
+          "boundary_residual": 9.834239968362756e-14,
+          "constitutive_stress_residual": 1.4953847856462565e-12,
+          "local_state_residual": 4.071392392932344e-16,
+          "relative_force_imbalance": 2.0704203414671424e-16,
+          "force_imbalance_kN": [
+            -1.4210854715202004e-14,
+            4.263256414560601e-14
+          ]
+        }
+      },
+      "seconds": 7.52679460006766
+    },
+    {
+      "status": "PASS",
+      "degree": 1,
+      "test": "material_interface",
+      "detail": {
+        "full_reduced_boundary_difference": 6.137344600941597e-16,
+        "interface_displacement_jump": 0.0,
+        "interface_traction_imbalance": 0.0,
+        "physical_checks": {
+          "converged": true,
+          "factor": 0.5,
+          "iterations": 1,
+          "residual_history": [
+            0.0032218988812143406,
+            6.906821969663865e-16
+          ],
+          "seconds": 0.487076299963519,
+          "parent_preserved": true,
+          "boundary_residual": 1.8393149442552527e-12,
+          "constitutive_stress_residual": 9.316880639737452e-14,
+          "local_state_residual": 3.3229021413210074e-16,
+          "relative_force_imbalance": 1.860034170529149e-14,
+          "force_imbalance_kN": [
+            5.5990767577895895e-12,
+            1.5443378656215375e-11
+          ]
+        }
+      },
+      "seconds": 4.29464070009999
+    },
+    {
+      "status": "PASS",
+      "degree": 2,
+      "test": "matrix_free",
+      "detail": {
+        "boundary_difference": 1.8266532343219337e-11,
+        "history_maximum_difference": 2.8477220581635265e-14,
+        "physical_checks": {
+          "converged": true,
+          "factor": 0.5,
+          "iterations": 1,
+          "residual_history": [
+            0.0019743589744259404,
+            2.367116919144152e-14,
+            2.3615658040210263e-14
+          ],
+          "seconds": 0.5967331998981535,
+          "parent_preserved": true,
+          "elastic_inverse_calls": 7,
+          "boundary_residual": 1.191179988914908e-12,
+          "constitutive_stress_residual": 7.843714381025827e-12,
+          "local_state_residual": 4.904262782029684e-16,
+          "relative_force_imbalance": 2.8550507206327864e-16,
+          "force_imbalance_kN": [
+            -2.842170943040401e-14,
+            5.5067062021407764e-14
+          ]
+        }
+      },
+      "seconds": 20.87101490003988
+    },
+    {
+      "status": "PASS",
+      "degree": 2,
+      "test": "material_interface",
+      "detail": {
+        "full_reduced_boundary_difference": 6.264239797857339e-16,
+        "interface_displacement_jump": 0.0,
+        "interface_traction_imbalance": 0.0,
+        "physical_checks": {
+          "converged": true,
+          "factor": 0.5,
+          "iterations": 1,
+          "residual_history": [
+            0.003221898881252398,
+            9.646839139521306e-16
+          ],
+          "seconds": 0.5744153000414371,
+          "parent_preserved": true,
+          "boundary_residual": 2.183336055858166e-12,
+          "constitutive_stress_residual": 1.1950406998330357e-13,
+          "local_state_residual": 3.4271219837325014e-16,
+          "relative_force_imbalance": 6.538149407786344e-14,
+          "force_imbalance_kN": [
+            -3.126388037344441e-11,
+            4.854615874671658e-11
+          ]
+        }
+      },
+      "seconds": 9.710341699887067
+    }
+  ],
+  "seconds": 82.06444350001402,
+  "source_sha": "b86e58d08e681d2a1e7cba0398bcfa20027c5b07",
+  "source_hashes": {
+    "polynomial_state.py": "9d0c425cfb899f869c27b233762137b9dcda0fdfa6474304e1d5d1d09e4d372e",
+    "polynomial_problem.py": "681f9bbfea20182b9a22a614bd343303134ee86231ca924183a15a71c7357d57",
+    "parallel_benchmark.py": "b7e72af1c177c16422a2d6248b5b6b2b8a6cba847261deaa69cb7a2bbea30d25"
+  },
+  "scope": "Actual fixed triangular P1/P2 nonlinear BEM; small manufactured roots and tangents only; no slope/Fs or P8 phase PASS"
+}

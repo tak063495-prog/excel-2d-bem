@@ -1,0 +1,54 @@
+import sys,json,time,traceback,hashlib,subprocess
+from pathlib import Path
+FROZEN=Path('D:/Work/excel-2d-bem-p8-coefficients')
+sys.path.insert(0,str(FROZEN/'source/elastic_bem_unified'))
+import numpy as np
+from scipy.integrate import quad
+from threadpoolctl import threadpool_limits
+from elasticbem.benchmarks import cylinder_model,cylinder_reference
+from elasticbem.parallel_benchmark import benchmark_problem
+from elasticbem.plastic_support import SupportCell
+from elasticbem.adaptive_geometry import refine_cell
+from elasticbem.adaptive_boundary import align_boundary
+from run_benchmark import cylinder_fields
+
+OUT=Path('validation/elastoplastic/P8/cylinder_local_refine3_aligned_coef1e-7')
+def write(name,value): (OUT/name).write_text(json.dumps(value,indent=2),encoding='utf-8',newline='\n')
+def relative(a,b,floor):return float(np.linalg.norm(np.asarray(a)-b)/max(np.linalg.norm(b),floor))
+def main():
+ OUT.mkdir(parents=True,exist_ok=True);start=time.perf_counter();steps=[];state=None
+ model=cylinder_model(16,16,boundary_h=.02,boundary_grading=3.)
+ fine=[];retained=[]
+ for i,old in enumerate(model['regions'][0]['plastic_support']):
+  if i>=64:fine.append(old);retained.append(old['id']);continue
+  cell=SupportCell(old['vertices'],'cylinder');children=refine_cell(cell);central=min(range(len(children)),key=lambda j:np.linalg.norm(children[j].center-cell.center))
+  for j,child in enumerate(children):
+   item=dict(vertices=child.vertices.tolist(),id=old['id'] if j==central else old['id']+f'/local3:{j}')
+   if j==central:item['history_point']=cell.center.tolist();retained.append(old['id'])
+   fine.append(item)
+ model['regions'][0]['plastic_support']=fine;model['nonlinear'].update(max_unknowns=10000,point_workers=4,source_coefficient_stress_atol=1e-7)
+ model,aligned=align_boundary(model)
+ write('input.json',model);write('refinement.json',dict(boundary_aligned=aligned,original_cells=256,refined_cells=len(fine),retained_points=len(retained),selected_cells=64,selection='All three historically active rings plus one surrounding buffer from the radial16 result; no reference Fs tuning.',history='Every point replays the identical full load path from virgin state; no final-state interpolation.'))
+ write('provenance.json',dict(source_sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=FROZEN,text=True).strip(),source_hashes={str(p.relative_to(FROZEN)).replace('\\','/'):hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in (FROZEN/'source/elastic_bem_unified/elasticbem').glob('*.py')},point_workers=4,blas_threads_per_worker=1))
+ with threadpool_limits(1):
+  try:
+   p=benchmark_problem(model);state=p.initial_state();frames=[state];print(json.dumps(dict(stage='assembled',seconds=time.perf_counter()-start,DOF=p.n,cells=p.m)),flush=True)
+   for f in [.5,.75,.9,1.]:
+    trial=p.trial(f,state);state=p.commit(state,trial);steps.append(trial.report);frames.append(state);write('accepted.json',state.to_dict());print(json.dumps(dict(stage='accepted',**trial.report)),flush=True)
+   detail=cylinder_fields(p,state);coarse=json.loads(Path('validation/elastoplastic/P8/cylinder_a16_r16_h002_workers4/report.json').read_text(encoding='utf-8'))['detail']
+   spatial=dict(displacement=relative(coarse['displacement'],np.array(detail['displacement']),1e-12),stress=relative(coarse['stress'],np.array(detail['stress']),1.))
+   trial=p.trial(1.,frames[1]);large=p.commit(frames[1],trial)
+   increment=dict(boundary=relative(large.boundary_unknown,state.boundary_unknown,1e-12),stress=relative([s.stress for s in large.plastic_states],np.array([s.stress for s in state.plastic_states]),1.),plastic_strain=relative([s.plastic_strain for s in large.plastic_states],np.array([s.plastic_strain for s in state.plastic_states]),1e-12),equivalent_plastic_strain=relative([s.equivalent_plastic_strain for s in large.plastic_states],np.array([s.equivalent_plastic_strain for s in state.plastic_states]),1e-12),large_increment_physical_checks=trial.report)
+   work=float(sum(cell.measure*np.sum(s.stress*s.plastic_strain) for s,(_,cell,_) in zip(state.plastic_states,p.bindings)))
+   ref=cylinder_reference([1.07],10.);rp=ref['plastic_radius']
+   def density(r):
+    q=cylinder_reference([r],10.);ep=q['radial_displacement'][0]/r-(q['hoop_stress'][0]-.3*(q['radial_stress'][0]+q['axial_stress'][0]))/30000.
+    return np.pi*10.*ep*r
+   expected_work,quad_error=quad(density,1.,rp,epsabs=1e-13,epsrel=1e-11)
+   active=[i for i,s in enumerate(state.plastic_states) if s.equivalent_plastic_strain>1e-14];support_front=max(np.linalg.norm(v) for i in active for v in p.bindings[i][1].vertices)
+   mechanism=dict(active_cells=len(active),outer_active_support_radius=support_front,reference_plastic_radius=rp,radius_relative_error=abs(support_front-rp)/rp,plastic_work=work,reference_plastic_work=expected_work,work_relative_error=abs(work-expected_work)/expected_work,reference_quadrature_error=quad_error)
+   row=dict(status='COMPLETED_EQUILIBRIA_ONLY',detail=detail,spatial_difference_from_radial16=spatial,increment_comparison=increment,mechanism=mechanism)
+  except Exception as exc:row=dict(status='UNDETERMINED',error_code=getattr(exc,'code',type(exc).__name__),detail=getattr(exc,'report',{}),traceback=traceback.format_exc())
+ row.update(seconds=time.perf_counter()-start,steps=steps,phase_gate='PENDING; cylinder metrics do not certify all P8 benchmarks');write('report.json',row);print(json.dumps({k:v for k,v in row.items() if k not in ['steps','detail']}),flush=True)
+ return int(row['status']=='UNDETERMINED')
+if __name__=='__main__':raise SystemExit(main())

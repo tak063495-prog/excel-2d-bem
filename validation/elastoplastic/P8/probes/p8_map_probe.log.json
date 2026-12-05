@@ -1,0 +1,168 @@
+[
+  {
+    "cell": 0,
+    "point": [
+      1.0010562257087932,
+      0.049178738811185785
+    ],
+    "old": {
+      "status": "FAIL",
+      "error": "Boundary strain-map quadrature tolerance unmet.",
+      "detail": {},
+      "seconds": 1.3090596001129597
+    },
+    "candidate": {
+      "status": "PASS",
+      "methods": [
+        "de_relative",
+        "gauss"
+      ],
+      "seconds": 1.099546100012958
+    }
+  },
+  {
+    "cell": 9,
+    "point": [
+      0.9914155070222197,
+      0.14706259829497237
+    ],
+    "old": {
+      "status": "PASS",
+      "methods": [
+        "de",
+        "gauss"
+      ],
+      "seconds": 1.1498145000077784
+    },
+    "candidate": {
+      "status": "PASS",
+      "methods": [
+        "de",
+        "gauss"
+      ],
+      "seconds": 1.1093339000362903
+    }
+  },
+  {
+    "cell": 18,
+    "point": [
+      0.972226915040177,
+      0.2435301645645845
+    ],
+    "old": {
+      "status": "PASS",
+      "methods": [
+        "de",
+        "gauss"
+      ],
+      "seconds": 1.114830099977553
+    },
+    "candidate": {
+      "status": "PASS",
+      "methods": [
+        "de",
+        "gauss"
+      ],
+      "seconds": 1.1388054999988526
+    }
+  },
+  {
+    "cell": 36,
+    "point": [
+      0.9060354692577022,
+      0.428522862667056
+    ],
+    "old": {
+      "status": "PASS",
+      "methods": [
+        "de",
+        "gauss"
+      ],
+      "seconds": 1.1415758999064565
+    },
+    "candidate": {
+      "status": "PASS",
+      "methods": [
+        "de",
+        "gauss"
+      ],
+      "seconds": 1.1094186999835074
+    }
+  },
+  {
+    "cell": 72,
+    "point": [
+      0.6730790258441073,
+      0.7426282652512903
+    ],
+    "old": {
+      "status": "FAIL",
+      "error": "Boundary strain-map quadrature tolerance unmet.",
+      "detail": {},
+      "seconds": 1.0247005999553949
+    },
+    "candidate": {
+      "status": "PASS",
+      "methods": [
+        "de_relative",
+        "gauss"
+      ],
+      "seconds": 1.1593448999337852
+    }
+  },
+  {
+    "cell": 108,
+    "point": [
+      0.33765240222231,
+      0.9436752463930039
+    ],
+    "old": {
+      "status": "FAIL",
+      "error": "Boundary strain-map quadrature tolerance unmet.",
+      "detail": {},
+      "seconds": 0.9731135000474751
+    },
+    "candidate": {
+      "status": "FAIL",
+      "error": "Boundary strain-map quadrature tolerance unmet.",
+      "detail": {
+        "point": [
+          0.33765240222231,
+          0.9436752463930039
+        ],
+        "element": 922,
+        "distance": 0.003468039778490283,
+        "element_length": 0.01939751335984471,
+        "tolerance_kPa": 4.504504504504478e-09,
+        "maximum_column_stress_change_kPa": 7.64589255225641e-09,
+        "worst_column": 2,
+        "evaluations": 7280,
+        "method": "de_relative",
+        "u_scale": 2.0,
+        "t_scale": 30000.0
+      },
+      "seconds": 0.961979600135237
+    }
+  },
+  {
+    "cell": 135,
+    "point": [
+      0.04917873881118587,
+      1.0010562257087932
+    ],
+    "old": {
+      "status": "FAIL",
+      "error": "Boundary strain-map quadrature tolerance unmet.",
+      "detail": {},
+      "seconds": 0.9288748998660594
+    },
+    "candidate": {
+      "status": "PASS",
+      "methods": [
+        "de_relative",
+        "gauss"
+      ],
+      "seconds": 1.1106410999782383
+    }
+  }
+]

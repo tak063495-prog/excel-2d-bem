@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "route": "fmm",
+      "rejected": true,
+      "error": "Curved prototype currently requires Dense."
+    },
+    {
+      "route": "plane_stress",
+      "rejected": true,
+      "error": "Curved cylinder prototype requires one plane-strain region."
+    },
+    {
+      "route": "3d",
+      "rejected": true,
+      "error": "Curved cylinder prototype requires one plane-strain region."
+    },
+    {
+      "route": "non_boolean_batch",
+      "rejected": true
+    },
+    {
+      "route": "non_boolean_pressure_batch",
+      "rejected": true
+    }
+  ]
+}

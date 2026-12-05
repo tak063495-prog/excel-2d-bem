@@ -1,0 +1,257 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "status": "EXPECTED_P0_SPATIAL_LIMITATION",
+      "code": "PHYSICAL_RESIDUAL_UNMET",
+      "checks": {
+        "boundary_residual": 3.1918605203739353e-13,
+        "constitutive_stress_residual": 2.2565996283368273e-12,
+        "local_state_residual": 1.2968568350017323e-15,
+        "relative_force_imbalance": 0.0018629308025962252,
+        "force_imbalance_kN": [
+          -0.07320814510580753,
+          -0.023761977862100103
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 10,
+        "maximum_independent_displacement_difference_m": 1.87130177135311e-14,
+        "maximum_independent_stress_difference_kPa": 8.270300995993233e-14
+      },
+      "degree": 0,
+      "rotation_radians": 0.0,
+      "seconds": 0.6677577998489141
+    },
+    {
+      "status": "PASS",
+      "stress_error": 6.283552368380407e-10,
+      "plastic_strain_error": 2.4240000407460805e-13,
+      "checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 2,
+        "residual_history": [
+          0.0013684636788540764,
+          3.121281528573659e-07,
+          3.015506604151574e-13
+        ],
+        "seconds": 0.7184321000240743,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.737256110436765e-11,
+        "constitutive_stress_residual": 5.504866991634577e-10,
+        "local_state_residual": 8.881784197001252e-16,
+        "relative_force_imbalance": 7.493767747934634e-12,
+        "force_imbalance_kN": [
+          2.987423641798159e-10,
+          2.4565991766483668e-11
+        ]
+      },
+      "independent_monitor": {
+        "status": "PASS_FINITE_SAMPLES",
+        "converged": true,
+        "maximum_training_indicator": 4.724967538596036e-10,
+        "maximum_independent_indicator": 9.879283030136338e-10,
+        "maximum_yield_violation": 9.879283030136338e-10,
+        "maximum_constitutive_path_residual": 9.057274771357413e-10,
+        "cell_indicators": [
+          8.497882197778244e-10,
+          9.879283030136338e-10
+        ],
+        "indicator_owner": "physical_polynomial_patch",
+        "tolerance": 0.01,
+        "sampled_points": 24,
+        "replayed_frames": [
+          {
+            "step": 1,
+            "strength_factor": null,
+            "load_factor": 1.0,
+            "maximum_relative_error": 9.879283030136338e-10
+          }
+        ],
+        "parent_preserved": true,
+        "complete_history_audited": true,
+        "scope": "Independent finite interior samples with general polynomial source quadrature; no continuum bound or Fs conclusion."
+      },
+      "degree": 1,
+      "rotation_radians": 0.0,
+      "seconds": 8.698216600110754
+    },
+    {
+      "status": "PASS",
+      "stress_error": 1.1014428487839488e-11,
+      "plastic_strain_error": 8.949005781096652e-14,
+      "checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 3,
+        "residual_history": [
+          0.0014400621509694988,
+          4.948033386963178e-07,
+          2.1562386174399237e-11,
+          4.336808689942018e-19
+        ],
+        "seconds": 1.1383037997875363,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 3.3131190560558763e-12,
+        "constitutive_stress_residual": 3.0474151725507195e-14,
+        "local_state_residual": 8.79251776862914e-16,
+        "relative_force_imbalance": 6.206000177687642e-12,
+        "force_imbalance_kN": [
+          2.482298810946304e-10,
+          2.2421563973713276e-12
+        ]
+      },
+      "independent_monitor": {
+        "status": "PASS_FINITE_SAMPLES",
+        "converged": true,
+        "maximum_training_indicator": 1.4338362381310384e-10,
+        "maximum_independent_indicator": 7.587758965549706e-10,
+        "maximum_yield_violation": 7.584369180177613e-10,
+        "maximum_constitutive_path_residual": 7.587758965549706e-10,
+        "cell_indicators": [
+          7.587758965549706e-10,
+          6.772762635536398e-10
+        ],
+        "indicator_owner": "physical_polynomial_patch",
+        "tolerance": 0.01,
+        "sampled_points": 24,
+        "replayed_frames": [
+          {
+            "step": 1,
+            "strength_factor": null,
+            "load_factor": 1.0,
+            "maximum_relative_error": 7.587758965549706e-10
+          }
+        ],
+        "parent_preserved": true,
+        "complete_history_audited": true,
+        "scope": "Independent finite interior samples with general polynomial source quadrature; no continuum bound or Fs conclusion."
+      },
+      "degree": 2,
+      "rotation_radians": 0.0,
+      "seconds": 20.785605399869382
+    },
+    {
+      "status": "PASS",
+      "stress_error": 6.269940437668721e-10,
+      "plastic_strain_error": 2.352276723878737e-13,
+      "checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 2,
+        "residual_history": [
+          0.0011218942983010662,
+          3.2307652324714727e-07,
+          2.331046597067732e-13
+        ],
+        "seconds": 0.5757121001370251,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.7630919777540793e-11,
+        "constitutive_stress_residual": 5.505393095535979e-10,
+        "local_state_residual": 1.460776762076545e-15,
+        "relative_force_imbalance": 5.588454142419586e-12,
+        "force_imbalance_kN": [
+          1.87164062026568e-10,
+          1.2222489687019333e-10
+        ]
+      },
+      "independent_monitor": {
+        "status": "PASS_FINITE_SAMPLES",
+        "converged": true,
+        "maximum_training_indicator": 4.820485231951634e-10,
+        "maximum_independent_indicator": 9.902201125110161e-10,
+        "maximum_yield_violation": 9.902201125110161e-10,
+        "maximum_constitutive_path_residual": 9.06834227787824e-10,
+        "cell_indicators": [
+          8.529561986642554e-10,
+          9.902201125110161e-10
+        ],
+        "indicator_owner": "physical_polynomial_patch",
+        "tolerance": 0.01,
+        "sampled_points": 24,
+        "replayed_frames": [
+          {
+            "step": 1,
+            "strength_factor": null,
+            "load_factor": 1.0,
+            "maximum_relative_error": 9.902201125110161e-10
+          }
+        ],
+        "parent_preserved": true,
+        "complete_history_audited": true,
+        "scope": "Independent finite interior samples with general polynomial source quadrature; no continuum bound or Fs conclusion."
+      },
+      "degree": 1,
+      "rotation_radians": 0.47,
+      "seconds": 6.036866799928248
+    },
+    {
+      "status": "PASS",
+      "stress_error": 1.1522834026847897e-11,
+      "plastic_strain_error": 9.260118700609587e-14,
+      "checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 3,
+        "residual_history": [
+          0.0011830251483441283,
+          3.861687274917284e-07,
+          2.341116992106429e-11,
+          6.505213034913027e-19
+        ],
+        "seconds": 1.2451431001536548,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.8475322670805536e-12,
+        "constitutive_stress_residual": 2.407030266530799e-14,
+        "local_state_residual": 1.893508070811819e-15,
+        "relative_force_imbalance": 4.6653403626087635e-12,
+        "force_imbalance_kN": [
+          1.6575008032759797e-10,
+          8.574119192417129e-11
+        ]
+      },
+      "independent_monitor": {
+        "status": "PASS_FINITE_SAMPLES",
+        "converged": true,
+        "maximum_training_indicator": 1.4337626134112986e-10,
+        "maximum_independent_indicator": 7.549641845481684e-10,
+        "maximum_yield_violation": 7.544765390376955e-10,
+        "maximum_constitutive_path_residual": 7.549641845481684e-10,
+        "cell_indicators": [
+          7.549641845481684e-10,
+          6.747074102540652e-10
+        ],
+        "indicator_owner": "physical_polynomial_patch",
+        "tolerance": 0.01,
+        "sampled_points": 24,
+        "replayed_frames": [
+          {
+            "step": 1,
+            "strength_factor": null,
+            "load_factor": 1.0,
+            "maximum_relative_error": 7.549641845481684e-10
+          }
+        ],
+        "parent_preserved": true,
+        "complete_history_audited": true,
+        "scope": "Independent finite interior samples with general polynomial source quadrature; no continuum bound or Fs conclusion."
+      },
+      "degree": 2,
+      "rotation_radians": 0.47,
+      "seconds": 18.42527399980463
+    }
+  ],
+  "source_hashes": {
+    "polynomial_state.py": "9d0c425cfb899f869c27b233762137b9dcda0fdfa6474304e1d5d1d09e4d372e",
+    "polynomial_problem.py": "34abf45b72ebf7d5f0064d382bb8ec0a59c78af5886b02fd3855646a1c9ce2de",
+    "polynomial_monitor.py": "7a4e7ee01bd5b71677fa7e0e30366aa41870678bc3d0a6883b91f87cac065e99",
+    "srm_monitor.py": "bca255bf35a400396f8dcc45faa5be3471b082caaa2367d31c1c96fc8bb9d055",
+    "parallel_benchmark.py": "b7e72af1c177c16422a2d6248b5b6b2b8a6cba847261deaa69cb7a2bbea30d25"
+  },
+  "scope": "Same two triangular supports and quadratic boundary for P0/P1/P2. Exact uniform yield stress, compatible linear plastic strain; finite off-node audit, not a slope/Fs or P8 phase pass."
+}

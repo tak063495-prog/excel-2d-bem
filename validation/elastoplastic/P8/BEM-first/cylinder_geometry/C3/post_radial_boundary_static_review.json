@@ -1,0 +1,37 @@
+{
+  "status": "REVIEWED_AFTER_REGRESSION",
+  "static_analysis": "pyflakes clean",
+  "checks": [
+    "Fresh actual eigenstress and pressure corrections independently compared against general scalar integrations; two successive changes and scalar fallback preserve controls.",
+    "Final force certification uses the same actual-source dispatch as other physical checks; archived plastic-state restore passes original strict limits.",
+    "Dense-only and plane-strain prototype capabilities explicitly enforced; no FMM certification.",
+    "Exact parent-curve subdivision preserves geometric area and source supports; boundary and radial factors are compared separately.",
+    "All failed candidates preserve accepted parents; resumed prefixes and execution-source snapshots retained.",
+    "Work independently recounted from all saved tensors, full path and independent large increment; no point norm substituted for area L2.",
+    "Active partial trials excluded from this reviewed result; missing field and refinement evidence leaves P8 undetermined."
+  ],
+  "source_LF_sha256": {
+    "curved_cylinder_trial.py": "b589e19c1afbcba58d25a5fd0375095e7d2f3c2bdb202979f07adf74dd972346",
+    "curved_actual_sources.py": "0b40d91a4520f3d201eee41917bf89d0fd68bb3c394c6a239dd1d2734fcd987c",
+    "curved_pressure_batch.py": "b1c995331110f45c64f14f02df649f6b02b9b47d8bf174dfd5b051ca6d16f4ea",
+    "freeze_curved_arc_boundary.py": "90b997f8edb9879059ae27692eb4f11e758a7339ddf7815f4202c1d570a75c2f",
+    "freeze_curved_union_boundary.py": "7654d8b467f815b6012e039e1dcd3b0cb856113c7418a79c5ac81706f5a42218",
+    "recount_curved_work.py": "7ce925d00688c64488564ab37ccd77129bcfd481cc56092fbfd4c97f4e454d1c",
+    "verify_curved_boundary_study.py": "fd955c97b8ccfb4428e5b359550f7d3650ca815c34102a7b18d30135604e7028",
+    "verify_curved_radial_study.py": "7a9cfc5de2ea9e508bcb753dd4e91de56b995dc65618737bfa0c242341b5264f",
+    "verify_curved_batch_restore.py": "3158f983c6cbbc264693df5befa5361c1ff6feb440aeb0d613f26bb73797fe0f",
+    "verify_curved_boundary_batch.py": "56596d4fcf2dd5d5a419007f861ff9fa581f9b8b518fd60965eecb8b86a6c5af",
+    "verify_curved_capabilities.py": "5737644a66e75adb74c2baa62df65e7c7a6c2101ea339575b9b00b48c6565e32"
+  },
+  "regressions": {
+    "C2/curved_boundary_batch_regression.json": "7526c755a1d8c54ef0992267fd9d317a52c57478ff04881a9c9c89ff27365930",
+    "C2/pressure_batch_regression.json": "1de709803205a7373d644ed85c8d5311b2decca61208670aea1af3acb84a8e4d",
+    "C3/actual_source_batch_regression.json": "4e710dc18fa3a59af0571670415eeaa4bfde9759e78fee27c8813d82cb13ce0f",
+    "C3/batched_restore_regression.json": "81e27e19cb4255159378ce2b5ed138f7c81a15b29136a7492916c97658b50bb2",
+    "C3/fixed_boundary_radial_study.json": "ed9e6d3ff178d8e57e52d5b78b9146f70adc66868f34407a91ffbc0e8f483eb7",
+    "C3/boundary_source_study.json": "ebdb5ca94be98079be40fa1b896976f7008730510871645e3454d4eb65d2c20d",
+    "C3/capability_regression.json": "455b046f553a3155d7b59a14119e9566a6ceb96f2f441a3f413b00eb1d9ec1b1"
+  },
+  "P8_status": "UNDETERMINED",
+  "release_authorized": false
+}

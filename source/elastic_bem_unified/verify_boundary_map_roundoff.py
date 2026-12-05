@@ -44,7 +44,9 @@ def run():
     actual=np.array([m.apply(u,t) for m in maps]);difference=float(np.linalg.norm(actual-expected)/np.linalg.norm(expected));assert difference<1e-8,difference
     try:BoundaryStrainMap([points[0]],mesh,mat,mesh.scale,30000.,stress_tol=1e-12)
     except RuntimeError as exc:
-        assert hasattr(exc,'report') and exc.report['maximum_column_stress_change_kPa']>exc.report['tolerance_kPa']
+        detail=exc.report
+        assert detail['consecutive_passes']<detail['required_consecutive_passes']==2
+        assert max(detail['maximum_column_stress_change_kPa'],detail['previous_maximum_column_stress_change_kPa'])>detail['tolerance_kPa']
         assert pickle.loads(pickle.dumps(exc)).report==exc.report
         strict_failure=exc.report
     else:raise AssertionError('Unattainable column tolerance should remain a failure.')

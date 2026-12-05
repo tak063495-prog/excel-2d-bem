@@ -1,0 +1,126 @@
+{
+  "status": "UNDETERMINED",
+  "error_code": "BRANCH_PHYSICAL_RESIDUAL_UNMET",
+  "detail": {
+    "boundary_residual": 6.765589710121491e-16,
+    "constitutive_stress_residual": 1.1168018355266022e-13,
+    "local_state_residual": 9.171829089776545e-16,
+    "relative_force_imbalance": 1.1355903654515329e-07,
+    "force_imbalance_kN": [
+      0.0004107206553612408,
+      -0.0007245838296512375
+    ],
+    "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+    "P2_full_source_fallbacks": 0,
+    "independent_P2_sample_checks": 377,
+    "maximum_independent_displacement_difference_m": 2.9510706843992785e-13,
+    "maximum_independent_stress_difference_kPa": 7.195807566031028e-13
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\.venv\\p8_case3_branch.py\", line 50, in main\n    raise NonlinearError('BRANCH_PHYSICAL_RESIDUAL_UNMET','Independent displacement branch checks fail.',checks)\nelasticbem.elastoplastic.NonlinearError: Independent displacement branch checks fail.\n",
+  "steps": [
+    {
+      "step": 0,
+      "F": 1.1716639219167755,
+      "previous_F": 1.1,
+      "control_displacement": -0.08295863853983108,
+      "requested_displacement": -0.08295863853983108,
+      "iterations": 9,
+      "residual_history": [
+        0.0003770847206356004,
+        0.00032994913055615005,
+        0.0002474618479171124,
+        0.00018559638593783432,
+        9.602294344600223e-05,
+        8.554920279588065e-05,
+        4.277469077729147e-05,
+        3.950003138418383e-06,
+        1.2274899927183837e-08,
+        2.687024458188428e-13
+      ],
+      "physical_checks": {
+        "boundary_residual": 3.396744029247263e-14,
+        "constitutive_stress_residual": 2.076974875901457e-10,
+        "local_state_residual": 9.714837180975955e-16,
+        "relative_force_imbalance": 3.837654251998769e-08,
+        "force_imbalance_kN": [
+          0.00015934798127772987,
+          -0.00022768104690840119
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 323,
+        "maximum_independent_displacement_difference_m": 1.5371402633631905e-13,
+        "maximum_independent_stress_difference_kPa": 2.1125954315434834e-13
+      },
+      "classification": "CERTIFIED_ROOT_ONLY; stability and Fs not established"
+    },
+    {
+      "step": 1,
+      "F": 1.1992718649067087,
+      "previous_F": 1.1716639219167755,
+      "control_displacement": -0.09125450239381423,
+      "requested_displacement": -0.0912545023938142,
+      "iterations": 6,
+      "residual_history": [
+        0.0004147931926992178,
+        0.00020739659634960977,
+        5.994441991090166e-05,
+        6.98266664590527e-05,
+        4.95092761611856e-08,
+        1.548922416109294e-10,
+        8.631116654722604e-15
+      ],
+      "physical_checks": {
+        "boundary_residual": 6.367266436847861e-15,
+        "constitutive_stress_residual": 3.7050125494639794e-13,
+        "local_state_residual": 8.225272379800529e-16,
+        "relative_force_imbalance": 6.354444866374407e-08,
+        "force_imbalance_kN": [
+          0.0002483207360454709,
+          -0.00038919929511394
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 353,
+        "maximum_independent_displacement_difference_m": 1.7572773403644943e-13,
+        "maximum_independent_stress_difference_kPa": 3.2120177746029227e-13
+      },
+      "classification": "CERTIFIED_ROOT_ONLY; stability and Fs not established"
+    },
+    {
+      "step": 2,
+      "F": 1.2160668267004129,
+      "previous_F": 1.1992718649067087,
+      "control_displacement": -0.10037995263319566,
+      "requested_displacement": -0.10037995263319566,
+      "iterations": 5,
+      "residual_history": [
+        0.0004562725119692107,
+        0.00022813625598460535,
+        6.547157148874993e-05,
+        9.88634323544188e-06,
+        1.7475876190500665e-09,
+        2.428070765281287e-15
+      ],
+      "physical_checks": {
+        "boundary_residual": 1.7584061514971164e-15,
+        "constitutive_stress_residual": 5.848605785529325e-13,
+        "local_state_residual": 1.2771649722476287e-15,
+        "relative_force_imbalance": 8.903700719229092e-08,
+        "force_imbalance_kN": [
+          0.00032444071593898394,
+          -0.000563094398330577
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 365,
+        "maximum_independent_displacement_difference_m": 2.1225654602126587e-13,
+        "maximum_independent_stress_difference_kPa": 4.276263190186875e-13
+      },
+      "classification": "CERTIFIED_ROOT_ONLY; stability and Fs not established"
+    }
+  ],
+  "seconds": 163.00374600011855,
+  "source_sha": "d3bfaaa78a21135039c53e32336ba5f9f6444594",
+  "phase_gate": "PENDING; not Fs or collapse"
+}

@@ -1,0 +1,23 @@
+{
+  "status": "UNDETERMINED",
+  "boundary_h": 0.125,
+  "error_code": "PHYSICAL_RESIDUAL_UNMET",
+  "detail": {
+    "boundary_residual": 1.0253824728477142e-15,
+    "constitutive_stress_residual": 3.415627794581857e-16,
+    "local_state_residual": 9.453208419344607e-17,
+    "relative_force_imbalance": 4.731003649426211e-06,
+    "force_imbalance_kN": [
+      -2.9842790146426997e-05,
+      -2.984279014630947e-05
+    ],
+    "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+    "P2_full_source_fallbacks": 0,
+    "independent_P2_sample_checks": 0,
+    "maximum_independent_displacement_difference_m": 0.0,
+    "maximum_independent_stress_difference_kPa": 0.0
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\.venv\\p8_cylinder_fixedself.py\", line 11, in <module>\n    problem=AdaptiveProblem(model);parent=problem.initial_state();trial=problem.trial(.25,parent)\n                                                                        ~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"D:\\Work/excel-2d-bem-selfquad/source/elastic_bem_unified\\elasticbem\\elastic_elimination.py\", line 144, in trial\n    raise NonlinearError('PHYSICAL_RESIDUAL_UNMET','Reduced iterate fails independent physical checks.',checks)\nelasticbem.elastoplastic.NonlinearError: Reduced iterate fails independent physical checks.\n",
+  "seconds": 9.59123590006493,
+  "self_fix_source": "80e0a6b"
+}

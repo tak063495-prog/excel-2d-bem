@@ -33,9 +33,9 @@ class BoundaryStrainMap:
                 methods=([first,'de'] if first=='gauss' else [first])
                 if d==2:methods=methods+['de_relative']
                 for method in methods:
-                    previous=None;consecutive=0
-                    for level in range(7):
-                        order=([8,12,20,32,48,72,112] if d==2 else [4,6,8,12,16,24,32])[level]
+                    previous=None;consecutive=0;last_change=None
+                    for level in range(9 if method=='de_relative' else 7):
+                        order=([8,12,20,32,48,72,112] if d==2 else [4,6,8,12,16,24,32])[min(level,6)]
                         s,w=local.integration_rule(e,x,method='de' if method=='de_relative' else method,level=level,order=order);count+=len(w)
                         if count>max_points:raise RuntimeError('Boundary strain-map quadrature budget exceeded.')
                         u=np.zeros((d,d,k*d));t=np.zeros_like(u);ref=np.zeros((d,d,d));b=np.zeros((d,d))
@@ -54,7 +54,10 @@ class BoundaryStrainMap:
                             if method=='de_relative':
                                 u-=_accurate_sum(np.einsum('q,qijl,qk->qilkj',weights,dT,deltaN)).reshape(d,d,k*d)
                                 t+=_accurate_sum(np.einsum('q,qijl,qk->qilkj',weights,dU,N)).reshape(d,d,k*d)
-                                if e!=near:ref+=_accurate_sum(weights[:,None,None,None]*dT)
+                                if e!=near:
+                                    # gradients indexes (response i, density j, derivative l).
+                                    # Reference columns use (i,l,j), just like the Gauss rule.
+                                    ref+=_accurate_sum(weights[:,None,None,None]*dT).transpose(0,2,1)
                             else:
                                 u-=np.einsum('q,qijl,qk->ilkj',weights,dT,deltaN).reshape(d,d,k*d)
                                 t+=np.einsum('q,qijl,qk->ilkj',weights,dU,N).reshape(d,d,k*d)
@@ -66,6 +69,7 @@ class BoundaryStrainMap:
                                                _stress_columns(ref*u_scale,mat),_stress_columns(b[:,:,None],mat)])
                         if previous is not None:
                             error=np.linalg.norm(packed-previous,axis=1)
+                            penultimate_change=last_change;last_change=float(max(error))
                             consecutive=consecutive+1 if np.all(error<=tolerance) else 0
                             if consecutive>=2:passed=True;break
                         previous=packed.copy()
@@ -74,6 +78,8 @@ class BoundaryStrainMap:
                     exc=RuntimeError('Boundary strain-map quadrature tolerance unmet.')
                     exc.report=dict(point=world.tolist(),element=e,distance=float(distance),element_length=float(local.element_length[e]),
                                     tolerance_kPa=float(tolerance),maximum_column_stress_change_kPa=float(max(error)),
+                                    previous_maximum_column_stress_change_kPa=penultimate_change,
+                                    consecutive_passes=consecutive,required_consecutive_passes=2,
                                     worst_column=int(np.argmax(error)),evaluations=count,method=method,
                                     u_scale=float(u_scale),t_scale=float(t_scale))
                     raise exc

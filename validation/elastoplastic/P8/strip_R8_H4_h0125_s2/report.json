@@ -1,0 +1,78 @@
+{
+  "status": "UNDETERMINED",
+  "classification": "not collapse; Fs unavailable",
+  "error_code": "PHYSICAL_RESIDUAL_UNMET",
+  "detail": {
+    "boundary_residual": 8.027711683980653e-16,
+    "constitutive_stress_residual": 4.4892024505236806e-15,
+    "local_state_residual": 3.978638236951031e-16,
+    "relative_force_imbalance": 3.396322082816126e-07,
+    "force_imbalance_kN": [
+      -6.63896948205072e-05,
+      4.242858771974327e-06
+    ],
+    "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+    "P2_full_source_fallbacks": 0,
+    "independent_P2_sample_checks": 17,
+    "maximum_independent_displacement_difference_m": 8.995557242591174e-15,
+    "maximum_independent_stress_difference_kPa": 3.090032110041134e-14
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\run_benchmark.py\", line 69, in main\n    trial=p.trial(f,accepted);accepted=p.commit(accepted,trial);steps.append(trial.report);write(args.out/'accepted.json',accepted.to_dict());print(json.dumps(trial.report),flush=True)\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py\", line 144, in trial\n    raise NonlinearError('PHYSICAL_RESIDUAL_UNMET','Reduced iterate fails independent physical checks.',checks)\nelasticbem.elastoplastic.NonlinearError: Reduced iterate fails independent physical checks.\n",
+  "case": "strip",
+  "seconds": 73.31610040017404,
+  "steps": [
+    {
+      "converged": true,
+      "factor": 0.1,
+      "iterations": 0,
+      "residual_history": [
+        0.0
+      ],
+      "seconds": 11.490480199921876,
+      "parent_preserved": true,
+      "elastic_inverse_calls": 0,
+      "boundary_residual": 9.08696923653445e-16,
+      "constitutive_stress_residual": 2.2048573344196928e-15,
+      "local_state_residual": 1.8971499361070187e-16,
+      "relative_force_imbalance": 9.303653891177767e-09,
+      "force_imbalance_kN": [
+        -3.8899055001425284e-07,
+        -5.841310356951863e-08
+      ],
+      "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+      "P2_full_source_fallbacks": 0,
+      "independent_P2_sample_checks": 0,
+      "maximum_independent_displacement_difference_m": 0.0,
+      "maximum_independent_stress_difference_kPa": 0.0
+    },
+    {
+      "converged": true,
+      "factor": 0.25,
+      "iterations": 4,
+      "residual_history": [
+        0.00010716158007582305,
+        6.185294696837072e-06,
+        2.5353972737609956e-08,
+        1.0405179322325875e-12,
+        1.3552527156068805e-19
+      ],
+      "seconds": 12.753154499921948,
+      "parent_preserved": true,
+      "elastic_inverse_calls": 0,
+      "boundary_residual": 8.748116752108158e-16,
+      "constitutive_stress_residual": 2.350080762055857e-15,
+      "local_state_residual": 3.1188213569780655e-16,
+      "relative_force_imbalance": 8.059665305778452e-08,
+      "force_imbalance_kN": [
+        -8.40540988355504e-06,
+        -1.1199926912763489e-07
+      ],
+      "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+      "P2_full_source_fallbacks": 0,
+      "independent_P2_sample_checks": 12,
+      "maximum_independent_displacement_difference_m": 8.325167222430846e-16,
+      "maximum_independent_stress_difference_kPa": 2.8927469734545147e-15
+    }
+  ],
+  "phase_gate": "PENDING; this runner does not certify P8 completion"
+}

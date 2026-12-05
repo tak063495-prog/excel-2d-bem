@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "D:\Work\excel-2d-bem\validation\elastoplastic\P8\BEM-first\refine_corner.py", line 146, in <module>
+    run(args.case,args.levels,args.out,args.batch_far_fields,args.fixed_boundary,args.core_radius,args.training,args.bulk_levels,args.boundary_h,args.fan,args.linear_corner)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Work\excel-2d-bem\validation\elastoplastic\P8\BEM-first\refine_corner.py", line 111, in run
+    solver = StrengthReduction(model, path[0]['strength_factor'])
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\strength_reduction.py", line 70, in __init__
+    self.problem=benchmark_problem(model)
+                 ~~~~~~~~~~~~~~~~~^^^^^^^
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\parallel_benchmark.py", line 87, in benchmark_problem
+    return PolynomialBenchmarkProblem(model)
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\polynomial_problem.py", line 22, in __init__
+    if not isinstance(workers,int) or isinstance(workers,bool) or workers!=1:raise ValueError('Initial high-order dense reference uses point_workers=1.')
+                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Initial high-order dense reference uses point_workers=1.

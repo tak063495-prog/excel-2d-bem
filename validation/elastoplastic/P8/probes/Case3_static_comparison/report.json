@@ -1,0 +1,41 @@
+{
+  "status": "DIAGNOSTIC_ONLY",
+  "Fs": null,
+  "common_control_comparison": [
+    {
+      "control_target": -0.08295863853983108,
+      "BEM_F": 1.1716639219167755,
+      "FEM_h05_F": 1.1374195287887265,
+      "relative_difference": 0.03010709088538058
+    },
+    {
+      "control_target": -0.09125450239381423,
+      "BEM_F": 1.1992718649067085,
+      "FEM_h05_F": 1.170429874852132,
+      "relative_difference": 0.024642219644487658
+    },
+    {
+      "control_target": -0.10037995263319566,
+      "BEM_F": 1.2160668267004129,
+      "FEM_h05_F": 1.1728853329553832,
+      "relative_difference": 0.03681646665000311
+    }
+  ],
+  "final_F_at_common_control": {
+    "2.0": 1.204181979035436,
+    "1.0": 1.1858489029082309,
+    "0.5": 1.176037790658451
+  },
+  "fine_mesh_F_relative_difference": 0.008342514439341947,
+  "kinematic_increment_control_m": 0.02151733432128483,
+  "source_hashes": {
+    "validation/elastoplastic/P8/probes/Case3_independent_FEM_branch_h2.0/report.json": "37f57a79d4e77394de3036a7f9f4155315daaa1f618304bddd220765672a37e0",
+    "validation/elastoplastic/P8/probes/Case3_independent_FEM_branch_h2.0/displacement_path.json": "1bb32defe9ebedff8632e25bda701eb332491d4f1799d60720cde4508c4552d4",
+    "validation/elastoplastic/P8/probes/Case3_independent_FEM_branch_h1.0/report.json": "2ef0c099e710a2fbfb6dd4e77b469b3eefe742901fae2be347b01c3a88d23cdb",
+    "validation/elastoplastic/P8/probes/Case3_independent_FEM_branch_h1.0/displacement_path.json": "503bc64ceb5aca3a17c6f79fdd08391c21522f74e5aa26c9f663d8896ecfd271",
+    "validation/elastoplastic/P8/probes/Case3_independent_FEM_branch_h0.5/report.json": "a9b466f720a6c79fedf952c19bd62cc5903655daf25e8a7ff133b59bdc5d5701",
+    "validation/elastoplastic/P8/probes/Case3_independent_FEM_branch_h0.5/displacement_path.json": "4e8cb6bc03dcc5d464c343f7d43246df7672d687f0ff62c4976982e1aad89cb5",
+    "validation/elastoplastic/P8/Case3_typed_continuation/report.json": "5236c8555de12accf1128fe9358f3b7366c18838af731be0166c3c902c584aa3"
+  },
+  "scope": "Independent global P2 assembly, shared MC law; total incremental strain plotted, not plastic strain; no stability or collapse certificate"
+}

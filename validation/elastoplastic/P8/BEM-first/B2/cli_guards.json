@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "tests": [
+    {
+      "arguments": [
+        "--plastic-degree",
+        "1"
+      ],
+      "exit_code": 2,
+      "message": "run_benchmark.py: error: Initial P1/P2 requires --triangulate-supports and --workers 1."
+    },
+    {
+      "arguments": [
+        "--plastic-degree",
+        "2",
+        "--triangulate-supports",
+        "--workers",
+        "2"
+      ],
+      "exit_code": 2,
+      "message": "run_benchmark.py: error: Initial P1/P2 requires --triangulate-supports and --workers 1."
+    },
+    {
+      "arguments": [
+        "--plastic-degree",
+        "2",
+        "--triangulate-supports",
+        "--source-coefficient-stress-atol",
+        "1e-7"
+      ],
+      "exit_code": 2,
+      "message": "run_benchmark.py: error: The P0 coefficient roundoff control does not apply to polynomial source integration."
+    }
+  ]
+}

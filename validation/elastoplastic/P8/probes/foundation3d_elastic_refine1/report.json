@@ -1,0 +1,40 @@
+{
+  "status": "COMPLETED_ELASTIC_ONLY",
+  "linear_report": {
+    "dimension": 3,
+    "converged": true,
+    "error_code": "OK",
+    "gmres_info": 0,
+    "true_relative_residual": 5.428373993468508e-10,
+    "iterations": 65,
+    "seconds": 50.21282409993,
+    "interface_field_nodes": 0,
+    "interface_displacement_jump_max": 0.0,
+    "interface_traction_imbalance_max": 0.0,
+    "gravity": [
+      {
+        "region": "circular_foundation",
+        "body_force_kN_m3": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "converged": true,
+        "active": false
+      }
+    ]
+  },
+  "relative_force_imbalance": 0.0026679581211598888,
+  "force_gate_met": false,
+  "force": [
+    -0.0529401530943754,
+    -0.050362281132210335,
+    -0.1757836870634979
+  ],
+  "punch_force": 20.624036305684378,
+  "punch_area": 0.7653668647301793,
+  "average_pressure": 26.94660202327302,
+  "scope": "Finite faceted smooth circular punch; no plastic capacity or half-space convergence claim",
+  "seconds": 50.25987800001167,
+  "source_sha": "6c6e63f45cbfe232714b8780eb6bbb68c4e4079f"
+}
