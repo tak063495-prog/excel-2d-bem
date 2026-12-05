@@ -1,0 +1,43 @@
+{
+  "status": "SOURCE_REVIEWED_AFTER_COMPONENT_REGRESSIONS",
+  "final_numerical_regression": "PENDING",
+  "source_LF_sha256": {
+    "mapped_curved_sources.py": "b19e9e29ae401c2009a64f94ca320b52b952b8fa3a75660ef3f7d2ed4a7efb3d",
+    "curved_actual_sources.py": "06ea422c22d9d0d12d9ba0b9e6c60bcd4ddcda879a31f9c505d56ceea0da86fc",
+    "curved_cylinder_trial.py": "77f7ff04014713aa2fb0ec33cd6ee2708607b16e6c7db79b3c6c95a354021ddb",
+    "curved_source_matrices.py": "6ba22db744b2ad9a888665e4ce76a01a23758bb169c47077b6a9e54e43c92867",
+    "curved_pressure_control.py": "4660d5194e9b5db94253b7cf89a0d5e6ab8a0b8ab14c10efc7d99fe733512a30",
+    "curved_pressure_batch.py": "b1c995331110f45c64f14f02df649f6b02b9b47d8bf174dfd5b051ca6d16f4ea",
+    "curved_factor_studies.py": "d916ee8dd55787c34bb670224313b2c23fe075952701b728857dd808316f823e",
+    "freeze_curved_arc_boundary.py": "8260618828af9acb1e500f29a908294c9c384cc90149cf74b1836abc1405eb4b",
+    "curved_area_l2.py": "e57eaec37e05ba2da6d8c9778efc09a5898875a65024b6e8d6f842db9e3829ab",
+    "curved_field_geometry_cache.py": "69ac46f7c5c84fd4f2ea8bfdfad696b3f00ad169f699eb7f6fd0b2dc75e8d130",
+    "curved_parallel_boundary.py": "b5662b5abf6109ab1920f99417db013ed4dae29dedabd7adcc338522f157b1f8",
+    "curved_cpu_jobs.py": "10c2e1f2bad38afb14536ddd53198fdd2b96f8b71cd6c744faf816f84db7d06e",
+    "complete_curved_studies.py": "fd2a5bcee87596461920f3f146dae714709f8df3da8109e73b1dfb0c1a6ed45f",
+    "summarize_curved_factors.py": "d34e6678affc7486319982a6b21f2b029211ba149c4b6018087e96ee6191e6ca",
+    "verify_curved_factor_inputs.py": "6b6e88ea6d60dd34d56bef97b0585a7213c5a78de8ea655e612a60b9b2a30998",
+    "recount_curved_work.py": "7e1e2fa638a432f9dbaf9e20dd0724001067fe2fac9856461234f372f78a56d9",
+    "postprocess_curved_cylinder.py": "203c724dbe2d139690f7c1fd80ff46d3f511655a460fd22fd6a44e272b8cc21b"
+  },
+  "protected_LF_sha256": {
+    "docs/elastoplastic_bem/specification.yaml": "a571a640e4af3e6e81856b131a115cabeed7d0e14f1b15960f4cb1c0cdd4c485",
+    "validation/elastoplastic/P8/gate_status.json": "b391ed30f843bfe1b1b2b8d89ece5d7a218fef45e23c9cf832e19bfc37ef0008",
+    "docs/elastoplastic_bem/p8_p19_validation_policy_v3.json": "66c0256f6f7887ba1955a05f47cf8a17ddcffbfe5624c07cefacbaf7689720ec"
+  },
+  "checks": [
+    "Exact quadratic subdivision and composite source meshes preserve all physical edges; positive Jacobian, area, centroid, volume and P0/P1/P2 patch/scalar oracles passed.",
+    "Actual normal-pressure correction is included consistently in RHS, strains, fresh fields and boundary residual. Independent 64/96-point force recount retains original normalization.",
+    "Radial, angular and geometry factors are separated within each study. Arc12 aligns the two-way and three-way angular support interfaces with boundary element endpoints; no target or frozen sample was changed.",
+    "Fresh actual eigenstress quadrature is independent of assembly maps; full fields are retained with fixed positive weights/floors and scalar-source comparisons.",
+    "Geometry memoization and independent parallel point chunks preserve original displacement, stress and adaptive quadrature reports bitwise in regression; tolerances and point ordering are unchanged.",
+    "New provenance and exact helper snapshots are captured before evaluation. Four earlier late-capture jobs retain original records plus explicitly reconstructed launch-version snapshots.",
+    "History signatures/fingerprints, virgin state, step counts, separate large increment and physical acceptance are checked. Failed force controls preserve accepted parents and remain UNDETERMINED.",
+    "Assessment uses actual frozen-input equality, conservative quadrature sensitivity, three separated levels, and data-hash-bound nonmonotonic/independent-point reviews. Missing or running evidence cannot PASS.",
+    "No numerical core, P0-P7 baseline, strict tolerance profile, old gate or phase dependency was changed. Cylinder-only assessment does not authorize full P8 release or main merge."
+  ],
+  "component_regressions": "Capability, mapped volume/patch/matrix/actual-source oracles, archived final-state restore, actual force rejection, input factor/conformity and serial/parallel field parity all PASS.",
+  "unresolved_source_findings": [],
+  "benchmark_verdict": "UNDETERMINED",
+  "release_authorized": false
+}

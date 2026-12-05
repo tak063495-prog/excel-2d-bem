@@ -1,0 +1,2584 @@
+{
+  "status": "AREA_SAMPLES_COMPLETE",
+  "stress_L2": 0.0071699494270876405,
+  "displacement_L2": 0.001184160206571262,
+  "stress_absolute_L2_kPa_m": 0.11915242900713027,
+  "displacement_absolute_L2_m2": 9.346846740561309e-07,
+  "maximum_relative_stress": 0.025677931358489448,
+  "scalar_oracle_stress_absolute_difference": 1.9872992140790302e-14,
+  "strict_physical": {
+    "maximum_final_nonlinear_residual": 5.04441935233377e-14,
+    "boundary_residual": 5.379574310125535e-13,
+    "constitutive_stress_residual": 1.3084464417496434e-10,
+    "local_state_residual": 7.646525397124762e-16,
+    "relative_force_imbalance": 3.554423831561086e-09
+  },
+  "input_hash": "a188c2678df52732bff13c5dc9aed50f090f370326cd93a2bfc1d8c2f940962c",
+  "history_hash": "0143c595301ef32897245d55e537a26b05866c4daa4be3a6cac6fcce92235177",
+  "sample_hash": "47218682331f95eb9dd5266800a143e76000be99bd911ee4d571a5eae517ef5e",
+  "maps": [
+    {
+      "source": 0,
+      "quadrature": {
+        "scalar_fallbacks": 8,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 1,
+      "quadrature": {
+        "scalar_fallbacks": 6,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 2,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 3,
+      "quadrature": {
+        "scalar_fallbacks": 4,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 4,
+      "quadrature": {
+        "scalar_fallbacks": 3,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 5,
+      "quadrature": {
+        "scalar_fallbacks": 3,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 6,
+      "quadrature": {
+        "scalar_fallbacks": 4,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 7,
+      "quadrature": {
+        "scalar_fallbacks": 4,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 8,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 9,
+      "quadrature": {
+        "scalar_fallbacks": 3,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 10,
+      "quadrature": {
+        "scalar_fallbacks": 3,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 11,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 12,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 13,
+      "quadrature": {
+        "scalar_fallbacks": 4,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 14,
+      "quadrature": {
+        "scalar_fallbacks": 4,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 15,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 24,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 25,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 26,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 27,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 28,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 29,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 30,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 31,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 32,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 33,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 34,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 35,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 36,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 37,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 38,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 39,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 48,
+      "quadrature": {
+        "scalar_fallbacks": 4,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 49,
+      "quadrature": {
+        "scalar_fallbacks": 3,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 50,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 51,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 52,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 53,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 54,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 55,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 56,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 57,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 58,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 59,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 60,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 61,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 62,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 63,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 72,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 73,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 74,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 75,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 76,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 77,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 78,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 79,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 80,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 81,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 82,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 83,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 84,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 85,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 86,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 87,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 96,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 97,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 98,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 99,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 100,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 101,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 102,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 103,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 104,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 105,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 106,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 107,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 108,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 109,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 110,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 111,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 120,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 121,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 122,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 123,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 124,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 125,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 126,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 127,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 128,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 129,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 130,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 131,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 132,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 133,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 134,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 135,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 144,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 145,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 146,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 147,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 148,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 149,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 150,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 151,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 152,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 153,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 154,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 155,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 156,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 157,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 158,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 159,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 168,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 169,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 170,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 171,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 172,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 173,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 174,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 175,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 176,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 177,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 178,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 179,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 180,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 181,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 182,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 183,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 192,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 193,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 194,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 195,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 196,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 197,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 198,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 199,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 200,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 201,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 202,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 203,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 204,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 205,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 206,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 207,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 216,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 217,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 218,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 219,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 220,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 221,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 222,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 223,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 224,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 225,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 226,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 227,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 228,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 229,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 230,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 231,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 240,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 241,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 242,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 243,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 244,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 245,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 246,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 247,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 248,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 249,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 250,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 251,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 252,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 253,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 254,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 255,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 264,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 265,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 266,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 267,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 268,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 269,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 270,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 271,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 272,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 273,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 274,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 275,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 276,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 277,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 278,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 279,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 288,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 289,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 290,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 291,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 292,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 293,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 294,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 295,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 296,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 297,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 298,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 299,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 300,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 301,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 302,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 303,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 312,
+      "quadrature": {
+        "scalar_fallbacks": 4,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 313,
+      "quadrature": {
+        "scalar_fallbacks": 3,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 314,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 315,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 316,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 317,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 318,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 319,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 320,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 321,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 322,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 323,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 324,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 325,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 326,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 327,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 336,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 337,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 338,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 339,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 340,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 341,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 342,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 343,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 344,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 345,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 346,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 347,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 348,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 349,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 350,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 351,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 360,
+      "quadrature": {
+        "scalar_fallbacks": 8,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 361,
+      "quadrature": {
+        "scalar_fallbacks": 6,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 362,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 363,
+      "quadrature": {
+        "scalar_fallbacks": 4,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 364,
+      "quadrature": {
+        "scalar_fallbacks": 3,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 365,
+      "quadrature": {
+        "scalar_fallbacks": 3,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 366,
+      "quadrature": {
+        "scalar_fallbacks": 4,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 367,
+      "quadrature": {
+        "scalar_fallbacks": 4,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 368,
+      "quadrature": {
+        "scalar_fallbacks": 1,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 369,
+      "quadrature": {
+        "scalar_fallbacks": 3,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 370,
+      "quadrature": {
+        "scalar_fallbacks": 3,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 371,
+      "quadrature": {
+        "scalar_fallbacks": 2,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 372,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 373,
+      "quadrature": {
+        "scalar_fallbacks": 4,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 374,
+      "quadrature": {
+        "scalar_fallbacks": 4,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "source": 375,
+      "quadrature": {
+        "scalar_fallbacks": 0,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    }
+  ],
+  "field_source_evaluation": "Fresh actual P0 eigenstress quadrature, no assembly maps reused",
+  "pressure_batch": true,
+  "scope": "Saved P0 curved-cylinder area field audit, not factor-wise acceptance."
+}

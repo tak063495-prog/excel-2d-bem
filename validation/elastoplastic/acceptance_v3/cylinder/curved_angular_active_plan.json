@@ -1,0 +1,30 @@
+{
+  "status": "ACTIVE",
+  "levels": [
+    "nonlinear_a16_r24_band20_fixed_boundary_arc12",
+    "nonlinear_a32_r24_band20_factor_angular32arc12",
+    "nonlinear_a48_r24_band20_factor_angular48arc12"
+  ],
+  "reason": "Match both 2-way and 3-way source subdivisions with 12 exact boundary subdivisions. Arc8 angular48 remains a preserved strict-force rejection (1.248217694967248e-7 at p9). No target, sample point or weight changed.",
+  "preserved_failed_trial": "nonlinear_a48_r24_band20_factor_angular48",
+  "failed_checks": {
+    "factor": 0.9,
+    "code": "PHYSICAL_RESIDUAL_UNMET",
+    "error": "Reduced iterate fails independent physical checks.",
+    "detail": {
+      "boundary_residual": 1.377117731004519e-13,
+      "constitutive_stress_residual": 1.0339958929805e-11,
+      "local_state_residual": 6.917680224920234e-16,
+      "relative_force_imbalance": 2.924942499460598e-07,
+      "force_imbalance_kN": [
+        -6.646761331191575e-06,
+        -6.646761342310719e-06
+      ],
+      "source_evaluation": "Fresh curved-cell boundary integrals and pointwise normal-pressure correction"
+    },
+    "parent_preserved": true
+  },
+  "targets_unchanged": true,
+  "original_frozen_samples_unchanged": true,
+  "preserved_failed_trial_arc8": "nonlinear_a48_r24_band20_factor_angular48arc8"
+}

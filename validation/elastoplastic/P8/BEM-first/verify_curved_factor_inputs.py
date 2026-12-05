@@ -34,6 +34,40 @@ def main():
                 expected=geom_line(np.array([[lo],[(lo+hi)/2],[hi]]),2)[0]@parent.direction_controls
                 np.testing.assert_array_equal(c.direction_segments[0][2],expected)
         rows.append(dict(factor='angular',level=count,source_cells=len(cells),exact_geometry_and_moments=True,boundary_frozen=True))
+    arc8=read(root/'nonlinear_a16_r24_band20_fixed_boundary_arc8/input.json')['regions'][0]
+    assert arc8['plastic_support']==original['plastic_support']
+    arc8_hashes={}
+    for count in (32,48):
+        path=frozen/f'angular{count}arc8.json';model=read(path);spec=model['regions'][0]
+        a,b=copy.deepcopy(spec),copy.deepcopy(arc8);a.pop('plastic_support');b.pop('plastic_support');assert a==b
+        assert spec['plastic_support']==read(frozen/f'angular{count}.json')['regions'][0]['plastic_support']
+        assert digest(path)==next(r['input_hash'] for r in manifest['rows'] if r['label']==f'angular{count}arc8')
+        arc8_hashes[path.name]=digest(path)
+        rows.append(dict(factor='angular',level=count,boundary_arc_pieces=8,boundary_frozen=True,source_partition_identical_to_arc4=True))
+    samples=HERE.parent.parent/'acceptance_v3/cylinder'
+    write(samples/'curved_angular_arc8_samples_link.json',dict(status='IDENTICAL_SOURCE_PARTITIONS_VERIFIED',inputs=arc8_hashes,
+        sample_hashes={p.name:digest(p) for p in samples.glob('curved_factor_angular_q*.json')},
+        scope='Only the host boundary subdivision changes. Existing predeclared points and weights remain untouched; old arc4 failure retained.'))
+    arc12=read(frozen/'angular16arc12.json')['regions'][0]
+    assert arc12['plastic_support']==original['plastic_support']
+    arc12_hashes={'angular16arc12.json':digest(frozen/'angular16arc12.json')}
+    for count in (32,48):
+        path=frozen/f'angular{count}arc12.json';model=read(path);spec=model['regions'][0]
+        a,b=copy.deepcopy(spec),copy.deepcopy(arc12);a.pop('plastic_support');b.pop('plastic_support');assert a==b
+        assert spec['plastic_support']==read(frozen/f'angular{count}.json')['regions'][0]['plastic_support']
+        assert digest(path)==next(r['input_hash'] for r in manifest['rows'] if r['label']==f'angular{count}arc12')
+        mesh=host(model);ends=mesh.curves[:,[0,-1]].reshape(-1,2)
+        for cell in map(load_sector,spec['plastic_support']):
+            if cell.a!=1.:continue
+            for point in (cell.direction_segments[0][2][0],cell.direction_segments[-1][2][-1]):
+                assert np.min(np.linalg.norm(ends-point,axis=1))<1e-12
+                assert np.min(np.linalg.norm(ends-2*point,axis=1))<1e-12
+        arc12_hashes[path.name]=digest(path)
+        rows.append(dict(factor='angular',level=count,boundary_arc_pieces=12,boundary_frozen=True,
+            source_partition_identical_to_arc4=True,source_ray_endpoints_are_boundary_element_endpoints=True))
+    write(samples/'curved_angular_arc12_samples_link.json',dict(status='IDENTICAL_SOURCE_PARTITIONS_AND_CONFORMING_ENDPOINTS_VERIFIED',inputs=arc12_hashes,
+        sample_hashes={p.name:digest(p) for p in samples.glob('curved_factor_angular_q*.json')},
+        scope='All three angular levels share the identical arc12 host; original sample points and weights retained.'))
     gbase=read(root/'nonlinear_a16_r24_band20_fixed_boundary_arc16/input.json');bm=host(gbase)
     def axes(mesh):
         return [mesh.curves[e].tolist() for e in range(mesh.ne) if 'symmetry' in group(mesh,e)]

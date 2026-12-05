@@ -1,0 +1,19 @@
+{
+  "status": "LAUNCHED_SOURCE_SNAPSHOT_RECONSTRUCTED",
+  "helper_LF_sha256": {
+    "curved_area_l2.py": "3124bd9613186cf5b89691b328cf8130ed8bf32d86048d6402d674a1050d10a6",
+    "curved_actual_sources.py": "06ea422c22d9d0d12d9ba0b9e6c60bcd4ddcda879a31f9c505d56ceea0da86fc",
+    "curved_pressure_control.py": "4660d5194e9b5db94253b7cf89a0d5e6ab8a0b8ab14c10efc7d99fe733512a30",
+    "curved_pressure_batch.py": "b1c995331110f45c64f14f02df649f6b02b9b47d8bf174dfd5b051ca6d16f4ea",
+    "verify_curved_sources.py": "577721e73dd741208be72565fe4cae26787867ec14a38cc5a4be374d725acdf4",
+    "mapped_curved_sources.py": "8ea683ea4c1b36f065b91bba8f45db56a7e86e722556c0b4ceffa985796a1628"
+  },
+  "reason": "These four audit processes started before the cache and import-only helper updates. The old driver captured provenance at completion, so its late-capture file can describe newer on-disk text. Keep that original file and use this explicit launch-version correction.",
+  "evidence": "Recorded launch sequence in this task; old live stack identifies curved_area_l2.py main at line 90 and module at 123. No numerical core changed. Old mapped helper is the pre-bootstrap-fix version already loaded by these processes.",
+  "sources": {
+    "driver_and_unchanged_helpers": "1d3ddcc",
+    "mapped_curved_sources": "44a9141"
+  },
+  "geometry_cache_used": false,
+  "raw_results_preserved": true
+}

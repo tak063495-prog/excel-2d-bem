@@ -41,4 +41,4 @@ def main(pieces):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--pieces',type=int,choices=[2,4,8,16],required=True);args=parser.parse_args();main(args.pieces)
+    parser=argparse.ArgumentParser();parser.add_argument('--pieces',type=int,choices=[2,4,8,12,16],required=True);args=parser.parse_args();main(args.pieces)

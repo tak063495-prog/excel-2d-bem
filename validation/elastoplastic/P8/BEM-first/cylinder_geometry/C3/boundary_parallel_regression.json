@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "name": "nonlinear_a16_r24_band20_fixed_boundary_arc4",
+      "points": 6,
+      "two_processes_verified": true,
+      "fields_and_quadrature_reports_bitwise_equal": true
+    },
+    {
+      "name": "nonlinear_a16_r24_band20_fixed_boundary_arc16",
+      "points": 6,
+      "two_processes_verified": true,
+      "fields_and_quadrature_reports_bitwise_equal": true
+    }
+  ],
+  "helper_hashes": {
+    "curved_parallel_boundary.py": "b5662b5abf6109ab1920f99417db013ed4dae29dedabd7adcc338522f157b1f8",
+    "curved_cpu_jobs.py": "10c2e1f2bad38afb14536ddd53198fdd2b96f8b71cd6c744faf816f84db7d06e",
+    "curved_field_geometry_cache.py": "69ac46f7c5c84fd4f2ea8bfdfad696b3f00ad169f699eb7f6fd0b2dc75e8d130"
+  },
+  "precision_hash": "6df8ad4aad03c36d444ef79ecf74b8d658881360be3fdd581d1ebadf061ff2f5",
+  "mesh_hash": "3a37759ad1314440df8e0ad4d46ccfdced7f696eb5674b13c87df43db93544fb",
+  "scope": "Identical independent point evaluations; no summation order, kernel, quadrature, tolerance or saved state changed."
+}
