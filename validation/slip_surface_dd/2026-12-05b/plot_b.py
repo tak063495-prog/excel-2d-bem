@@ -17,8 +17,13 @@ POLY = np.asarray(MANIFEST["vertices"] + [MANIFEST["vertices"][0]], float)
 
 
 def load(name):
-    p = HERE / name
-    return json.loads(p.read_text()) if p.exists() else None
+    """Prefer the composite-rule evidence (name-composite.json) when it exists."""
+    stem = name[:-5]
+    for cand in ((stem + "-composite.json",) if not stem.endswith("-composite") and not stem.startswith(("b1-slope-sweep", "b2", "b3", "b5")) else ()) + (name,):
+        p = HERE / cand
+        if p.exists():
+            return json.loads(p.read_text())
+    return None
 
 
 def refs(ax, i, horizontal=True):
