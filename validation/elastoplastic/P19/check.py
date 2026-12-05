@@ -40,7 +40,31 @@ def run(d, shift):
     )
 
 
+def check_collocation():
+    """Check independent single/double actions, shifted jump and M2L fallback."""
+    from elasticbem.hydraulic_fmm import HydraulicCollocation
+
+    spec, _ = region("cube", 3, n=3, order=0)
+    mesh = Mesh(spec["vertices"], spec["elements"], 3, 0)
+    density = np.random.default_rng(193).normal(size=len(mesh.x))
+    zero = np.zeros_like(density)
+    for rate in (0.0, 4.0):
+        op = _RegionOperator(HydraulicRegion(mesh, 1.0, {}, storage_rate=rate))
+        D, S = op.boundary_rows(op.mesh.x, collocate=True)
+        for budget in (0, 64 * 1024**2):
+            layer = HydraulicCollocation(op, cache_bytes=budget)
+            assert bool(layer.projected) == bool(budget) and layer.plan.far
+            for numerical, direct in [
+                (layer.apply(density, zero), D @ density),
+                (layer.apply(zero, density), S @ density),
+            ]:
+                assert np.linalg.norm(numerical - direct) < 1e-5 * np.linalg.norm(
+                    direct
+                )
+
+
 if __name__ == "__main__":
+    check_collocation()
     Path(sys.argv[1]).write_text(
         json.dumps([run(d, s) for d in (2, 3) for s in (0.0, 2.0)], indent=2) + "\n"
     )

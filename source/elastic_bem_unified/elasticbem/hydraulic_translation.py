@@ -11,6 +11,7 @@ class HydraulicTranslations:
         self.op, self.ch, self.budget = op, ch, budget
         self.cache = {}
         self.bytes = 0
+        self.uncached = set()
         groups = {}
         layout = np.arange(ch.q).reshape((ch.p,) * d)
         for a, b in plan.far:
@@ -23,40 +24,32 @@ class HydraulicTranslations:
                 (a.number, b.number)
             )
         self.groups = []
+        orientations_seen = {}
+        maps, inverses, signs_table = [], [], []
         for key, orientations in groups.items():
-            entries = []
+            pairs_list, orientation_ids = [], []
             for (axes, signs), pairs in orientations.items():
-                grid = layout.transpose(axes)
-                for axis, sign in enumerate(signs):
-                    if sign < 0:
-                        grid = np.flip(grid, axis)
-                gather = grid.ravel()
-                entries.append(
-                    (
-                        np.array(pairs).T,
-                        gather,
-                        np.argsort(gather),
-                        np.r_[0, np.asarray(axes) + 1],
-                        np.r_[1, signs],
-                    )
+                orientation = (axes, signs)
+                if orientation not in orientations_seen:
+                    orientations_seen[orientation] = len(maps)
+                    grid = layout.transpose(axes)
+                    for axis, sign in enumerate(signs):
+                        if sign < 0:
+                            grid = np.flip(grid, axis)
+                    gather = grid.ravel()
+                    components = np.r_[0, np.asarray(axes) + 1]
+                    maps.append((gather[:, None] * (d + 1) + components).ravel())
+                    inverses.append(np.argsort(gather))
+                    signs_table.append(np.r_[1, signs])
+                pairs_list.append(np.asarray(pairs))
+                orientation_ids.append(
+                    np.full(len(pairs), orientations_seen[orientation], dtype=np.uint8)
                 )
-            # Pack only orientation maps and pair IDs, never a full grid per pair.
-            targets = np.concatenate([pair[0][0] for pair in entries])
-            sources = np.concatenate([pair[0][1] for pair in entries])
-            orientation = np.repeat(
-                np.arange(len(entries)), [len(pair[0][0]) for pair in entries]
-            )
-            maps = np.array(
-                [
-                    (gather[:, None] * (d + 1) + axes).ravel()
-                    for _, gather, _, axes, _ in entries
-                ]
-            )
-            inverse = np.array([entry[2] for entry in entries])
-            signs = np.array([entry[4] for entry in entries])
-            self.groups.append(
-                (key, targets, sources, orientation, maps, inverse, signs)
-            )
+            targets, sources = np.concatenate(pairs_list).T
+            self.groups.append((key, targets, sources, np.concatenate(orientation_ids)))
+        self.maps, self.inverses, self.signs = map(
+            np.asarray, (maps, inverses, signs_table)
+        )
 
     def matrix(self, key, shift):
         cache_key = (shift, key)
@@ -71,6 +64,8 @@ class HydraulicTranslations:
             (val[:, :, None], (der / r)[:, :, None] * delta), axis=2
         ).reshape(self.ch.q, -1)
         # Interpolate complete target rows, preserving all normal derivative columns.
+        if cache_key in self.uncached:
+            return K, None
         rank, index, proj = interp_decomp(np.ascontiguousarray(K.T), 1e-11, rand=False)
         factor = (K, None)
         if 0 < rank and rank * (K.shape[1] + K.shape[0]) < K.size // 2:
@@ -84,22 +79,26 @@ class HydraulicTranslations:
         if self.bytes + size <= self.budget:
             self.cache[cache_key] = factor
             self.bytes += size
+        else:
+            self.uncached.add(cache_key)
         return factor
 
     def apply(self, M, L, shift):
         moments = M.reshape(len(M), -1)
-        for key, targets, sources, orientation, maps, inverse, signs in self.groups:
+        for key, targets, sources, orientation in self.groups:
             rows, basis = self.matrix(key, shift)
             for start in range(0, len(sources), 64):
                 sl = slice(start, start + 64)
                 transform = orientation[sl]
-                values = moments[sources[sl, None], maps[transform]].reshape(
+                values = moments[sources[sl, None], self.maps[transform]].reshape(
                     -1, self.ch.q, self.op.d + 1
                 )
-                values *= signs[transform, None, :]
+                values *= self.signs[transform, None, :]
                 y = values.reshape(len(values), -1) @ rows.T
                 if basis is not None:
                     y = y @ basis.T
                 np.add.at(
-                    L, targets[sl], np.take_along_axis(y, inverse[transform], axis=1)
+                    L,
+                    targets[sl],
+                    np.take_along_axis(y, self.inverses[transform], axis=1),
                 )

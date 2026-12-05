@@ -448,7 +448,6 @@ class HydraulicCollocation:
         self.m2m, self.l2l, self.leaves, self.targets = [], [], [], []
         from .hydraulic_translation import HydraulicTranslations
 
-        self.translations = HydraulicTranslations(plan, ch, op, cache_bytes)
         param, weights = mesh.regular_rule()
 
         def quad(e, s, w):
@@ -456,7 +455,25 @@ class HydraulicCollocation:
             return y, n, (w * j)[:, None] * mesh.shape(s)
 
         regular = [quad(e, param, weights) for e in range(mesh.ne)]
-        if plan.far:
+        # Short interaction lists: collapse source Chebyshev moments onto
+        # physical receivers once. Limit storage for both layers and both
+        # shifts before allocating; larger plans keep hierarchical M2L.
+        far_entries = sum(len(a.ids) * len(b.ids) * mesh.nfield for a, b in plan.far)
+        shifts = (0.0, op.shift) if op.shift else (0.0,)
+        self.projected = {}
+        compact = (
+            d == 3
+            and bool(plan.far)
+            and all(len(b.ids) * mesh.nfield <= ch.q // 4 for _, b in plan.far)
+            and (32 * far_entries + 8 * (len(mesh.x) + 1)) * len(shifts)
+            <= min(cache_bytes, 16 * 1024**2)
+        )
+        if compact:
+            self.projected = self._project_sources(regular, shifts)
+        self.translations = (
+            None if compact else HydraulicTranslations(plan, ch, op, cache_bytes)
+        )
+        if plan.far and not compact:
             for node in plan.source_leaves:
                 ids = np.concatenate(
                     [
@@ -578,7 +595,66 @@ class HydraulicCollocation:
         self.single = csr_matrix((ss, columns, indptr), shape=shape)
         self.jump += self._far(np.ones(len(mesh.x)), np.zeros(len(mesh.x)), 0.0)
 
+    def _project_sources(self, regular, shifts):
+        """M2P for sparse clusters: integrate the source basis once per node."""
+        from scipy.sparse import csr_matrix
+        from .seepage import _kernel
+
+        plan, ch, mesh = self.plan, self.ch, self.op.mesh
+        receivers = {}
+        for target, source in plan.far:
+            receivers.setdefault(source.number, []).append(target.ids)
+        entries = sum(
+            sum(map(len, parts)) * len(plan.source_nodes[node].ids) * mesh.nfield
+            for node, parts in receivers.items()
+        )
+        rows = np.empty(entries, np.int32)
+        cols = np.empty_like(rows)
+        layers = {shift: (np.empty(entries), np.empty(entries)) for shift in shifts}
+        offset = 0
+        for number, parts in receivers.items():
+            source = plan.source_nodes[number]
+            targets = np.concatenate(parts)
+            ids = (source.ids[:, None] * mesh.nfield + np.arange(mesh.nfield)).ravel()
+            single, double = [], []
+            for e in source.ids:
+                y, norm, W = regular[e]
+                B = ch.basis(y - plan.origin, source.center, source.half).T
+                single.append(B @ W)
+                double.append(
+                    np.stack(
+                        [B @ (W * norm[:, j, None]) for j in range(self.op.d)], axis=1
+                    )
+                )
+            S = np.concatenate(single, axis=1)
+            D = np.concatenate(double, axis=2)
+            for first in range(0, len(targets), 64):
+                batch = targets[first : first + 64]
+                delta = (source.center - plan.targets[batch])[
+                    :, None, :
+                ] + source.half * ch.grid
+                r = np.linalg.norm(delta, axis=-1)
+                sl = slice(offset, offset + len(batch) * len(ids))
+                rows[sl] = np.repeat(batch, len(ids))
+                cols[sl] = np.tile(ids, len(batch))
+                for shift, (sv, dv) in layers.items():
+                    val, der = _kernel(self.op.d, r, self.op.length, shift)
+                    sv[sl] = (val @ S).ravel()
+                    dv[sl] = (
+                        ((der / r)[:, :, None] * delta).reshape(len(batch), -1)
+                        @ D.reshape(-1, len(ids))
+                    ).ravel()
+                offset = sl.stop
+        shape = (len(mesh.x), len(mesh.x))
+        return {
+            shift: tuple(csr_matrix((v, (rows, cols)), shape=shape) for v in pair)
+            for shift, pair in layers.items()
+        }
+
     def _far(self, h, j, shift):
+        if self.projected:
+            single, double = self.projected[shift]
+            return single @ j + double @ h
         plan, ch = self.plan, self.ch
         result = np.zeros(len(h))
         if not plan.far:
