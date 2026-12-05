@@ -10,6 +10,7 @@ from elasticbem.plastic_integrals import source_displacement,source_fields
 
 
 def contains(points,cell):
+    if hasattr(cell,'direction_segments'):return cell.contains(points)
     key=np.asarray(points,float).tobytes();cache=getattr(cell,'_actual_inside_cache',{})
     if key in cache:return cache[key]
     r=np.linalg.norm(points,axis=1);angle=np.arctan2(points[:,1],points[:,0]);inside=np.zeros(len(points),bool)

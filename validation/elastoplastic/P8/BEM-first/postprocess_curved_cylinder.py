@@ -1,7 +1,7 @@
 """Independent field and work recount from saved curved-cell histories."""
 import argparse
 import numpy as np
-from verify_curved_sources import CurvedSector
+from mapped_curved_sources import load_sector
 from curved_pressure_control import correction
 from cylinder_geometry_audit import OUT
 from relocate_case3 import read,write
@@ -26,7 +26,7 @@ def main(folder):
     if model['state']!='plane_strain' or m['phi_deg']!=0 or m['psi_deg']!=0:
         raise ValueError('This closed-form recount requires plane strain and phi=psi=0.')
     mat=Material(m['E'],m['nu'],2,'plane_strain');par=MCParameters(m['E'],m['nu'],m['c'],0.,0.)
-    cells=[CurvedSector(*s['curved_sector']) for s in spec['plastic_support']]
+    cells=[load_sector(s) for s in spec['plastic_support']]
     states=[[PlasticState.from_dict(s) for s in f['plastic_states']] for f in saved]
     work=[float(sum(c.measure*np.sum(b.stress*(b.plastic_strain-a.plastic_strain)) for c,a,b in zip(cells,old,new))) for old,new in zip(states,states[1:])]
     report=read(folder/'report.json');np.testing.assert_allclose(work,report['work_increments'],rtol=1e-12,atol=1e-16)
