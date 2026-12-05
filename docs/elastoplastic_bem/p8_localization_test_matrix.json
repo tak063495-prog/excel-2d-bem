@@ -1,0 +1,71 @@
+{
+  "status": "proposed_not_executed",
+  "baseline_sha": "a34682f7c054553595977abf68cd0f8c298a524d",
+  "parent_pr": 12,
+  "parallel_pr": 14,
+  "tests": [
+    {
+      "id": "T1",
+      "case": "Case3",
+      "model": "original_nonassociated_perfect_plastic"
+    },
+    {
+      "id": "T2",
+      "case": "Case3",
+      "model": "associated_diagnostic_only"
+    },
+    {
+      "id": "T3",
+      "case": "Case3",
+      "model": "hardening_diagnostic_only",
+      "H_over_E": [
+        0.0001,
+        0.001,
+        0.01
+      ]
+    },
+    {
+      "id": "T4",
+      "case": "Case3",
+      "method": "B4R_same_N"
+    },
+    {
+      "id": "T5",
+      "case": "Case3",
+      "method": "oversampled",
+      "point_to_coefficient_ratios": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "T6",
+      "case": "Case3",
+      "method": "plastic_multiplier_reduction"
+    },
+    {
+      "id": "T7",
+      "case": "cylinder_and_biaxial",
+      "method": "controls"
+    }
+  ],
+  "expand_cases": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "gates": {
+    "boundary": 1e-8,
+    "constitutive": 1e-8,
+    "local": 1e-8,
+    "force": 1e-7,
+    "history_relative": 0.000001,
+    "smooth_Jv_relative": 0.00001,
+    "spatial_target": 0.01,
+    "dissipation_target": 0.01,
+    "Fs_search_width": 0.005
+  },
+  "notes": "No material changes in original benchmark. Local acoustic diagnostic is not collapse certification. Preserve PR12 gates."
+}

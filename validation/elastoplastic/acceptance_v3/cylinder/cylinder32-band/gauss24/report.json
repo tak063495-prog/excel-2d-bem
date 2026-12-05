@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "status": "AREA_WEIGHTED_SAMPLES_COMPLETE",
+  "stress_L2": 0.007311044637523663,
+  "displacement_L2": 0.0006664482038753616,
+  "stress_absolute_L2_kPa_m": 0.12149719269280011,
+  "displacement_absolute_L2_m2": 5.260427759333335e-07,
+  "maximum_relative_stress": 0.06873108255854464,
+  "worst_point": [
+    1.0012286835991833,
+    0.04857668014659728
+  ],
+  "radial_bands": [
+    {
+      "radial_interval": [
+        1.0,
+        1.25
+      ],
+      "maximum_relative_stress": 0.06873108255854464,
+      "weighted_absolute_RMS_kPa": 0.1716136513841508
+    },
+    {
+      "radial_interval": [
+        1.25,
+        1.5
+      ],
+      "maximum_relative_stress": 0.0006857660329555454,
+      "weighted_absolute_RMS_kPa": 0.008112645255399594
+    },
+    {
+      "radial_interval": [
+        1.5,
+        2.0
+      ],
+      "maximum_relative_stress": 0.04886000194643837,
+      "weighted_absolute_RMS_kPa": 0.03258211269531789
+    }
+  ],
+  "certified_history": {
+    "supports": 768,
+    "angular": 32,
+    "increments": [
+      0.0,
+      0.0,
+      0.0002353422222695007,
+      0.0005356988857205376
+    ],
+    "cumulative": 0.0007710411079900383,
+    "reference": 0.0007750880588358103,
+    "closed_form_reference": 0.0007750880588358652,
+    "relative_error": 0.005221278794890134,
+    "stress_error": 0.0021909062649092055,
+    "displacement_error": 0.0007168450649704143,
+    "front_error": 0.0036266391021731186,
+    "increment_sensitivity": 4.5808263407813805e-12,
+    "maximum_physical_checks": {
+      "maximum_final_nonlinear_residual": 7.970681821612238e-13,
+      "boundary_residual": 3.5073519390549674e-12,
+      "constitutive_stress_residual": 1.5897113878164436e-09,
+      "local_state_residual": 7.616059577953976e-16,
+      "relative_force_imbalance": 8.830836776900258e-08
+    }
+  },
+  "input_hash": "ebf27191b8bdbcf91987836ccf7d385c9a5c1be638519d05d74437b23b890b64",
+  "history_hash": "ca9aceb437aecf3688c8321c2a181928f330fe59bf961540f1567ae2df1c464c",
+  "sample_hash": "47218682331f95eb9dd5266800a143e76000be99bd911ee4d571a5eae517ef5e",
+  "scope": "Area-weighted discrete L2 at common interior samples. Independent quadrature orders and factor-wise convergence are assessed separately."
+}

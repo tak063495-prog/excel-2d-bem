@@ -1,0 +1,375 @@
+{
+  "schema_version": 3,
+  "status": "UNDETERMINED",
+  "rows": [
+    {
+      "name": "cylinder32-corrected",
+      "fixed25_old": {
+        "stress": 0.01665642939518902,
+        "displacement": 0.0007791059291484562
+      },
+      "area_weighted_new": {
+        "stress_L2": 0.008088468839347567,
+        "displacement_L2": 0.0007208985622799677
+      },
+      "plastic_radius": 0.0009838835591465254,
+      "true_cumulative_dissipation": 0.0047581053249895495,
+      "increment_sensitivity": 2.4554069608744144e-13,
+      "strict_physical": {
+        "maximum_final_nonlinear_residual": 2.439454888092385e-19,
+        "boundary_residual": 2.189064234638839e-15,
+        "constitutive_stress_residual": 6.942960832885507e-14,
+        "local_state_residual": 7.159863252834751e-16,
+        "relative_force_imbalance": 8.83578704284869e-08
+      },
+      "area_sample_maximum": 0.07357909963509883,
+      "assessment": {
+        "schema_version": 3,
+        "benchmark": "P8/cylinder",
+        "status": "UNDETERMINED",
+        "reasons": [
+          "L2_QUADRATURE_CONVERGENCE_REQUIRED",
+          "INDEPENDENT_POINT_DIAGNOSIS_UNRESOLVED",
+          "RADIAL_REFINEMENT_EVIDENCE_REQUIRED",
+          "RADIAL_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "ANGULAR_REFINEMENT_EVIDENCE_REQUIRED",
+          "ANGULAR_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "GEOMETRY_REFINEMENT_EVIDENCE_REQUIRED",
+          "GEOMETRY_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "MISSING_OUTPUT_ERRORS"
+        ],
+        "release_authorized": false,
+        "targets": {
+          "stress_L2": 0.02,
+          "displacement_L2": 0.01,
+          "plastic_radius": 0.02,
+          "dissipation": 0.02,
+          "refinement_response": 0.02
+        },
+        "missing_metrics": [
+          "refinement_response"
+        ],
+        "failed_metrics": []
+      },
+      "report_hash": "2179937a57f22e0981f68af938dda19d3b3934eb568e7e36946e65b1bd8af61c"
+    },
+    {
+      "name": "cylinder32-r24",
+      "fixed25_old": {
+        "stress": 0.009064857487829864,
+        "displacement": 0.0008327320532013847
+      },
+      "area_weighted_new": {
+        "stress_L2": 0.015085917660869622,
+        "displacement_L2": 0.000794648807828961
+      },
+      "plastic_radius": 0.005159486507317588,
+      "true_cumulative_dissipation": 0.006315589902974448,
+      "increment_sensitivity": 1.829449616877032e-12,
+      "strict_physical": {
+        "maximum_final_nonlinear_residual": 2.5209444911115377e-13,
+        "boundary_residual": 1.4252094717159737e-12,
+        "constitutive_stress_residual": 3.5889079994326997e-10,
+        "local_state_residual": 7.7591298441532e-16,
+        "relative_force_imbalance": 8.839762509657769e-08
+      },
+      "area_sample_maximum": 0.06974288497351537,
+      "assessment": {
+        "schema_version": 3,
+        "benchmark": "P8/cylinder",
+        "status": "UNDETERMINED",
+        "reasons": [
+          "L2_QUADRATURE_CONVERGENCE_REQUIRED",
+          "INDEPENDENT_POINT_DIAGNOSIS_UNRESOLVED",
+          "RADIAL_REFINEMENT_EVIDENCE_REQUIRED",
+          "RADIAL_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "ANGULAR_REFINEMENT_EVIDENCE_REQUIRED",
+          "ANGULAR_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "GEOMETRY_REFINEMENT_EVIDENCE_REQUIRED",
+          "GEOMETRY_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "MISSING_OUTPUT_ERRORS"
+        ],
+        "release_authorized": false,
+        "targets": {
+          "stress_L2": 0.02,
+          "displacement_L2": 0.01,
+          "plastic_radius": 0.02,
+          "dissipation": 0.02,
+          "refinement_response": 0.02
+        },
+        "missing_metrics": [
+          "refinement_response"
+        ],
+        "failed_metrics": []
+      },
+      "report_hash": "1af74c701ea056d6f456d6417458fc0215a630833de0d0d547243c81e3de5483"
+    },
+    {
+      "name": "cylinder32-r27",
+      "fixed25_old": {
+        "stress": 0.011422736770220628,
+        "displacement": 0.0007705821626142948
+      },
+      "area_weighted_new": {
+        "stress_L2": 0.013259284233304752,
+        "displacement_L2": 0.0007220067323109225
+      },
+      "plastic_radius": 0.001753978376810479,
+      "true_cumulative_dissipation": 0.005311198306691913,
+      "increment_sensitivity": 2.4152870017916124e-12,
+      "strict_physical": {
+        "maximum_final_nonlinear_residual": 7.51826443982917e-18,
+        "boundary_residual": 2.0107679227860967e-15,
+        "constitutive_stress_residual": 8.149248509138256e-14,
+        "local_state_residual": 8.803743082831599e-16,
+        "relative_force_imbalance": 8.843121977256158e-08
+      },
+      "area_sample_maximum": 0.06830809381005484,
+      "assessment": {
+        "schema_version": 3,
+        "benchmark": "P8/cylinder",
+        "status": "UNDETERMINED",
+        "reasons": [
+          "L2_QUADRATURE_CONVERGENCE_REQUIRED",
+          "INDEPENDENT_POINT_DIAGNOSIS_UNRESOLVED",
+          "RADIAL_REFINEMENT_EVIDENCE_REQUIRED",
+          "RADIAL_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "ANGULAR_REFINEMENT_EVIDENCE_REQUIRED",
+          "ANGULAR_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "GEOMETRY_REFINEMENT_EVIDENCE_REQUIRED",
+          "GEOMETRY_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "MISSING_OUTPUT_ERRORS"
+        ],
+        "release_authorized": false,
+        "targets": {
+          "stress_L2": 0.02,
+          "displacement_L2": 0.01,
+          "plastic_radius": 0.02,
+          "dissipation": 0.02,
+          "refinement_response": 0.02
+        },
+        "missing_metrics": [
+          "refinement_response"
+        ],
+        "failed_metrics": []
+      },
+      "report_hash": "438c1a4ec38c8579a954c84c0af7208bf1bfbf680e295b8df38ad2def6717a7c"
+    },
+    {
+      "name": "cylinder32-band",
+      "fixed25_old": {
+        "stress": 0.0021909062649092055,
+        "displacement": 0.0007168450649704143
+      },
+      "area_weighted_new": {
+        "stress_L2": 0.007311044637523663,
+        "displacement_L2": 0.0006664482038753616
+      },
+      "plastic_radius": 0.0036266391021731186,
+      "true_cumulative_dissipation": 0.005221278794890134,
+      "increment_sensitivity": 4.5808263407813805e-12,
+      "strict_physical": {
+        "maximum_final_nonlinear_residual": 7.970681821612238e-13,
+        "boundary_residual": 3.5073519390549674e-12,
+        "constitutive_stress_residual": 1.5897113878164436e-09,
+        "local_state_residual": 7.616059577953976e-16,
+        "relative_force_imbalance": 8.830836776900258e-08
+      },
+      "area_sample_maximum": 0.06873108255854464,
+      "assessment": {
+        "schema_version": 3,
+        "benchmark": "P8/cylinder",
+        "status": "UNDETERMINED",
+        "reasons": [
+          "L2_QUADRATURE_CONVERGENCE_REQUIRED",
+          "INDEPENDENT_POINT_DIAGNOSIS_UNRESOLVED",
+          "RADIAL_REFINEMENT_EVIDENCE_REQUIRED",
+          "RADIAL_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "ANGULAR_REFINEMENT_EVIDENCE_REQUIRED",
+          "ANGULAR_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "GEOMETRY_REFINEMENT_EVIDENCE_REQUIRED",
+          "GEOMETRY_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "MISSING_OUTPUT_ERRORS"
+        ],
+        "release_authorized": false,
+        "targets": {
+          "stress_L2": 0.02,
+          "displacement_L2": 0.01,
+          "plastic_radius": 0.02,
+          "dissipation": 0.02,
+          "refinement_response": 0.02
+        },
+        "missing_metrics": [
+          "refinement_response"
+        ],
+        "failed_metrics": []
+      },
+      "report_hash": "b5a6b60b6b8b212e91bb31520b78771bba8fb363cccdb503ba36da5787404ceb"
+    },
+    {
+      "name": "cylinder32-band28",
+      "fixed25_old": {
+        "stress": 0.0040515272511490175,
+        "displacement": 0.0006994646411025422
+      },
+      "area_weighted_new": {
+        "stress_L2": 0.006687377559532899,
+        "displacement_L2": 0.0006477027395752917
+      },
+      "plastic_radius": 0.001884231742620834,
+      "true_cumulative_dissipation": 0.004920754674660253,
+      "increment_sensitivity": 8.02783633355018e-12,
+      "strict_physical": {
+        "maximum_final_nonlinear_residual": 1.9329291856343134e-18,
+        "boundary_residual": 2.16679270791195e-15,
+        "constitutive_stress_residual": 1.764377940297719e-13,
+        "local_state_residual": 7.718082041385781e-16,
+        "relative_force_imbalance": 8.831332466477019e-08
+      },
+      "area_sample_maximum": 0.06755081336758527,
+      "assessment": {
+        "schema_version": 3,
+        "benchmark": "P8/cylinder",
+        "status": "UNDETERMINED",
+        "reasons": [
+          "L2_QUADRATURE_CONVERGENCE_REQUIRED",
+          "INDEPENDENT_POINT_DIAGNOSIS_UNRESOLVED",
+          "RADIAL_REFINEMENT_EVIDENCE_REQUIRED",
+          "RADIAL_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "ANGULAR_REFINEMENT_EVIDENCE_REQUIRED",
+          "ANGULAR_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "GEOMETRY_REFINEMENT_EVIDENCE_REQUIRED",
+          "GEOMETRY_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "MISSING_OUTPUT_ERRORS"
+        ],
+        "release_authorized": false,
+        "targets": {
+          "stress_L2": 0.02,
+          "displacement_L2": 0.01,
+          "plastic_radius": 0.02,
+          "dissipation": 0.02,
+          "refinement_response": 0.02
+        },
+        "missing_metrics": [
+          "refinement_response"
+        ],
+        "failed_metrics": []
+      },
+      "report_hash": "8f8f2b042fdac774610460cd94cb66ac4ac188dbdb8d965ae57a51661210b0c2"
+    },
+    {
+      "name": "cylinder40-band-h0016",
+      "fixed25_old": {
+        "stress": 0.002179444751025489,
+        "displacement": 0.00046500184286841947
+      },
+      "area_weighted_new": {
+        "stress_L2": 0.005876202399989197,
+        "displacement_L2": 0.00044092076755357254
+      },
+      "plastic_radius": 0.0036266391021731186,
+      "true_cumulative_dissipation": 0.003421678107197432,
+      "increment_sensitivity": 1.2247798217099205e-11,
+      "strict_physical": {
+        "maximum_final_nonlinear_residual": 8.206107669073024e-13,
+        "boundary_residual": 4.282848435230859e-12,
+        "constitutive_stress_residual": 1.5013377963489367e-09,
+        "local_state_residual": 7.440902091115373e-16,
+        "relative_force_imbalance": 5.645908409570409e-08
+      },
+      "area_sample_maximum": 0.0463845953839117,
+      "assessment": {
+        "schema_version": 3,
+        "benchmark": "P8/cylinder",
+        "status": "UNDETERMINED",
+        "reasons": [
+          "L2_QUADRATURE_CONVERGENCE_REQUIRED",
+          "INDEPENDENT_POINT_DIAGNOSIS_UNRESOLVED",
+          "RADIAL_REFINEMENT_EVIDENCE_REQUIRED",
+          "RADIAL_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "ANGULAR_REFINEMENT_EVIDENCE_REQUIRED",
+          "ANGULAR_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "GEOMETRY_REFINEMENT_EVIDENCE_REQUIRED",
+          "GEOMETRY_NONMONOTONIC_ASSESSMENT_REQUIRED",
+          "MISSING_OUTPUT_ERRORS"
+        ],
+        "release_authorized": false,
+        "targets": {
+          "stress_L2": 0.02,
+          "displacement_L2": 0.01,
+          "plastic_radius": 0.02,
+          "dissipation": 0.02,
+          "refinement_response": 0.02
+        },
+        "missing_metrics": [
+          "refinement_response"
+        ],
+        "failed_metrics": []
+      },
+      "report_hash": "71294419a6b901b281f5991db555b85f30f7dae822d46ba3fcbaf50ba4370780"
+    }
+  ],
+  "matched_area_sample_comparisons": [
+    {
+      "coarse": "cylinder32-corrected",
+      "fine": "cylinder32-r24",
+      "weighted_field_difference": {
+        "stress": 0.012361336359783046,
+        "u": 8.874981869480786e-05
+      },
+      "factor": "Radial source levels with support-aligned boundary changes; not independently isolated boundary error."
+    },
+    {
+      "coarse": "cylinder32-r24",
+      "fine": "cylinder32-r27",
+      "weighted_field_difference": {
+        "stress": 0.02431943996211722,
+        "u": 7.860865135241367e-05
+      },
+      "factor": "Radial source levels with support-aligned boundary changes; not independently isolated boundary error."
+    },
+    {
+      "coarse": "cylinder32-band",
+      "fine": "cylinder32-band28",
+      "weighted_field_difference": {
+        "stress": 0.008183285431954063,
+        "u": 1.9245122583791963e-05
+      },
+      "factor": "Additional placement/refinement comparison; not a three-level isolated angular study."
+    },
+    {
+      "coarse": "cylinder32-band",
+      "fine": "cylinder40-band-h0016",
+      "weighted_field_difference": {
+        "stress": 0.004840007424940747,
+        "u": 0.00023185016559899312
+      },
+      "factor": "Additional placement/refinement comparison; not a three-level isolated angular study."
+    }
+  ],
+  "area_quadrature_sensitivity": [
+    {
+      "order": 12,
+      "stress_L2": 0.005582351941089392,
+      "displacement_L2": 0.0006556935233365499
+    },
+    {
+      "order": 24,
+      "stress_L2": 0.006687377559532899,
+      "displacement_L2": 0.0006477027395752917
+    },
+    {
+      "order": 36,
+      "stress_L2": 0.0063606725327331375,
+      "displacement_L2": 0.0006631195371942892
+    }
+  ],
+  "policy_hash": "66c0256f6f7887ba1955a05f47cf8a17ddcffbfe5624c07cefacbaf7689720ec",
+  "remaining": [
+    "Independent control of radial/angular/boundary geometry errors and systematic three-level studies.",
+    "Review area quadrature sensitivity, near-boundary maxima and controlling spatial violations.",
+    "P8 footing and all original Case1-4 safety factors remain outside cylinder evidence."
+  ],
+  "old_gate_preserved": true,
+  "main_merge_allowed": false
+}

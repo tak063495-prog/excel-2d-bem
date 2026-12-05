@@ -1,0 +1,27 @@
+{
+  "status": "REVIEWED",
+  "scope": "P8 cylinder evidence assessment and SRM v2 dispatch; no numerical solver or release activation.",
+  "checks": [
+    "Inclusive output target boundaries from versioned policy",
+    "Missing/invalid/nonfinite/negative metrics prevent PASS",
+    "Strict physical checks reused without threshold changes",
+    "Frozen positive area weights, independent diagnosis, factor-wise refinement and nonmonotonic review required",
+    "Unsupported phases NOT_RUN; release_authorized always false",
+    "Regression protects the actual docs/elastoplastic_bem/specification.yaml and original P8 gate_status.json"
+  ],
+  "corrected_findings": [
+    "Regression initially skipped a nonexistent root specification.yaml; now hashes the mandatory actual path and rejects missing protected files.",
+    "Removed unused import reported by pyflakes."
+  ],
+  "remaining_limitations": [
+    "Qualitative evidence confirmations require human/numerical review; flags alone are not scientific proof.",
+    "P8 footing and P9-P19 feature assessors remain NOT_RUN.",
+    "No cylinder or SRM benchmark declared PASS by this implementation regression."
+  ],
+  "regression": "PASS",
+  "source_LF_sha256": {
+    "source\\elastic_bem_unified\\elasticbem\\acceptance_v3.py": "e0109c9fe1f686d091e7079af5b248d62cbf38b42c4fe51483ae5748eeb89c93",
+    "validation\\elastoplastic\\acceptance_v3\\assess.py": "2599653af15f850ad2a28ad19dc63612f1081645583ca3535b9c47b5bd78657d",
+    "validation\\elastoplastic\\acceptance_v3\\verify_acceptance.py": "1852ed9050d54e7ceae3f74181410326fb2b281c95131544338b5f4088f4f16b"
+  }
+}

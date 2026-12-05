@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "prototype": "MultiplierProblem",
+      "state": "plane_stress",
+      "dimension": 2,
+      "rejected": true
+    },
+    {
+      "prototype": "MultiplierProblem",
+      "state": "plane_strain",
+      "dimension": 3,
+      "rejected": true
+    },
+    {
+      "prototype": "OversampledProblem",
+      "state": "plane_stress",
+      "dimension": 2,
+      "rejected": true
+    },
+    {
+      "prototype": "OversampledProblem",
+      "state": "plane_strain",
+      "dimension": 3,
+      "rejected": true
+    },
+    {
+      "prototype": "CurvedProblem",
+      "backend": "fmm",
+      "rejected": true
+    }
+  ]
+}
