@@ -83,12 +83,86 @@ if mech:
 s["limit_reached"] = bool((s["status"] in ("PLATEAU", "PEAK") or s["status"].startswith("PIVOT_LIMIT")) and s.get("mechanism"))
 s["F_kind"] = "whole-surface limit" if s["limit_reached"] else "DIAGNOSTIC (no plateau/peak with mechanism)"
 s["rel"] = {k: (None if s.get("F_max") is None else s["F_max"] / case[k] - 1) for k in ("espfem", "fem")}
+import resource  # noqa: E402
+peak_rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+def _dump():  # dense reference dump for later FMM comparison (no matrices)
+    import csv
+    import platform
+    import hashlib
+    dd = os.environ["DUMP_DIR"]
+    os.makedirs(dd, exist_ok=True)
+    pairs = closed.boundary.pairs
+    xy = np.array([closed.regions[a]["mesh"].x[i] for a, i, b, j in pairs])
+    np.savez_compressed(os.path.join(dd, "steps_nodes.npz"), xy=xy, tangent=closed.tangent, normal=closed.normal,
+                        F=np.array([r["F"] for r in recs]),
+                        slip=np.array([st_["result"].jump for st_ in steps]), opening=np.array([st_.get("gap") for st_ in steps]),
+                        shear=np.array([st_["result"].shear for st_ in steps]), compression=np.array([st_["result"].compression for st_ in steps]),
+                        capacity=np.array([st_["result"].capacity for st_ in steps]), sliding=np.array([st_["result"].sliding for st_ in steps]))
+    with open(os.path.join(dd, "steps.csv"), "w", newline="") as fh:
+        w = csv.writer(fh)
+        keys = ["F", "mean_slip_m", "max_slip_m", "max_gap_m", "sliding_nodes", "open_nodes", "nodes", "newton_iterations",
+                "max_force_rel", "max_tension_kPa"]
+        w.writerow(["step"] + keys + ["force_rel_upper", "force_rel_lower", "force_rel_whole", "contact_converged",
+                                       "boundary_relative", "constitutive_relative"])
+        for k, r in enumerate(recs):
+            fr = r["force_rel_regions"]
+            w.writerow([k] + [r[q] for q in keys] + [fr.get("upper"), fr.get("lower"), fr.get("whole_model"),
+                                                      r["contact"].get("converged"), r["contact"].get("boundary_relative"),
+                                                      r["contact"].get("constitutive_relative")])
+    def dump_nodes(k, name):
+        st_ = steps[k]; res = st_["result"]; g = np.asarray(st_.get("gap", np.zeros(len(pairs))), float)
+        opn = g > 0
+        state = np.where(opn, "open", np.where(np.asarray(res.sliding, bool), "slide", "stick"))
+        with open(os.path.join(dd, name), "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["node", "x_m", "y_m", "tx", "ty", "nx", "ny", "slip_m", "opening_m", "shear_kPa", "compression_kPa",
+                        "capacity_kPa", "cohesion_factor", "debonded", "state"])
+            cf = st_.get("cohesion_factor"); db = st_.get("debonded")
+            for q in range(len(pairs)):
+                w.writerow([q, *xy[q], *closed.tangent[q], *closed.normal[q], res.jump[q], g[q], res.shear[q], res.compression[q],
+                            res.capacity[q], None if cf is None else cf[q], None if db is None else bool(db[q]), state[q]])
+    kmech = mech[0] if mech else None
+    if kmech is not None:
+        dump_nodes(kmech, "nodes_mechanism.csv")
+    if steps:
+        dump_nodes(len(steps) - 1, "nodes_final.csv")
+    meta = dict(purpose="FMM 化の照合基準（Dense）", solver=dict(backend="dense", contact="ClosedInterface (dense LU Schur) + OpeningInterface.follow2",
+                                                               matrices_saved=False),
+                case=cid, source=source, shape=shape, tension=mode, c_kPa=case["c"], phi_deg=case["phi_deg"],
+                material=MATERIAL, vertices=MANIFEST["vertices"], conditions=CONDITIONS,
+                geometry=dict(fit=None if shape == "original" else {k: geo.get(k) for k in ("dtheta_deg", "spiral_tan_phi")},
+                              chord_m=CH, line_m=line.tolist(), entry=line[0].tolist(), exit=line[-1].tolist()),
+                mesh=dict(spacing_m=SP, end_spacing_m=ESP, grading=GR, interface_spacing_m=ISP, element="discontinuous quadratic",
+                          interface_nodes=len(pairs), region_nodes=[len(r["mesh"].x) for r in closed.regions], unknowns=int(closed.boundary.n)),
+                initial_stress="elastic gravity state of the cut model (body force via boundary integrals, gravity.boundary_rhs rtol 1e-10 "
+                               "atol 1e-13); no K0 subtraction in the DD analysis (K0 only affected how the Case3 line was found)",
+                follow2=dict(control="arclength", first_load=True, branch_guard=True, ds_max=.002, crack_on_cycle=True,
+                             restart_after_crack=True, pivot_fallback=True, pivot_march=PM, mech_switch=os.environ.get("MECH", "1") == "1",
+                             plateau_tol=float(os.environ.get("PLATEAU_TOL", "1e-5")), max_steps=int(os.environ.get("MAX_STEPS", "600")),
+                             newton_tol=1e-9, contact_converged_if_all_relatives_le=1e-8),
+                force_balance=dict(gauss_order=32, definition="max over regions upper/lower/whole of |boundary traction integral + body force| / scale"),
+                state_rule="open: stored gap > 0; slide: |slip increment| > 1e-8 in the step; stick otherwise",
+                random_seed=None, randomness="none (deterministic; no random numbers are used)",
+                threads=int(os.environ.get("THREADS", "1")), host=dict(python=platform.python_version(), numpy=np.__version__, machine=platform.machine(),
+                                                                         processor=platform.processor(), cpu_count=os.cpu_count()),
+                timing_s=dict(contact_build=build, path=path_s), peak_rss_MB=peak_rss_mb,
+                mechanism_step=kmech, status=status)
+    write_json(os.path.join(dd, "meta.json"), meta)
+
+
+if os.environ.get("DUMP_DIR"):
+    try:
+        _dump()
+    except Exception as exc:  # keep the main JSON even if the dump has a bug
+        import traceback
+        traceback.print_exc()
+        print("DUMP FAILED", exc, flush=True)
 fails = {}
 for f in op.failures:
     fails[f["reason"][:40]] = fails.get(f["reason"][:40], 0) + 1
 write_json(OUT, dict(case=cid, source=source, shape=shape, tension=mode, pivot_march=PM, spacing_m=SP, end_spacing_m=ESP, interface_spacing_m=ISP, grading=GR, chord_m=CH, c=case["c"], phi_deg=case["phi_deg"],
                      line_m=line, nodes=closed.n if hasattr(closed, "n") else None, summary=s, events=op.events,
-                     failure_counts=fails, timing=dict(contact_build_s=build, path_s=path_s), steps=recs))
+                     failure_counts=fails, timing=dict(contact_build_s=build, path_s=path_s), peak_rss_MB=peak_rss_mb, steps=recs))
 print(f"{cid} {source} {shape} {mode}: {status} Fmax={s.get('F_max')} limit={s['limit_reached']} rel={s['rel']} "
       f"at_peak={s.get('at_peak')} end slide/open/n={s.get('sliding')}/{s.get('open')}/{s.get('nodes')} "
       f"slip_cv={s.get('last_slip_cv')} gap={s.get('last_max_gap_m')} t_build={build:.0f}s t_path={path_s:.0f}s fails={fails}", flush=True)
