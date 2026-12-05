@@ -89,3 +89,5 @@ cp "$out/residual/input.json" "$out/retry_residual/"
 python "$p/probe_case_corners.py" --case 3 --input "$out/retry_residual" \
   --out "$out/retry_residual_holdout" --frozen-points "$q/S1/case3_holdout.json"
 ```
+
+[Case3の折返し候補と5%判定](S3/CASE3_TURN.md)

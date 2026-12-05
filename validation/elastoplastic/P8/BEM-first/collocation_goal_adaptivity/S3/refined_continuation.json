@@ -1,0 +1,192 @@
+{
+  "Fs": null,
+  "checksums": {
+    "input.json": "37ea7ccf0d73284fcd22eafa0852b5910bc4c7e5df2a329f77c911cf16b25158",
+    "accepted.json": "05ff872960d4189703f96e10ce31ec7bb9153689e4e03eeed0e221752a2708d1"
+  },
+  "samples": 50,
+  "trials": [
+    {
+      "code": "ACCEPTED",
+      "F": 1.0947780023050966,
+      "step": 0.04,
+      "last_residual": {
+        "equilibrium": 3.469446951953614e-18,
+        "arc": 5.377642775528102e-17
+      },
+      "physical": {
+        "boundary_residual": 2.577057403959198e-16,
+        "constitutive_stress_residual": 3.150289697438625e-14,
+        "local_state_residual": 7.51401137208081e-16,
+        "relative_force_imbalance": 2.4843212464677756e-08,
+        "force_imbalance_kN": [
+          5.8574016615353663e-05,
+          0.00016856641286722152
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 521,
+        "maximum_independent_displacement_difference_m": 9.221944316334444e-14,
+        "maximum_independent_stress_difference_kPa": 2.3668996699401517e-13
+      }
+    },
+    {
+      "code": "ACCEPTED",
+      "F": 1.1047976711385006,
+      "step": 0.04,
+      "last_residual": {
+        "equilibrium": 3.469446951953614e-18,
+        "arc": 3.122502256758253e-17
+      },
+      "physical": {
+        "boundary_residual": 2.6442874088400376e-16,
+        "constitutive_stress_residual": 2.802931291443581e-14,
+        "local_state_residual": 6.417609321466264e-16,
+        "relative_force_imbalance": 3.5632846260277524e-08,
+        "force_imbalance_kN": [
+          6.857525519682328e-05,
+          0.00024709601302674855
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 545,
+        "maximum_independent_displacement_difference_m": 1.2527749843801685e-13,
+        "maximum_independent_stress_difference_kPa": 3.417271519539851e-13
+      }
+    },
+    {
+      "code": "ACCEPTED",
+      "F": 1.107627992416708,
+      "step": 0.04,
+      "last_residual": {
+        "equilibrium": 4.336808689942018e-18,
+        "arc": 2.168404344971009e-17
+      },
+      "physical": {
+        "boundary_residual": 2.6997211668589983e-16,
+        "constitutive_stress_residual": 2.3217304138028814e-14,
+        "local_state_residual": 5.873100279604801e-16,
+        "relative_force_imbalance": 4.916286542830235e-08,
+        "force_imbalance_kN": [
+          7.649011462018684e-05,
+          0.00034585498997330433
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 587,
+        "maximum_independent_displacement_difference_m": 1.6377405035207699e-13,
+        "maximum_independent_stress_difference_kPa": 4.750691932771645e-13
+      }
+    },
+    {
+      "code": "ARC_TURNING_CANDIDATE",
+      "F": 1.1001461720174879,
+      "step": 0.04,
+      "last_residual": {
+        "equilibrium": 1.4884867630452457e-16,
+        "arc": 5.9631119486702744e-18
+      },
+      "physical": {
+        "boundary_residual": 2.8347346204062467e-16,
+        "constitutive_stress_residual": 1.0516832774308504e-13,
+        "local_state_residual": 6.54622156648528e-16,
+        "relative_force_imbalance": 6.596266463290776e-08,
+        "force_imbalance_kN": [
+          0.00013083582265097093,
+          0.0004569669090415118
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 611,
+        "maximum_independent_displacement_difference_m": 2.0364384816407337e-13,
+        "maximum_independent_stress_difference_kPa": 5.32599801543239e-13
+      }
+    }
+  ],
+  "frames": [
+    {
+      "F": 0.7,
+      "gravity": 0.1,
+      "domain_rms": 1.83778840559144e-14,
+      "maximum": 1.6346031217907738e-12,
+      "above_one_percent": 0
+    },
+    {
+      "F": 0.7,
+      "gravity": 0.25,
+      "domain_rms": 3.657222593336287e-14,
+      "maximum": 5.837112398605294e-13,
+      "above_one_percent": 0
+    },
+    {
+      "F": 0.7,
+      "gravity": 0.5,
+      "domain_rms": 4.1109645679589005e-14,
+      "maximum": 1.6192479697649252e-13,
+      "above_one_percent": 0
+    },
+    {
+      "F": 0.7,
+      "gravity": 0.75,
+      "domain_rms": 4.233193971322683e-14,
+      "maximum": 2.427086982944514e-13,
+      "above_one_percent": 0
+    },
+    {
+      "F": 0.7,
+      "gravity": 1.0,
+      "domain_rms": 0.013431626847766125,
+      "maximum": 0.173051304886652,
+      "above_one_percent": 9
+    },
+    {
+      "F": 0.8,
+      "gravity": 1.0,
+      "domain_rms": 0.027848166566819363,
+      "maximum": 0.3146160905572466,
+      "above_one_percent": 10
+    },
+    {
+      "F": 0.9,
+      "gravity": 1.0,
+      "domain_rms": 0.03027131460724905,
+      "maximum": 0.4415109197269969,
+      "above_one_percent": 12
+    },
+    {
+      "F": 1.0,
+      "gravity": 1.0,
+      "domain_rms": 0.03641289421901853,
+      "maximum": 0.5535627161357449,
+      "above_one_percent": 13
+    },
+    {
+      "F": 1.0740801418645096,
+      "gravity": 1.0,
+      "domain_rms": 0.041327327908836184,
+      "maximum": 0.6320208907273343,
+      "above_one_percent": 20
+    },
+    {
+      "F": 1.0947780023050966,
+      "gravity": 1.0,
+      "domain_rms": 0.052222729278437054,
+      "maximum": 0.674715873557529,
+      "above_one_percent": 23
+    },
+    {
+      "F": 1.1047976711385006,
+      "gravity": 1.0,
+      "domain_rms": 0.06056842897655535,
+      "maximum": 0.703747888910066,
+      "above_one_percent": 23
+    },
+    {
+      "F": 1.107627992416708,
+      "gravity": 1.0,
+      "domain_rms": 0.07289021025457962,
+      "maximum": 0.7274048301359353,
+      "above_one_percent": 24
+    }
+  ]
+}
