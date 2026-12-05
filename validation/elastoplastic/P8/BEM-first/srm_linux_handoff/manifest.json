@@ -184,5 +184,7 @@
   "local_inflight_policy": "Restart only uncommitted in-flight trials from the last committed, freshly restored parent. No process memory state is transferred.",
   "Fs": null,
   "P8_status": "UNDETERMINED",
-  "release_authorized": false
+  "release_authorized": false,
+  "snapshot_branch": "handoff/p8-srm-linux-20261205",
+  "integration_policy": "Reference only: another PC already owns the active SRM branch. Do not overwrite newer accepted history or merge this snapshot wholesale."
 }

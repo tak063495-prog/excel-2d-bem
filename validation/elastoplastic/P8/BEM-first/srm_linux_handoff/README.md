@@ -2,7 +2,10 @@
 
 ユーザー指定の分担：**Linux側は斜面SRM（PR #15）、元のPCは厚肉円筒（PR #12）**。
 
-- SRM作業ブランチ：`feature/p8-localization-multiplier`
+**別PCでは既にSRM作業を開始しているため、この追加スナップショットは参照用である。稼働中のSRMブランチへ丸ごとmergeせず、進んだ受理履歴をこの再開点へ戻さない。**
+
+- SRM元ブランチ：`feature/p8-localization-multiplier`（PR #15）。実作業はLinux側の担当ブランチを継続する。
+- この参照スナップショット：`handoff/p8-srm-linux-20261205`。元のPCからSRM作業ブランチへ追加pushしない。
 - 厚肉円筒ブランチ：`feature/p8-benchmarks-srm`。Linux側では円筒の計算・結果を変更しない。
 - 基準：PR #17 v3と、そのSRM部分が参照するPR #16 v2。
 - **全CaseのFsは未確定。Draft維持。mainマージ・issue close・P9移行なし。**
@@ -26,8 +29,8 @@
 Python 3.13を用意する。`requirements-linux.txt`は元のWindows実測環境のパッケージ版を固定したもの。Linuxでの実行認証はこれから行う。Excel・Windows DLL・GUIは不要。
 
 ```bash
-git clone --depth 1 --single-branch --branch feature/p8-localization-multiplier https://github.com/tak063495-prog/excel-2d-bem.git excel-2d-bem-srm
-cd excel-2d-bem-srm
+git clone --depth 1 --single-branch --branch handoff/p8-srm-linux-20261205 https://github.com/tak063495-prog/excel-2d-bem.git excel-2d-bem-srm-reference
+cd excel-2d-bem-srm-reference
 python3.13 -m venv .venv-srm
 source .venv-srm/bin/activate
 python -m pip install -r validation/elastoplastic/P8/BEM-first/srm_linux_handoff/requirements-linux.txt
