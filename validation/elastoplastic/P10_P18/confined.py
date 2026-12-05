@@ -15,7 +15,7 @@ from elasticbem.hydro_bem import FixedStressBEM
 from elasticbem.hydroplastic import HydroplasticBEM, HydroplasticState
 
 
-def confined():
+def confined(observations=None):
     alpha, storage, dt = 0.7, 0.003, 0.2
     mat = MCParameters(E=10000.0, nu=0.15, c=2.0, phi_deg=25.0, psi_deg=5.0)
     parent = None
@@ -61,6 +61,15 @@ def confined():
             [np.arange(j * mesh.nfield, (j + 1) * mesh.nfield) for j in faces[1]]
         )
         settlement = -step.coupled.mechanics.displacement[0][top, 0].mean()
+        if observations is not None:
+            observations.append(
+                dict(
+                    load_kPa=load,
+                    pressure_kPa=list(step.state.hydro.pressure),
+                    settlement_m=float(settlement),
+                    plastic_history=step.state.points[0][0].to_dict(),
+                )
+            )
         residual = dict(
             pressure=float(max(abs(pressure - reference.pressure))),
             settlement=float(abs(settlement + reference.mechanical.strain[2, 2])),
