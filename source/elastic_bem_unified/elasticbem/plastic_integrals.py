@@ -56,7 +56,7 @@ def _integrands(x,y,n,p,mat,origin,q0,qjac,gradient=True):
     return displacement,np.einsum('qijl,qj->qil',dU,traction)-volume_grad
 
 
-def source_displacement(points,cell,polynomial,mat,rtol=1e-10,atol=1e-13,max_points=5000000):
+def source_displacement(points,cell,polynomial,mat,rtol=1e-10,atol=1e-13,max_points=5000000,extended_gauss_3d=False):
     """Continuous displacement source, including cell faces/edges/corners.
 
     This weak single-layer evaluation is also the boundary load Q used by a
@@ -74,13 +74,17 @@ def source_displacement(points,cell,polynomial,mat,rtol=1e-10,atol=1e-13,max_poi
         q0=p.divergence(x[None],origin)[0]
         qjac=np.column_stack([p.divergence(x[None],origin,j)[0] for j in range(d)])
         previous=None;consecutive=0;count=0
-        for level in range(7):
+        orders = [12,20,32,48,72,112,128] if d==2 else [6,8,12,16,24,32,48]
+        face_orders = [32,48,80,128,192,256,384]
+        if d == 3 and extended_gauss_3d:
+            orders += [64,80]
+            face_orders += [448,512]
+        for level, order in enumerate(orders):
             total=np.zeros(d)
-            order=([12,20,32,48,72,112,128] if d==2 else [6,8,12,16,24,32,48])[level]
             for e,(st,distance) in enumerate(closest):
                 on_face=distance<=cell.scale*1e-10
-                if on_face and d==3: s,w=_weak_face_rule(st,[32,48,80,128,192,256,384][level])
-                else: s,w=mesh.integration_rule(e,x,self_param=st if on_face else None,level=level,order=order)
+                if on_face and d==3: s,w=_weak_face_rule(st,face_orders[level])
+                else: s,w=mesh.integration_rule(e,x,self_param=st if on_face else None,level=min(level,6),order=order)
                 keep=w>0;s=s[keep];w=w[keep]  # collapsed fans at an exact corner
                 count+=len(w)
                 if count>max_points: raise RuntimeError('Plastic displacement quadrature point budget exceeded.')

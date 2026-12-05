@@ -208,6 +208,25 @@ class FixedStressBEM:
         strain, mechanical = self._mechanical(p)
         records = []
         audited_pressure, fluid = fluid_response(strain - old_e)
+        def mass_balance(p, strain, fluid):
+            ledger = []
+            for cells, dP, dE, storage, alpha, source, flux in zip(
+                    self.cells, self._partition(p - old_p), self._partition(strain - old_e),
+                    self.storage, self.alpha, sources, fluid.net_boundary_flux):
+                storage_integral = sum(storage * cell.integral(delta) for cell, delta in zip(cells, dP))
+                strain_integral = sum(alpha * cell.integral(delta) for cell, delta in zip(cells, dE))
+                production = dt * sum(_cell_integral(cell.cell, source) for cell in cells)
+                terms = [storage_integral, strain_integral, dt * flux, -production]
+                residual = sum(terms)
+                scale = max(1e-9, sum(map(abs, terms)))
+                ledger.append(dict(storage=storage_integral, strain=strain_integral, outflow=dt * flux,
+                                   source=production, residual=residual, relative_error=abs(residual) / scale,
+                                   scale=scale))
+            residual = sum(item["residual"] for item in ledger)
+            relative = abs(residual) / sum(item["scale"] for item in ledger)
+            interface_defect = tuple(dt * q for q in fluid.interface_flux_defect)
+            return ledger, residual, relative, interface_defect
+
         for _ in range(1 if monolithic else max_iterations):
             if not monolithic:
                 if np.any(self.L):
@@ -225,28 +244,17 @@ class FixedStressBEM:
             error = np.linalg.norm(p - audited_pressure) / max(1e-8, np.linalg.norm(p), np.linalg.norm(audited_pressure))
             records.append(float(error))
             if max(error, mechanical.boundary_residual, fluid.residual) <= 1e-8:
-                break
+                ledger, residual, relative, interface_defect = mass_balance(p, strain, fluid)
+                mass_failed = (max(relative, *(item["relative_error"] for item in ledger)) > 1e-7
+                or any(abs(q) > 1e-7 * sum(item["scale"] for item in ledger) for q in interface_defect))
+                if not mass_failed:
+                    break
+                if monolithic or error <= 10 * np.finfo(float).eps:
+                    raise RuntimeError(f"Biot increment rejected by independent mass ledger: {ledger}")
         else:
+            if max(error, mechanical.boundary_residual, fluid.residual) <= 1e-8:
+                raise RuntimeError(f"Biot increment rejected by independent mass ledger: {ledger}")
             raise RuntimeError(f"Biot increment rejected at physical residual {records[-1]:.6g}")
 
-        ledger = []
-        for cells, dP, dE, storage, alpha, source, flux in zip(
-                self.cells, self._partition(p - old_p), self._partition(strain - old_e),
-                self.storage, self.alpha, sources, fluid.net_boundary_flux):
-            storage_integral = sum(storage * cell.integral(delta) for cell, delta in zip(cells, dP))
-            strain_integral = sum(alpha * cell.integral(delta) for cell, delta in zip(cells, dE))
-            production = dt * sum(_cell_integral(cell.cell, source) for cell in cells)
-            terms = [storage_integral, strain_integral, dt * flux, -production]
-            residual = sum(terms)
-            scale = max(1e-9, sum(map(abs, terms)))
-            ledger.append(dict(storage=storage_integral, strain=strain_integral, outflow=dt * flux,
-                               source=production, residual=residual, relative_error=abs(residual) / scale,
-                               scale=scale))
-        residual = sum(item["residual"] for item in ledger)
-        relative = abs(residual) / sum(item["scale"] for item in ledger)
-        interface_defect = tuple(dt * q for q in fluid.interface_flux_defect)
-        if (max(relative, *(item["relative_error"] for item in ledger)) > 1e-7
-                or any(abs(q) > 1e-7 * sum(item["scale"] for item in ledger) for q in interface_defect)):
-            raise RuntimeError(f"Biot increment rejected by independent mass ledger: {ledger}")
         return HydroIncrement(HydroState(tuple(p), tuple(strain)), mechanical, fluid,
                               tuple(ledger), residual, relative, interface_defect, tuple(records))

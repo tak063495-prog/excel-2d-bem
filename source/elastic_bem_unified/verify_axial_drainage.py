@@ -29,6 +29,9 @@ def drainage_run(n, steps):
     cumulative = 0.0
     stored = 1.0
     worst = 0.0
+    observations = []
+    m = (np.arange(100) + 0.5) * np.pi
+    modes = np.cos(np.outer(grid, m))
     for step in range(steps):
         prior = old if isinstance(old, CubicSpline) else CubicSpline(grid, old(grid))
         coeffs = prior.c.copy() / 9.81
@@ -78,11 +81,29 @@ def drainage_run(n, steps):
         worst = max(worst, abs(change + dq) / max(1e-12, abs(change) + abs(dq)))
         stored = old.integrate(0, 1)
         cumulative += dq
-    m = (np.arange(100) + 0.5) * np.pi
-    amp = 2 * (-1.0) ** np.arange(len(m)) / m * np.exp(-k * m * m * T / (9.81 * S))
-    exact = np.cos(np.outer(grid, m)) @ amp
-    drainage = S * (1 - np.sum(amp * np.sin(m) / m))
+        if (4 * (step + 1)) % steps == 0:
+            time = (step + 1) * dt
+            amp = (
+                2
+                * (-1.0) ** np.arange(len(m))
+                / m
+                * np.exp(-k * m * m * time / (9.81 * S))
+            )
+            exact = modes @ amp
+            drainage = S * (1 - np.sum(amp * np.sin(m) / m))
+            observations.append(
+                dict(
+                    time=time,
+                    pressure_relative=float(
+                        np.linalg.norm(old(grid) - exact) / np.linalg.norm(exact)
+                    ),
+                    outflow_relative=float(abs(cumulative - drainage) / drainage),
+                )
+            )
     return dict(
+        observations=observations,
+        max_observed_pressure=max(row["pressure_relative"] for row in observations),
+        max_observed_outflow=max(row["outflow_relative"] for row in observations),
         divisions=n,
         steps=steps,
         worst_increment_mass=worst,

@@ -692,6 +692,33 @@ def block_case(coupling, dt, constrained_storage):
     }
 
 
+def layered_convolution():
+    from scipy.integrate import quad_vec
+    from elasticbem.axial_diffusion import LayeredAffineParticular
+    from elasticbem.seepage import AffineFluidField
+
+    conductivity, rate = .4, 1.7
+    shift = np.sqrt(rate/conductivity)
+    cells = [SupportCell([[a,0], [b,0], [b,1], [a,1]]) for a,b in ((0,.4),(.4,1))]
+    fields = [AffineFluidField(c.center, val, gradient) for c,val,gradient in
+              zip(cells,(.8,-.3),([.6,.4],[-.2,.7]))]
+    solution = LayeredAffineParticular.from_partition(list(zip(cells, fields)), conductivity, rate, 1e-14)
+    points = np.array([[.01,.6],[.4,.2],[.59,.9],[.99,.5]])
+    head, gradient = solution(points)
+    reference = []
+    for x,y in points:
+        def integrand(t):
+            f = fields[int(t >= .4)]
+            value = f(np.array([[t,y]]))[0]
+            kernel = np.exp(-shift*abs(t-x))/(2*conductivity*shift)
+            return kernel*np.array([value, -shift*np.sign(x-t)*value, f.gradient[1]])
+        edges = sorted({-np.inf,x,.4,np.inf})
+        reference.append(sum(quad_vec(integrand,a,b,epsabs=1e-13)[0] for a,b in zip(edges,edges[1:])))
+    reference = np.array(reference)
+    return dict(value_absolute=float(np.max(abs(head-reference[:,0]))),
+                gradient_absolute=float(np.max(abs(gradient-reference[:,1:]))))
+
+
 def main():
     report = {
         "baseline_sha": subprocess.check_output(["git", "rev-parse", "origin/main"], text=True).strip(),
@@ -762,6 +789,12 @@ def main():
             run(f"P12-affine-particular-{dim}D", affine_particular_step,
                 dict(pressure_absolute=1e-8, flux_absolute=1e-8,
                      radial_pressure_difference=1e-6, net_flux=1e-9), dim)
+        from verify_axial_drainage import drainage_run
+        for steps in (32, 64):
+            run(f"P12-single-drain-n64-t{steps}", drainage_run,
+                dict(max_observed_pressure=.02, max_observed_outflow=.02,
+                     worst_increment_mass=1e-7, cumulative_mass=1e-7), 64, steps)
+        run("P12-layered-convolution", layered_convolution, dict(value_absolute=1e-8, gradient_absolute=1e-6))
         run("P12-axial-convolution", axial_convolution, dict(value_absolute=1e-8, gradient_absolute=1e-6))
         for rate in (0., 1., 30.):
             run(f"P12-affine-radial-rate{rate}", affine_radial_response,
@@ -796,7 +829,7 @@ def main():
     root = Path(__file__).parent
     report["source_sha256"] = {
         name: hashlib.sha256((root / name).read_bytes()).hexdigest()
-        for name in ("elasticbem/seepage.py", "elasticbem/poroelastic.py", "elasticbem/hydro_bem.py", "verify_hydro.py")
+        for name in ("elasticbem/seepage.py", "elasticbem/poroelastic.py", "elasticbem/hydro_bem.py", "elasticbem/axial_diffusion.py", "elasticbem/plastic_integrals.py", "verify_axial_drainage.py", "verify_hydro.py")
     }
     steady_checks = [v for k, v in report["checks"].items() if k.startswith("P10-")]
     if len(steady_checks) == 24:
@@ -810,6 +843,18 @@ def main():
     if required_p11 <= report["checks"].keys():
         report["release_gates"]["P11"] = (
             "PASS" if all(report["checks"][k]["status"] == "PASS" for k in required_p11) else "FAIL")
+    required_p12 = {
+        *(f"P12-{d}D-S{storage}-dt{dt}" for d in (2,3) for storage in (0.,.003) for dt in (.1,1.,10.)),
+        *(f"P12-{d}D-independent-volume-shift{shift}" for d in (2,3) for shift in (0.,.01,1.,10.)),
+        *(f"P12-drained-mode-n{n}-dt{dt}" for n in (1,2,4) for dt in (.025,.05,.1)),
+        *(f"P12-affine-particular-{d}D" for d in (2,3)),
+        *(f"P12-affine-radial-rate{r}" for r in (0.,1.,30.)),
+        "P12-axial-convolution", "P12-layered-convolution", "P12-1D-time-order",
+        "P12-single-drain-n64-t32", "P12-single-drain-n64-t64",
+    }
+    if required_p12 <= report["checks"].keys():
+        report["release_gates"]["P12"] = (
+            "PASS" if all(report["checks"][k]["status"] == "PASS" for k in required_p12) else "FAIL")
     p14_checks = [v for k, v in report["checks"].items() if k.startswith("P14-")]
     if p14_checks:
         report["release_gates"]["P14"] = (

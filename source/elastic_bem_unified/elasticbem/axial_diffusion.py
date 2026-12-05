@@ -95,3 +95,98 @@ class AxialParticular:
                 head[exterior] = self.end_values[end] + self.end_slopes[end] * delta + correction
                 derivative[exterior] = self.end_slopes[end] + sign * self.shift * correction
         return head[inverse], derivative[inverse, None] * history.axis
+
+
+class LayeredAffineParticular:
+    """Whole-space screened response of adjoining slabs with affine forcing."""
+
+    @classmethod
+    def from_partition(cls, terms, conductivity, rate, tolerance):
+        dimension = terms[0][0].dimension
+        for direction in range(dimension):
+            intervals = sorted(
+                ((min(cell.vertices[:, direction]), max(cell.vertices[:, direction]), field)
+                 for cell, field in terms), key=lambda row: row[0])
+            if all(abs(a[1] - b[0]) <= tolerance for a, b in zip(intervals, intervals[1:])):
+                return cls(intervals, direction, conductivity, rate)
+        return None
+
+    def __init__(self, intervals, direction, conductivity, rate):
+        self.base = intervals[0][2]
+        self.direction = direction
+        self.rate = rate
+        self.shift = np.sqrt(rate / conductivity)
+        self.interfaces = []
+        for (_, end, before), (_, _, after) in zip(intervals, intervals[1:]):
+            self.interfaces.append((end, before, after))
+
+    def __call__(self, points):
+        head = self.base(points).copy()
+        grad = np.broadcast_to(self.base.gradient, points.shape).copy()
+        d = self.direction
+        for boundary, before, after in self.interfaces:
+            distance = points[:, d] - boundary
+            slopes = after.gradient - before.gradient
+            face = points.copy()
+            face[:, d] = boundary
+            jump = after(face) - before(face)
+            decay = .5 * np.exp(-self.shift * abs(distance))
+            # Convolutions of a step and a ramp with the normalized screened kernel.
+            step = np.where(distance >= 0, 1 - decay, decay)
+            ramp = np.maximum(distance, 0) + decay / self.shift
+            head += jump * step + slopes[d] * ramp
+            grad += step[:, None] * slopes
+            grad[:, d] += self.shift * decay * jump
+        return head / self.rate, grad / self.rate
+
+
+class SlabBoundaryCorrection:
+    """Homogeneous screened modes fitted to prescribed boundary traces."""
+
+    def __init__(self, particular, region, reference, gamma_w, vertical):
+        self.particular = particular
+        self.direction = particular.direction
+        self.shift = particular.shift
+        self.lower = region.mesh.vertices[:,self.direction].min()
+        self.upper = region.mesh.vertices[:,self.direction].max()
+        self.midpoint = region.mesh.vertices.mean(axis=0)
+        self.transverse = np.flatnonzero(np.arange(len(vertical)) != self.direction)
+        mesh = region.mesh
+        basis, gradients = self.modes(mesh.x)
+        head, gradient = particular(mesh.x)
+        rows, rhs = [], []
+        for panel, (kind, prescribed) in region.boundary.items():
+            ids = slice(panel*mesh.nfield,(panel+1)*mesh.nfield)
+            points = mesh.x[ids]
+            data = prescribed(points) if callable(prescribed) else np.full(len(points),prescribed)
+            if kind == "flux":
+                normal = mesh.normal[ids]
+                rows.extend(-np.einsum("nmd,nd->nm", gradients[ids],normal)/self.shift)
+                rhs.extend((data/region.conductivity+np.sum(gradient[ids]*normal,axis=1))/self.shift)
+            elif kind in ("pressure","head"):
+                rows.extend(basis[ids])
+                if kind == "pressure":
+                    data = data/gamma_w + points@vertical
+                rhs.extend(data-head[ids]-reference)
+        self.coefficients = (np.linalg.lstsq(rows,rhs,rcond=1e-12)[0] if rows
+                             else np.zeros(basis.shape[1]))
+
+    def modes(self, points):
+        x = points[:,self.direction]
+        modes, gradients = [], []
+        for sign, end in ((-1,self.lower),(1,self.upper)):
+            decay = np.exp(sign*self.shift*(x-end))
+            for transverse in [None,*self.transverse]:
+                value = decay if transverse is None else decay*(points[:,transverse]-self.midpoint[transverse])
+                gradient = np.zeros_like(points)
+                gradient[:,self.direction] = sign*self.shift*value
+                if transverse is not None:
+                    gradient[:,transverse] = decay
+                modes.append(value)
+                gradients.append(gradient)
+        return np.column_stack(modes), np.stack(gradients,axis=1)
+
+    def __call__(self, points):
+        head, grad = self.particular(points)
+        modes, gradients = self.modes(points)
+        return head+modes@self.coefficients, grad+np.einsum("nmd,m->nd",gradients,self.coefficients)

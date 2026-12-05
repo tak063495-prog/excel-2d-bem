@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 from scipy.linalg import lu_factor, lu_solve
 
-from .axial_diffusion import AxialHeadHistory, AxialParticular
+from .axial_diffusion import AxialHeadHistory, AxialParticular, LayeredAffineParticular, SlabBoundaryCorrection
 from .gravity import boundary_rhs, measure
 from .model import BoundaryActions
 from .plastic_integrals import source_displacement, source_fields
@@ -116,7 +116,7 @@ class OneWayElasticity:
                 polynomial = item.isotropic()
                 polynomials.append((cell, polynomial))
                 if alpha[i] and any(np.any(v) for v in polynomial.coefficients.values()):
-                    action, reports = source_displacement(mesh.x, cell, item.isotropic(alpha[i]), region["mat"])
+                    action, reports = source_displacement(mesh.x, cell, item.isotropic(alpha[i]), region["mat"], extended_gauss_3d=True)
                     if not all(report["converged"] for report in reports):
                         raise RuntimeError("Pressure boundary action did not converge")
                     rhs[actions.offsets[i]:actions.offsets[i + 1]] += action.ravel()
@@ -245,6 +245,12 @@ def backward_euler_seepage(regions, interfaces, history, storage, alpha, dt, *,
             axial = AxialParticular(old, region.conductivity, shifted[-1].storage_rate)
             references[-1] = (cells[0].fluid_source - a / dt * cells[0].strain_increment) / shifted[-1].storage_rate
             terms = [(cells[0].cell, AffineFluidField(cells[0].cell.center, 0., np.zeros(mesh.dimension)))]
+        if rate > 0 and len(terms) > 1 and all(isinstance(f, AffineFluidField) for _, f in terms):
+            axial = LayeredAffineParticular.from_partition(
+                terms, region.conductivity, shifted[-1].storage_rate, 1e-13 * mesh.scale)
+            if axial is not None:
+                axial = SlabBoundaryCorrection(axial, region, references[-1], gamma_w, axis)
+                terms = [(c, AffineFluidField(c.center, 0., np.zeros(mesh.dimension))) for c, _ in terms]
         particular.append(axial)
         gradients.append(grad_head)
         sources.append(tuple(terms))
