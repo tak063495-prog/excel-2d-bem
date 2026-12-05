@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "scale": 0.001,
+      "stress_difference": 1.3200161450011016e-17,
+      "displacement_difference": 1.6957202557337067e-23,
+      "quadrature": {
+        "scalar_fallbacks": 9,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "scale": 1.0,
+      "stress_difference": 3.752553823233029e-14,
+      "displacement_difference": 1.1011428314305904e-20,
+      "quadrature": {
+        "scalar_fallbacks": 10,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    },
+    {
+      "scale": 50.0,
+      "stress_difference": 1.0444978215673473e-12,
+      "displacement_difference": 1.0570971181733668e-18,
+      "quadrature": {
+        "scalar_fallbacks": 10,
+        "two_changes_required": true,
+        "u_atol": 1e-15,
+        "stress_atol": 1e-10,
+        "rtol": 1e-12
+      }
+    }
+  ],
+  "boundary_displacement_difference": 4.6209780793504684e-15,
+  "boundary_quadrature": {
+    "scalar_fallbacks": 12,
+    "two_changes_required": true,
+    "u_atol": 1e-15,
+    "stress_atol": 1e-10,
+    "rtol": 1e-12
+  },
+  "scope": "Fresh actual eigenstress quadrature, tighter than original scalar controls; no assembly maps reused."
+}
