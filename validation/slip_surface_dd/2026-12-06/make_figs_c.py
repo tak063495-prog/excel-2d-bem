@@ -40,6 +40,10 @@ for ax, lab in zip(axes, ("c0_phi35", "Case1_c_phi", "Case4_c_phi")):
                 curve(ax, r["steps"], f"{tag} gc={r['gc_m']} ({r['summary']['status'][:12]})", ls="--")
     if cr and lab in cr:
         curve(ax, cr[lab]["steps"], f"cut-off + crack_on_cycle ({cr[lab]['summary']['status']} Fmax={cr[lab]['summary']['F_max']:.5f})", lw=2.2, color="k")
+    for mode, col in (("mc_cap", "tab:red"), ("closed", "tab:green")):
+        t7 = load(f"c7-tension-planar-{lab.split('_')[0]}-{mode}.json") if not lab.startswith("c0") else None
+        if t7:
+            curve(ax, t7["steps"], f"NO cut-off {mode} ({t7['summary']['status']} Fmax={t7['summary']['F_max']:.5f})", lw=2, color=col, ls="-.")
     ax.axhline(ref, color="k", lw=.8, ls=":", label=("exact" if lab.startswith("c0") else "rigid-wedge LE (upper ref.)") + f" {ref:.4f}")
     ax.set_title(f"planar cut {lab}")
     ax.set_xlabel("mean slip (mm)")
@@ -60,7 +64,17 @@ for k, ax in enumerate(axes):
             curve(ax, row["steps"], f"{tag}: {s['status'][:20]} Fmax={s.get('F_max', 0):.4f}", ls=ls)
             ax.axhline(s["espfem"], color="k", lw=.8, ls=":", label=f"eSPFEM {s['espfem']}")
             ax.axhline(s["fem"], color="gray", lw=.8, ls="-.", label=f"FEM {s['fem']}")
-    ax.set_title(f"slope Case{k + 1} (refined line) - DIAGNOSTIC")
+    c5 = load(f"diag-c5d-slope-case{k + 1}-full.json")
+    if c5 and c5.get("path"):
+        curve(ax, [dict(F=q["F"], mean_slip_m=q["m"]) for q in c5["path"]], "cut-off + crack/mouth (c5d, DIAGNOSTIC)", color="k", lw=1.5)
+    kinds = []
+    for mode, col in (("mc_cap", "tab:red"), ("closed", "tab:green")):
+        t7 = load(f"c7-tension-slope-Case{k + 1}-{mode}.json")
+        if t7:
+            s7 = t7["summary"]
+            kinds.append(f"{mode}:{'limit' if s7['limit_reached'] else 'diag'}")
+            curve(ax, t7["steps"], f"NO cut-off {mode} ({s7['status']} Fmax={s7.get('F_max', 0):.4f})", lw=2, color=col, ls="-.")
+    ax.set_title(f"slope Case{k + 1} (refined line) " + (" ".join(kinds) or "DIAGNOSTIC"), fontsize=9)
     ax.set_xlabel("mean slip (mm)")
     ax.set_ylabel("F")
     ax.legend(fontsize=6)

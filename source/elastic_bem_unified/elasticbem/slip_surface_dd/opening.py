@@ -469,7 +469,7 @@ class OpeningInterface:
                 psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False, gc=None, cz=False, mu_path=(), branch_guard=False, gap_weight=1., crack_on_cycle=False,
                 first_load=False, ds_max=None, restart_after_crack=False, release_steps=0,
                 open_mouth=False, rel_control=False, pivot_fallback=False,
-                tension="cutoff"):
+                tension="cutoff", pivot_march=None):
         """Path following v2 (2026-12-06).
 
         control:
@@ -523,6 +523,11 @@ class OpeningInterface:
         self.cfac = np.ones(n)
         self.force_open[:] = False
         release = None  # (node, current factor, decrement) while a crack is being released at fixed F
+        # pivot_march = (h0, hmin, hmax): once the arc-length Newton fails and active-set pivoting succeeds, keep
+        # marching F upward by pivoting at lambda*(1-h) (h doubled after a success up to hmax, halved after a
+        # failure down to hmin); no solution even at hmin -> status PIVOT_LIMIT (limit bracketed within hmin).
+        # None (default): the previous behaviour (one try at lambda*(1-+1e-4), then the usual step reduction).
+        pv_h, pv_only = (pivot_march[0] if pivot_march else 1e-4), False
         while len(steps) < max_steps:
             if sec is not None and not (np.sqrt(np.mean(sec[0] ** 2)) > 0 and abs(sec[1]) > 0):
                 sec = None  # degenerate secant (no slip or no lambda change): re-seed with mean-slip control
@@ -562,6 +567,8 @@ class OpeningInterface:
             if crack_on_cycle:
                 self.trace = []
             try:
+                if pv_only and release is None:
+                    raise PathFailure("no convergence: pivot march (Newton skipped)")
                 x, ln, its, slide, opened = self.step(law, pt, pg, lam, ctl, guess, tol=step_tol, pressure=pressure,
                                                       floor=min(1e-8, 1e-3 * ds) if floor_accept else None)
                 if branch_guard and sec is not None:
@@ -576,6 +583,8 @@ class OpeningInterface:
                     if len(neg):
                         tension_node = int(neg[np.argmin(ptry[neg])])
                         raise PathFailure("bonded node in tension")
+                if not (np.isfinite(ln) and ln > 0):
+                    raise PathFailure(f"non-positive load factor lambda={ln:.3g}")
                 result, gap = self.finish(law, pt, pg, x, ln, its, pressure)
                 if not result.report["converged"]:
                     raise PathFailure("state failed the contact report")
@@ -586,6 +595,11 @@ class OpeningInterface:
                     # (load control / release); for arc-length steps a small load step F*(1+1e-4), else F*(1-1e-4)
                     if not ctl[1].any():
                         cands = [lam + (ctl[3] / ctl[2] if ctl[2] else 0.)]
+                    elif pivot_march:
+                        cands, h_ = [], pv_h
+                        while h_ >= pivot_march[1] * (1 - 1e-12):
+                            cands.append(lam * (1 - h_))
+                            h_ *= .5
                     else:
                         cands = [lam * (1 - 1e-4), lam * (1 + 1e-4)]
                     pv = None
@@ -593,6 +607,11 @@ class OpeningInterface:
                         pv = self.pivot_solve(law, pt, pg, lam_t, pressure=pressure)
                         if pv is not None:
                             break
+                    if pivot_march and ctl[1].any():
+                        if pv is None:
+                            status = f"PIVOT_LIMIT: no state at F*(1+{pivot_march[1]:.0e}) above F={1 / lam:.9g}"
+                            break
+                        pv_h, pv_only = min(2 * (1 - lam_t / lam), pivot_march[2]), True
                     if pv is not None:
                         x, slide, opened = pv
                         result, gap = self.finish(law, pt, pg, x, lam_t, -1, pressure)

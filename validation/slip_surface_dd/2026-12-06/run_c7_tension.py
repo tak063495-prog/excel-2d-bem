@@ -19,8 +19,10 @@ from run_c3_slopes import lines
 from run_v1 import MANIFEST
 
 what, k, mode = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+# PIVOT_MARCH="h0,hmin,hmax" (env): after the arc-length Newton fails, march F upward by active-set pivoting
+PM = tuple(float(v) for v in os.environ["PIVOT_MARCH"].split(",")) if os.environ.get("PIVOT_MARCH") else None
 case = MANIFEST["cases"][k]
-OUT = sys.argv[4] if len(sys.argv) > 4 else f"c7-tension-{what}-{case['id']}-{mode}.json"
+OUT = sys.argv[4] if len(sys.argv) > 4 else f"c7-tension-{what}-{case['id']}-{mode}{'-pm' if os.environ.get('PIVOT_MARCH') else ''}.json"
 if os.path.exists(OUT):
     raise SystemExit(f"{OUT} exists")
 tp = math.tan(math.radians(case["phi_deg"]))
@@ -42,6 +44,7 @@ with threadpool_limits(limits=int(os.environ.get("THREADS", "2"))):
     t1 = time.time()
     steps, status = op.follow2(law, control="arclength", tension=mode, first_load=True, branch_guard=True, ds_max=.002,
                                crack_on_cycle=True, restart_after_crack=True, pivot_fallback=True,
+                               pivot_march=PM,
                                max_steps=int(os.environ.get("MAX_STEPS", "800")))
     path_s = time.time() - t1
 recs = [record(closed, s) for s in steps]
@@ -53,7 +56,9 @@ if recs:
     s["at_peak"] = dict(step=kp, F=recs[kp]["F"], sliding=recs[kp]["sliding_nodes"], open=recs[kp]["open_nodes"],
                         mean_slip_m=recs[kp]["mean_slip_m"], max_force_rel=recs[kp]["max_force_rel"],
                         max_tension_kPa=recs[kp]["max_tension_kPa"])
-s["limit_reached"] = bool(s["status"] in ("PLATEAU", "PEAK") and s.get("mechanism"))
+s["limit_reached"] = bool((s["status"] in ("PLATEAU", "PEAK") or s["status"].startswith("PIVOT_LIMIT"))
+                         and s.get("mechanism"))
+s["pivot_march"] = PM
 s["F_kind"] = "whole-surface limit" if s["limit_reached"] else "DIAGNOSTIC (no plateau/peak with mechanism)"
 s["rel"] = {kk: (None if s.get("F_max") is None else s["F_max"] / v - 1) for kk, v in refs.items()}
 fails = {}
