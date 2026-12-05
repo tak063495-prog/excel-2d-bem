@@ -92,7 +92,7 @@ class OpeningInterface:
         strength = law.cohesion + law.friction * np.maximum(self.p0 - pressure, 0)
         return float(1 / np.min(strength / np.maximum(np.abs(self.s0), 1e-300)))
 
-    def step(self, law, prev_t, prev_g, lam_prev, control, guess=None, tol=1e-12, max_iter=100, pressure=0.):
+    def step(self, law, prev_t, prev_g, lam_prev, control, guess=None, tol=1e-11, max_iter=100, pressure=0.):
         n, L = self.n, self.c.length_scale
         x = np.zeros(2 * n) if guess is None else np.array(guess[0], float)
         lam = lam_prev if guess is None else float(guess[1])
@@ -118,6 +118,7 @@ class OpeningInterface:
 
         F, Jf, slide, opened = full(x, lam)
         norm = np.max(abs(F))
+        nonmono = 0
         for it in range(max_iter):
             if norm <= tol:
                 return x, lam, it, slide, opened
@@ -135,9 +136,16 @@ class OpeningInterface:
                         break
                 t *= .5
             else:
-                if norm <= 1e-10:  # round-off floor; acceptance re-checked by finish() at 1e-8
-                    return x, lam, it, slide, opened
-                raise PathFailure(f"line search failed at iteration {it}, residual {norm:.3e}")
+                # non-monotone fallback: full semi-smooth Newton step (the equations are piecewise
+                # bilinear; full steps change the stick/slip/open sets), bounded by max_iter
+                xn, ln = x + d[:-1], lam + d[-1]
+                if not ln > 0:
+                    raise PathFailure(f"line search failed at iteration {it}, residual {norm:.3e}")
+                Fn, Jn, sn, on = full(xn, ln)
+                nn = np.max(abs(Fn))
+                nonmono += 1
+                if nonmono > 30 or not np.isfinite(nn):
+                    raise PathFailure(f"line search failed at iteration {it}, residual {norm:.3e}")
             x, lam, F, Jf, slide, opened, norm = xn, ln, Fn, Jn, sn, on, nn
         if norm <= tol:
             return x, lam, max_iter, slide, opened
@@ -199,6 +207,8 @@ class OpeningInterface:
                 x, ln, its, slide, opened = self.step(law, pt, pg, lam, control, guess, pressure=pressure)
                 if mode == "arclength" and np.mean(L * x[:n] * last[0]) + psi ** 2 * (ln - lam) * last[1] < 0:
                     raise PathFailure("backward arc-length root")
+                if mode == "displacement" and sigma * np.mean(L * x[:n]) < .5 * dm:
+                    raise PathFailure("no control progress")
                 result, gap = self.finish(law, pt, pg, x, ln, its, pressure)
                 if not result.report["converged"]:
                     raise PathFailure("state failed the contact report")
