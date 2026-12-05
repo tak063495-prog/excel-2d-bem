@@ -10,7 +10,7 @@ from elasticbem.meshes import Mesh,geom_line
 
 
 DEST=OUT/'C3/frozen_factors'
-LABELS=('angular32','angular48','geometry32','geometry64','angular32arc8','angular48arc8')
+LABELS=('angular32','angular48','geometry32','geometry64','angular32arc8','angular48arc8','angular32arc12','angular48arc12')
 
 
 def sector(a,b,segments):
@@ -73,7 +73,7 @@ def geometry_model(count):
 def prepare():
     DEST.mkdir(parents=True,exist_ok=True);rows=[]
     for label in LABELS:
-        model=angular_model(int(label[7:].split('arc')[0]),8 if label.endswith('arc8') else 4) if label.startswith('angular') else geometry_model(int(label[8:]))
+        model=angular_model(int(label[7:].split('arc')[0]),int(label.split('arc')[1]) if 'arc' in label else 4) if label.startswith('angular') else geometry_model(int(label[8:]))
         cells=[load_sector(s) for s in model['regions'][0]['plastic_support']]
         mesh=Mesh(model['regions'][0]['vertices'],model['regions'][0]['elements'],2,2);s,w=mesh.regular_rule(48)
         area=sum(.5*float((w*mesh.geometry(e,s)[1])@np.sum(mesh.geometry(e,s)[0]*mesh.geometry(e,s)[2],axis=1)) for e in range(mesh.ne))
@@ -86,6 +86,7 @@ def prepare():
     write(DEST/'manifest.json',dict(status='FROZEN_BEFORE_TRIALS',rows=rows,
         baseline_angular='nonlinear_a16_r24_band20_fixed_boundary_arc4',
         baseline_angular_arc8='nonlinear_a16_r24_band20_fixed_boundary_arc8',
+        baseline_angular_arc12='nonlinear_a16_r24_band20_fixed_boundary_arc12',
         baseline_geometry='nonlinear_a16_r24_band20_fixed_boundary_arc16',
         physical_tolerances_unchanged=True,resource_limit_unknowns=8000))
     print(rows,flush=True)
