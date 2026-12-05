@@ -69,11 +69,16 @@ for k, ax in enumerate(axes):
         curve(ax, [dict(F=q["F"], mean_slip_m=q["m"]) for q in c5["path"]], "cut-off + crack/mouth (c5d, DIAGNOSTIC)", color="k", lw=1.5)
     kinds = []
     for mode, col in (("mc_cap", "tab:red"), ("closed", "tab:green")):
-        t7 = load(f"c7-tension-slope-Case{k + 1}-{mode}.json")
+        t7 = load(f"c7-tension-slope-Case{k + 1}-{mode}-pm.json") or load(f"c7-tension-slope-Case{k + 1}-{mode}.json")
         if t7:
             s7 = t7["summary"]
             kinds.append(f"{mode}:{'limit' if s7['limit_reached'] else 'diag'}")
-            curve(ax, t7["steps"], f"NO cut-off {mode} ({s7['status']} Fmax={s7.get('F_max', 0):.4f})", lw=2, color=col, ls="-.")
+            st7 = [r for r in t7["steps"] if r["F"] < 4]
+            lab7 = f"Fmax={s7['F_max']:.4f}" if s7["F_max"] < 1e3 else "F unbounded (shown F<4)"
+            curve(ax, st7, f"NO cut-off {mode} ({s7['status'][:11]} {lab7})", lw=2, color=col, ls="-.")
+    ax.set_ylim(0, 3.2)
+    ax.set_xscale("log")
+    ax.set_xlim(1e-6, 1e3)
     ax.set_title(f"slope Case{k + 1} (refined line) " + (" ".join(kinds) or "DIAGNOSTIC"), fontsize=9)
     ax.set_xlabel("mean slip (mm)")
     ax.set_ylabel("F")

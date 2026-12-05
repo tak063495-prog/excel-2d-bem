@@ -1,0 +1,463 @@
+[
+ {
+  "geometry": "planar",
+  "case": "Case1",
+  "condition": "cut-off (reference)",
+  "status": "PLATEAU",
+  "F": 1.0502683269701563,
+  "limit": true,
+  "slide": 77,
+  "open": 10,
+  "n": 87,
+  "force_rel": 2.3218060055252985e-06,
+  "path_s": null,
+  "ref": {
+   "LE": 1.090259
+  },
+  "src": "c4b-crack-run6-tensionopt.json",
+  "rel": {
+   "LE": -0.03667997515254984
+  }
+ },
+ {
+  "geometry": "planar",
+  "case": "Case1",
+  "condition": "no cut-off mc_cap",
+  "status": "PLATEAU",
+  "F": 1.0902582370308072,
+  "limit": true,
+  "slide": 87,
+  "open": 0,
+  "n": 87,
+  "force_rel": 2.315509704209856e-07,
+  "path_s": 0.33484959602355957,
+  "ref": {
+   "LE": 1.090259
+  },
+  "src": "c7-tension-planar-Case1-mc_cap.json",
+  "rel": {
+   "LE": -6.998054525864106e-07
+  }
+ },
+ {
+  "geometry": "planar",
+  "case": "Case1",
+  "condition": "no cut-off closed",
+  "status": "PLATEAU",
+  "F": 1.0911729748049044,
+  "limit": true,
+  "slide": 87,
+  "open": 0,
+  "n": 87,
+  "force_rel": 2.38588823881826e-07,
+  "path_s": 0.20197129249572754,
+  "ref": {
+   "LE": 1.090259
+  },
+  "src": "c7-tension-planar-Case1-closed.json",
+  "rel": {
+   "LE": 0.000838309800611059
+  }
+ },
+ {
+  "geometry": "planar",
+  "case": "Case4",
+  "condition": "cut-off (reference)",
+  "status": "PEAK",
+  "F": 2.9971352230735535,
+  "limit": true,
+  "slide": 77,
+  "open": 8,
+  "n": 87,
+  "force_rel": 6.536786467908856e-07,
+  "path_s": null,
+  "ref": {
+   "LE": 3.055901
+  },
+  "src": "c4b-crack-run6-tensionopt.json",
+  "rel": {
+   "LE": -0.019230262016487587
+  }
+ },
+ {
+  "geometry": "planar",
+  "case": "Case4",
+  "condition": "no cut-off mc_cap",
+  "status": "PLATEAU",
+  "F": 3.0558992246449046,
+  "limit": true,
+  "slide": 87,
+  "open": 0,
+  "n": 87,
+  "force_rel": 2.3412637589659321e-07,
+  "path_s": 0.2762277126312256,
+  "ref": {
+   "LE": 3.055901
+  },
+  "src": "c7-tension-planar-Case4-mc_cap.json",
+  "rel": {
+   "LE": -5.809596238526282e-07
+  }
+ },
+ {
+  "geometry": "planar",
+  "case": "Case4",
+  "condition": "no cut-off closed",
+  "status": "PLATEAU",
+  "F": 3.059910235144596,
+  "limit": true,
+  "slide": 87,
+  "open": 0,
+  "n": 87,
+  "force_rel": 2.3731056357737358e-07,
+  "path_s": 0.71170973777771,
+  "ref": {
+   "LE": 3.055901
+  },
+  "src": "c7-tension-planar-Case4-closed.json",
+  "rel": {
+   "LE": 0.00131196499644326
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case1",
+  "condition": "no cut-off mc_cap",
+  "status": "PIVOT_LIMIT: no state at F*(1+1e-05) above F=0.644862931",
+  "F": 0.6448629309895806,
+  "limit": false,
+  "slide": 123,
+  "open": 1,
+  "n": 147,
+  "force_rel": 9.681903366051908e-06,
+  "path_s": 1.1387865543365479,
+  "ref": {
+   "eSPFEM": 0.68,
+   "FEM": 0.69
+  },
+  "src": "c7-tension-slope-Case1-mc_cap-pm.json",
+  "note": null,
+  "rel": {
+   "eSPFEM": -0.05167216030944033,
+   "FEM": -0.06541604204408602
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case1",
+  "condition": "no cut-off mc_cap (no march)",
+  "status": "STEP_CAP",
+  "F": 0.6448575332368066,
+  "limit": false,
+  "slide": 2,
+  "open": 1,
+  "n": 147,
+  "force_rel": 9.680680731819531e-06,
+  "path_s": 490.82041335105896,
+  "ref": {
+   "eSPFEM": 0.68,
+   "FEM": 0.69
+  },
+  "src": "c7-tension-slope-Case1-mc_cap.json",
+  "note": null,
+  "rel": {
+   "eSPFEM": -0.05168009818116681,
+   "FEM": -0.06542386487419327
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case1",
+  "condition": "no cut-off closed",
+  "status": "FAILED: non-positive load factor lambda=-3.37e-12",
+  "F": null,
+  "limit": false,
+  "slide": 147,
+  "open": 0,
+  "n": 147,
+  "force_rel": 0.00019189041393299157,
+  "path_s": 10.895447492599487,
+  "ref": {
+   "eSPFEM": 0.68,
+   "FEM": 0.69
+  },
+  "src": "c7-tension-slope-Case1-closed.json",
+  "note": "no limit: F unbounded (last finite-looking F 839.859 at mean slip 626 mm), force residual up to 1.9e-04",
+  "rel": {
+   "eSPFEM": null,
+   "FEM": null
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case1",
+  "condition": "cut-off (reference)",
+  "status": "FAILED: state failed the contact report",
+  "F": 0.5811256364593526,
+  "limit": false,
+  "slide": 74,
+  "open": 0,
+  "n": 147,
+  "force_rel": null,
+  "path_s": null,
+  "ref": {
+   "eSPFEM": 0.68,
+   "FEM": 0.69
+  },
+  "src": "diag-c5d-slope-case1-full.json",
+  "rel": {
+   "eSPFEM": -0.14540347579506985,
+   "FEM": -0.15778893266760496
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case2",
+  "condition": "no cut-off mc_cap",
+  "status": "PIVOT_LIMIT: no state at F*(1+1e-05) above F=1.18543966",
+  "F": 1.185439658984137,
+  "limit": false,
+  "slide": 82,
+  "open": 1,
+  "n": 120,
+  "force_rel": 6.013200662934899e-06,
+  "path_s": 1.1238632202148438,
+  "ref": {
+   "eSPFEM": 1.3,
+   "FEM": 1.36
+  },
+  "src": "c7-tension-slope-Case2-mc_cap-pm.json",
+  "note": null,
+  "rel": {
+   "eSPFEM": -0.08812333924297167,
+   "FEM": -0.12835319192342876
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case2",
+  "condition": "no cut-off mc_cap (no march)",
+  "status": "STEP_CAP",
+  "F": 1.1853851431304627,
+  "limit": false,
+  "slide": 0,
+  "open": 1,
+  "n": 120,
+  "force_rel": 6.006153285847347e-06,
+  "path_s": 369.41138315200806,
+  "ref": {
+   "eSPFEM": 1.3,
+   "FEM": 1.36
+  },
+  "src": "c7-tension-slope-Case2-mc_cap.json",
+  "note": null,
+  "rel": {
+   "eSPFEM": -0.08816527451502876,
+   "FEM": -0.12839327710995396
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case2",
+  "condition": "no cut-off closed",
+  "status": "FAILED: non-positive load factor lambda=-5.21e-12",
+  "F": null,
+  "limit": false,
+  "slide": 120,
+  "open": 0,
+  "n": 120,
+  "force_rel": 0.0002228485710084664,
+  "path_s": 8.869409561157227,
+  "ref": {
+   "eSPFEM": 1.3,
+   "FEM": 1.36
+  },
+  "src": "c7-tension-slope-Case2-closed.json",
+  "note": "no limit: F unbounded (last finite-looking F 855.697 at mean slip 795 mm), force residual up to 2.2e-04",
+  "rel": {
+   "eSPFEM": null,
+   "FEM": null
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case2",
+  "condition": "cut-off (reference)",
+  "status": "FAILED: state failed the contact report",
+  "F": 1.051847067631412,
+  "limit": false,
+  "slide": 31,
+  "open": 1,
+  "n": 120,
+  "force_rel": null,
+  "path_s": null,
+  "ref": {
+   "eSPFEM": 1.3,
+   "FEM": 1.36
+  },
+  "src": "diag-c5d-slope-case2-full.json",
+  "rel": {
+   "eSPFEM": -0.19088687105276003,
+   "FEM": -0.22658303850631478
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case3",
+  "condition": "no cut-off mc_cap",
+  "status": "PIVOT_LIMIT: no state at F*(1+1e-05) above F=2.33160593",
+  "F": 2.331605934250712,
+  "limit": false,
+  "slide": 260,
+  "open": 1,
+  "n": 264,
+  "force_rel": 1.8198784037748456e-05,
+  "path_s": 3.378556966781616,
+  "ref": {
+   "eSPFEM": 1.18,
+   "FEM": 1.2
+  },
+  "src": "c7-tension-slope-Case3-mc_cap-pm.json",
+  "note": null,
+  "rel": {
+   "eSPFEM": 0.9759372324158577,
+   "FEM": 0.9430049452089269
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case3",
+  "condition": "no cut-off closed",
+  "status": "FAILED: non-positive load factor lambda=-4.14e-11",
+  "F": null,
+  "limit": false,
+  "slide": 259,
+  "open": 0,
+  "n": 264,
+  "force_rel": 3.595233055515324e-05,
+  "path_s": 9.079386472702026,
+  "ref": {
+   "eSPFEM": 1.18,
+   "FEM": 1.2
+  },
+  "src": "c7-tension-slope-Case3-closed.json",
+  "note": "no limit: F unbounded (last finite-looking F 710.894 at mean slip 79 mm), force residual up to 3.6e-05",
+  "rel": {
+   "eSPFEM": null,
+   "FEM": null
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case3",
+  "condition": "cut-off (reference)",
+  "status": "FAILED: state failed the contact report",
+  "F": 0.7484270431911623,
+  "limit": false,
+  "slide": 73,
+  "open": 8,
+  "n": 264,
+  "force_rel": null,
+  "path_s": null,
+  "ref": {
+   "eSPFEM": 1.18,
+   "FEM": 1.2
+  },
+  "src": "diag-c5d-slope-case3-full.json",
+  "rel": {
+   "eSPFEM": -0.3657397939057947,
+   "FEM": -0.37631079734069806
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case4",
+  "condition": "no cut-off mc_cap",
+  "status": "PIVOT_LIMIT: no state at F*(1+1e-05) above F=2.18855902",
+  "F": 2.1885590168953164,
+  "limit": false,
+  "slide": 95,
+  "open": 1,
+  "n": 120,
+  "force_rel": 1.6391209027144212e-05,
+  "path_s": 0.9761273860931396,
+  "ref": {
+   "eSPFEM": 2.27,
+   "FEM": 2.28
+  },
+  "src": "c7-tension-slope-Case4-mc_cap-pm.json",
+  "note": null,
+  "rel": {
+   "eSPFEM": -0.03587708506814258,
+   "FEM": -0.04010569434415934
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case4",
+  "condition": "no cut-off mc_cap (no march)",
+  "status": "STEP_CAP",
+  "F": 2.1884860661034247,
+  "limit": false,
+  "slide": 0,
+  "open": 1,
+  "n": 120,
+  "force_rel": 1.6384264165393323e-05,
+  "path_s": 370.9796185493469,
+  "ref": {
+   "eSPFEM": 2.27,
+   "FEM": 2.28
+  },
+  "src": "c7-tension-slope-Case4-mc_cap.json",
+  "note": null,
+  "rel": {
+   "eSPFEM": -0.03590922198087021,
+   "FEM": -0.040137690305515394
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case4",
+  "condition": "no cut-off closed",
+  "status": "FAILED: non-positive load factor lambda=-1.38e-12",
+  "F": null,
+  "limit": false,
+  "slide": 120,
+  "open": 0,
+  "n": 120,
+  "force_rel": 0.00022535097124297908,
+  "path_s": 7.593062877655029,
+  "ref": {
+   "eSPFEM": 2.27,
+   "FEM": 2.28
+  },
+  "src": "c7-tension-slope-Case4-closed.json",
+  "note": "no limit: F unbounded (last finite-looking F 909.553 at mean slip 803 mm), force residual up to 2.3e-04",
+  "rel": {
+   "eSPFEM": null,
+   "FEM": null
+  }
+ },
+ {
+  "geometry": "slope",
+  "case": "Case4",
+  "condition": "cut-off (reference)",
+  "status": "FAILED: state failed the contact report",
+  "F": 1.9990859112085955,
+  "limit": false,
+  "slide": 73,
+  "open": 0,
+  "n": 120,
+  "force_rel": null,
+  "path_s": null,
+  "ref": {
+   "eSPFEM": 2.27,
+   "FEM": 2.28
+  },
+  "src": "diag-c5d-slope-case4-full.json",
+  "rel": {
+   "eSPFEM": -0.11934541356449535,
+   "FEM": -0.12320793368044047
+  }
+ }
+]
