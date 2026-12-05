@@ -1,0 +1,443 @@
+{
+  "baseline_sha": "d656b0cb3afb5d34336d0a66b82e238d2895ddd5",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "threads": 1,
+  "checks": {
+    "P10-2D-1-gradient": {
+      "metrics": {
+        "head_absolute": 1.118982684289449e-10,
+        "pressure_absolute_kPa": 1.097722801546297e-09,
+        "flux_absolute_m_s": 2.015314547187952e-10,
+        "boundary_residual": 1.6653345369377348e-16,
+        "net_boundary_flux_m3_s": 6.071532165918825e-18,
+        "interface_flux_defect_m3_s": 0.0
+      },
+      "limits": {
+        "head_absolute": 1e-08,
+        "pressure_absolute_kPa": 9.81e-08,
+        "flux_absolute_m_s": 1e-08,
+        "boundary_residual": 1e-08,
+        "net_boundary_flux_m3_s": 4e-09,
+        "interface_flux_defect_m3_s": 4e-09
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 0.014290361999997003
+    },
+    "P10-2D-1-layered": {
+      "metrics": {
+        "head_absolute": 1.6656587220609254e-10,
+        "pressure_absolute_kPa": 1.6340102604317508e-09,
+        "flux_absolute_m_s": 3.0271721934704843e-10,
+        "boundary_residual": 1.4802973661668753e-16,
+        "net_boundary_flux_m3_s": 8.673617379884035e-18,
+        "interface_flux_defect_m3_s": 6.938893903907228e-18
+      },
+      "limits": {
+        "head_absolute": 1e-08,
+        "pressure_absolute_kPa": 9.81e-08,
+        "flux_absolute_m_s": 1e-08,
+        "boundary_residual": 1e-08,
+        "net_boundary_flux_m3_s": 4e-09,
+        "interface_flux_defect_m3_s": 4e-09
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 0.023768522000068515
+    },
+    "P10-2D-1-zero": {
+      "metrics": {
+        "head_absolute": 8.58468851561156e-11,
+        "pressure_absolute_kPa": 8.421583430617829e-10,
+        "flux_absolute_m_s": 1.5051853221573273e-10,
+        "boundary_residual": 6.661338147750952e-16,
+        "net_boundary_flux_m3_s": 1.2762516029639607e-17,
+        "interface_flux_defect_m3_s": 0.0
+      },
+      "limits": {
+        "head_absolute": 1e-08,
+        "pressure_absolute_kPa": 9.81e-08,
+        "flux_absolute_m_s": 1e-08,
+        "boundary_residual": 1e-08,
+        "net_boundary_flux_m3_s": 4e-09,
+        "interface_flux_defect_m3_s": 4e-09
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 0.011281315000019276
+    },
+    "P10-2D-1-neumann": {
+      "metrics": {
+        "head_absolute": 1.171125418863994e-10,
+        "pressure_absolute_kPa": 1.1488747730936666e-09,
+        "flux_absolute_m_s": 2.020503209188007e-10,
+        "boundary_residual": 5.551115123125794e-16,
+        "net_boundary_flux_m3_s": 1.214306433183765e-17,
+        "interface_flux_defect_m3_s": 0.0
+      },
+      "limits": {
+        "head_absolute": 1e-08,
+        "pressure_absolute_kPa": 9.81e-08,
+        "flux_absolute_m_s": 1e-08,
+        "boundary_residual": 1e-08,
+        "net_boundary_flux_m3_s": 4e-09,
+        "interface_flux_defect_m3_s": 4e-09
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 0.018589222999935373
+    },
+    "P11-2D-column": {
+      "metrics": {
+        "pressure_error_kPa": 8.881784197001252e-16,
+        "settlement_relative": 3.0529053316458067e-11,
+        "effective_stress_relative": 1.4553438328488974e-11,
+        "total_stress_relative": 7.98250530993435e-12,
+        "boundary_residual": 3.6277748414495604e-16,
+        "relative_force_imbalance": 1.4255764917775267e-12
+      },
+      "limits": {
+        "pressure_error_kPa": 9.81e-08,
+        "settlement_relative": 0.02,
+        "effective_stress_relative": 0.03,
+        "total_stress_relative": 0.03,
+        "boundary_residual": 1e-08,
+        "relative_force_imbalance": 1e-07
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 0.15372973699993508
+    },
+    "P12-2D-S0.0-dt0.1": {
+      "metrics": {
+        "head_absolute": 8.338885137959551e-13,
+        "pressure_absolute_kPa": 8.180456312345541e-12,
+        "flux_absolute_m_s": 7.128112119655916e-13,
+        "boundary_residual": 1.7083342462650365e-16,
+        "net_boundary_flux_m3_s": 0.004077471986576271,
+        "interface_flux_defect_m3_s": 0.0,
+        "boundary_flux_error_m3_s": 1.919604752931292e-11,
+        "relative_mass_error": 4.707830656563995e-09
+      },
+      "limits": {
+        "head_absolute": 0.006,
+        "pressure_absolute_kPa": 0.06,
+        "flux_absolute_m_s": 0.0004,
+        "boundary_residual": 1e-08
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 0.03611884800000098
+    },
+    "P12-2D-S0.0-dt1.0": {
+      "metrics": {
+        "head_absolute": 8.338885137959551e-13,
+        "pressure_absolute_kPa": 8.180456312345541e-12,
+        "flux_absolute_m_s": 7.128112119655916e-13,
+        "boundary_residual": 1.7083342462650365e-16,
+        "net_boundary_flux_m3_s": 0.004077471986576271,
+        "interface_flux_defect_m3_s": 0.0,
+        "boundary_flux_error_m3_s": 1.919604752931292e-11,
+        "relative_mass_error": 4.707830656563995e-09
+      },
+      "limits": {
+        "head_absolute": 0.006,
+        "pressure_absolute_kPa": 0.06,
+        "flux_absolute_m_s": 0.0004,
+        "boundary_residual": 1e-08
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 0.035763041999985035
+    },
+    "P12-2D-S0.0-dt10.0": {
+      "metrics": {
+        "head_absolute": 8.338885137959551e-13,
+        "pressure_absolute_kPa": 8.180456312345541e-12,
+        "flux_absolute_m_s": 7.128112119655916e-13,
+        "boundary_residual": 1.7083342462650365e-16,
+        "net_boundary_flux_m3_s": 0.004077471986576271,
+        "interface_flux_defect_m3_s": 0.0,
+        "boundary_flux_error_m3_s": 1.919604752931292e-11,
+        "relative_mass_error": 4.707830656563995e-09
+      },
+      "limits": {
+        "head_absolute": 0.006,
+        "pressure_absolute_kPa": 0.06,
+        "flux_absolute_m_s": 0.0004,
+        "boundary_residual": 1e-08
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 0.03573333999997885
+    },
+    "P12-2D-S0.003-dt0.1": {
+      "metrics": {
+        "head_absolute": 8.374057003379676e-11,
+        "pressure_absolute_kPa": 8.21494983149762e-10,
+        "flux_absolute_m_s": 1.880118317976187e-10,
+        "boundary_residual": 7.884619598146323e-17,
+        "net_boundary_flux_m3_s": 0.004077471841717388,
+        "interface_flux_defect_m3_s": 0.0,
+        "boundary_flux_error_m3_s": 1.2566283603965278e-10,
+        "relative_mass_error": 3.081881053872485e-08
+      },
+      "limits": {
+        "head_absolute": 0.006,
+        "pressure_absolute_kPa": 0.06,
+        "flux_absolute_m_s": 0.0004,
+        "boundary_residual": 1e-08
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 0.05959655499998462
+    },
+    "P12-2D-S0.003-dt1.0": {
+      "metrics": {
+        "head_absolute": 1.806832461426211e-11,
+        "pressure_absolute_kPa": 1.772502145058752e-10,
+        "flux_absolute_m_s": 2.6205721620486955e-11,
+        "boundary_residual": 1.0512826130861763e-16,
+        "net_boundary_flux_m3_s": 0.004077471963438044,
+        "interface_flux_defect_m3_s": 0.0,
+        "boundary_flux_error_m3_s": 3.942179915839006e-12,
+        "relative_mass_error": 9.668196243595164e-10
+      },
+      "limits": {
+        "head_absolute": 0.006,
+        "pressure_absolute_kPa": 0.06,
+        "flux_absolute_m_s": 0.0004,
+        "boundary_residual": 1e-08
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 0.06246801999998297
+    },
+    "P12-2D-S0.003-dt10.0": {
+      "metrics": {
+        "head_absolute": 2.444600077922132e-12,
+        "pressure_absolute_kPa": 2.3981483465718156e-11,
+        "flux_absolute_m_s": 2.604753218671263e-12,
+        "boundary_residual": 1.5769239196292645e-16,
+        "net_boundary_flux_m3_s": 0.0040774719672155,
+        "interface_flux_defect_m3_s": 0.0,
+        "boundary_flux_error_m3_s": 1.6472413710832967e-13,
+        "relative_mass_error": 4.039859462581786e-11
+      },
+      "limits": {
+        "head_absolute": 0.006,
+        "pressure_absolute_kPa": 0.06,
+        "flux_absolute_m_s": 0.0004,
+        "boundary_residual": 1e-08
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 0.06305030999999417
+    },
+    "P14-undrained-alpha0.0-dt1.0-S0.001": {
+      "metrics": {
+        "pressure_error_kPa": 4.440892098500626e-15,
+        "strain_relative_error": 3.2952657029354615e-12,
+        "monolithic_pressure_relative": 0.0,
+        "physical_residual": 0.0,
+        "relative_mass_error": 3.5527136788005e-09,
+        "iterations": 1
+      },
+      "limits": {
+        "pressure_error_kPa": 1e-05,
+        "strain_relative_error": 0.02,
+        "monolithic_pressure_relative": 1e-06,
+        "physical_residual": 1e-08,
+        "relative_mass_error": 1e-07
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 4.668268846000046
+    },
+    "P14-undrained-alpha0.7-dt1.0-S0.001": {
+      "metrics": {
+        "pressure_error_kPa": 9.853483029509391e-10,
+        "strain_relative_error": 3.666247054376614e-11,
+        "monolithic_pressure_relative": 1.528872257241723e-10,
+        "physical_residual": 1.5474164153332125e-10,
+        "relative_mass_error": 1.4554429240650493e-09,
+        "iterations": 4
+      },
+      "limits": {
+        "pressure_error_kPa": 1e-05,
+        "strain_relative_error": 0.02,
+        "monolithic_pressure_relative": 1e-06,
+        "physical_residual": 1e-08,
+        "relative_mass_error": 1e-07
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 12.173293030000082
+    },
+    "P14-undrained-alpha0.7-dt0.1-S0.0003": {
+      "metrics": {
+        "pressure_error_kPa": 2.9873697404703137e-09,
+        "strain_relative_error": 1.1223135042948598e-10,
+        "monolithic_pressure_relative": 4.5946515255679994e-10,
+        "physical_residual": 4.66059959779027e-10,
+        "relative_mass_error": 3.748982368602889e-09,
+        "iterations": 3
+      },
+      "limits": {
+        "pressure_error_kPa": 1e-05,
+        "strain_relative_error": 0.02,
+        "monolithic_pressure_relative": 1e-06,
+        "physical_residual": 1e-08,
+        "relative_mass_error": 1e-07
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 9.858295239999961
+    },
+    "P13-Terzaghi-BEM-history": {
+      "metrics": {
+        "fixed_history_mass": 1.3729881904618441e-09,
+        "fixed_history_residual": 8.558915573623352e-11,
+        "fixed_history_pressure_difference": 8.472396649487748e-09,
+        "fixed_history_settlement_difference": 9.897254524587223e-12,
+        "fixed_history_max_iterations": 5,
+        "reporting_interval": 0.02,
+        "max_reported_pressure": 0.010214699418917526,
+        "max_reported_drainage": 0.015355870653265406,
+        "max_reported_settlement": 4.227400643563194e-05,
+        "divisions": 4,
+        "supports": 16,
+        "dt": 0.0025,
+        "steps": 249,
+        "max_mass": 4.000484256608317e-12,
+        "first_step_drainage_relative": 0.11377648378280195,
+        "max_pointwise_in_time_relative": [
+          0.031493210589623774,
+          0.11377648378280195,
+          0.00011066065658833339
+        ],
+        "history_relative_l2": {
+          "pressure": 0.008875417032503267,
+          "drainage": 0.0022869224788801806,
+          "settlement": 2.1467631157859988e-05
+        },
+        "final_settlement_relative": 7.4101657256431215e-06,
+        "consolidation_times": {
+          "0.5": {
+            "actual": 0.09836077063886198,
+            "reference": 0.0976672510595788,
+            "relative_error": 0.007100840576132583
+          },
+          "0.9": {
+            "actual": 0.42340080760147986,
+            "reference": 0.4210331881440207,
+            "relative_error": 0.0056233558876819245
+          }
+        },
+        "fixed_stress_probe_steps": [
+          1,
+          40
+        ],
+        "fixed_pressure_difference": 1.401799906684507e-08,
+        "fixed_settlement_difference": 1.0565539060812446e-10,
+        "fixed_residual": 7.684588816560497e-10,
+        "fixed_mass": 6.131155075397023e-08,
+        "history_pressure": 0.008875417032503267,
+        "history_drainage": 0.0022869224788801806,
+        "history_settlement": 2.1467631157859988e-05,
+        "t50": 0.007100840576132583,
+        "t90": 0.0056233558876819245
+      },
+      "limits": {
+        "max_reported_pressure": 0.02,
+        "max_reported_drainage": 0.02,
+        "max_reported_settlement": 0.02,
+        "history_pressure": 0.02,
+        "history_drainage": 0.02,
+        "history_settlement": 0.02,
+        "final_settlement_relative": 0.01,
+        "t50": 0.03,
+        "t90": 0.03,
+        "max_mass": 1e-07,
+        "fixed_history_mass": 1e-07,
+        "fixed_history_residual": 1e-08,
+        "fixed_history_pressure_difference": 1e-06,
+        "fixed_history_settlement_difference": 1e-06,
+        "fixed_pressure_difference": 1e-06,
+        "fixed_settlement_difference": 1e-06,
+        "fixed_mass": 1e-07,
+        "fixed_residual": 1e-08
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 196.40787596400003
+    },
+    "P14-Mandel-plane-strain-history": {
+      "metrics": {
+        "initial_pressure_error": 2.220446049250313e-16,
+        "max_lateral_error": 0.0024195338338393046,
+        "divisions": 4,
+        "supports": 8,
+        "dt": 0.0025,
+        "steps": 200,
+        "max_mass": 8.032686509462641e-14,
+        "max_pressure_error": 0.01349519037583546,
+        "max_settlement_error": 0.0023470324748708776,
+        "final_settlement_error": 0.00013788966322059466,
+        "initial_pressure": 0.5403687221869041,
+        "peak_pressure": 0.5845618162813427,
+        "peak_reference": 0.5852525846291534,
+        "peak_time": 0.09,
+        "peak_time_reference": 0.08956588846297914,
+        "peak_pressure_relative": 0.001180290981967036,
+        "peak_time_relative": 0.004846840069032465
+      },
+      "limits": {
+        "max_pressure_error": 0.03,
+        "max_settlement_error": 0.03,
+        "max_lateral_error": 0.03,
+        "initial_pressure_error": 0.02,
+        "peak_pressure_relative": 0.03,
+        "peak_time_relative": 0.05,
+        "final_settlement_error": 0.02,
+        "max_mass": 1e-07
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 31.275511740999946
+    }
+  },
+  "release_gates": {
+    "P10": "UNDETERMINED",
+    "P11": "UNDETERMINED",
+    "P12": "UNDETERMINED",
+    "P13": "UNDETERMINED",
+    "P14": "UNDETERMINED"
+  },
+  "source_sha256": {
+    "elasticbem/seepage.py": "5e0a8c2d3bb914cd775b6f243102fcca6fbc4fc2ed77969dfd8bdfc133472101",
+    "elasticbem/poroelastic.py": "ccc3879d631bc7a94e68dda4e5e02657305cfd607fddafd4df790b0863962950",
+    "elasticbem/hydro_bem.py": "866a30294c5015a50f64f6e090b9247441cb89d28facd4a9d98f01a7a0d41d7d",
+    "elasticbem/axial_diffusion.py": "b41bbd8007aba08feea9fc98e164c4cdcfb1ba0e6fd231a9685668231d786d43",
+    "elasticbem/plastic_integrals.py": "09a258cc68d6a89cc2fff7141b7a263f0b970b345d82670d6c6c6555e49e38d3",
+    "elasticbem/rules.py": "2aa96bf023b80d2bdd876d85ca1c44b375db78ca25a023c9a4426a88ee8e9de4",
+    "elasticbem/spherical_diffusion.py": "54cce5f0661d9f5d771e4b5bd024118a2a1f4d32d1cc3c8dff9d881dc115918c",
+    "verify_axial_drainage.py": "d2cbd7aab95082d4942f9e07f2c9155ca465936fb957092af8d3721b9c69e41c",
+    "verify_hydro.py": "15ec67d14c58e48a779c9ba5f5e723b776b90c69e092c839d193718e26e8dfa0",
+    "validation/elastoplastic/P10_P14/transient/bonded_increment.py": "1769f1d672f81d22c2d39ff2bf8ee4cdd466ba8907e05c8a710df9cc3990b8ef",
+    "validation/elastoplastic/P10_P14/transient/cryer_octant.py": "05130b2937a23c9c2accf982b6d5f7856a2ce7b429c68b94b5f4375917e11d8d",
+    "validation/elastoplastic/P10_P14/transient/cryer_sphere.py": "52f25dacbf222614bae7dbbe3146d297745ee970b36b8f665c8bcd916f511e8f",
+    "validation/elastoplastic/P10_P14/transient/mandel_history.py": "6c856446ca3d45f70ff06caacf712d9369e50f447e4169fd168af590eb2d50a8",
+    "validation/elastoplastic/P10_P14/transient/plot_histories.py": "764a1da57947b5e1bc5a61aa90dbb931b557600f91b580498586b829725f88e6",
+    "validation/elastoplastic/P10_P14/transient/terzaghi_history.py": "9335d191e6ea9a2cc047495221f700308ca12019c0526c37a879fe03f160e116"
+  },
+  "release_scope": {
+    "P13": "Plane-strain drained Terzaghi; reported output interval .02 s, internal step .0025 s.",
+    "P14": "Plane-strain Mandel, angular-integrated 3D homogeneous spherical Cryer, and closed bonded columns.",
+    "Cryer_unstructured_3D": "Not certified. See transient/RESULTS.md for tetrahedral octant diagnostics."
+  },
+  "peak_rss_kib": 95836
+}

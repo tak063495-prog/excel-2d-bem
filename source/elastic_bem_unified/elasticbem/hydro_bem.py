@@ -2,11 +2,15 @@
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.linalg import qr
+from scipy.linalg import lu_solve, qr
 
+from .coupled_elimination import factor
 from .poroelastic import FluidHistoryCell, PressureCell, backward_euler_seepage
 from .plastic_support import validate_supports
-from .seepage import HydraulicQuadratureCache, AffineFluidField, _cell_integral, _finite_vector, _solve
+from .seepage import (
+    MASS_QUADRATURE_ORDER, HydraulicQuadratureCache, AffineFluidField,
+    _cell_integral, _finite_vector, _solve,
+)
 
 
 class _AffineCell:
@@ -35,9 +39,9 @@ class _AffineCell:
         values = np.r_[coeffs[0], coeffs[1:] / self.cell.scale]
         return PressureCell(self.cell, dict(zip(exponents, values)))
 
-    def project(self, field):
+    def project(self, field, degree=6):
         values = _finite_vector(field(self.points), len(self.points))
-        target_mean = _cell_integral(self.cell, field, degree=6) / self.cell.measure
+        target_mean = _cell_integral(self.cell, field, degree=degree) / self.cell.measure
         return values + (target_mean - self.integral(values) / self.cell.measure)
 
     def integral(self, values):
@@ -124,6 +128,7 @@ class FixedStressBEM:
             raise ValueError("Nonnegative fixed-stress stabilization required")
         for array in (self.storage, self.alpha, self.L):
             array.setflags(write=False)
+        self._reduced_operator = None
         self.n = (self.regions[0].mesh.dimension + 1) * sum(map(len, self.cells))
 
     def _partition(self, values):
@@ -145,16 +150,27 @@ class FixedStressBEM:
                 e.extend(_finite_vector(ef(cell.points), len(cell.points)))
         return HydroState(tuple(p), tuple(e))
 
-    def _mechanical(self, pressure):
+    def _mechanical(self, pressure, plastic=None):
         cells = [[cell.pressure(values) for cell, values in zip(partition, chunk)]
                  for partition, chunk in zip(self.cells, self._partition(pressure))]
-        solution = self.mechanics.solve(cells, self.alpha)
+        solution = (self.mechanics.solve(cells, self.alpha) if plastic is None
+                    else self.mechanics.solve(cells, self.alpha, plastic=plastic))
         strains = []
         for r, partition in enumerate(self.cells):
             material = self.mechanics.actions.regions[r]["mat"]
             points = np.concatenate([cell.points for cell in partition])
             _, _, effective, _ = solution.evaluate(r, points)
-            strains.extend(np.trace(effective, axis1=1, axis2=2) * (1 - 2 * material.nu) / material.E)
+            trace = np.trace(effective, axis1=1, axis2=2).copy()
+            if plastic is not None:
+                for cell, stress in plastic[r]:
+                    halfspaces = ((points-cell.vertices[0]) @ cell.equations[:, :-1].T
+                                  + cell.equations[:, -1])
+                    distance = halfspaces.max(axis=1)
+                    if np.any(abs(distance) <= 1e-10*cell.scale):
+                        raise ValueError("Hydraulic support points must avoid plastic support faces")
+                    inside = distance < 0
+                    trace[inside] += np.trace(stress.evaluate(points[inside]), axis1=1, axis2=2)
+            strains.extend(trace * (1 - 2 * material.nu) / material.E)
         return np.array(strains), solution
 
     def _fluid(self, old_pressure, strain_delta, iterate_pressure, sources, dt, stabilization):
@@ -172,6 +188,9 @@ class FixedStressBEM:
         solution = backward_euler_seepage(
             self.regions, self.interfaces, history, self.storage + stabilization, self.alpha,
             dt, gamma_w=self.gamma_w, vertical=self.vertical, conserve_mass=self.conserve_mass, kernel_cache=self.kernel_cache)
+        # Store the same discrete pressure integral used in the conservative
+        # BEM constraint. A second rule would change fluid content on commit.
+        degree = MASS_QUADRATURE_ORDER if self.conserve_mass else 6
         projected = []
         for i, partition in enumerate(self.cells):
             op = solution._operators[i]
@@ -179,11 +198,40 @@ class FixedStressBEM:
                 head = solution._head_at(i, points - op.origin)
                 return self.gamma_w * (head - points @ solution._vertical)
 
-            projected.extend(cell.project(pressure_field) for cell in partition)
+            projected.extend(cell.project(pressure_field, degree) for cell in partition)
         pressure = np.concatenate(projected)
         return pressure, solution
 
-    def advance(self, state, sources, dt, *, monolithic=False, max_iterations=100):
+    def _reduction_key(self, dt, sources):
+        # Mechanical maps are fixed at construction. Hydraulic BC values enter
+        # only the intercept; changes of type or conservative projection do not.
+        boundary_types = tuple(tuple(sorted((index, bc[0]) for index, bc in region.boundary.items()))
+                               for region in self.regions)
+        return (dt, boundary_types, self.conserve_mass, tuple(map(callable, sources)))
+
+    def _linear_blocks(self, modes, fluid_columns):
+        if not np.any(self.alpha):
+            return np.zeros_like(modes), np.zeros_like(modes)
+        zeros = np.zeros(self.n)
+        e0, _ = self._mechanical(zeros)
+        E = np.column_stack([self._mechanical(mode)[0] - e0 for mode in modes])
+        return E, fluid_columns()
+
+    def advance(self, state, sources, dt, *, monolithic=False, reduced=False,
+                max_iterations=100, plastic=None):
+        """Advance one trial with prescribed regional (support, C:epsilon_p) pairs.
+
+        Pass the previously accepted total strain in state and the current
+        trial's total plastic eigenstress. This call does not commit history.
+        """
+        if monolithic and reduced:
+            raise ValueError("Choose one coupled solution method")
+        direct = monolithic or reduced
+        if plastic is not None:
+            plastic = tuple(tuple(cells) for cells in plastic)
+
+        def mechanical_response(p):
+            return self._mechanical(p, plastic)
         old_p = _finite_vector(state.pressure, self.n)
         old_e = _finite_vector(state.volume_strain, self.n)
         if not np.isfinite(dt) or dt <= 0 or len(sources) != len(self.cells) or max_iterations < 1:
@@ -194,18 +242,36 @@ class FixedStressBEM:
         def fluid_response(strain_delta):
             return self._fluid(old_p, strain_delta, zeros, sources, dt, unstabilized)
 
-        if monolithic:
+        if direct:
             # Assemble two independent linear response blocks and solve simultaneously.
-            e0, _ = self._mechanical(zeros)
+            e0, _ = mechanical_response(zeros)
             p0, _ = fluid_response(-old_e)
             modes = np.eye(self.n)
-            E = np.column_stack([self._mechanical(mode)[0] - e0 for mode in modes])
-            F = np.column_stack([fluid_response(mode - old_e)[0] - p0 for mode in modes])
-            identity = modes
-            p = _solve(np.block([[identity, -E], [-F, identity]]), np.r_[e0, p0])[self.n:]
+            def fluid_columns():
+                # A unit total strain is outside the small-strain scale and
+                # can make conservative collocation reject an artificial load.
+                amplitude = 1e-3 if reduced or plastic is not None else 1.
+                return np.column_stack([
+                    (fluid_response(amplitude*mode - old_e)[0] - p0)/amplitude
+                    for mode in modes
+                ])
+
+            if reduced:
+                key = self._reduction_key(dt, sources)
+                cached = self._reduced_operator
+                if cached is None or cached[0] != key:
+                    E, F = self._linear_blocks(modes, fluid_columns)
+                    cached = (key, F, factor(modes - F @ E))
+                    self._reduced_operator = cached
+                _, F, pressure_factor = cached
+                p = lu_solve(pressure_factor, p0 + F @ e0)
+            else:
+                E = np.column_stack([mechanical_response(mode)[0] - e0 for mode in modes])
+                F = fluid_columns()
+                p = _solve(np.block([[modes, -E], [-F, modes]]), np.r_[e0, p0])[self.n:]
         else:
             p = old_p
-        strain, mechanical = self._mechanical(p)
+        strain, mechanical = mechanical_response(p)
         records = []
         audited_pressure, fluid = fluid_response(strain - old_e)
         def mass_balance(p, strain, fluid):
@@ -227,8 +293,8 @@ class FixedStressBEM:
             interface_defect = tuple(dt * q for q in fluid.interface_flux_defect)
             return ledger, residual, relative, interface_defect
 
-        for _ in range(1 if monolithic else max_iterations):
-            if not monolithic:
+        for _ in range(1 if direct else max_iterations):
+            if not direct:
                 if np.any(self.L):
                     trial, _ = self._fluid(old_p, strain - old_e, p, sources, dt, self.L)
                     shifted_audit, _ = self._fluid(
@@ -239,7 +305,7 @@ class FixedStressBEM:
                     p = audited_pressure + (trial - shifted_audit)
                 else:
                     p = audited_pressure
-                strain, mechanical = self._mechanical(p)
+                strain, mechanical = mechanical_response(p)
                 audited_pressure, fluid = fluid_response(strain - old_e)
             error = np.linalg.norm(p - audited_pressure) / max(1e-8, np.linalg.norm(p), np.linalg.norm(audited_pressure))
             records.append(float(error))
@@ -250,7 +316,7 @@ class FixedStressBEM:
                                       for q in interface_defect))
                 if not mass_failed:
                     break
-                if monolithic or error <= 10 * np.finfo(float).eps:
+                if direct or error <= 10 * np.finfo(float).eps:
                     raise RuntimeError(f"Biot increment rejected by independent mass ledger: {ledger}")
         else:
             if max(error, mechanical.boundary_residual, fluid.residual) <= 1e-8:

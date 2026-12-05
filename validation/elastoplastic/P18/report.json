@@ -1,0 +1,33 @@
+{
+  "reduction_checks": "PASS",
+  "phase_gate": "UNDETERMINED",
+  "limits": {
+    "history": 1e-06,
+    "action": 1e-08,
+    "mass": 1e-07,
+    "residual": 1e-08,
+    "cache_mismatches": 0
+  },
+  "cases": {
+    "nonlinear_algebra": {
+      "history": 4.783867493901425e-16,
+      "action": 1.4940921583029651e-12
+    },
+    "exact_MC_cell": {
+      "history": 2.420620515899547e-15
+    },
+    "2D_BEM": {
+      "history": 7.101885833382789e-15,
+      "mass": 1.94958361411606e-12,
+      "residual": 9.725433858808413e-16,
+      "cache_mismatches": 0
+    },
+    "3D_BEM": {
+      "history": 4.150928711343422e-13,
+      "mass": 4.614413235027333e-10,
+      "residual": 4.545952623199948e-13,
+      "cache_mismatches": 0
+    }
+  },
+  "failures": []
+}

@@ -1,0 +1,91 @@
+{
+  "kernel_checks": "PASS",
+  "phase_gate": "UNDETERMINED",
+  "limits": {
+    "reciprocity": 1e-12,
+    "gradient": 1e-08,
+    "point_pde": 1e-08,
+    "point_normalization": 1e-08,
+    "initial_history": 1e-08,
+    "planar_jump": 5e-06,
+    "uncoupled": 1e-12,
+    "smooth_volume": 1e-08
+  },
+  "cases": {
+    "2D-S0.0-dt0.12": {
+      "reciprocity": 0.0,
+      "gradient": 1.0880185641326534e-12,
+      "point_pde": 1.0142719997219274e-12,
+      "point_normalization": 3.558886518817417e-11,
+      "initial_history": 2.220446049250313e-16
+    },
+    "2D-S0.0-dt4.0": {
+      "reciprocity": 0.0,
+      "gradient": 2.3198110099542646e-12,
+      "point_pde": 8.250126276587721e-12,
+      "point_normalization": 1.20614629395277e-12,
+      "initial_history": 4.440892098500626e-16
+    },
+    "2D-S0.023-dt0.12": {
+      "reciprocity": 0.0,
+      "gradient": 2.598754544891335e-12,
+      "point_pde": 1.7076756675393767e-12,
+      "point_normalization": 4.2947867484599556e-11,
+      "initial_history": 2.220446049250313e-16
+    },
+    "2D-S0.023-dt4.0": {
+      "reciprocity": 0.0,
+      "gradient": 5.884404075118255e-12,
+      "point_pde": 7.280620550886852e-12,
+      "point_normalization": 1.4557244298885053e-12,
+      "initial_history": 0.0
+    },
+    "3D-S0.0-dt0.12": {
+      "reciprocity": 0.0,
+      "gradient": 1.0625944568687373e-12,
+      "point_pde": 6.625828358197694e-13,
+      "point_normalization": 2.6169066913439565e-12,
+      "initial_history": 1.9984014443252818e-15
+    },
+    "3D-S0.0-dt4.0": {
+      "reciprocity": 0.0,
+      "gradient": 1.3454792835432272e-12,
+      "point_pde": 7.563134146737482e-13,
+      "point_normalization": 7.704947790898586e-14,
+      "initial_history": 2.6645352591003757e-15
+    },
+    "3D-S0.023-dt0.12": {
+      "reciprocity": 0.0,
+      "gradient": 7.330802631599909e-13,
+      "point_pde": 8.700852538456871e-13,
+      "point_normalization": 3.180011809433836e-12,
+      "initial_history": 2.220446049250313e-15
+    },
+    "3D-S0.023-dt4.0": {
+      "reciprocity": 0.0,
+      "gradient": 1.081912337497215e-12,
+      "point_pde": 1.0460261129496828e-12,
+      "point_normalization": 9.325873406851315e-14,
+      "initial_history": 7.771561172376096e-16
+    },
+    "2D-plane": {
+      "planar_jump": 1.0195101753929237e-06
+    },
+    "3D-plane": {
+      "planar_jump": 1.3000934623308424e-06
+    },
+    "2D-uncoupled": {
+      "uncoupled": 6.938893903907228e-18
+    },
+    "3D-uncoupled": {
+      "uncoupled": 6.938893903907228e-18
+    },
+    "2D-smooth-volume": {
+      "smooth_volume": 1.4378481124890595e-12
+    },
+    "3D-smooth-volume": {
+      "smooth_volume": 2.9113918258218126e-15
+    }
+  },
+  "failures": []
+}
