@@ -4,7 +4,7 @@
 
 ## 規模・速度・メモリ
 
-時間は起動・モデル準備・求解・全境界の残差検証・内部評価を含む新規プロセスの壁時計秒。3回計測のケースは初回ウォームアップを時間中央値から除く。メモリは子プロセスでOSから取得したピーク常駐量（MiB、1 MiB = 2²⁰ bytes）の記録値の最大値（108要素Biotの初回にはRSS記録なし）。単回ケースは試算。3D浸透流にはFMM3D導入環境の新しい計測値を使用した。[大規模計測と依存関係](LARGE_DARCY.md)、[従来のChebyshev経路の原因分析](DARCY_3D.md)を参照。境界未知数は2D浸透流で要素あたり3、3D浸透流で1、3D Biotで4。
+時間は起動・モデル準備・求解・全境界の残差検証・内部評価を含む新規プロセスの壁時計秒。3回＋ウォームアップのケースは初回を時間中央値から除く。追加のBiot計測は独立したコールド試行の中央値。メモリは子プロセスでOSから取得したピーク常駐量（MiB、1 MiB = 2²⁰ bytes）の記録値の最大値（108要素Biotの初回にはRSS記録なし）。単回ケースは試算。3D浸透流にはFMM3D導入環境の新しい計測値を使用した。[大規模計測と依存関係](LARGE_DARCY.md)、[従来のChebyshev経路の原因分析](DARCY_3D.md)を参照。Biotの投影予算、解析解との照合、追加計測条件は [連成の規模別比較](LARGE_BIOT.md) に記載した。境界未知数は2D浸透流で要素あたり3、3D浸透流で1、3D Biotで4。
 
 | ケース | 要素数 / 境界未知数 | 計測回数 | 秒 Dense / FMM | ピークMiB Dense / FMM |
 |---|---:|---:|---:|---:|
@@ -23,8 +23,12 @@
 | 3D浸透流（FMM3D） | 1728 / 1728 | 3 | 43.09 / 14.65 | 602.9 / 134.5 |
 | 3D浸透流（FMM3D） | 3072 / 3072 | 3 | 113.20 / 42.77 | 1679.3 / 192.6 |
 | 3D Biot | 108 / 432 | 3 | 33.60 / 34.44 | 145.2 / 145.1 |
-| 3D Biot | 192 / 768 | 1 | 94.65 / 94.11 | 218.9 / 212.9 |
-| 3D Biot | 300 / 1200 | 1 | 206.92 / 197.47 | 224.9 / 228.3 |
+| 3D Biot（投影32 MiB） | 192 / 768 | 3 / 3 | 139.18 / 122.79 | 219.5 / 213.7 |
+| 3D Biot（投影32 MiB） | 300 / 1200 | 3 / 3 | 235.31 / 222.72 | 225.4 / 230.0 |
+| 3D Biot（投影32 MiB） | 432 / 1728 | 3 / 3 | 537.67 / 410.34 | 318.6 / 350.9 |
+| 3D Biot（投影32 MiB） | 588 / 2352 | 3 / 3 | 870.24 / 776.35 | 491.2 / 505.4 |
+| 3D Biot（投影64 MiB） | 588 / 2352 | 3 / 1 | 870.24 / 1123.47 | 491.2 / 515.6 |
+| 3D Biot（投影64 MiB） | 768 / 3072 | 1 / 1 | 1585.98 / 1406.53 | 772.8 / 741.5 |
 
 ## 利用可能メモリによる選択例
 
@@ -41,7 +45,10 @@
 | 3D浸透流（FMM3D） | 588 | 512 | 410 | fmm |
 | 3D浸透流（FMM3D） | 588 | 160 | 128 | fmm |
 | 3D浸透流（FMM3D） | 3072 | 512 | 410 | fmm |
-| 3D Biot | 300 | 512 | 410 | fmm |
+| 3D Biot | 300 | 512 | 410 | fmm（投影32 MiB） |
+| 3D Biot | 432 | 512 | 410 | fmm（投影32 MiB） |
+| 3D Biot | 588 | 512 | 410 | 両方式とも予算外 |
+| 3D Biot | 768 | 1024 | 819 | fmm（投影64 MiB） |
 
 ## 選定ツール
 
@@ -52,7 +59,7 @@ python validation/elastoplastic/P19/performance/cpu/select_backend.py darcy2d 51
 python validation/elastoplastic/P19/performance/cpu/select_backend.py biot3d 300 512 --reserve-percent 25
 ```
 
-予算には他プロセス・OS分を差し引いた値を指定する。選定器は両候補の時間・RSS・反復数を返す。厳密に実測されたサイズの間では総時間を両対数補間し、RSSは両端の大きい観測値を使う。補間したメモリに数学的な上限保証はない。測定範囲外では外挿せず、両方式が予算外の場合にも未選択を返す。単回試験や数%の速度差は実機で順位が入れ替わり得る。速度・メモリはLinuxでの校正であり、Windows CIは数値回帰を検証する。
+予算には他プロセス・OS分を差し引いた値を指定する。選定器は各候補の時間・RSS・試行数を返す。Biotでは選択した投影予算を `solver_options` に格納する。厳密に実測されたサイズの間では総時間を両対数補間し、RSSは両端の大きい観測値を使う。補間したメモリに数学的な上限保証はない。測定範囲外では外挿せず、両方式が予算外の場合にも未選択を返す。単回試験や数%の速度差は実機で順位が入れ替わり得る。速度・メモリはLinuxでの校正であり、Windows CIは数値回帰を検証する。
 
 ### 再現
 
@@ -61,4 +68,5 @@ python validation/elastoplastic/P19/performance/compare.py darcy2d sizing_darcy2
 python validation/elastoplastic/P19/performance/compare.py darcy3d darcy3d_native.json 2 3 4 5 6 7 8 10 12 16
 python validation/elastoplastic/P19/performance/compare.py biot3d sizing_biot192.json 4 --single
 python validation/elastoplastic/P19/performance/compare.py biot3d sizing_biot300.json 5 --single
+python validation/elastoplastic/P19/performance/compare.py biot3d pair768.json 8 --single --biot-projection-mib 64
 ```

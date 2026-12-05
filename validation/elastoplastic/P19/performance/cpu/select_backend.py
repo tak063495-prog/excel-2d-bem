@@ -10,7 +10,10 @@ HERE = Path(__file__).resolve().parent
 FILES = {
     "darcy2d": ["sizing_darcy2d.json"],
     "darcy3d": ["darcy3d_recalibrated.json"],
-    "biot3d": ["biot3d.json", "sizing_biot192.json", "sizing_biot300.json"],
+    "biot3d": [
+        "biot3d.json",
+        "biot3d_large.json",
+    ],
 }
 
 
@@ -42,9 +45,19 @@ def measurements(case, fmm3d="auto"):
                 if method != expected_method:
                     continue
             rss = result.get("peak_rss_KiB", result.get("peak_KiB"))
+            budget = (
+                row.get("projection_mib", 32)
+                if case == "biot3d" and method == "fmm"
+                else None
+            )
+            profile = (
+                f"fmm_{budget}mib" if budget is not None and budget != 32 else method
+            )
             record = by_size.setdefault(size, {}).setdefault(
-                method,
+                profile,
                 {
+                    "backend": method,
+                    "projection_mib": budget,
                     "times": [],
                     "rss": [],
                     "engine": result.get(
@@ -85,7 +98,8 @@ def choose(samples, panels, memory_mib, reserve):
     hi = min(n for n in sizes if n >= panels)
     usable = memory_mib * (1 - reserve / 100)
     candidates = {}
-    for method in ("dense", "fmm"):
+    methods = {"dense", "fmm"}.union(*(s.keys() for s in samples.values()))
+    for method in sorted(methods):
         calibrated = [n for n in sizes if method in samples[n]]
         if not calibrated or not calibrated[0] <= panels <= calibrated[-1]:
             candidates[method] = dict(
@@ -102,18 +116,34 @@ def choose(samples, panels, memory_mib, reserve):
         seconds = ta * (tb / ta) ** fraction
         rss = max(max(a["rss"]), max(b["rss"]))
         candidates[method] = dict(
-            engine=a.get("engine", method),
+            backend=a.get("backend", method),
+            engine=(
+                "biot_chebyshev"
+                if a.get("projection_mib") is not None
+                else a.get("engine", method)
+            ),
             panel_bracket=[left, right],
             seconds=seconds,
             peak_mib=rss,
             within_budget=rss <= usable,
             minimum_repetitions=min(len(a["times"]), len(b["times"])),
         )
+        if a.get("projection_mib") is not None:
+            candidates[method]["fmm_projection_mib"] = a["projection_mib"]
     fits = [m for m, r in candidates.items() if r.get("within_budget", False)]
-    backend = min(fits, key=lambda m: candidates[m]["seconds"]) if fits else None
+    profile = min(fits, key=lambda m: candidates[m]["seconds"]) if fits else None
+    selected = candidates.get(profile, {})
+    options = (
+        {"fmm_projection_mib": selected["fmm_projection_mib"]}
+        if "fmm_projection_mib" in selected
+        else {}
+    )
+
     return dict(
         status="selected" if fits else "no_measured_fit",
-        backend=backend,
+        backend=selected.get("backend"),
+        solver_options=options,
+        selected_profile=profile,
         basis="measured" if lo == hi else "interpolated_time_endpoint_memory",
         panel_bracket=[lo, hi],
         usable_mib=usable,
@@ -159,7 +189,7 @@ if __name__ == "__main__":
                 panels=args.panels,
                 memory_mib=args.memory_mib,
                 reserve_percent=args.reserve_percent,
-                **result
+                **result,
             ),
             indent=2,
             allow_nan=False,
