@@ -1,0 +1,247 @@
+"""Direct mixed-boundary Biot BIE for a homogeneous plane-strain BE increment."""
+
+import numpy as np
+from .biot_kernel import BiotKernel
+from .rules import gauss01
+from .gravity import measure
+from .seepage import _unit_vertical, _finite_vector, _solve
+
+
+class BiotDomainStep:
+    """Solve boundary displacement/pressure and total traction/pressure-driven flux.
+
+    Reuse the split BEM region, support partitions, gravity and accepted affine
+    histories. Each plastic support carries a constant symmetric eigenstress.
+    """
+
+    def __init__(self, model, old, sources, dt, *, eigenstress=None, order=20):
+        if (
+            len(model.regions) != 1
+            or model.interfaces
+            or model.regions[0].mesh.dimension != 2
+        ):
+            raise ValueError(
+                "Direct Biot collocation currently requires one plane-strain region"
+            )
+        if not isinstance(order, int) or not 6 <= order <= 64 or len(sources) != 1:
+            raise ValueError(
+                "Specify one regional source and a quadrature order from 6 to 64"
+            )
+        hydraulic = model.regions[0]
+        region = model.mechanics.actions.regions[0]
+        if not region["assigned"].all() or set(hydraulic.boundary) != set(
+            range(hydraulic.mesh.ne)
+        ):
+            raise ValueError(
+                "A complete standard displacement/traction and hydraulic boundary is required"
+            )
+        from .poroelastic import OneWayElasticity, LoadControlledPlate
+
+        if not isinstance(model.mechanics, (OneWayElasticity, LoadControlledPlate)):
+            raise ValueError("Use ordinary mixed mechanical boundary conditions")
+        mat = region["mat"]
+        if mat.state != "plane_strain":
+            raise ValueError("Plane strain required")
+        self.mesh = hydraulic.mesh
+        self.kernel = BiotKernel(
+            2,
+            mat.mu,
+            mat.lam,
+            model.alpha[0],
+            model.storage[0],
+            hydraulic.conductivity / model.gamma_w,
+            dt,
+        )
+        self.body = mat.body_force
+        self.order = order
+        self.source = sources[0]
+        self.cells = model.cells[0]
+        if eigenstress is None:
+            eigenstress = np.zeros((len(self.cells), 3, 3))
+        self.plastic = np.asarray(eigenstress, float)
+        if (
+            self.plastic.shape != (len(self.cells), 3, 3)
+            or not np.isfinite(self.plastic).all()
+            or not np.allclose(self.plastic, self.plastic.transpose(0, 2, 1))
+        ):
+            raise ValueError("One symmetric eigenstress tensor per support required")
+        p = _finite_vector(old.pressure, model.n).reshape(-1, 3)
+        e = _finite_vector(old.volume_strain, model.n).reshape(-1, 3)
+        if abs(
+            sum(cell.cell.measure for cell in self.cells) - measure(self.mesh)
+        ) > 1e-10 * measure(self.mesh):
+            raise ValueError("History supports must cover the entire hydraulic region")
+        self.history = [
+            cell.interpolate(self.kernel.history_source(pv, ev))
+            for cell, pv, ev in zip(self.cells, p, e)
+        ]
+        vertical = _unit_vertical(2, model.vertical)
+        mesh = self.mesh
+        n = len(mesh.x)
+        mask = np.zeros((n, 3), bool)
+        data = np.zeros((n, 3))
+        mask[:, :2] = region["mask"]
+        data[:, :2] = region["values"]
+        for panel, (kind, value) in hydraulic.boundary.items():
+            ids = slice(panel * mesh.nfield, (panel + 1) * mesh.nfield)
+            xyz = mesh.x[ids]
+            v = value(xyz) if callable(value) else value
+            if kind in ("head", "pressure"):
+                mask[ids, 2] = True
+                data[ids, 2] = (
+                    (v - xyz @ vertical) * model.gamma_w if kind == "head" else v
+                )
+            elif kind == "flux":
+                data[ids, 2] = -v - hydraulic.conductivity * (
+                    mesh.normal[ids] @ vertical
+                )
+            else:
+                raise ValueError("Unknown hydraulic boundary condition")
+        rows = [self._representation(x, i) for i, x in enumerate(mesh.x)]
+        H = np.vstack([r[0] for r in rows])
+        G = np.vstack([r[1] for r in rows])
+        rhs = np.concatenate([r[2] for r in rows])
+        m = mask.ravel()
+        known = data.ravel()
+        matrix = np.where(m, -G, H)
+        right = rhs - np.where(m, H, -G) @ known
+        plate = (
+            model.mechanics
+            if isinstance(model.mechanics, LoadControlledPlate)
+            else None
+        )
+        if plate is not None:
+            # The plate has one common travel and one prescribed total reaction.
+            weights = np.zeros_like(data)
+            weights[:, plate.axis] = plate.weights
+            selected = np.flatnonzero(weights.ravel())
+            extended = np.block(
+                [
+                    [matrix, H[:, selected].sum(axis=1)[:, None]],
+                    [weights.reshape(1, -1), np.zeros((1, 1))],
+                ]
+            )
+            result = _solve(extended, np.r_[right, plate.resultant])
+            unknown = result[:-1]
+            known = known.copy()
+            known[selected] += result[-1]
+        else:
+            unknown = _solve(matrix, right)
+        self.state = np.where(m, known, unknown).reshape(n, 3)
+        self.loads = np.where(m, unknown, known).reshape(n, 3)
+        balance = H @ self.state.ravel() - G @ self.loads.ravel() - rhs
+        self.residual = np.linalg.norm(balance) / max(
+            1e-12,
+            np.linalg.norm(rhs),
+            np.linalg.norm(H @ self.state.ravel()),
+            np.linalg.norm(G @ self.loads.ravel()),
+        )
+        if not np.isfinite(self.residual) or self.residual > 1e-8:
+            raise RuntimeError("Rejected direct Biot boundary residual")
+
+    def _volume(self, x):
+        rhs = np.zeros(3)
+        unit_pressure = np.zeros(3)
+        g, w = gauss01(self.order)
+        # Cubic radial map resolves logarithmic and weakly singular kernels.
+        t = g**3
+        rw = 3 * g**2 * w * t
+        for support, history, P in zip(self.cells, self.history, self.plastic):
+            cell = support.cell
+            offsets = x - cell.vertices[0]
+            inside = (
+                np.max(cell.equations[:, :-1] @ offsets + cell.equations[:, -1])
+                <= 1e-13 * cell.scale
+            )
+            pole = x if inside else cell.center
+            mesh = cell.mesh
+            for face in range(mesh.ne):
+                s, sw = mesh.regular_rule(self.order)
+                y, j, n = mesh.geometry(face, s)
+                rays = y - pole
+                heights = np.sum(rays * n, axis=1)
+                for ray, height, area in zip(rays, heights, sw * j):
+                    if abs(height) < 1e-14 * cell.scale:
+                        continue
+                    pts = pole + t[:, None] * ray
+                    source = self.source(pts) if callable(self.source) else self.source
+                    forcing = history(pts) + source
+                    for ti, f, weight in zip(t, forcing, area * height * rw):
+                        G, grad = self.kernel.evaluate((x - pole) - ti * ray)
+                        rhs += weight * (
+                            G[:, :2] @ self.body
+                            + G[:, 2] * f
+                            - np.einsum("aij,ij->a", grad[:, :2, :], P[:2, :2])
+                        )
+                        unit_pressure += (
+                            weight * G[:, 2] * (self.kernel.storage / self.kernel.dt)
+                        )
+        return rhs, unit_pressure
+
+    def _representation(self, x, index=None):
+        mesh = self.mesh
+        H = np.zeros((3, len(mesh.x), 3))
+        G = np.zeros_like(H)
+        rhs, constant = self._volume(x)
+        for panel in range(mesh.ne):
+            ids = slice(panel * mesh.nfield, (panel + 1) * mesh.nfield)
+            if index is not None and index // mesh.nfield == panel:
+                z = mesh.param_nodes[index % mesh.nfield, 0]
+                g, w = gauss01(self.order)
+                ext = np.array([-1 - z, 1 - z])
+                s = (z + ext[:, None] * g**3).reshape(-1, 1)
+                weights = (abs(ext[:, None]) * 3 * g**2 * w).ravel()
+            else:
+                s, weights = mesh.integration_rule(panel, x, order=self.order)
+            y, j, n = mesh.geometry(panel, s)
+            basis = mesh.shape(s)
+            for pt, normal, N, weight in zip(y, n, basis, j * weights):
+                single, double = self.kernel.boundary(x - pt, normal)
+                G[:, ids, :] += weight * single[:, None, :] * N[None, :, None]
+                H[:, ids, :] += weight * double[:, None, :] * N[None, :, None]
+                if index is not None:
+                    H[:, index, :] -= weight * double
+                    constant -= weight * self.kernel.alpha * (single[:, :2] @ normal)
+        if index is not None:
+            H[:, index, 2] += constant
+        return H.reshape(3, -1), G.reshape(3, -1), rhs
+
+    def evaluate(self, points):
+        values = []
+        for x in np.asarray(points, float).reshape(-1, 2):
+            local = self.mesh.recentered()
+            pos = x - self.mesh.vertices[0]
+            if (
+                not local.inside(pos)
+                or min(local.closest(i, pos)[1] for i in range(local.ne))
+                < 1e-12 * local.scale
+            ):
+                raise ValueError("Interior observation point required")
+            H, G, rhs = self._representation(x)
+            values.append(rhs + G @ self.loads.ravel() - H @ self.state.ravel())
+        return np.asarray(values)
+
+    def hydro_state(self):
+        """Sample pressure and displacement divergence on the affine history DOFs."""
+        from .hydro_bem import HydroState
+
+        pressures, strains = [], []
+        for support in self.cells:
+            nodes = support.points
+            # Keep both differentiation probes strictly inside this support.
+            offsets = nodes - support.cell.vertices[0]
+            planes = support.cell.equations
+            clearance = np.min(-(offsets @ planes[:, :-1].T + planes[:, -1]))
+            h = min(1e-4 * support.cell.scale, 0.1 * clearance)
+            if h <= np.max(np.spacing(np.abs(nodes))):
+                raise ValueError(
+                    "Insufficient coordinate precision for the history gradient"
+                )
+            pressures.extend(self.evaluate(nodes)[:, 2])
+            divergence = np.zeros(len(nodes))
+            for axis, delta in enumerate(h * np.eye(2)):
+                pair = self.evaluate(np.vstack([nodes + delta, nodes - delta]))
+                plus, minus = np.split(pair[:, axis], 2)
+                divergence += (plus - minus) / (2 * h)
+            strains.extend(divergence)
+        return HydroState(tuple(pressures), tuple(strains))

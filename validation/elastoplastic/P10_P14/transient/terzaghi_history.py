@@ -12,7 +12,7 @@ from elasticbem.poroelastic import OneWayElasticity
 from elasticbem.hydro_bem import FixedStressBEM
 
 
-def run(n, cells, dt, trace_path=None):
+def build_problem(n, cells):
     k, S, alpha, F = 0.02, 0.001, 0.7, 20.0
     spec, faces = region("column", 2, n=n)
     spec["material"]["gamma"] = 9.81 * alpha
@@ -50,6 +50,16 @@ def run(n, cells, dt, trace_path=None):
         [alpha],
         vertical=[1.0, 0.0],
     )
+    return problem, faces, F
+
+
+def run(n, cells, dt, trace_path=None):
+    problem, faces, F = build_problem(n, cells)
+    k = problem.regions[0].conductivity
+    S, alpha = problem.storage[0], problem.alpha[0]
+    region = problem.mechanics.actions.regions[0]
+    mesh, mat = region["mesh"], region["mat"]
+    H = mat.lam + 2 * mat.mu
     nodes = np.concatenate([c.points for c in problem.cells[0]])
     hydro = 9.81 * (1 - nodes[:, 0])
     zero = np.zeros(problem.n)

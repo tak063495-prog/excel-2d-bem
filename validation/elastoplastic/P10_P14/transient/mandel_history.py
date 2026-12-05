@@ -10,7 +10,7 @@ from elasticbem.poroelastic import LoadControlledPlate
 from elasticbem.hydro_bem import FixedStressBEM
 
 
-def run(n, cells, dt, trace_path=None):
+def build_problem(n, cells):
     k, S, alpha, F = 0.05 * 9.81, 0.008, 0.85, 1.0
     spec, faces = region("quarter", 2, n=n, E=10.0, nu=0.25)
     spec["material"]["gamma"] = alpha * 9.81
@@ -59,6 +59,16 @@ def run(n, cells, dt, trace_path=None):
         [alpha],
         vertical=[0.0, 1.0],
     )
+    return problem, faces, F
+
+
+def run(n, cells, dt, trace_path=None):
+    problem, faces, F = build_problem(n, cells)
+    k = problem.regions[0].conductivity
+    S, alpha = problem.storage[0], problem.alpha[0]
+    region = problem.mechanics.actions.regions[0]
+    mesh, mat = region["mesh"], region["mat"]
+    H = mat.lam + 2 * mat.mu
     nodes = np.concatenate([c.points for c in problem.cells[0]])
     hydro = 9.81 * (1 - nodes[:, 1])
     zero = np.zeros(problem.n)

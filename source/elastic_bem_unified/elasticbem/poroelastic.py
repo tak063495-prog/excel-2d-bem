@@ -428,8 +428,8 @@ class LoadControlledPlate:
         if not np.isfinite(self.stiffness) or self.stiffness <= 0:
             raise ValueError("Plate reaction must constrain rigid motion")
 
-    def solve(self, pressure, alpha):
-        initial = self.base.solve(pressure, alpha)
+    def solve(self, pressure, alpha, *, plastic=None):
+        initial = self.base.solve(pressure, alpha, plastic=plastic)
         reaction = self.weights @ initial.traction[self.region][:, self.axis]
         travel = (self.resultant - reaction) / self.stiffness
         u = tuple(x + travel * du for x, du in zip(initial.displacement, self.du))
