@@ -57,6 +57,10 @@ class OpeningInterface:
         # whose compression would become negative triggers a debond event at p = 0 (tension-crack
         # initiation: cohesion lost, friction kept, opening allowed by complementarity).
         self.event_mode = False
+        # cohesion factor per node (1 = intact); a crack releases it gradually to 0 (follow2 release_steps)
+        self.cfac = np.ones(n)
+        # nodes treated as an always-open crack mouth (traction-free); penetration is still reported
+        self.force_open = np.zeros(n, bool)
         # optional cohesive-zone softening (2026-12-06): an OPEN node keeps shear strength
         # c * max(0, 1 - gap/gc) (normal traction zero), so the strength is continuous at opening
         # instead of jumping c -> 0. None = plain tension cut-off.
@@ -112,8 +116,8 @@ class OpeningInterface:
         c, n = self.c, self.n
         E, L = c.stress_scale, c.length_scale
         jt, g, s, p = self._state(prev_t, prev_g, ut, ug)
-        closed = (g / L <= (p - pressure) / E) | (self.event_mode & ~self.debonded)
-        strength = law.cohesion * ~self.debonded + law.friction * np.maximum(p - pressure, 0)
+        closed = ((g / L <= (p - pressure) / E) | (self.event_mode & ~self.debonded)) & ~self.force_open
+        strength = law.cohesion * ~self.debonded * self.cfac + law.friction * np.maximum(p - pressure, 0)
         if self.gc:
             soft = np.clip(1 - g / self.gc, 0., 1.)
             ostr = law.cohesion * ~self.debonded * soft
@@ -261,10 +265,10 @@ class OpeningInterface:
         shear = np.sum(it_ * c.tangent, axis=1)
         comp = -np.sum(it_ * c.normal, axis=1)
         gap = self.orient * np.sum(dj * c.normal, axis=1)
-        closed = (gap / L <= (comp - pressure) / E) | (self.event_mode & ~self.debonded)
+        closed = ((gap / L <= (comp - pressure) / E) | (self.event_mode & ~self.debonded)) & ~self.force_open
         red = law.reduced(1 / lam)
         ocap = red.cohesion * ~self.debonded * np.clip(1 - gap / self.gc, 0., 1.) if self.gc else 0.
-        cap = np.where(closed, red.cohesion * ~self.debonded + red.friction * np.maximum(comp - pressure, 0), ocap)
+        cap = np.where(closed, red.cohesion * ~self.debonded * self.cfac + red.friction * np.maximum(comp - pressure, 0), ocap)
         berr = np.linalg.norm(c.boundary.apply(uu, tt) - c.rhs)
         bscale = max(np.linalg.norm(c.rhs), np.linalg.norm(c.boundary.apply(c.boundary.u0, c.boundary.t0)),
                      L * np.finfo(float).eps)
@@ -379,7 +383,9 @@ class OpeningInterface:
 
     def follow2(self, law, *, control="arclength", ds0=None, max_steps=400, grow=1.2, plateau_tol=1e-5,
                 plateau_steps=4, m_max=None, m_min=None, pressure=0., callback=None, debond=False,
-                psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False, gc=None, cz=False, mu_path=(), branch_guard=False, gap_weight=1., crack_on_cycle=False):
+                psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False, gc=None, cz=False, mu_path=(), branch_guard=False, gap_weight=1., crack_on_cycle=False,
+                first_load=False, ds_max=None, restart_after_crack=False, release_steps=0,
+                open_mouth=False, rel_control=False):
         """Path following v2 (2026-12-06).
 
         control:
@@ -418,10 +424,24 @@ class OpeningInterface:
         last_p = self.p0.copy()
         guess = None
         k_node = node
+        dlam0 = -1e-3 * lam
+        flipped = False
+        self.cfac = np.ones(n)
+        self.force_open[:] = False
+        release = None  # (node, current factor, decrement) while a crack is being released at fixed F
         while len(steps) < max_steps:
             if sec is not None and not (np.sqrt(np.mean(sec[0] ** 2)) > 0 and abs(sec[1]) > 0):
                 sec = None  # degenerate secant (no slip or no lambda change): re-seed with mean-slip control
-            if sec is None or control == "mean":
+            if release is not None:
+                # crack release homotopy at fixed lambda: cohesion factor of the cracked node lowered by
+                # 'dec' in this step (load control with dlam = 0)
+                ri, rf, dec = release
+                self.cfac[ri] = max(rf - dec, 0.)
+                ctl = ("linear", np.zeros(2 * n), 1., 0.)
+            elif sec is None and first_load:
+                # first step: load control (lambda prescribed, slips free), well posed below the limit
+                ctl = ("linear", np.zeros(2 * n), 1. / dlam0, 1.)
+            elif sec is None or control == "mean":
                 cx = np.r_[np.full(n, sigma / n), np.zeros(n)]
                 ctl, w = ("linear", cx, 0., ds), None
             elif control == "node":
@@ -438,6 +458,10 @@ class OpeningInterface:
                 ctl = ("linear", wv * tx / n, psi ** 2 * tl, ds)
                 if guess is None:
                     guess = (tx * ds, lam + tl * ds)
+            if rel_control and ctl[3] not in (0., 1.):
+                # control equation relative to the step (cx.x/ds - 1): a tiny step can never be met by
+                # the zero increment within the absolute tolerance
+                ctl = ("linear", ctl[1] / ctl[3], ctl[2] / ctl[3], 1.)
             if ds >= 1e-8:
                 tension_node = None
             step_tol = min(tol, 1e-3 * ds) if unknown_scale else tol
@@ -471,14 +495,31 @@ class OpeningInterface:
                     for a, b in zip(self.trace[-60:], self.trace[-59:]):
                         for i in set(a[1]) ^ set(b[1]):
                             tog[i] += 1
+                    if open_mouth:
+                        # an already cracked node that still toggles: treat it as an always-open crack mouth
+                        mouth = [i for i, c_ in tog.most_common() if c_ >= 4 and self.debonded[i] and not self.force_open[i]]
+                        if mouth and release is None:
+                            i = int(mouth[0])
+                            self.force_open[i] = True
+                            self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=i,
+                                                    toggles=int(tog[i]), reason="cracked node still toggling: always-open crack mouth"))
+                            guess = None
+                            if restart_after_crack:
+                                sec, first_load, dlam0, flipped = None, True, -1e-3 * lam, False
+                            continue
                     cand = [i for i, c_ in tog.most_common() if c_ >= 4 and not self.debonded[i]]
-                    if cand:
+                    if cand and release is None:
                         i = int(cand[0])
-                        self.debonded[i] = True
+                        if release_steps:
+                            release = (i, 1., 1. / release_steps)
+                        else:
+                            self.debonded[i] = True
                         self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=i,
                                                 toggles=int(tog[i]), compression_kPa_last=float(last_p[i]),
                                                 reason="crack at cycling opening front"))
                         guess = None
+                        if restart_after_crack:
+                            sec, first_load, dlam0, flipped = None, True, -1e-3 * lam, False
                         continue
                 if debond and law.cohesion > 0 and ds < 1e-8 and tension_node is not None:
                     k = tension_node
@@ -489,13 +530,47 @@ class OpeningInterface:
                     ds = ds_ok
                     guess = None
                     continue
+                if release is not None:
+                    ri, rf, dec = release
+                    self.cfac[ri] = rf
+                    if dec > 1e-4:
+                        release = (ri, rf, dec * .5)
+                        guess = None
+                        continue
+                    # no equilibrium at this F while releasing: the crack snaps; finish it instantly and
+                    # re-seed with a load step (F up, else F down)
+                    self.cfac[ri] = 0.
+                    self.debonded[ri] = True
+                    self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=ri,
+                                            cohesion_factor_at_snap=float(rf), reason="release stalled: crack snaps"))
+                    release = None
+                    sec, first_load, dlam0, flipped = None, True, -1e-3 * lam, False
+                    guess = None
+                    continue
                 ds *= .25
+                if sec is None and first_load:
+                    dlam0 *= .25
+                    if restart_after_crack and abs(dlam0) < 1e-9 * lam and dlam0 < 0 and not flipped and steps:
+                        dlam0, flipped = 1e-3 * lam, True
+                        self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=None,
+                                                reason="no equilibrium at higher F: load step with F decreasing"))
                 guess = None
-                if ds < 1e-12:
+                if ds < 1e-12 or abs(dlam0) < 1e-12 * lam:
                     status = f"FAILED: {error}"
                     break
                 continue
-            sec = (x.copy(), ln - lam)
+            was_release = release is not None
+            if was_release:
+                ri, rf, dec = release
+                nf = self.cfac[ri]
+                if nf <= 0.:
+                    self.debonded[ri] = True
+                    self.events.append(dict(after_step=len(steps), F=1 / ln, node=ri, reason="crack released at fixed F"))
+                    release = None
+                else:
+                    release = (ri, nf, dec)
+            if not was_release:
+                sec = (x.copy(), ln - lam)
             pt, pg, lam = result.jump.copy(), pg + L * x[n:], ln
             if k_node is None:
                 k_node = int(np.argmax(abs(pt)))
@@ -510,6 +585,8 @@ class OpeningInterface:
             if callback:
                 callback(rec)
             ds = ds * (grow if its <= 6 else (1. if its <= 15 else .7))
+            if ds_max is not None:
+                ds = min(ds, ds_max / L)
             guess = None if control != "arclength" or sec is None else None
             Fs = [r["F"] for r in steps]
             if len(Fs) > plateau_steps and m >= m_min:
