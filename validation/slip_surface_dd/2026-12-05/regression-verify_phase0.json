@@ -1,0 +1,1268 @@
+{
+  "phase": "P0",
+  "verified_at": "2026-12-05T08:40:06.471658+00:00",
+  "status": "PASS",
+  "source_sha": "d97569ec8752b7ebd38359e84f460784177b8e72",
+  "working_tree_changes": [
+    " M validation/slip_surface_dd/2026-12-05/inputs.json",
+    " M validation/slip_surface_dd/2026-12-05/run_v1.py",
+    "?? source/elastic_bem_unified/elasticbem/srm_acceptance.py",
+    "?? validation/slip_surface_dd/2026-12-05/regression-verify_phase0.log",
+    "?? validation/slip_surface_dd/2026-12-05/rpfem-reference/",
+    "?? validation/slip_surface_dd/2026-12-05/run_v6.py",
+    "?? validation/slip_surface_dd/2026-12-05/v1-sensitivity.log"
+  ],
+  "source_hashes": {
+    "source/elastic_bem_unified/elasticbem/__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c",
+    "source/elastic_bem_unified/elasticbem/adaptive_boundary.py": "9d6cd3ffabcbb9c62076eb0b5b9a700d0817bcf20cc19296828914db46c2916e",
+    "source/elastic_bem_unified/elasticbem/adaptive_geometry.py": "901d29d1c90a4c3150f53e36462dc75f6d709386c7482d2a3f67bd4652a1cf16",
+    "source/elastic_bem_unified/elasticbem/adaptive_problem.py": "e5be35648905315b6ed562a5c07873385ca09c00b6deaf9fb374890a60c77992",
+    "source/elastic_bem_unified/elasticbem/adaptive_support.py": "218fe346345cfe3996385c3cf594035f672282b812073b189f09b5b1c1d985c2",
+    "source/elastic_bem_unified/elasticbem/analytic_sources2d.py": "4a0dd60745d0906eea33b1d579d6a25b89b0a47ff7600c2ece20920849009d31",
+    "source/elastic_bem_unified/elasticbem/constant_source_action.py": "d9eab6276f7d2a9d3e1898adab6171ecf583397e9da72a9fa81a09c4429e776e",
+    "source/elastic_bem_unified/elasticbem/constitutive_mc.py": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+    "source/elastic_bem_unified/elasticbem/elastic_elimination.py": "fd92cada2da71646ce067b10f17907e774f3bd78bfb24c40eb2d9e3fbb8d23a1",
+    "source/elastic_bem_unified/elasticbem/elastoplastic.py": "0b0d8d4589f9b8eb98088e195d213c6d6d7a949915fc37a0925398e57c292d6f",
+    "source/elastic_bem_unified/elasticbem/fmm_elastoplastic.py": "6f1b2b8afea772b4599ec872365199f500cf952dfc60343fee14656ca116e390",
+    "source/elastic_bem_unified/elasticbem/gravity.py": "e5a4dd29baad29eac4bca7d060ed07e88b4e21387b731c0e142046197aacba67",
+    "source/elastic_bem_unified/elasticbem/gravity_fmm.py": "723301c55e747593139a7d06a612daaa0e96eb24a7e3a8ce0257f1400150d483",
+    "source/elastic_bem_unified/elasticbem/interior_maps.py": "030b93e8a4096bd620b794bc4c27683017b9ff197621bb57313457e71ad337ec",
+    "source/elastic_bem_unified/elasticbem/io.py": "0141152c31ed9fb4f380145cb72c5477d1fe05805b262cc31231e466260f7564",
+    "source/elastic_bem_unified/elasticbem/material.py": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f",
+    "source/elastic_bem_unified/elasticbem/meshes.py": "3a37759ad1314440df8e0ad4d46ccfdced7f696eb5674b13c87df43db93544fb",
+    "source/elastic_bem_unified/elasticbem/model.py": "b1866d58cd184b435ec93314c6f82d0f9510709ec8ec89ef0acefe61dddcf16e",
+    "source/elastic_bem_unified/elasticbem/operators.py": "cb24e97d1317dc0e8921bf2096e7928249eb895cb699ac44f7fa4a4a7f561dd4",
+    "source/elastic_bem_unified/elasticbem/plastic_fields.py": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+    "source/elastic_bem_unified/elasticbem/plastic_fmm.py": "fb3ac12bd7c8a5b6bb51ebe33aa5d4a5226b94dab82f3d47e63e4b3154a698eb",
+    "source/elastic_bem_unified/elasticbem/plastic_integrals.py": "0a8310038f5e401089735766a83a4259b73d691a347030642ca9971aab45b6cb",
+    "source/elastic_bem_unified/elasticbem/plastic_matrices.py": "4355d90f3a693c1ffcf5a7ad472fc528d750e5d43fba3b7e7c1c507ad433549c",
+    "source/elastic_bem_unified/elasticbem/plastic_support.py": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+    "source/elastic_bem_unified/elasticbem/precision.py": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+    "source/elastic_bem_unified/elasticbem/rules.py": "e552da8389f390e4d3f21c024706b72d8e164dd6dd47cb5d38cce81f712a41fe",
+    "source/elastic_bem_unified/elasticbem/source_fmm.py": "e9f3ae410e06f056cee9fc8952a02786c17da5c252cb893cde7c3e52f777cc45",
+    "source/elastic_bem_unified/elasticbem/source_tree.py": "294518950357af80c5b42ba493c2568351ad33c49bae9778de23ca064f7088b8",
+    "source/elastic_bem_unified/elasticbem/tree.py": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865"
+  },
+  "environment": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "processor": "",
+    "cpu_count": 5,
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "psutil": "7.2.2",
+    "requested_blas_threads": 1,
+    "parent_blas": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/.venvs/excel-2d-bem/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  "previously_tracked_validation_files": [],
+  "historical_missing_references": [
+    "migration_regression.json (legacy source/reference absent)"
+  ],
+  "cases": [
+    {
+      "script": "verify.py",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 27.781979707999994,
+      "peak_rss_bytes": 291639296,
+      "command": "/workspace/.venvs/excel-2d-bem/bin/python -u verify.py"
+    },
+    {
+      "script": "verify_fmm3d.py",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 103.90694235599994,
+      "peak_rss_bytes": 1040826368,
+      "command": "/workspace/.venvs/excel-2d-bem/bin/python -u verify_fmm3d.py"
+    },
+    {
+      "script": "verify_curved3d.py",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 57.90306590900002,
+      "peak_rss_bytes": 200704000,
+      "command": "/workspace/.venvs/excel-2d-bem/bin/python -u verify_curved3d.py"
+    },
+    {
+      "script": "verify_baseline_edges.py",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 15.589870946000019,
+      "peak_rss_bytes": 95481856,
+      "command": "/workspace/.venvs/excel-2d-bem/bin/python -u verify_baseline_edges.py"
+    }
+  ],
+  "outputs": {
+    "baseline_edges.json": {
+      "status": "PASS",
+      "cases": [
+        {
+          "name": "example block_2d_order0_plane_strain.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 16,
+            "residual": 4.85616047949444e-16
+          }
+        },
+        {
+          "name": "example block_2d_order0_plane_stress.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 16,
+            "residual": 3.064564654793362e-16
+          }
+        },
+        {
+          "name": "example block_2d_order2_plane_strain.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 48,
+            "residual": 3.5954643925964195e-10
+          }
+        },
+        {
+          "name": "example block_2d_order2_plane_stress.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 48,
+            "residual": 4.203563467444315e-10
+          }
+        },
+        {
+          "name": "example block_3d_order0_three_dimensional.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 36,
+            "residual": 1.6298421856912767e-10
+          }
+        },
+        {
+          "name": "example block_3d_order2_three_dimensional.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 216,
+            "residual": 4.237538529261105e-10
+          }
+        },
+        {
+          "name": "example two_materials_2d_order0_plane_strain.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 32,
+            "residual": 1.98354209884508e-10
+          }
+        },
+        {
+          "name": "example two_materials_2d_order0_plane_stress.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 32,
+            "residual": 2.0325088772806504e-10
+          }
+        },
+        {
+          "name": "example two_materials_2d_order2_plane_strain.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 96,
+            "residual": 3.974025276539447e-10
+          }
+        },
+        {
+          "name": "example two_materials_2d_order2_plane_stress.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 96,
+            "residual": 5.766619523320229e-10
+          }
+        },
+        {
+          "name": "example two_materials_3d_order0_three_dimensional.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 72,
+            "residual": 2.2998684427579537e-10
+          }
+        },
+        {
+          "name": "example two_materials_3d_order2_three_dimensional.json",
+          "status": "PASS",
+          "detail": {
+            "dof": 432,
+            "residual": 3.606297557227725e-10
+          }
+        },
+        {
+          "name": "translation 2D plane_strain order=0",
+          "status": "PASS",
+          "detail": {
+            "offset": [
+              1000000.0,
+              2000000.0
+            ],
+            "max_u_difference": 0.0
+          }
+        },
+        {
+          "name": "translation 2D plane_strain order=2",
+          "status": "PASS",
+          "detail": {
+            "offset": [
+              1000000.0,
+              2000000.0
+            ],
+            "max_u_difference": 0.0
+          }
+        },
+        {
+          "name": "translated bonded 2D plane_strain",
+          "status": "PASS",
+          "detail": {
+            "offset": [
+              1000000.0,
+              2000000.0
+            ],
+            "max_u_difference": 0.0
+          }
+        },
+        {
+          "name": "translation 2D plane_stress order=0",
+          "status": "PASS",
+          "detail": {
+            "offset": [
+              1000000.0,
+              2000000.0
+            ],
+            "max_u_difference": 0.0
+          }
+        },
+        {
+          "name": "translation 2D plane_stress order=2",
+          "status": "PASS",
+          "detail": {
+            "offset": [
+              1000000.0,
+              2000000.0
+            ],
+            "max_u_difference": 0.0
+          }
+        },
+        {
+          "name": "translated bonded 2D plane_stress",
+          "status": "PASS",
+          "detail": {
+            "offset": [
+              1000000.0,
+              2000000.0
+            ],
+            "max_u_difference": 0.0
+          }
+        },
+        {
+          "name": "translation 3D three_dimensional order=0",
+          "status": "PASS",
+          "detail": {
+            "offset": [
+              1000000.0,
+              2000000.0,
+              3000000.0
+            ],
+            "max_u_difference": 0.0
+          }
+        },
+        {
+          "name": "translation 3D three_dimensional order=2",
+          "status": "PASS",
+          "detail": {
+            "offset": [
+              1000000.0,
+              2000000.0,
+              3000000.0
+            ],
+            "max_u_difference": 0.0
+          }
+        },
+        {
+          "name": "translated bonded 3D three_dimensional",
+          "status": "PASS",
+          "detail": {
+            "offset": [
+              1000000.0,
+              2000000.0,
+              3000000.0
+            ],
+            "max_u_difference": 0.0
+          }
+        },
+        {
+          "name": "invalid material values",
+          "status": "PASS",
+          "detail": null
+        },
+        {
+          "name": "translated far FMM 2D",
+          "status": "PASS",
+          "detail": {
+            "offset": [
+              1000000.0,
+              2000000.0
+            ],
+            "max_u_difference": 0.0
+          }
+        }
+      ],
+      "blas_during_execution": [
+        {
+          "user_api": "blas",
+          "internal_api": "openblas",
+          "num_threads": 1,
+          "prefix": "libscipy_openblas",
+          "filepath": "/workspace/.venvs/excel-2d-bem/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+          "version": "0.3.34.237.2",
+          "threading_layer": "pthreads",
+          "architecture": "SkylakeX"
+        },
+        {
+          "user_api": "blas",
+          "internal_api": "openblas",
+          "num_threads": 1,
+          "prefix": "libscipy_openblas",
+          "filepath": "/workspace/.venvs/excel-2d-bem/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+          "version": "0.3.31.dev",
+          "threading_layer": "pthreads",
+          "architecture": "SkylakeX"
+        }
+      ]
+    },
+    "curved_tri6_fine.json": {
+      "elements": 128,
+      "interior_stress_error_kPa": 7.516207465130265e-05,
+      "traction_error_kPa": 0.030203218693749534,
+      "seconds": 57.47439495399999
+    },
+    "fmm3d.json": [
+      {
+        "p": 4,
+        "far_pairs": 56,
+        "relative_operator_error": 4.655152830967409e-06,
+        "seconds": 29.11678517900009
+      },
+      {
+        "p": 6,
+        "far_pairs": 56,
+        "relative_operator_error": 5.697964334846151e-08,
+        "seconds": 36.076026666000075
+      }
+    ],
+    "verification.json": {
+      "2d_plane_strain_kernel_gradient_relative_error": 2.5594735159226117e-10,
+      "2d_plane_strain_block": {
+        "displacement_max_error_m": 1.576455979646063e-12,
+        "traction_max_error_kPa": 1.7666235407887143e-07,
+        "stress_max_error_kPa": 3.3534904630982965e-08,
+        "solver": {
+          "dimension": 2,
+          "converged": true,
+          "error_code": "OK",
+          "gmres_info": 0,
+          "true_relative_residual": 3.5954643925964195e-10,
+          "iterations": 26,
+          "seconds": 0.07044562900000528,
+          "interface_field_nodes": 0,
+          "interface_displacement_jump_max": 0.0,
+          "interface_traction_imbalance_max": 0.0,
+          "gravity": [
+            {
+              "region": "block",
+              "body_force_kN_m3": [
+                0.0,
+                -0.0
+              ],
+              "converged": true,
+              "active": false
+            }
+          ]
+        }
+      },
+      "2d_plane_strain_two_material": {
+        "displacement_max_error_m": 8.603609361404474e-13,
+        "traction_max_error_kPa": 6.190444423737063e-08,
+        "stress_max_error_kPa": 9.520144228503113e-09,
+        "solver": {
+          "dimension": 2,
+          "converged": true,
+          "error_code": "OK",
+          "gmres_info": 0,
+          "true_relative_residual": 3.974025276539447e-10,
+          "iterations": 36,
+          "seconds": 0.12792910199993912,
+          "interface_field_nodes": 6,
+          "interface_displacement_jump_max": 0.0,
+          "interface_traction_imbalance_max": 0.0,
+          "gravity": [
+            {
+              "region": "left",
+              "body_force_kN_m3": [
+                0.0,
+                -0.0
+              ],
+              "converged": true,
+              "active": false
+            },
+            {
+              "region": "right",
+              "body_force_kN_m3": [
+                0.0,
+                -0.0
+              ],
+              "converged": true,
+              "active": false
+            }
+          ]
+        }
+      },
+      "2d_plane_strain_coupled_fmm_dense": {
+        "u_difference_m": 9.540979117872439e-18,
+        "traction_difference_kPa": 3.516488575481953e-12,
+        "far_pairs": [
+          0,
+          0
+        ]
+      },
+      "2d_plane_strain_constant_u_relative_error": 0.011054941901310032,
+      "2d_plane_stress_kernel_gradient_relative_error": 2.2860126913731572e-10,
+      "2d_plane_stress_block": {
+        "displacement_max_error_m": 1.648899549885896e-12,
+        "traction_max_error_kPa": 1.3317151115188608e-07,
+        "stress_max_error_kPa": 3.829482420059094e-08,
+        "solver": {
+          "dimension": 2,
+          "converged": true,
+          "error_code": "OK",
+          "gmres_info": 0,
+          "true_relative_residual": 4.203563467444315e-10,
+          "iterations": 27,
+          "seconds": 0.05985007000003861,
+          "interface_field_nodes": 0,
+          "interface_displacement_jump_max": 0.0,
+          "interface_traction_imbalance_max": 0.0,
+          "gravity": [
+            {
+              "region": "block",
+              "body_force_kN_m3": [
+                0.0,
+                -0.0
+              ],
+              "converged": true,
+              "active": false
+            }
+          ]
+        }
+      },
+      "2d_plane_stress_two_material": {
+        "displacement_max_error_m": 1.0388913579233161e-12,
+        "traction_max_error_kPa": 7.196514673069032e-08,
+        "stress_max_error_kPa": 1.2543093452777043e-08,
+        "solver": {
+          "dimension": 2,
+          "converged": true,
+          "error_code": "OK",
+          "gmres_info": 0,
+          "true_relative_residual": 5.766619523320229e-10,
+          "iterations": 36,
+          "seconds": 0.11592700899996089,
+          "interface_field_nodes": 6,
+          "interface_displacement_jump_max": 0.0,
+          "interface_traction_imbalance_max": 0.0,
+          "gravity": [
+            {
+              "region": "left",
+              "body_force_kN_m3": [
+                0.0,
+                -0.0
+              ],
+              "converged": true,
+              "active": false
+            },
+            {
+              "region": "right",
+              "body_force_kN_m3": [
+                0.0,
+                -0.0
+              ],
+              "converged": true,
+              "active": false
+            }
+          ]
+        }
+      },
+      "2d_plane_stress_coupled_fmm_dense": {
+        "u_difference_m": 1.9081958235744878e-17,
+        "traction_difference_kPa": 2.886975292767389e-12,
+        "far_pairs": [
+          0,
+          0
+        ]
+      },
+      "2d_plane_stress_constant_u_relative_error": 0.013437808739630488,
+      "3d_three_dimensional_kernel_gradient_relative_error": 2.323269039879423e-10,
+      "3d_three_dimensional_block": {
+        "displacement_max_error_m": 2.7571476813887524e-09,
+        "traction_max_error_kPa": 0.00020935905018694474,
+        "stress_max_error_kPa": 2.5801887872489715e-05,
+        "solver": {
+          "dimension": 3,
+          "converged": true,
+          "error_code": "OK",
+          "gmres_info": 0,
+          "true_relative_residual": 4.237538529261105e-10,
+          "iterations": 29,
+          "seconds": 1.1380642589999752,
+          "interface_field_nodes": 0,
+          "interface_displacement_jump_max": 0.0,
+          "interface_traction_imbalance_max": 0.0,
+          "gravity": [
+            {
+              "region": "block",
+              "body_force_kN_m3": [
+                0.0,
+                0.0,
+                -0.0
+              ],
+              "converged": true,
+              "active": false
+            }
+          ]
+        }
+      },
+      "3d_three_dimensional_two_material": {
+        "displacement_max_error_m": 2.713295574763991e-09,
+        "traction_max_error_kPa": 0.00021782771664848686,
+        "stress_max_error_kPa": 2.062865895879895e-05,
+        "solver": {
+          "dimension": 3,
+          "converged": true,
+          "error_code": "OK",
+          "gmres_info": 0,
+          "true_relative_residual": 3.606297557227725e-10,
+          "iterations": 36,
+          "seconds": 2.3012037830000054,
+          "interface_field_nodes": 12,
+          "interface_displacement_jump_max": 0.0,
+          "interface_traction_imbalance_max": 0.0,
+          "gravity": [
+            {
+              "region": "left",
+              "body_force_kN_m3": [
+                0.0,
+                0.0,
+                -0.0
+              ],
+              "converged": true,
+              "active": false
+            },
+            {
+              "region": "right",
+              "body_force_kN_m3": [
+                0.0,
+                0.0,
+                -0.0
+              ],
+              "converged": true,
+              "active": false
+            }
+          ]
+        }
+      },
+      "3d_three_dimensional_coupled_fmm_dense": {
+        "u_difference_m": 1.3010426069826053e-17,
+        "traction_difference_kPa": 6.821210263296962e-13,
+        "far_pairs": [
+          0,
+          0
+        ]
+      },
+      "3d_three_dimensional_constant_u_relative_error": 0.03793576555402631,
+      "curved_tri6_refinement": [
+        {
+          "elements": 8,
+          "interior_stress_error_kPa": 0.05539329466444265,
+          "traction_error_kPa": 0.26255366385447587
+        },
+        {
+          "elements": 32,
+          "interior_stress_error_kPa": 0.0026759601313526282,
+          "traction_error_kPa": 0.08954261192231172
+        }
+      ],
+      "curved_line3_refinement": [
+        {
+          "elements": 8,
+          "interior_stress_error_kPa": 0.0015128652830043166
+        },
+        {
+          "elements": 16,
+          "interior_stress_error_kPa": 4.377046938941476e-05
+        }
+      ],
+      "near_boundary_3d_de": {
+        "stress_max_error_kPa": 1.963940121640917e-10,
+        "reports": [
+          {
+            "converged": true,
+            "error_code": "OK",
+            "value_available": true,
+            "point": [
+              0.5,
+              0.5,
+              0.999
+            ],
+            "error_estimate": [
+              1.2500674316336259e-14,
+              1.2557621004388679e-14,
+              9.806760354164765e-15,
+              1.2623789913874582e-08,
+              6.2117213931119506e-09,
+              8.310507553646679e-09,
+              6.2117213931119506e-09,
+              1.3307499837624337e-08,
+              5.5073130242403175e-09,
+              8.310507553646679e-09,
+              5.5073130242403175e-09,
+              6.303010133070056e-09
+            ],
+            "tolerance": [
+              1e-08,
+              1e-08,
+              1e-08,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001
+            ],
+            "element_reports": [
+              {
+                "element": 0,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.432724219336057,
+                "error_estimate": [
+                  8.675785784229006e-16,
+                  1.6689700023473503e-15,
+                  9.05484996878425e-16,
+                  8.349705371557548e-10,
+                  1.1342553563054025e-09,
+                  2.965174772384671e-10,
+                  1.1342553563054025e-09,
+                  4.4309866886749205e-10,
+                  7.54633244781644e-10,
+                  2.965174772384671e-10,
+                  7.54633244781644e-10,
+                  1.1775300734484517e-09
+                ]
+              },
+              {
+                "element": 1,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.35355339059327373,
+                "error_estimate": [
+                  2.5828948355122172e-15,
+                  1.8648209604114896e-15,
+                  3.435728264389315e-15,
+                  9.896865549308131e-10,
+                  2.3203035048879883e-09,
+                  2.646579844167718e-09,
+                  2.3203035048879883e-09,
+                  2.20064821920829e-09,
+                  9.49332168431738e-10,
+                  2.646579844167718e-09,
+                  9.49332168431738e-10,
+                  1.4912395762678443e-09
+                ]
+              },
+              {
+                "element": 2,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.432724219336057,
+                "error_estimate": [
+                  1.3132398814230672e-15,
+                  3.992743906767321e-16,
+                  8.929692380497956e-16,
+                  7.588731865126874e-10,
+                  8.423750585961898e-11,
+                  7.683835789862314e-10,
+                  8.423750585961898e-11,
+                  6.735396407275829e-10,
+                  7.455436268344329e-10,
+                  7.683835789862314e-10,
+                  7.455436268344329e-10,
+                  5.95292704019812e-11
+                ]
+              },
+              {
+                "element": 3,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.35355339059327373,
+                "error_estimate": [
+                  3.3458479042902667e-15,
+                  5.767786151033433e-16,
+                  9.735457882562026e-16,
+                  4.362515682032608e-09,
+                  6.120859374902921e-10,
+                  3.5412384136179753e-10,
+                  6.120859374902921e-10,
+                  3.305698492717113e-09,
+                  4.202942438524815e-10,
+                  3.5412384136179753e-10,
+                  4.202942438524815e-10,
+                  6.677545183464417e-10
+                ]
+              },
+              {
+                "element": 4,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.432724219336057,
+                "error_estimate": [
+                  1.1632828625070604e-15,
+                  8.321488843051478e-16,
+                  3.2451187462027853e-16,
+                  1.0888007162535018e-10,
+                  7.560396197980879e-10,
+                  6.733285318194504e-10,
+                  7.560396197980879e-10,
+                  6.756502024529709e-10,
+                  1.3547662991442166e-11,
+                  6.733285318194504e-10,
+                  1.3547662991442166e-11,
+                  6.888056791609642e-10
+                ]
+              },
+              {
+                "element": 5,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.35355339059327373,
+                "error_estimate": [
+                  1.069745014141768e-15,
+                  2.4760534876773488e-15,
+                  5.0866022548515244e-17,
+                  3.4184814978743816e-09,
+                  5.072590125720922e-10,
+                  1.0709322595392479e-09,
+                  5.072590125720922e-10,
+                  3.3053275672045856e-09,
+                  2.14599449321895e-11,
+                  1.0709322595392479e-09,
+                  2.14599449321895e-11,
+                  4.044896917410057e-10
+                ]
+              },
+              {
+                "element": 6,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.432724219336057,
+                "error_estimate": [
+                  4.806014120744065e-16,
+                  1.002947995921294e-15,
+                  1.5952171495640238e-15,
+                  9.674548384630555e-10,
+                  5.841995220912111e-10,
+                  3.93705484880158e-10,
+                  5.841995220912111e-10,
+                  3.938861459218401e-10,
+                  1.0588360188634738e-09,
+                  3.93705484880158e-10,
+                  1.0588360188634738e-09,
+                  6.903726479379202e-10
+                ]
+              },
+              {
+                "element": 7,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.35355339059327373,
+                "error_estimate": [
+                  1.0694925983234863e-15,
+                  3.06245778519329e-15,
+                  9.276332143832305e-16,
+                  1.027441964840392e-09,
+                  6.726963430736532e-11,
+                  1.792650777820981e-09,
+                  6.726963430736532e-11,
+                  2.161023360258696e-09,
+                  1.223920742532414e-09,
+                  1.792650777820981e-09,
+                  1.223920742532414e-09,
+                  7.796702172768732e-10
+                ]
+              },
+              {
+                "element": 8,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 516,
+                "gauss_to_de": false,
+                "distance_ratio": 0.7063996744053609,
+                "error_estimate": [
+                  5.661459163955784e-16,
+                  6.612091652197574e-16,
+                  8.174081797939846e-19,
+                  4.446443213623752e-14,
+                  1.173363994535397e-14,
+                  2.910621743623665e-10,
+                  1.173363994535397e-14,
+                  4.927784935028155e-15,
+                  3.1283886592348153e-10,
+                  2.910621743623665e-10,
+                  3.1283886592348153e-10,
+                  4.3076653355456074e-14
+                ]
+              },
+              {
+                "element": 9,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 516,
+                "gauss_to_de": false,
+                "distance_ratio": 0.7063996744053609,
+                "error_estimate": [
+                  4.171383155343253e-17,
+                  1.2891841457210451e-17,
+                  6.982126465535088e-16,
+                  1.5467657710210858e-10,
+                  1.4566967810977256e-10,
+                  2.1970758545819535e-11,
+                  1.4566967810977256e-10,
+                  1.481417766235893e-10,
+                  6.412870234839829e-12,
+                  2.1970758545819535e-11,
+                  6.412870234839829e-12,
+                  3.430762340883575e-10
+                ]
+              },
+              {
+                "element": 10,
+                "method": "de",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 117336,
+                "gauss_to_de": false,
+                "distance_ratio": 0.0007071067811865481,
+                "error_estimate": [
+                  6.574076764342913e-20,
+                  2.9865472206988885e-20,
+                  8.868790073569583e-19,
+                  3.872457909892546e-13,
+                  1.9494915368189996e-13,
+                  6.263989555508101e-13,
+                  1.9494915368189996e-13,
+                  1.7389605380668804e-13,
+                  2.4683366593103725e-13,
+                  6.263989555508101e-13,
+                  2.4683366593103725e-13,
+                  1.5886785926015002e-13
+                ]
+              },
+              {
+                "element": 11,
+                "method": "de",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 117336,
+                "gauss_to_de": false,
+                "distance_ratio": 0.0007071067811865481,
+                "error_estimate": [
+                  6.574092443270314e-20,
+                  3.801060350803673e-20,
+                  8.868717343185012e-19,
+                  3.772931143047692e-13,
+                  1.9493889649280734e-13,
+                  6.26425968889441e-13,
+                  1.9493889649280734e-13,
+                  3.069398034349913e-13,
+                  2.4680119624980277e-13,
+                  6.26425968889441e-13,
+                  2.4680119624980277e-13,
+                  3.4027988760065853e-13
+                ]
+              }
+            ],
+            "de_elements": 2,
+            "seconds": 0.8055202179999696,
+            "error_scope": "quadrature estimate only; boundary discretization/FMM/algebraic errors excluded"
+          },
+          {
+            "converged": false,
+            "error_code": "QUADRATURE_TOLERANCE_UNMET",
+            "value_available": true,
+            "point": [
+              0.4,
+              0.5,
+              0.99999
+            ],
+            "error_estimate": [
+              3.0021758601125815e-12,
+              3.1387385576313345e-12,
+              2.3542899370868132e-12,
+              3.7038966971443543e-07,
+              4.3323411833776776e-07,
+              1.1417225099050763e-06,
+              4.3323411833776776e-07,
+              3.638009746251232e-07,
+              1.1218121682737508e-06,
+              1.1417225099050763e-06,
+              1.1218121682737508e-06,
+              7.640985314008066e-07
+            ],
+            "tolerance": [
+              1e-08,
+              1e-08,
+              1e-08,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001,
+              0.001
+            ],
+            "element_reports": [
+              {
+                "element": 0,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.37748841045123493,
+                "error_estimate": [
+                  1.6616374075295592e-14,
+                  1.3414325260394794e-14,
+                  6.223300141276061e-15,
+                  1.0109638126643006e-08,
+                  6.854668832545485e-09,
+                  7.327087825359513e-09,
+                  6.854668832545485e-09,
+                  3.4185614339321546e-09,
+                  1.3003786492049585e-08,
+                  7.327087825359513e-09,
+                  1.3003786492049585e-08,
+                  4.426404132118478e-09
+                ]
+              },
+              {
+                "element": 1,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.282842712474619,
+                "error_estimate": [
+                  1.9979569214345627e-14,
+                  1.1828513225863903e-13,
+                  2.153165883436725e-14,
+                  2.4436538126337837e-08,
+                  1.2594865372861364e-07,
+                  9.31972721218699e-10,
+                  1.2594865372861364e-07,
+                  1.54197252744126e-08,
+                  2.230582718532048e-08,
+                  9.31972721218699e-10,
+                  2.230582718532048e-08,
+                  3.69015680234952e-08
+                ]
+              },
+              {
+                "element": 2,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 516,
+                "gauss_to_de": false,
+                "distance_ratio": 0.4924403517432339,
+                "error_estimate": [
+                  1.49244277960342e-13,
+                  8.14966312750326e-14,
+                  4.3205375258384415e-14,
+                  7.399515311590221e-08,
+                  3.069553633494593e-08,
+                  3.9682360508663805e-08,
+                  3.069553633494593e-08,
+                  3.3961072828936345e-08,
+                  6.025450716151681e-08,
+                  3.9682360508663805e-08,
+                  6.025450716151681e-08,
+                  2.6298616173647815e-08
+                ]
+              },
+              {
+                "element": 3,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.42426406871192845,
+                "error_estimate": [
+                  9.259086553026208e-17,
+                  3.742191560969499e-17,
+                  8.577394437075947e-17,
+                  2.6084023829753278e-11,
+                  4.594102875898898e-12,
+                  6.984990363889665e-11,
+                  4.594102875898898e-12,
+                  1.4188428210104576e-11,
+                  7.38962224744455e-11,
+                  6.984990363889665e-11,
+                  7.38962224744455e-11,
+                  3.4261066206298096e-12
+                ]
+              },
+              {
+                "element": 4,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.46367768980726254,
+                "error_estimate": [
+                  4.746332179280527e-16,
+                  3.8388210795922695e-16,
+                  1.0509984809531359e-17,
+                  3.178968199790688e-11,
+                  2.73166746167508e-10,
+                  3.0530922234817126e-10,
+                  2.73166746167508e-10,
+                  2.5023305649796157e-10,
+                  5.4921029529753085e-11,
+                  3.0530922234817126e-10,
+                  5.4921029529753085e-11,
+                  2.37845410033799e-10
+                ]
+              },
+              {
+                "element": 5,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.35355339059327373,
+                "error_estimate": [
+                  2.705482525836543e-15,
+                  8.428926502081213e-16,
+                  4.842656766042286e-16,
+                  8.043389287948344e-10,
+                  3.1394722377342532e-09,
+                  1.1341710903778335e-10,
+                  3.1394722377342532e-09,
+                  8.992508959693168e-10,
+                  4.0030201375884644e-10,
+                  1.1341710903778335e-10,
+                  4.0030201375884644e-10,
+                  3.755551425399517e-12
+                ]
+              },
+              {
+                "element": 6,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.46367768980726254,
+                "error_estimate": [
+                  3.7768013271943096e-16,
+                  1.9959145555921431e-16,
+                  6.679888169295808e-16,
+                  4.198629222074146e-10,
+                  2.99794175595558e-10,
+                  5.857532514585984e-11,
+                  2.99794175595558e-10,
+                  3.6705305461737225e-11,
+                  3.679103757758817e-10,
+                  5.857532514585984e-11,
+                  3.679103757758817e-10,
+                  4.066925685108913e-10
+                ]
+              },
+              {
+                "element": 7,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 1092,
+                "gauss_to_de": false,
+                "distance_ratio": 0.35355339059327373,
+                "error_estimate": [
+                  7.752138706895555e-16,
+                  2.0382865317455923e-15,
+                  7.897260861748634e-16,
+                  1.0706041608798955e-09,
+                  3.7041147926686335e-10,
+                  8.958618291643461e-10,
+                  3.7041147926686335e-10,
+                  1.511209379856382e-09,
+                  7.269767010598116e-10,
+                  8.958618291643461e-10,
+                  7.269767010598116e-10,
+                  2.0411083934135377e-10
+                ]
+              },
+              {
+                "element": 8,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 516,
+                "gauss_to_de": false,
+                "distance_ratio": 0.7088652904819082,
+                "error_estimate": [
+                  4.089771530875301e-17,
+                  5.826909050751783e-17,
+                  8.839568074910098e-16,
+                  1.680870650999644e-10,
+                  1.7418398667867763e-10,
+                  2.940858667699331e-11,
+                  1.7418398667867763e-10,
+                  1.9475196455509547e-10,
+                  1.534006255354825e-11,
+                  2.940858667699331e-11,
+                  1.534006255354825e-11,
+                  4.1356451596641364e-10
+                ]
+              },
+              {
+                "element": 9,
+                "method": "gauss",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 260,
+                "gauss_to_de": false,
+                "distance_ratio": 0.7070997101187356,
+                "error_estimate": [
+                  2.8118691381044474e-12,
+                  2.921982109193471e-12,
+                  2.2804056277851703e-12,
+                  2.5928164387734043e-07,
+                  2.654541465252347e-07,
+                  1.0922924060241535e-06,
+                  2.654541465252347e-07,
+                  3.080939723898446e-07,
+                  1.0245968791178228e-06,
+                  1.0922924060241535e-06,
+                  1.0245968791178228e-06,
+                  6.95171854747656e-07
+                ]
+              },
+              {
+                "element": 10,
+                "method": "de",
+                "converged": true,
+                "reason": "two_refinements",
+                "evaluations": 29400,
+                "gauss_to_de": false,
+                "distance_ratio": 0.05000000049999998,
+                "error_estimate": [
+                  2.4980854499101436e-22,
+                  1.293038393785236e-21,
+                  7.578512250993081e-19,
+                  2.0296264668928643e-16,
+                  2.255140518769849e-16,
+                  1.8126755852452964e-13,
+                  2.255140518769849e-16,
+                  6.124793597642175e-16,
+                  5.798871977938883e-14,
+                  1.8126755852452964e-13,
+                  5.798871977938883e-14,
+                  5.156465532341059e-16
+                ]
+              },
+              {
+                "element": 11,
+                "method": "de",
+                "converged": false,
+                "reason": "point_budget",
+                "evaluations": 176004,
+                "gauss_to_de": false,
+                "distance_ratio": 7.071067811833294e-06,
+                "error_estimate": [
+                  2.1803296068082637e-21,
+                  1.4599169124889808e-20,
+                  9.959000101263274e-19,
+                  4.5929482439532876e-11,
+                  1.948996259520941e-11,
+                  1.6079582110251067e-11,
+                  1.948996259520941e-11,
+                  1.3030549675299014e-12,
+                  1.1763923168928159e-11,
+                  1.6079582110251067e-11,
+                  1.1763923168928159e-11,
+                  3.069281634404675e-11
+                ]
+              }
+            ],
+            "de_elements": 2,
+            "seconds": 1.1393669230000114,
+            "error_scope": "quadrature estimate only; boundary discretization/FMM/algebraic errors excluded"
+          }
+        ]
+      },
+      "memory_gates": "passed",
+      "failure_output_retention": "passed",
+      "input_rejections": "passed",
+      "seconds": 27.246501214999967
+    }
+  }
+}
