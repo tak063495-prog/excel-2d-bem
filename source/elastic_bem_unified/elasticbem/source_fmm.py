@@ -23,9 +23,10 @@ class SourceFMM:
         self.memory_budget=int(memory_mb*1024**2);self.requested_cache=int(cache_mb*1024**2);self.cache_limit=0;self.cache=OrderedDict();self.cache_size=0;self.hits=0;self.misses=0
         context=dict(plan=plan.signature,material=asdict(mat),p=self.cheb.p,mode=mode,degree=degree,source_kind=source_kind,target_kind=target_kind,accuracy=accuracy_tag)
         self.signature=hashlib.sha256(json.dumps(context,sort_keys=True,allow_nan=False).encode()).hexdigest()
-        self.matrix_bytes=8*q*q*self.out*d if plan.far else 0
-        self.base_bytes=(8*q*q*(len(plan.source_nodes)+len(plan.target_nodes)-2)
-                         +8*len(plan.targets)*q) if plan.far else 0
+        self.matrix_bytes=8*q*q*self.out*d
+        # Preserve the existing construction admission check; the all-near
+        # fast path below still avoids allocating the estimated hierarchy.
+        self.base_bytes=8*q*q*(len(plan.source_nodes)+len(plan.target_nodes)-2)+8*len(plan.targets)*q
         if self.base_bytes+3*self.matrix_bytes>self.memory_budget:raise MemoryError('Source FMM hierarchy exceeds the memory budget.')
         self.source_transfer={};self.target_transfer={};self.target_basis={}
         if plan.far:
@@ -111,6 +112,6 @@ class SourceFMM:
 
     def stats(self):
         geometry=self.plan.stats();geometry['plan_signature']=geometry.pop('signature')
-        return dict(**geometry,p=self.cheb.p,mode=self.mode,signature=self.signature,hierarchy_MB=self.base_bytes/1024**2,
+        return dict(**geometry,p=self.cheb.p,mode=self.mode,signature=self.signature,hierarchy_MB=self.base_bytes/1024**2 if self.groups else 0.,
                     m2l_cache_MB=self.cache_size/1024**2,cache_hits=self.hits,cache_misses=self.misses,translations=len(self.groups),
                     last_counts=self.last_counts,last_far_seconds=self.last_seconds,scope='far fields only; caller adds disjoint direct near action and local terms',global_dense_matrix=False)
