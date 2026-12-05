@@ -1,0 +1,150 @@
+{
+  "rows": [
+    {
+      "id": "Case2",
+      "cut_source": "b5-v5-v6.json elastic_line_m",
+      "elastic_ratio": 1.3528455449641086,
+      "whole_surface_limit_F": 1.1118699322673766,
+      "bracket": [
+        1.1118699322673766,
+        1.1160975745953896
+      ],
+      "bracket_width": 0.0042276423280129816,
+      "limit_bracketed": true,
+      "limit_over_elastic_ratio": 0.8218749999999999,
+      "in_5pct_band_candidate": false,
+      "allowable_range": [
+        1.235,
+        1.428
+      ],
+      "reference": {
+        "distance": 0.1447154367174026,
+        "signed_espfem": -0.1447154367174026,
+        "signed_fem": -0.18244857921516427,
+        "above_reference_upper": false,
+        "tier": "unmet"
+      },
+      "history_all_accepted_force_1e_7": false,
+      "trials": [
+        {
+          "factor": 1.0822764359712869,
+          "contact_converged": true,
+          "accepted": false,
+          "max_force_rel": 7.175828437950149e-07,
+          "sliding_nodes": 27,
+          "nodes": 84,
+          "peak_abs_jump_m": 0.0031408135179520277,
+          "message": "The iteration is not making good progress, as measured by the \n improvement from the last ten iterations.",
+          "seconds": 0.07715988159179688
+        },
+        {
+          "factor": 1.2175609904676978,
+          "contact_converged": false,
+          "accepted": false,
+          "max_force_rel": 7.175828437950149e-07,
+          "sliding_nodes": 0,
+          "nodes": 84,
+          "peak_abs_jump_m": 0.0031408135179520277,
+          "message": "The iteration is not making good progress, as measured by the \n improvement from the last ten iterations.",
+          "seconds": 0.04221010208129883
+        },
+        {
+          "factor": 1.1499187132194923,
+          "contact_converged": false,
+          "accepted": false,
+          "max_force_rel": 7.175828437950149e-07,
+          "sliding_nodes": 0,
+          "nodes": 84,
+          "peak_abs_jump_m": 0.0031408135179520277,
+          "message": "The iteration is not making good progress, as measured by the \n improvement from the last ten iterations.",
+          "seconds": 0.07607150077819824,
+          "bisection": true
+        },
+        {
+          "factor": 1.1160975745953896,
+          "contact_converged": false,
+          "accepted": false,
+          "max_force_rel": 7.175828437950149e-07,
+          "sliding_nodes": 0,
+          "nodes": 84,
+          "peak_abs_jump_m": 0.0031408135179520277,
+          "message": "The iteration is not making good progress, as measured by the \n improvement from the last ten iterations.",
+          "seconds": 0.04854154586791992,
+          "bisection": true
+        },
+        {
+          "factor": 1.0991870052833383,
+          "contact_converged": true,
+          "accepted": false,
+          "max_force_rel": 1.080129481254482e-06,
+          "sliding_nodes": 30,
+          "nodes": 84,
+          "peak_abs_jump_m": 0.003431275263169417,
+          "message": "The solution converged.",
+          "seconds": 0.0452570915222168,
+          "bisection": true
+        },
+        {
+          "factor": 1.1076422899393639,
+          "contact_converged": true,
+          "accepted": false,
+          "max_force_rel": 1.2450530277930853e-06,
+          "sliding_nodes": 32,
+          "nodes": 84,
+          "peak_abs_jump_m": 0.0035906325694879536,
+          "message": "The solution converged.",
+          "seconds": 0.0960240364074707,
+          "bisection": true
+        },
+        {
+          "factor": 1.1118699322673766,
+          "contact_converged": true,
+          "accepted": false,
+          "max_force_rel": 1.4714030074096988e-06,
+          "sliding_nodes": 32,
+          "nodes": 84,
+          "peak_abs_jump_m": 0.003673784101637741,
+          "message": "The iteration is not making good progress, as measured by the \n improvement from the last ten iterations.",
+          "seconds": 0.04872322082519531,
+          "bisection": true
+        }
+      ],
+      "seconds": 0.4356553554534912,
+      "v6": {
+        "status": "UNDETERMINED",
+        "Fs": null,
+        "candidate_Fs": 1.1118699322673766,
+        "reasons": [
+          "MODEL_VERIFIED_REQUIRED",
+          "HISTORY_CONNECTED_REQUIRED",
+          "LIMIT_CONFIRMED_REQUIRED",
+          "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+          "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+          "LIMIT_CLASSIFICATION_REQUIRED",
+          "MISSING_PHYSICAL_HISTORY",
+          "FS_UNCERTAINTY_REQUIRED",
+          "DISCRETIZATION_EVIDENCE_REQUIRED",
+          "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+          "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+          "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+        ]
+      }
+    }
+  ],
+  "multipliers": [
+    0.8,
+    0.9,
+    0.95,
+    1.0,
+    1.05,
+    1.1,
+    1.2,
+    1.35,
+    1.5,
+    1.75,
+    2.0
+  ],
+  "bisections": 5,
+  "contact_spacing_m": 0.5,
+  "contact_end_spacing_m": 0.0625
+}
