@@ -40,6 +40,7 @@ class OneWayResult:
     _actions: BoundaryActions
     _pressure: tuple
     _alpha: tuple
+    _plastic: tuple
 
     def evaluate(self, region, points):
         """Return displacement, total stress, effective stress and pore pressure."""
@@ -68,6 +69,10 @@ class OneWayResult:
                 addition = source_fields(points, cell, stress, mat, extended_gauss_3d=True)
                 displacement += addition.displacement
                 total += addition.stress
+        for cell, stress in self._plastic[region]:
+            addition = source_fields(points, cell, stress, mat, extended_gauss_3d=True)
+            displacement += addition.displacement
+            total += addition.stress
         effective = total + self._alpha[region] * pressure[:, None, None] * np.eye(3)
         return displacement, total, effective, pressure
 
@@ -91,12 +96,15 @@ class OneWayElasticity:
         gravity = [boundary_rhs(r["mesh"], r["mat"])[0].ravel() for r in actions.regions]
         self._rhs = np.concatenate(gravity) - actions.apply(actions.u0, actions.t0)
 
-    def solve(self, pressure, alpha):
+    def solve(self, pressure, alpha, *, plastic=None):
         actions = self.actions
         count = len(actions.regions)
         alpha = _finite_vector(alpha, count)
         if np.any((alpha < 0) | (alpha > 1)) or len(pressure) != count:
             raise ValueError("Specify pressure cells and Biot coefficient in [0,1] per region")
+        plastic = tuple(tuple(cells) for cells in plastic) if plastic is not None else ((),)*count
+        if len(plastic) != count:
+            raise ValueError("Specify plastic eigenstress cells per region")
         rhs = self._rhs.copy()
         represented = []
         for i, (region, cells) in enumerate(zip(actions.regions, pressure)):
@@ -120,6 +128,17 @@ class OneWayElasticity:
                     if not all(report["converged"] for report in reports):
                         raise RuntimeError("Pressure boundary action did not converge")
                     rhs[actions.offsets[i]:actions.offsets[i + 1]] += action.ravel()
+            validate_supports([cell for cell, _ in plastic[i]])
+            for cell, stress in plastic[i]:
+                if (cell.dimension != mesh.dimension or not local.inside(cell.center - mesh.vertices[0])
+                        or any(min(local.closest(e, vertex)[1] for e in range(local.ne)) > 1e-10 * mesh.scale
+                               and not local.inside(vertex) for vertex in cell.vertices - mesh.vertices[0])):
+                    raise ValueError("Plastic cells must belong to their mechanical host")
+                action, reports = source_displacement(mesh.x, cell, stress, region["mat"],
+                                                      extended_gauss_3d=True)
+                if not all(report["converged"] for report in reports):
+                    raise RuntimeError("Plastic boundary action did not converge")
+                rhs[actions.offsets[i]:actions.offsets[i + 1]] += action.ravel()
             represented.append(tuple(polynomials))
         x = lu_solve(self._factor, rhs)
         residual = np.linalg.norm(self._matrix @ x - rhs) / max(np.linalg.norm(rhs), 1e-12)
@@ -144,7 +163,7 @@ class OneWayElasticity:
                 force_scale += area @ np.linalg.norm(face, axis=1)
         relative_force = float(np.linalg.norm(net_force) / max(1e-10, force_scale))
         return OneWayResult(displacement, traction, float(residual), relative_force,
-                            net_force, actions, tuple(represented), tuple(alpha))
+                            net_force, actions, tuple(represented), tuple(alpha), plastic)
 
 
 @dataclass(frozen=True)

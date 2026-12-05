@@ -14,6 +14,9 @@ from scipy.special import k0, k1
 from math import factorial
 import warnings
 
+
+MASS_QUADRATURE_ORDER = 8
+
 from .meshes import Mesh
 from .rules import gauss01
 
@@ -621,7 +624,7 @@ def solve_seepage(regions, interfaces=(), *, gamma_w=9.81, vertical=None,
             # physical equation. Keep *all* pointwise BIEs in the least squares
             # objective, with physical BCs and the mass equation as constraints.
             for cell, source in sources[i]:
-                for world, weights in _volume_rule(cell, 8):
+                for world, weights in _volume_rule(cell, MASS_QUADRATURE_ORDER):
                     local = world - op.origin
                     double, single = op.boundary_rows(local)
                     row[heads] -= rate * (weights @ double)
