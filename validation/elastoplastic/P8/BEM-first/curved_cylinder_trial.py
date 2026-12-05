@@ -101,6 +101,10 @@ class CurvedProblem(BenchmarkProblem):
             if key in directions and signature!=directions[key]:
                 raise ValueError('All radial layers must share identical angular geometry.')
             directions[key]=signature
+        ordered=[directions[key] for key in sorted(directions)]
+        for left,right in zip(ordered,ordered[1:]):
+            if np.linalg.norm(np.asarray(left[-1][2][-1])-right[0][2][0])>1e-12:
+                raise ValueError('Adjacent angular supports must share identical ray geometry.')
         for spec,cell in zip(supports,cells):np.testing.assert_allclose(spec['vertices'],cell.vertices[:4],rtol=0.,atol=1e-12*cell.scale)
         mesh=r['mesh'];s,w=mesh.regular_rule(48)
         area=sum(.5*float((w*mesh.geometry(e,s)[1])@np.sum(mesh.geometry(e,s)[0]*mesh.geometry(e,s)[2],axis=1)) for e in range(mesh.ne))
