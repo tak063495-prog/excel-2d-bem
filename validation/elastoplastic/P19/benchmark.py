@@ -21,7 +21,7 @@ if __name__ == "__main__":
     )
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "run.json"
-        for n in (4, 12, 24):
+        for n in list(map(int, sys.argv[2:])) or [4, 12, 24]:
             for backend in ("fem", "dense", "fmm"):
                 t = time.perf_counter()
                 subprocess.run(

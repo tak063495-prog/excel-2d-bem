@@ -11,9 +11,9 @@ import mandel_history
 import terzaghi_history
 
 
-def drainage_step(plate, panels=2, *, backend="dense"):
+def drainage_step(plate, panels=2, *, backend="dense", fields=False):
     build = mandel_history.build_problem if plate else terzaghi_history.build_problem
-    model, _, load = build(panels, 1)
+    model, faces, load = build(panels, 1)
     alpha, storage = model.alpha[0], model.storage[0]
     mat = model.mechanics.actions.regions[0]["mat"]
     H = mat.lam + 2 * mat.mu
@@ -78,4 +78,12 @@ def drainage_step(plate, panels=2, *, backend="dense"):
         metrics["resultant_error"] = float(abs(weights @ direct.loads[:, 1] + load))
     if max(metrics.values()) > 0.02:
         raise AssertionError(metrics)
+    if fields:
+        if not plate:
+            mesh = model.regions[0].mesh
+            ids = np.concatenate(
+                [np.arange(e * mesh.nfield, (e + 1) * mesh.nfield) for e in faces[1]]
+            )
+            observed = -direct.state[ids, 0].mean()
+        return metrics, excess, float(observed)
     return metrics
