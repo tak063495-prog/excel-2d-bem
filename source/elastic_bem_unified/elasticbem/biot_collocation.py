@@ -122,11 +122,23 @@ class BiotCollocation:
                     ):
                         remaining.append((a, b))
                         continue
-                    if K is None:
-                        K = self.translation(a, b)
-                    B = ch.basis(plan.targets[a.ids], a.center, a.half)
                     ids, P = source_basis(b)
-                    kernel = (B @ K.reshape(ch.q, -1)).reshape(nt, n, ch.q, n * n)
+                    if nt < ch.q // 2:
+                        # M2P: evaluate the source expansion at the physical
+                        # receivers. Avoid expanding a handful of receivers
+                        # onto an entire target grid.
+                        delta = (plan.targets[a.ids] - b.center)[
+                            :, None, :
+                        ] - b.half * ch.grid
+                        G, D = coefficients(k, delta)
+                        kernel = np.concatenate(
+                            (G, D.reshape(nt, ch.q, n, -1)), axis=-1
+                        ).transpose(0, 2, 1, 3)
+                    else:
+                        if K is None:
+                            K = self.translation(a, b)
+                        B = ch.basis(plan.targets[a.ids], a.center, a.half)
+                        kernel = (B @ K.reshape(ch.q, -1)).reshape(nt, n, ch.q, n * n)
                     single = np.einsum(
                         "taqb,qi->taib", kernel[:, :, :, :n], P[:, 0], optimize=True
                     )
@@ -157,27 +169,44 @@ class BiotCollocation:
         # load used by the pressure jump. Each block maps source [f,u] to u,p.
         rows = [[] for x in mesh.x]
         self.normal = np.zeros((len(mesh.x), n))
+        near_panels = [[] for _ in mesh.x]
         for a, b in plan.near:
             for i in a.ids:
-                x = mesh.x[i]
-                for e in b.ids:
-                    gap = np.maximum(
-                        np.maximum(bounds[e, 0] - x, x - bounds[e, 1]), 0.0
-                    )
-                    if np.linalg.norm(gap) > 0.2 * mesh.element_length[e]:
-                        y, norm, W = regular[e]
-                        off = x - y
-                    else:
-                        s, w = quadrature(mesh, e, x, i, step.order)
-                        _, norm, W = quad(e, s, w)
-                        off = -mesh.separation(e, s, x)
-                    G, D = coefficients(k, off)
-                    Dt = np.einsum("qabj,qj->qab", D, norm)
-                    block = np.einsum("qi,qab->iab", W, np.concatenate((G, Dt), axis=2))
-                    self.normal[i] += np.einsum(
-                        "q,qaj,qj->a", W.sum(axis=1), G[:, :, :d], norm
-                    )
-                    rows[i].append((e, block))
+                near_panels[i].extend(b.ids)
+        y, normals, weights = (np.array(parts) for parts in zip(*regular))
+        for i, panels in enumerate(near_panels):
+            x = mesh.x[i]
+            panels = np.asarray(panels, dtype=int)
+            gap = np.maximum(
+                np.maximum(bounds[panels, 0] - x, x - bounds[panels, 1]), 0
+            )
+            safe = np.linalg.norm(gap, axis=1) > 0.2 * mesh.element_length[panels]
+            regular_ids = panels[safe]
+            chunk = max(1, 2048 // len(param))
+            for start in range(0, len(regular_ids), chunk):
+                ids = regular_ids[start : start + chunk]
+                G, D = coefficients(k, x - y[ids])
+                Dt = np.einsum("eqabj,eqj->eqab", D, normals[ids])
+                blocks = np.einsum(
+                    "eqi,eqab->eiab", weights[ids], np.concatenate((G, Dt), axis=-1)
+                )
+                rows[i].extend(zip(ids, blocks))
+                self.normal[i] += np.einsum(
+                    "eq,eqaj,eqj->a",
+                    weights[ids].sum(axis=2),
+                    G[:, :, :, :d],
+                    normals[ids],
+                )
+            for e in panels[~safe]:
+                s, w = quadrature(mesh, e, x, i, step.order)
+                _, norm, W = quad(e, s, w)
+                G, D = coefficients(k, -mesh.separation(e, s, x))
+                Dt = np.einsum("qabj,qj->qab", D, norm)
+                block = np.einsum("qi,qab->iab", W, np.concatenate((G, Dt), axis=2))
+                self.normal[i] += np.einsum(
+                    "q,qaj,qj->a", W.sum(axis=1), G[:, :, :d], norm
+                )
+                rows[i].append((e, block))
         blocks = []
         indices = []
         indptr = [0]

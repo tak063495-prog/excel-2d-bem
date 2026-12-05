@@ -192,7 +192,22 @@ class BiotDomainStep:
                     )
         return rhs, unit_pressure
 
-    def _representation(self, x, index=None):
+    def _regular_geometry(self):
+        mesh = self.mesh
+        s, w = mesh.regular_rule(self.order)
+        shape = mesh.shape(s)
+        local = mesh.curves - mesh.curves[:, :1]
+        from .meshes import geom_line, geom_tri
+
+        shape_geometry = (geom_line if mesh.dimension == 2 else geom_tri)(
+            s, mesh.order
+        )[0]
+        offset = shape_geometry @ local
+        geometry = [mesh.geometry(e, s)[1:] for e in range(mesh.ne)]
+        area = w * np.array([j for j, _ in geometry])
+        return offset, np.array([norm for _, norm in geometry]), area, shape
+
+    def _representation(self, x, index=None, regular=None):
         mesh = self.mesh
         from .biot_collocation import coefficients, quadrature
 
@@ -201,7 +216,34 @@ class BiotDomainStep:
         H = np.zeros((n, len(mesh.x), n))
         G = np.zeros_like(H)
         rhs, constant = self._volume(x)
-        for panel in range(mesh.ne):
+        panels = np.arange(mesh.ne)
+        if regular is not None:
+            # The conservative panel envelope gives a lower bound on distance.
+            # All uncertified and self panels retain their adaptive quadrature.
+            bounds = mesh.v[:: mesh.nfield]
+            gap = np.maximum(np.maximum(bounds[:, 0] - x, x - bounds[:, 1]), 0)
+            safe = np.linalg.norm(gap, axis=1) > 0.2 * mesh.element_length
+            if index is not None:
+                safe[index // mesh.nfield] = False
+            offset, norm, area, shape = regular
+            regular_ids = panels[safe]
+            chunk = max(1, 2048 // len(shape))
+            for batch in range(0, len(regular_ids), chunk):
+                group = regular_ids[batch : batch + chunk]
+                delta = (x - mesh.curves[group, 0])[:, None, :] - offset[group]
+                single, der = coefficients(self.kernel, delta)
+                double = -np.einsum("eqabj,eqj->eqab", der, norm[group])
+                W = area[group, :, None] * shape
+                ids = (group[:, None] * mesh.nfield + np.arange(mesh.nfield)).ravel()
+                G[:, ids, :] = np.einsum("eqi,eqab->aeib", W, single).reshape(n, -1, n)
+                H[:, ids, :] = np.einsum("eqi,eqab->aeib", W, double).reshape(n, -1, n)
+                if index is not None:
+                    H[:, index, :] -= np.einsum("eq,eqab->ab", area[group], double)
+                    constant -= self.kernel.alpha * np.einsum(
+                        "eq,eqaj,eqj->a", area[group], single[:, :, :, :d], norm[group]
+                    )
+            panels = panels[~safe]
+        for panel in panels:
             ids = slice(panel * mesh.nfield, (panel + 1) * mesh.nfield)
             s, w = quadrature(mesh, panel, x, index, self.order)
             _, j, norm = mesh.geometry(panel, s)

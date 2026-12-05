@@ -3,6 +3,7 @@
 import json, sys, time
 from pathlib import Path
 import numpy as np
+from verify_hydro import peak_kib
 from verify_hydro import region, support, insulated, constant
 from elasticbem import Mesh
 from elasticbem.poroelastic import OneWayElasticity
@@ -58,6 +59,8 @@ def run(backend, order, n, panel_order=2):
         displacement_error_m=float(np.max(abs(field[:, :3] - x @ strain.T))),
         pressure_error_kPa=float(max(abs(field[:, 3] - p))),
         values=field.tolist(),
+        peak_rss_KiB=peak_kib(),
+        solver_stats=getattr(step, "fmm_stats", {}),
         far_pairs=getattr(step, "fmm_stats", {}).get("far_pairs"),
     )
     print(out, flush=True)

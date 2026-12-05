@@ -332,8 +332,36 @@ def solve_boundary(
         return value
 
     operator = LinearOperator((count, count), matvec=mv, dtype=float)
+    preconditioner = None
+    if len(layers) == 1 and not pairs and not gauges and layers[0].plan.far:
+        from scipy.sparse import diags
+        from scipy.sparse.linalg import spilu
+
+        layer = layers[0]
+        # Bound the candidate sparse factor's workspace. Interfaces and
+        # component gauges continue to use their complete coupled operator.
+        if layer.double.nnz * 96 <= 64 * 1024**2:
+            near = (
+                (layer.double - diags(layer.jump)).multiply(hi >= 0)
+                + layer.single.multiply((ji >= 0) / ops[0].k)
+            ).tocsc()
+            near.eliminate_zeros()
+            try:
+                lu = spilu(near, drop_tol=1e-3, fill_factor=2)
+            except RuntimeError:
+                pass
+            else:
+                preconditioner = LinearOperator(
+                    (count, count), matvec=lu.solve, dtype=float
+                )
     unknown, info = gmres(
-        operator, rhs, rtol=1e-11, atol=1e-13, restart=min(80, count), maxiter=100
+        operator,
+        rhs,
+        M=preconditioner,
+        rtol=1e-11,
+        atol=1e-13,
+        restart=min(80, count),
+        maxiter=100,
     )
     if info:
         raise RuntimeError(f"Hydraulic FMM GMRES failed ({info})")
@@ -369,6 +397,7 @@ def solve_boundary(
         correction, info = gmres(
             operator,
             defect_vector,
+            M=preconditioner,
             rtol=1e-8,
             atol=1e-14,
             restart=min(80, count),
@@ -578,6 +607,9 @@ def solve_biot(step, mask, data, plate):
     """Mixed-trace Biot GMRES with direct histories and independent row audit."""
     from scipy.sparse.linalg import LinearOperator, gmres
 
+    from time import perf_counter
+
+    start = perf_counter()
     x = step.mesh.x
     zero = np.zeros_like(data)
 
@@ -646,6 +678,7 @@ def solve_biot(step, mask, data, plate):
             return out
 
         preconditioner = LinearOperator((size, size), matvec=scale, dtype=float)
+    setup_end = perf_counter()
     iterations = []
     sol, info = gmres(
         operator,
@@ -663,6 +696,9 @@ def solve_biot(step, mask, data, plate):
     step.fmm_stats["translation_cache_bytes"] = plan.cache_bytes
     if info:
         raise RuntimeError(f"Biot FMM GMRES failed ({info})")
+    solve_end = perf_counter()
+    refinement_seconds = 0.0
+    regular = step._regular_geometry()
     for attempt in range(3):
         u, f = unpack(sol)
         u += hu
@@ -670,7 +706,7 @@ def solve_biot(step, mask, data, plate):
         sums = np.zeros(4)
         defect = np.empty(size)
         for i, pt in enumerate(x):
-            H, G, r = step._representation(pt, i)
+            H, G, r = step._representation(pt, i, regular)
             hu_i, hf_i = H @ u.ravel(), G @ f.ravel()
             delta = r - hu_i + hf_i
             defect[i * n : (i + 1) * n] = delta
@@ -681,6 +717,7 @@ def solve_biot(step, mask, data, plate):
             residual = max(residual, abs(defect[-1]) / max(1.0, abs(plate.resultant)))
         if not np.isfinite(residual) or residual <= 1e-8 or attempt == 2:
             break
+        t = perf_counter()
         increment, info = gmres(
             operator,
             defect,
@@ -693,7 +730,13 @@ def solve_biot(step, mask, data, plate):
         if info:
             raise RuntimeError(f"Biot FMM defect correction failed ({info})")
         sol += increment
-    step.fmm_stats["defect_corrections"] = attempt
+        refinement_seconds += perf_counter() - t
+    step.fmm_stats.update(
+        setup_seconds=setup_end - start,
+        krylov_seconds=solve_end - setup_end + refinement_seconds,
+        audit_seconds=perf_counter() - solve_end - refinement_seconds,
+        defect_corrections=attempt,
+    )
     if not np.isfinite(residual) or residual > 1e-8:
         raise RuntimeError(
             f"Independent Biot boundary residual exceeds 1e-8: {residual:g}"

@@ -40,7 +40,23 @@ class HydraulicTranslations:
                         np.r_[1, signs],
                     )
                 )
-            self.groups.append((key, entries))
+            # Pack only orientation maps and pair IDs, never a full grid per pair.
+            targets = np.concatenate([pair[0][0] for pair in entries])
+            sources = np.concatenate([pair[0][1] for pair in entries])
+            orientation = np.repeat(
+                np.arange(len(entries)), [len(pair[0][0]) for pair in entries]
+            )
+            maps = np.array(
+                [
+                    (gather[:, None] * (d + 1) + axes).ravel()
+                    for _, gather, _, axes, _ in entries
+                ]
+            )
+            inverse = np.array([entry[2] for entry in entries])
+            signs = np.array([entry[4] for entry in entries])
+            self.groups.append(
+                (key, targets, sources, orientation, maps, inverse, signs)
+            )
 
     def matrix(self, key, shift):
         cache_key = (shift, key)
@@ -71,13 +87,19 @@ class HydraulicTranslations:
         return factor
 
     def apply(self, M, L, shift):
-        for key, groups in self.groups:
+        moments = M.reshape(len(M), -1)
+        for key, targets, sources, orientation, maps, inverse, signs in self.groups:
             rows, basis = self.matrix(key, shift)
-            for (targets, sources), gather, inverse, axes, sign in groups:
-                for start in range(0, len(sources), 64):
-                    sl = slice(start, start + 64)
-                    values = M[sources[sl, None], gather[None, :]][:, :, axes] * sign
-                    y = values.reshape(len(values), -1) @ rows.T
-                    if basis is not None:
-                        y = y @ basis.T
-                    np.add.at(L, targets[sl], y[:, inverse])
+            for start in range(0, len(sources), 64):
+                sl = slice(start, start + 64)
+                transform = orientation[sl]
+                values = moments[sources[sl, None], maps[transform]].reshape(
+                    -1, self.ch.q, self.op.d + 1
+                )
+                values *= signs[transform, None, :]
+                y = values.reshape(len(values), -1) @ rows.T
+                if basis is not None:
+                    y = y @ basis.T
+                np.add.at(
+                    L, targets[sl], np.take_along_axis(y, inverse[transform], axis=1)
+                )

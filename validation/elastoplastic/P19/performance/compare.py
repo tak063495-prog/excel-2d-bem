@@ -13,7 +13,7 @@ import time
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", choices=["darcy2d", "darcy3d", "biot2d"])
+    parser.add_argument("case", choices=["darcy2d", "darcy3d", "biot2d", "biot3d"])
     parser.add_argument("output", type=Path)
     parser.add_argument("sizes", type=int, nargs="+")
     parser.add_argument("--base", type=Path)
@@ -46,10 +46,16 @@ def main():
                         "darcy2d": here.parent / "solve.py",
                         "darcy3d": here / "darcy3d.py",
                         "biot2d": here / "mandel.py",
+                        "biot3d": here / "cube.py",
                     }[args.case]
+                    arguments = (
+                        ["8", str(n), str(target), "0"]
+                        if args.case == "biot3d"
+                        else [str(n), str(target)]
+                    )
                     start = time.perf_counter()
                     subprocess.run(
-                        [sys.executable, str(script), backend, str(n), str(target)],
+                        [sys.executable, str(script), backend, *arguments],
                         check=True,
                         env=env,
                     )
@@ -65,6 +71,24 @@ def main():
                         )
                     )
                     print(n, repeat, label, round(elapsed, 3), flush=True)
+    if args.case in ("darcy3d", "biot3d"):
+        import numpy as np
+
+        for row in runs:
+            ref = next(
+                r["result"]
+                for r in runs
+                if r["n"] == row["n"] and r["method"] == "dense"
+            )
+            result = row["result"]
+            residual = result[
+                "residual" if args.case == "darcy3d" else "boundary_residual"
+            ]
+            assert np.isfinite(residual) and residual <= 1e-8
+            for field in (("head", "flux") if args.case == "darcy3d" else ("values",)):
+                np.testing.assert_allclose(
+                    result[field], ref[field], atol=1e-8, rtol=1e-6
+                )
     summary = {}
     for n in args.sizes:
         selected = [row for row in runs if row["n"] == n and row["repeat"]]
