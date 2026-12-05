@@ -2096,6 +2096,48 @@
           "status": "PASS"
         }
       ]
+    },
+    "elastic_elimination": {
+      "status": "PASS",
+      "scope": "2D and 3D",
+      "checks": [
+        {
+          "test": "uniform plane_strain",
+          "status": "PASS"
+        },
+        {
+          "test": "mixed plane_strain",
+          "status": "PASS"
+        },
+        {
+          "test": "two cells plane_strain",
+          "status": "PASS"
+        },
+        {
+          "test": "uniform plane_stress",
+          "status": "PASS"
+        },
+        {
+          "test": "mixed plane_stress",
+          "status": "PASS"
+        },
+        {
+          "test": "two cells plane_stress",
+          "status": "PASS"
+        },
+        {
+          "test": "3D fixed sources",
+          "status": "PASS"
+        },
+        {
+          "test": "failures and output",
+          "status": "PASS"
+        },
+        {
+          "test": "cache and input",
+          "status": "PASS"
+        }
+      ]
     }
   }
 }

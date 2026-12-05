@@ -15,6 +15,16 @@
 python validation/elastoplastic/P19/run.py results-p19
 ```
 
+## 対応範囲
+
+| 機能 | 検証したFMM経路 | 現在の境界 |
+|---|---|---|
+| P10・P12 水理 | 2D/3Dの単層・二重層・勾配、2D/3D定常異材、純Neumann、2Dの時間刻み変更 | 正のスカラー透水係数。履歴体積積分は直接法 |
+| P13〜P16 連成・強度低減 | 2D閉鎖拘束柱、載荷・除荷、3排水条件からの分岐 | 力学側は既存Dense。一般斜面の崩壊Fsは未認証 |
+| P17 直接Biot | 2D/3Dの核作用、2D均質平面ひずみの混合境界・剛板・内点観測 | 3D有限領域の直接Biot求解、異材Biot境界求解は未認証 |
+| P18 縮約 | 拘束柱で固定ブロック消去と水理FMMを接続。既存2D/3Dの全連成・縮約履歴をDenseで再検証 | 質量を追加拘束する過渡最小二乗系ではFMMを明示拒否 |
+| P19 自動選択 | Linux/Windows実機で精度・履歴を照合。定常水理を同精度FEM・Denseと計測 | 現行の自動選択はDense。用途別の限定リリースにも別途判断が必要 |
+
 ## 証拠
 
 [水理単層・二重層と各方向勾配](layers.json) ／ [Biot基本解の単層・二重層](biot.json) ／ [異材と純Neumann](interfaces.json) ／ [時間刻み変更時の修正Helmholtz作用](transient.json) ／ [拘束柱の載荷・塑性化・除荷、強度低減](confined.json) ／ [Terzaghi・Mandel初回増分](drainage.json) ／ [独立プロセスの時間とピークRSS](benchmark.json)。
@@ -38,3 +48,13 @@ python validation/elastoplastic/P19/benchmark.py scaling.json 48 96 128 192
 48・96境界要素について、別途ウォームアップ1回と本計測3回を実施した。中央値のDense/FMM総時間比は順に 0.487、0.326。連続2規模で1.2倍以上という自動採用基準は未達。[反復別実測値](repetitions.json)。
 
 同じ実装コミットの最終確認でP10〜P14の全105件が再合格。既存のP15/P16、P17、P10〜P18統合試験は保存済みの数値報告と完全一致した。P18の4試験群も合格し、3D BEMの全連成・縮約間の最大相対履歴差は4.14e−13、最大相対質量残差は4.62e−10。[回帰の各閾値・実測値とrelease判定](regression.json)。
+
+辺当たり8分割（境界32要素・96照合点）のBiot境界求解では、全3,072組の照合点・パネル対のうち348組を42個の遠方ブロックで計算した。初回増分の解析解に対する最大水圧差（初期過剰間隙水圧基準）はTerzaghi 1.51e−6、Mandel 6.54e−6。独立直接積分による境界残差はいずれも1.28e−9以下。[遠方ブロック数・解析解比較・実行時間](far_field_consolidation.json)。
+
+同じ物理試験はルートから次のコマンドで再現できる。
+
+```sh
+OPENBLAS_NUM_THREADS=1 PYTHONPATH=source/elastic_bem_unified:validation/elastoplastic/P10_P18 python -c 'from drainage import drainage_step; print([drainage_step(plate, panels=8, backend="fmm") for plate in (False, True)])'
+```
+
+乾燥力学の追加回帰ではExact MC構成則28件、2D・3Dの弾性消去9件が合格した。上記の回帰報告に各試験の判定を収録した。
