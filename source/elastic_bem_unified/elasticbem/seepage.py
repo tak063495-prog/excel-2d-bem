@@ -233,19 +233,23 @@ class _RegionOperator:
             return self.kernel_cache.rows(self, np.asarray(points, float), collocate, gradient)
         return self._assemble_rows(points, collocate, gradient)
 
-    def _assemble_rows(self, points, collocate, gradient, first_index=0):
-        mesh = self.mesh
-        shape = (len(points), len(mesh.x), self.d) if gradient else (len(points), len(mesh.x))
-        double = np.zeros(shape)
-        single = np.zeros(shape)
+    def regular_data(self):
+        mesh=self.mesh
         regular = []
-        bounds = mesh.v[::mesh.nfield]
         param, weights = mesh.regular_rule()
         basis = mesh.shape(param)
         for e in range(mesh.ne):
             y, jac, normal = mesh.geometry(e, param)
             regular.append((y, normal, (weights * jac)[:, None] * basis))
-        positions, normals, weights = map(np.asarray, zip(*regular))
+        return tuple(map(np.asarray, zip(*regular)))
+
+    def _assemble_rows(self, points, collocate, gradient, first_index=0, regular_data=None):
+        mesh = self.mesh
+        shape = (len(points), len(mesh.x), self.d) if gradient else (len(points), len(mesh.x))
+        double = np.zeros(shape)
+        single = np.zeros(shape)
+        bounds = mesh.v[::mesh.nfield]
+        positions,normals,weights=self.regular_data() if regular_data is None else regular_data
         for i, point in enumerate(points):
             index = first_index + i
             gap = np.maximum(np.maximum(bounds[:, 0] - point, point - bounds[:, 1]), 0.)

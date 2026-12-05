@@ -337,25 +337,46 @@ def solve_boundary(
     )
     if info:
         raise RuntimeError(f"Hydraulic FMM GMRES failed ({info})")
-    h, j = traces(unknown)
-    h += h0
-    j += j0
-    residual = 0.0
-    for op, sl in zip(ops, slices):
-        # Stream reference rows independently of tree admissibility and moments.
-        # Use the same normalisation across the complete regional equation.
-        defect, scale = 0.0, 1.0
-        for first in range(0, len(op.mesh.x), 16):
-            batch = slice(first, first + 16)
-            D, S = op._assemble_rows(op.mesh.x[batch], True, False, first_index=first)
-            dh, dj = D @ (h[sl] - hr[sl]), S @ (j[sl] - jr[sl]) / op.k
-            src = source[sl][batch]
-            err = float(np.max(abs(dh + dj - src)))
-            if not np.isfinite(err):
-                raise RuntimeError("Nonfinite independent hydraulic residual")
-            defect = max(defect, err)
-            scale = max(scale, np.max(abs(dh)), np.max(abs(dj)), np.max(abs(src)))
-        residual = max(residual, defect / scale)
+    regular_data = [op.regular_data() for op in ops]
+    for attempt in range(3):
+        h, j = traces(unknown)
+        h += h0
+        j += j0
+        defect_vector = np.empty(count)
+        residual = 0.0
+        for op, sl, regular in zip(ops, slices, regular_data):
+            scale = 1.0
+            for first in range(0, len(op.mesh.x), 32):
+                batch = slice(first, first + 32)
+                D, S = op._assemble_rows(
+                    op.mesh.x[batch],
+                    True,
+                    False,
+                    first_index=first,
+                    regular_data=regular,
+                )
+                dh, dj = D @ (h[sl] - hr[sl]), S @ (j[sl] - jr[sl]) / op.k
+                src = source[sl][batch]
+                defect_vector[sl][batch] = src - dh - dj
+                scale = max(scale, np.max(abs(dh)), np.max(abs(dj)), np.max(abs(src)))
+            residual = max(residual, np.max(abs(defect_vector[sl])) / scale)
+        if not np.isfinite(defect_vector).all():
+            raise RuntimeError("Nonfinite independent hydraulic residual")
+        if residual <= 1e-8 or attempt == 2:
+            break
+        for ids, w in gauges:
+            defect_vector[ids] += gauge - w @ h[ids]
+        correction, info = gmres(
+            operator,
+            defect_vector,
+            rtol=1e-8,
+            atol=1e-14,
+            restart=min(80, count),
+            maxiter=100,
+        )
+        if info:
+            raise RuntimeError(f"Hydraulic defect correction failed ({info})")
+        unknown += correction
     for ids, w in gauges:
         residual = max(residual, abs(w @ h[ids] - gauge) / max(1.0, abs(gauge)))
     if residual > 1e-8:
@@ -379,7 +400,6 @@ class HydraulicCollocation:
     """Fixed-geometry FMM matvec for scalar collocation; all caches belong to this solve."""
 
     def __init__(self, op, leaf=4, p=None, theta=0.28, cache_bytes=64 * 1024**2):
-        from scipy.sparse import coo_matrix
         from .seepage import _laplace
 
         self.op = op
@@ -391,9 +411,9 @@ class HydraulicCollocation:
         )
         ch = self.ch = Chebyshev(p or (8 if d == 2 else 5), d)
         self.m2m, self.l2l, self.leaves, self.targets = [], [], [], []
-        self.translations = {}
-        self.cache_bytes = 0
-        self.cache_limit = cache_bytes
+        from .hydraulic_translation import HydraulicTranslations
+
+        self.translations = HydraulicTranslations(plan, ch, op, cache_bytes)
         param, weights = mesh.regular_rule()
 
         def quad(e, s, w):
@@ -441,40 +461,86 @@ class HydraulicCollocation:
                         ch.basis(plan.targets[node.ids], node.center, node.half),
                     )
                 )
-        rows, cols, ds, ss = [], [], [], []
-        # Laplace principal-value row sum supplies the jump for both kernels.
-        self.jump = np.zeros(len(mesh.x))
+        # Assemble regular quadrature for many panels per target. Singular blocks
+        # use the existing self/near rules in their own local coordinates.
+        from scipy.sparse import csr_matrix
+
+        panel_lists = [[] for x in mesh.x]
         for a, b in plan.near:
             for i in a.ids:
-                x = mesh.x[i]
-                for e in b.ids:
-                    own = i // mesh.nfield == e
-                    gap = np.maximum(
-                        np.maximum(bounds[e, 0] - x, x - bounds[e, 1]), 0.0
+                panel_lists[i].append(b.ids)
+        counts = [sum(map(len, parts)) * mesh.nfield for parts in panel_lists]
+        indptr = np.r_[0, np.cumsum(counts)]
+        columns = np.empty(indptr[-1], dtype=np.int32)
+        ds = np.empty(indptr[-1])
+        ss = np.empty_like(ds)
+        pos, norm, W = map(np.asarray, zip(*regular))
+        local_shape = [(c - c[0]).tobytes() for c in mesh.curves]
+        singular_cache = {}
+        self.jump = np.zeros(len(mesh.x))
+        for i, (x, parts) in enumerate(zip(mesh.x, panel_lists)):
+            if not parts:
+                continue
+            panels = np.sort(np.concatenate(parts))
+            region = slice(indptr[i], indptr[i + 1])
+            columns[region] = (
+                panels[:, None] * mesh.nfield + np.arange(mesh.nfield)
+            ).ravel()
+            dbl = ds[region].reshape(-1, mesh.nfield)
+            sgl = ss[region].reshape(-1, mesh.nfield)
+            gap = np.maximum(
+                np.maximum(bounds[panels, 0] - x, x - bounds[panels, 1]), 0.0
+            )
+            smooth = (panels != i // mesh.nfield) & (
+                np.linalg.norm(gap, axis=1) > 0.2 * mesh.element_length[panels]
+            )
+            smooth_ids = np.flatnonzero(smooth)
+            for start in range(0, len(smooth_ids), 64):
+                ids = smooth_ids[start : start + 64]
+                e = panels[ids]
+                delta = pos[e] - x
+                r = np.linalg.norm(delta, axis=-1)
+                cosine = np.einsum("eqd,eqd->eq", delta, norm[e]) / r
+                val, der = _kernel(d, r, op.length, op.shift)
+                dbl[ids] = np.einsum("eq,eqi->ei", der * cosine, W[e])
+                sgl[ids] = np.einsum("eq,eqi->ei", val, W[e])
+                if op.shift:
+                    self.jump[i] += np.einsum(
+                        "eq,eqi->", _laplace(d, r, op.length)[1] * cosine, W[e]
                     )
-                    if not own and np.linalg.norm(gap) > 0.2 * mesh.element_length[e]:
-                        y, n, W = regular[e]
-                        delta = y - x
-                    else:
-                        at = mesh.param_nodes[i % mesh.nfield] if own else None
-                        s, w = mesh.integration_rule(
-                            e, x, self_param=at, level=max(2, mesh.boundary_de_level)
-                        )
-                        _, n, W = quad(e, s, w)
-                        delta = mesh.separation(e, s, x, self_param=at)
+            for j in np.flatnonzero(~smooth):
+                e = panels[j]
+                own = i // mesh.nfield == e
+                slot = i % mesh.nfield if own else -1
+                key = (local_shape[e], (mesh.curves[e, 0] - x).tobytes(), slot)
+                values = singular_cache.get(key)
+                if values is None:
+                    at = mesh.param_nodes[slot] if own else None
+                    s, w = mesh.integration_rule(
+                        e, x, self_param=at, level=max(2, mesh.boundary_de_level)
+                    )
+                    _, normal, weight = quad(e, s, w)
+                    delta = mesh.separation(e, s, x, self_param=at)
                     r = np.linalg.norm(delta, axis=1)
-                    cosine = np.einsum("ij,ij->i", delta, n) / r
+                    cosine = np.einsum("ij,ij->i", delta, normal) / r
                     if own and mesh.planar[e]:
                         cosine.fill(0)
                     val, der = _kernel(d, r, op.length, op.shift)
-                    self.jump[i] += np.sum((_laplace(d, r, op.length)[1] * cosine) @ W)
-                    rows.extend([i] * mesh.nfield)
-                    cols.extend(range(e * mesh.nfield, (e + 1) * mesh.nfield))
-                    ds.extend((der * cosine) @ W)
-                    ss.extend(val @ W)
+                    jump = (
+                        np.sum((_laplace(d, r, op.length)[1] * cosine) @ weight)
+                        if op.shift
+                        else 0.0
+                    )
+                    values = ((der * cosine) @ weight, val @ weight, jump)
+                    if len(singular_cache) < 4096:
+                        singular_cache[key] = values
+                dbl[j], sgl[j], jump = values
+                self.jump[i] += jump
+            if not op.shift:
+                self.jump[i] = np.sum(dbl)
         shape = (len(mesh.x), len(mesh.x))
-        self.double = coo_matrix((ds, (rows, cols)), shape=shape).tocsr()
-        self.single = coo_matrix((ss, (rows, cols)), shape=shape).tocsr()
+        self.double = csr_matrix((ds, columns, indptr), shape=shape)
+        self.single = csr_matrix((ss, columns, indptr), shape=shape)
         self.jump += self._far(np.ones(len(mesh.x)), np.zeros(len(mesh.x)), 0.0)
 
     def _far(self, h, j, shift):
@@ -490,24 +556,7 @@ class HydraulicCollocation:
             M[node, :, 1:] = np.einsum("qdi,i->qd", P[:, 1:, :], h[ids])
         for a, b, B in self.m2m:
             M[a] += B.T @ M[b]
-        for a, b in plan.far:
-            key = (shift, plan.key(a, b))
-            K = self.translations.get(key)
-            if K is None:
-                delta = (
-                    (b.center - a.center)
-                    + b.half * ch.grid[None, :, :]
-                    - a.half * ch.grid[:, None, :]
-                )
-                r = np.linalg.norm(delta, axis=2)
-                val, der = _kernel(d, r, self.op.length, shift)
-                K = np.concatenate(
-                    (val[:, :, None], (der / r)[:, :, None] * delta), axis=2
-                ).reshape(ch.q, -1)
-                if self.cache_bytes + K.nbytes <= self.cache_limit:
-                    self.translations[key] = K
-                    self.cache_bytes += K.nbytes
-            L[a.number] += K @ M[b.number].ravel()
+        self.translations.apply(M, L, shift)
         for a, b, B in self.l2l:
             L[b] += B @ L[a]
         for node, ids, B in self.targets:
@@ -526,24 +575,27 @@ class HydraulicCollocation:
 
 
 def solve_biot(step, mask, data, plate):
-    """Plane-strain mixed-trace GMRES with direct histories and independent row audit."""
+    """Mixed-trace Biot GMRES with direct histories and independent row audit."""
     from scipy.sparse.linalg import LinearOperator, gmres
 
     x = step.mesh.x
     zero = np.zeros_like(data)
 
-    def layer(u, f, normal_load=0.0):
-        return biot_boundary_action(
-            step, x, state=u, loads=f, normal_load=normal_load, collocate=True
-        )[0]
+    from .biot_collocation import BiotCollocation
 
+    plan = BiotCollocation(step)
+    layer = plan.apply
+    step.fmm_stats = plan.plan.stats()
+    n = data.shape[1]
     rhs, unit = map(np.asarray, zip(*(step._volume(pt) for pt in x)))
-    correction = np.zeros((len(x), 3, 3))
-    for j in range(3):
+    correction = np.zeros((len(x), n, n))
+    for j in range(n):
         const = zero.copy()
         const[:, j] = 1.0
-        correction[:, :, j] = layer(const, zero, -step.kernel.alpha if j == 2 else 0.0)
-    correction[:, :, 2] += unit
+        correction[:, :, j] = layer(
+            const, zero, -step.kernel.alpha if j == n - 1 else 0.0
+        )
+    correction[:, :, -1] += unit
 
     def apply(u, f):
         return np.einsum("nij,nj->ni", correction, u) - layer(u, f)
@@ -571,27 +623,77 @@ def solve_biot(step, mask, data, plate):
 
     size = len(rhs_vector)
     operator = LinearOperator((size, size), matvec=mv, dtype=float)
+    # Invert only local mixed displacement/traction/flux/pressure blocks.
+    # Krylov still applies the complete operator and the final direct audit.
+    diagonal = []
+    for i in range(len(x)):
+        sl = slice(plan.near.indptr[i], plan.near.indptr[i + 1])
+        j = plan.near.indices[sl].searchsorted(i)
+        block = plan.near.data[sl][j]
+        diagonal.append(np.where(mask[i], -block[:, :n], correction[i] - block[:, n:]))
+    preconditioner = None
+    try:
+        inverse = np.linalg.inv(np.asarray(diagonal))
+    except np.linalg.LinAlgError:
+        pass
+    else:
+
+        def scale(v):
+            out = v.copy()
+            out[: data.size] = np.einsum(
+                "nij,nj->ni", inverse, v[: data.size].reshape(data.shape)
+            ).ravel()
+            return out
+
+        preconditioner = LinearOperator((size, size), matvec=scale, dtype=float)
+    iterations = []
     sol, info = gmres(
-        operator, rhs_vector, rtol=1e-12, atol=1e-14, restart=min(size, 160), maxiter=20
+        operator,
+        rhs_vector,
+        M=preconditioner,
+        rtol=1e-12,
+        atol=1e-14,
+        restart=min(size, 160),
+        maxiter=20,
+        callback=iterations.append,
+        callback_type="pr_norm",
     )
+    step.fmm_stats["iterations"] = len(iterations)
+    step.fmm_stats["projected_far_blocks"] = len(plan.projected)
+    step.fmm_stats["translation_cache_bytes"] = plan.cache_bytes
     if info:
         raise RuntimeError(f"Biot FMM GMRES failed ({info})")
-    u, f = unpack(sol)
-    u += hu
-    f += hf
-    # Direct BIE rows include independent near/self, jump and volume terms.
-    sums = np.zeros(4)
-    for i, pt in enumerate(x):
-        H, G, r = step._representation(pt, i)
-        hu_i, hf_i = H @ u.ravel(), G @ f.ravel()
-        sums += [np.linalg.norm(v) ** 2 for v in (hu_i - hf_i - r, hu_i, hf_i, r)]
-    residual = np.sqrt(sums[0]) / max(1e-12, np.sqrt(sums[1:]).max())
-    if plate is not None:
-        residual = max(
-            residual,
-            abs(plate.weights @ f[:, plate.axis] - plate.resultant)
-            / max(1.0, abs(plate.resultant)),
+    for attempt in range(3):
+        u, f = unpack(sol)
+        u += hu
+        f += hf
+        sums = np.zeros(4)
+        defect = np.empty(size)
+        for i, pt in enumerate(x):
+            H, G, r = step._representation(pt, i)
+            hu_i, hf_i = H @ u.ravel(), G @ f.ravel()
+            delta = r - hu_i + hf_i
+            defect[i * n : (i + 1) * n] = delta
+            sums += [np.linalg.norm(v) ** 2 for v in (delta, hu_i, hf_i, r)]
+        residual = np.sqrt(sums[0]) / max(1e-12, np.sqrt(sums[1:]).max())
+        if plate is not None:
+            defect[-1] = plate.resultant - plate.weights @ f[:, plate.axis]
+            residual = max(residual, abs(defect[-1]) / max(1.0, abs(plate.resultant)))
+        if not np.isfinite(residual) or residual <= 1e-8 or attempt == 2:
+            break
+        increment, info = gmres(
+            operator,
+            defect,
+            M=preconditioner,
+            rtol=1e-9,
+            atol=1e-14,
+            restart=min(size, 160),
+            maxiter=20,
         )
+        if info:
+            raise RuntimeError(f"Biot FMM defect correction failed ({info})")
+        sol += increment
+    step.fmm_stats["defect_corrections"] = attempt
     if not np.isfinite(residual) or residual > 1e-8:
         raise RuntimeError(
             f"Independent Biot boundary residual exceeds 1e-8: {residual:g}"

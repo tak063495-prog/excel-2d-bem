@@ -1,7 +1,7 @@
 """Direct mixed-boundary Biot BIE for a homogeneous plane-strain BE increment."""
 
 import numpy as np
-from .biot_kernel import BiotKernel
+from .biot_kernel import BiotKernel, biot_batch
 from .rules import gauss01
 from .gravity import measure
 from .seepage import _unit_vertical, _finite_vector, _solve
@@ -17,13 +17,9 @@ class BiotDomainStep:
     def __init__(
         self, model, old, sources, dt, *, eigenstress=None, order=20, backend="dense"
     ):
-        if (
-            len(model.regions) != 1
-            or model.interfaces
-            or model.regions[0].mesh.dimension != 2
-        ):
+        if len(model.regions) != 1 or model.interfaces:
             raise ValueError(
-                "Direct Biot collocation currently requires one plane-strain region"
+                "Direct Biot collocation currently requires one homogeneous region"
             )
         if not isinstance(order, int) or not 6 <= order <= 64 or len(sources) != 1:
             raise ValueError(
@@ -42,11 +38,12 @@ class BiotDomainStep:
         if not isinstance(model.mechanics, (OneWayElasticity, LoadControlledPlate)):
             raise ValueError("Use ordinary mixed mechanical boundary conditions")
         mat = region["mat"]
-        if mat.state != "plane_strain":
+        d = hydraulic.mesh.dimension
+        if d == 2 and mat.state != "plane_strain":
             raise ValueError("Plane strain required")
         self.mesh = hydraulic.mesh
         self.kernel = BiotKernel(
-            2,
+            d,
             mat.mu,
             mat.lam,
             model.alpha[0],
@@ -67,8 +64,8 @@ class BiotDomainStep:
             or not np.allclose(self.plastic, self.plastic.transpose(0, 2, 1))
         ):
             raise ValueError("One symmetric eigenstress tensor per support required")
-        p = _finite_vector(old.pressure, model.n).reshape(-1, 3)
-        e = _finite_vector(old.volume_strain, model.n).reshape(-1, 3)
+        p = _finite_vector(old.pressure, model.n).reshape(-1, d + 1)
+        e = _finite_vector(old.volume_strain, model.n).reshape(-1, d + 1)
         if abs(
             sum(cell.cell.measure for cell in self.cells) - measure(self.mesh)
         ) > 1e-10 * measure(self.mesh):
@@ -77,24 +74,24 @@ class BiotDomainStep:
             cell.interpolate(self.kernel.history_source(pv, ev))
             for cell, pv, ev in zip(self.cells, p, e)
         ]
-        vertical = _unit_vertical(2, model.vertical)
+        vertical = _unit_vertical(d, model.vertical)
         mesh = self.mesh
         n = len(mesh.x)
-        mask = np.zeros((n, 3), bool)
-        data = np.zeros((n, 3))
-        mask[:, :2] = region["mask"]
-        data[:, :2] = region["values"]
+        mask = np.zeros((n, d + 1), bool)
+        data = np.zeros((n, d + 1))
+        mask[:, :d] = region["mask"]
+        data[:, :d] = region["values"]
         for panel, (kind, value) in hydraulic.boundary.items():
             ids = slice(panel * mesh.nfield, (panel + 1) * mesh.nfield)
             xyz = mesh.x[ids]
             v = value(xyz) if callable(value) else value
             if kind in ("head", "pressure"):
-                mask[ids, 2] = True
-                data[ids, 2] = (
+                mask[ids, d] = True
+                data[ids, d] = (
                     (v - xyz @ vertical) * model.gamma_w if kind == "head" else v
                 )
             elif kind == "flux":
-                data[ids, 2] = -v - hydraulic.conductivity * (
+                data[ids, d] = -v - hydraulic.conductivity * (
                     mesh.normal[ids] @ vertical
                 )
             else:
@@ -141,8 +138,8 @@ class BiotDomainStep:
             known[selected] += result[-1]
         else:
             unknown = _solve(matrix, right)
-        self.state = np.where(m, known, unknown).reshape(n, 3)
-        self.loads = np.where(m, unknown, known).reshape(n, 3)
+        self.state = np.where(m, known, unknown).reshape(n, d + 1)
+        self.loads = np.where(m, unknown, known).reshape(n, d + 1)
         balance = H @ self.state.ravel() - G @ self.loads.ravel() - rhs
         self.residual = np.linalg.norm(balance) / max(
             1e-12,
@@ -154,12 +151,13 @@ class BiotDomainStep:
             raise RuntimeError("Rejected direct Biot boundary residual")
 
     def _volume(self, x):
-        rhs = np.zeros(3)
-        unit_pressure = np.zeros(3)
+        d = self.kernel.dimension
+        rhs = np.zeros(d + 1)
+        unit_pressure = np.zeros(d + 1)
         g, w = gauss01(self.order)
         # Cubic radial map resolves logarithmic and weakly singular kernels.
         t = g**3
-        rw = 3 * g**2 * w * t
+        rw = 3 * g**2 * w * t ** (d - 1)
         for support, history, P in zip(self.cells, self.history, self.plastic):
             cell = support.cell
             offsets = x - cell.vertices[0]
@@ -174,54 +172,56 @@ class BiotDomainStep:
                 y, j, n = mesh.geometry(face, s)
                 rays = y - pole
                 heights = np.sum(rays * n, axis=1)
-                for ray, height, area in zip(rays, heights, sw * j):
-                    if abs(height) < 1e-14 * cell.scale:
-                        continue
-                    pts = pole + t[:, None] * ray
+                active = abs(heights) >= 1e-14 * cell.scale
+                rays = rays[active]
+                areas = (sw * j * heights)[active]
+                for start in range(0, len(rays), 32):
+                    ray = t[None, :, None] * rays[start : start + 32, None, :]
+                    pts = (pole + ray).reshape(-1, d)
                     source = self.source(pts) if callable(self.source) else self.source
                     forcing = history(pts) + source
-                    for ti, f, weight in zip(t, forcing, area * height * rw):
-                        G, grad = self.kernel.evaluate((x - pole) - ti * ray)
-                        rhs += weight * (
-                            G[:, :2] @ self.body
-                            + G[:, 2] * f
-                            - np.einsum("aij,ij->a", grad[:, :2, :], P[:2, :2])
-                        )
-                        unit_pressure += (
-                            weight * G[:, 2] * (self.kernel.storage / self.kernel.dt)
-                        )
+                    G, grad = biot_batch(self.kernel, ((x - pole) - ray).reshape(-1, d))
+                    weights = (areas[start : start + 32, None] * rw).ravel()
+                    rhs += weights @ (
+                        G[:, :, :d] @ self.body
+                        + G[:, :, d] * forcing[:, None]
+                        - np.einsum("qaij,ij->qa", grad[:, :, :d, :], P[:d, :d])
+                    )
+                    unit_pressure += (
+                        weights @ G[:, :, d] * (self.kernel.storage / self.kernel.dt)
+                    )
         return rhs, unit_pressure
 
     def _representation(self, x, index=None):
         mesh = self.mesh
-        H = np.zeros((3, len(mesh.x), 3))
+        from .biot_collocation import coefficients, quadrature
+
+        d = mesh.dimension
+        n = d + 1
+        H = np.zeros((n, len(mesh.x), n))
         G = np.zeros_like(H)
         rhs, constant = self._volume(x)
         for panel in range(mesh.ne):
             ids = slice(panel * mesh.nfield, (panel + 1) * mesh.nfield)
-            if index is not None and index // mesh.nfield == panel:
-                z = mesh.param_nodes[index % mesh.nfield, 0]
-                g, w = gauss01(self.order)
-                ext = np.array([-1 - z, 1 - z])
-                s = (z + ext[:, None] * g**3).reshape(-1, 1)
-                weights = (abs(ext[:, None]) * 3 * g**2 * w).ravel()
-            else:
-                s, weights = mesh.integration_rule(panel, x, order=self.order)
-            y, j, n = mesh.geometry(panel, s)
-            basis = mesh.shape(s)
-            for pt, normal, N, weight in zip(y, n, basis, j * weights):
-                single, double = self.kernel.boundary(x - pt, normal)
-                G[:, ids, :] += weight * single[:, None, :] * N[None, :, None]
-                H[:, ids, :] += weight * double[:, None, :] * N[None, :, None]
-                if index is not None:
-                    H[:, index, :] -= weight * double
-                    constant -= weight * self.kernel.alpha * (single[:, :2] @ normal)
+            s, w = quadrature(mesh, panel, x, index, self.order)
+            _, j, norm = mesh.geometry(panel, s)
+            single, der = coefficients(self.kernel, -mesh.separation(panel, s, x))
+            double = -np.einsum("qabj,qj->qab", der, norm)
+            area = w * j
+            W = area[:, None] * mesh.shape(s)
+            G[:, ids, :] = np.einsum("qi,qab->aib", W, single)
+            H[:, ids, :] += np.einsum("qi,qab->aib", W, double)
+            if index is not None:
+                H[:, index, :] -= np.einsum("q,qab->ab", area, double)
+                constant -= self.kernel.alpha * np.einsum(
+                    "q,qaj,qj->a", area, single[:, :, :d], norm
+                )
         if index is not None:
-            H[:, index, 2] += constant
-        return H.reshape(3, -1), G.reshape(3, -1), rhs
+            H[:, index, d] += constant
+        return H.reshape(n, -1), G.reshape(n, -1), rhs
 
     def evaluate(self, points, *, backend="dense"):
-        points = np.asarray(points, float).reshape(-1, 2)
+        points = np.asarray(points, float).reshape(-1, self.mesh.dimension)
         if backend not in ("dense", "fmm", "auto"):
             raise ValueError("Expected dense, fmm or auto Biot backend")
         values = []
@@ -262,9 +262,9 @@ class BiotDomainStep:
                 raise ValueError(
                     "Insufficient coordinate precision for the history gradient"
                 )
-            pressures.extend(self.evaluate(nodes, backend=backend)[:, 2])
+            pressures.extend(self.evaluate(nodes, backend=backend)[:, -1])
             divergence = np.zeros(len(nodes))
-            for axis, delta in enumerate(h * np.eye(2)):
+            for axis, delta in enumerate(h * np.eye(self.mesh.dimension)):
                 pair = self.evaluate(
                     np.vstack([nodes + delta, nodes - delta]), backend=backend
                 )

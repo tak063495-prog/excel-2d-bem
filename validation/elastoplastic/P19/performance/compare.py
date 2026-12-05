@@ -1,0 +1,84 @@
+"""Time identical full solves in fresh processes; alternating order, warmup excluded."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import statistics
+import subprocess
+import sys
+import tempfile
+import time
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("case", choices=["darcy2d", "darcy3d", "biot2d"])
+    parser.add_argument("output", type=Path)
+    parser.add_argument("sizes", type=int, nargs="+")
+    parser.add_argument("--base", type=Path)
+    args = parser.parse_args()
+    here = Path(__file__).resolve().parent
+    root = here.parents[3]
+    impls = [("dense", root, "dense"), ("fmm", root, "fmm")]
+    if args.base:
+        impls.append(("previous_fmm", args.base.resolve(), "fmm"))
+    runs = []
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp) / "result.json"
+        for n in args.sizes:
+            for repeat in range(4):
+                for label, repo, backend in (impls if repeat % 2 == 0 else impls[::-1]):
+                    env = dict(
+                        os.environ,
+                        OPENBLAS_NUM_THREADS="1",
+                        PYTHONPATH=os.pathsep.join(
+                            map(
+                                str,
+                                [
+                                    repo / "source/elastic_bem_unified",
+                                    repo / "validation/elastoplastic/P10_P18",
+                                ],
+                            )
+                        ),
+                    )
+                    script = {
+                        "darcy2d": here.parent / "solve.py",
+                        "darcy3d": here / "darcy3d.py",
+                        "biot2d": here / "mandel.py",
+                    }[args.case]
+                    start = time.perf_counter()
+                    subprocess.run(
+                        [sys.executable, str(script), backend, str(n), str(target)],
+                        check=True,
+                        env=env,
+                    )
+                    elapsed = time.perf_counter() - start
+                    data = json.loads(target.read_text())
+                    runs.append(
+                        dict(
+                            n=n,
+                            repeat=repeat,
+                            method=label,
+                            wall_seconds=elapsed,
+                            result=data,
+                        )
+                    )
+                    print(n, repeat, label, round(elapsed, 3), flush=True)
+    summary = {}
+    for n in args.sizes:
+        selected = [row for row in runs if row["n"] == n and row["repeat"]]
+        summary[n] = {
+            name: statistics.median(
+                row["wall_seconds"] for row in selected if row["method"] == name
+            )
+            for name, _, _ in impls
+        }
+    args.output.write_text(
+        json.dumps(dict(case=args.case, medians_seconds=summary, runs=runs), indent=2)
+        + "\n"
+    )
+
+
+if __name__ == "__main__":
+    main()
