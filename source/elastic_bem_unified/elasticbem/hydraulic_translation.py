@@ -64,7 +64,7 @@ class HydraulicTranslations:
             (val[:, :, None], (der / r)[:, :, None] * delta), axis=2
         ).reshape(self.ch.q, -1)
         # Interpolate complete target rows, preserving all normal derivative columns.
-        if cache_key in self.uncached:
+        if self.budget == 0 or cache_key in self.uncached:
             return K, None
         rank, index, proj = interp_decomp(np.ascontiguousarray(K.T), 1e-11, rand=False)
         factor = (K, None)
@@ -81,6 +81,7 @@ class HydraulicTranslations:
             self.bytes += size
         else:
             self.uncached.add(cache_key)
+            return K, None
         return factor
 
     def apply(self, M, L, shift):
