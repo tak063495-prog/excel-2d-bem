@@ -22,7 +22,15 @@ def main():
         action="store_true",
         help="One cold measurement per method, for exploratory model sizing.",
     )
+    parser.add_argument(
+        "--dense-first",
+        action="store_true",
+        help="Run Dense first for a single cold pair.",
+    )
     args = parser.parse_args()
+    if args.dense_first and not args.single:
+        parser.error("--dense-first applies only to --single")
+
     here = Path(__file__).resolve().parent
     root = here.parents[3]
     impls = [("dense", root, "dense"), ("fmm", root, "fmm")]
@@ -33,7 +41,9 @@ def main():
         target = Path(tmp) / "result.json"
         for n in args.sizes:
             for repeat in ([1] if args.single else range(4)):
-                for label, repo, backend in (impls if repeat % 2 == 0 else impls[::-1]):
+                for label, repo, backend in (
+                    impls if repeat % 2 == 0 or args.dense_first else impls[::-1]
+                ):
                     env = dict(
                         os.environ,
                         OPENBLAS_NUM_THREADS="1",

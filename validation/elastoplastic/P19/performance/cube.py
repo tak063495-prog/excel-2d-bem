@@ -12,7 +12,7 @@ from elasticbem.seepage import HydraulicRegion
 from elasticbem.biot_domain import BiotDomainStep
 
 
-def run(backend, order, n, panel_order=2):
+def run(backend, order, n, panel_order=2, *, boundary_fields=False):
     alpha, S = 0.7, 0.003
     spec, _ = region("cube", 3, n=n, order=panel_order, E=1000.0, nu=0.2)
     spec["material"]["gamma"] = alpha * 9.81
@@ -64,6 +64,11 @@ def run(backend, order, n, panel_order=2):
         far_pairs=getattr(step, "fmm_stats", {}).get("far_pairs"),
     )
     print(out, flush=True)
+    if boundary_fields:
+        # Pressure and the three reaction components are the unknown boundary
+        # traces on the displacement-controlled, insulated cube.
+        out["boundary_pressure_kPa"] = step.state[:, 3].tolist()
+        out["boundary_traction_kPa"] = step.loads[:, :3].tolist()
     return out
 
 
@@ -75,6 +80,7 @@ if __name__ == "__main__":
                 int(sys.argv[2]),
                 int(sys.argv[3]),
                 int(sys.argv[5]) if len(sys.argv) > 5 else 2,
+                boundary_fields=True,
             ),
             indent=2,
         )

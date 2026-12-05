@@ -44,9 +44,21 @@ class BiotCollocation:
         d = k.dimension
         n = d + 1
         bounds = mesh.v[:: mesh.nfield]
-        plan = self.plan = SourceTargetPlan(
-            mesh.x, bounds.mean(axis=1), bounds, 4, 0.28
-        )
+        source_centers = bounds.mean(axis=1)
+        projection_budget = 32 * 1024**2
+        plan = self.plan = SourceTargetPlan(mesh.x, source_centers, bounds, 4, 0.28)
+        if d == 3 and mesh.order == 0:
+            # Coarsen the leaves if the small-block representation would spill
+            # into repeated full grid-to-grid translations during Krylov.
+            def projected_bytes(tree):
+                return sum(
+                    8 * len(a.ids) * n * (len(b.ids) * 2 * n + 1) for a, b in tree.far
+                )
+
+            if projected_bytes(plan) > projection_budget:
+                candidate = SourceTargetPlan(mesh.x, source_centers, bounds, 8, 0.28)
+                if candidate.far and projected_bytes(candidate) <= projection_budget:
+                    self.plan = plan = candidate
         self.ch = ch = Chebyshev(7 if d == 2 else 5, d)
         self.targets = []
         self.leaves = []
@@ -118,7 +130,7 @@ class BiotCollocation:
                     size = 8 * nt * n * (ns * 2 * n + 1)
                     if (
                         size > 8 * ch.q * ch.q * n**3 // 4
-                        or self.cache_bytes + size > 32 * 1024**2
+                        or self.cache_bytes + size > projection_budget
                     ):
                         remaining.append((a, b))
                         continue
