@@ -118,7 +118,9 @@ def main():
             base=MCParameters(m['E'],m['nu'],m['c'],m['phi_deg'],m.get('psi_deg',0.));history=[PlasticState() for q in queries];evaluator=object.__new__(AdaptiveSolver);evaluator.policy=QuadraturePolicy(displacement_tol=1e-9,stress_tol=1e-4,max_points=200000 if args.support_samples else 2000000,batch_far_2d=bool(args.holdout or args.support_samples));maximum=0.
             with threadpool_limits(1):
                 for step,(f,state) in enumerate(zip(data['frames'][1:],saved[1:]),1):
-                    F=f['strength_factor'];par=MCParameters(m['E'],m['nu'],m['c']/F,float(np.rad2deg(np.arctan(np.tan(np.deg2rad(m['phi_deg']))/F))),m.get('psi_deg',0.));sources=[]
+                    F=f['strength_factor'];phi=float(np.rad2deg(np.arctan(np.tan(np.deg2rad(m['phi_deg']))/F)))
+                    psi=phi if model.get('diagnostic_flow')=='associated_reduced_phi' else m.get('psi_deg',0.)
+                    par=MCParameters(m['E'],m['nu'],m['c']/F,phi,psi);sources=[]
                     polynomials=[]
                     for k,patch in enumerate(patches):
                         nodal=np.stack([base.elastic.stress(gps.plastic_strain) for gps in state.plastic_states[offsets[k]:offsets[k+1]]])
@@ -146,6 +148,7 @@ def main():
         except Exception as exc:
             failed=True
             result=dict(status='WITNESS_UNDETERMINED',case=case,error_code=getattr(exc,'code',type(exc).__name__),traceback=traceback.format_exc(),Fs=None)
+        result.update(srm_acceptance_schema=2,maximum_1_percent_role='diagnostic',Fs_acceptance='UNDETERMINED')
         result['seconds']=time.perf_counter()-start;write('report.json',result);write('provenance.json',dict(input_hashes=input_hashes,input_folder=str(folder),driver_LF_sha256=driver_hash,field_method='Certified Gauss/DE boundary fields; constant-source primitives or fresh surface quadrature for polynomial sources. Independent point histories start virgin.'))
         print(json.dumps({k:v for k,v in result.items() if k!='last_frame'}),flush=True)
     return int(failed)

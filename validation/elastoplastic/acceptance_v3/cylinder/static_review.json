@@ -1,0 +1,22 @@
+{
+  "status": "REVIEWED_AFTER_RECOUNT",
+  "checks": [
+    "Positive fixed polar area weights; no projection or omitted points outside geometry.",
+    "Common coordinates and weights asserted before solution comparisons.",
+    "All accepted tensors/fingerprints, cumulative work and independent large increment recounted.",
+    "Legacy fixed25 and new area L2 remain separate.",
+    "No GCI forced for nonmonotonic family, no automatic verification flags for unresolved studies."
+  ],
+  "corrected_findings": [
+    "Added immutable output/sample guards and per-audit provenance for future runs. Root legacy provenance is retained and is not complete per-run provenance."
+  ],
+  "limitations": [
+    "Older audit outputs lack full per-audit execution-time helper hashes; review-time hashes are retrospective.",
+    "Quadrature and factor separation not yet certified; all six real assessments remain UNDETERMINED."
+  ],
+  "source_LF_sha256": {
+    "validation\\elastoplastic\\P8\\BEM-first\\cylinder_area_l2.py": "cd33a08e75ed0cfa3fc8b06ec6c89389ea87e6d41ee14dac3e0bbbdaf077c068",
+    "validation\\elastoplastic\\P8\\BEM-first\\summarize_cylinder_v3.py": "43478a4a6c78ef45b189ffdf41e5b6f772e7bcc43401b33b8dd214c76428c6aa"
+  },
+  "old_gate_sha256": "b391ed30f843bfe1b1b2b8d89ece5d7a218fef45e23c9cf832e19bfc37ef0008"
+}

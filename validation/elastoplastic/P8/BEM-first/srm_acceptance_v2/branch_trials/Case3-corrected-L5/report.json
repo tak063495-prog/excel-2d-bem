@@ -1,0 +1,49 @@
+{
+  "status": "UNDETERMINED",
+  "Fs": null,
+  "accepted_steps": 6,
+  "last_accepted_F": 0.9452099656262507,
+  "failure": {
+    "target": -0.06692370448864834,
+    "increment": 1.1123657226562501e-05,
+    "code": "BRANCH_LINE_SEARCH_UNRESOLVED",
+    "error": "Displacement continuation is unresolved; no Fs conclusion.",
+    "detail": {
+      "residual_history": [
+        3.6014075143926683e-06,
+        9.91883684849787e-07,
+        2.96512427370825e-07,
+        2.779807508801642e-07,
+        2.7363732089209433e-07,
+        2.7149953398496185e-07,
+        2.7042216314398376e-07,
+        2.7025826603715997e-07,
+        2.70215886238271e-07,
+        2.701945065602951e-07,
+        2.7019406481729874e-07,
+        2.7019035203027647e-07,
+        2.7018497809590605e-07,
+        2.7018480996954253e-07,
+        2.701843035287331e-07,
+        2.701841716906163e-07,
+        2.7018413873043656e-07
+      ],
+      "control": {
+        "region": "Case3",
+        "point": [
+          0.00025025025025027237,
+          10.0
+        ],
+        "component": 1,
+        "element": 281,
+        "natural_coordinate": [
+          0.6666666666666665
+        ],
+        "target": -0.06692370448864834,
+        "previous": -0.06691258083142176
+      }
+    },
+    "parent_preserved": true
+  },
+  "scope": "Certified connected equilibrium trials and tangent diagnostics. Nonlinear failure, determinant changes across nonsmooth branches, and a turning candidate do not independently certify Fs."
+}

@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "independent_oracle_F": 2.0,
+  "detail": {
+    "F": 2.0,
+    "maximum_residual": 1.1251308044968322e-16,
+    "function_evaluations": 3,
+    "residual_history": [
+      4.4444444444444447e-05,
+      4.449498947088295e-05,
+      1.1251308044968322e-16
+    ],
+    "optimizer_converged": true,
+    "normalized_last_eigenstress": [
+      6.666666666586992e-05,
+      -0.00013333333333245053,
+      6.666666666658058e-05,
+      0.0
+    ],
+    "parent_preserved": true,
+    "Fs": null,
+    "rdiff": 1e-07,
+    "converged": true,
+    "physical_checks": {
+      "boundary_residual": 6.641798853504111e-14,
+      "constitutive_stress_residual": 1.7086113962675147e-13,
+      "local_state_residual": 1.2896883952848883e-16,
+      "relative_force_imbalance": 8.695901142364431e-13,
+      "force_imbalance_kN": [
+        4.440892098500626e-16,
+        4.8697046395318466e-11
+      ],
+      "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+      "P2_full_source_fallbacks": 0,
+      "independent_P2_sample_checks": 4,
+      "maximum_independent_displacement_difference_m": 1.904211380593618e-15,
+      "maximum_independent_stress_difference_kPa": 9.166646214553335e-15
+    },
+    "classification": "ACCEPTED_EQUILIBRIUM_ONLY"
+  },
+  "parent_preserved": true,
+  "stale_parent_rejected": true
+}

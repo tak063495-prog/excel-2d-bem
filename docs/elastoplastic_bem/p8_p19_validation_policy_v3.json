@@ -1,0 +1,190 @@
+{
+  "schema_version": 3,
+  "status": "proposal_not_executed",
+  "baseline_sha": "235ae71838b4e543e0468c2fe65e76f57aa778f6",
+  "scope": [
+    "P8",
+    "P9",
+    "P10",
+    "P11",
+    "P12",
+    "P13",
+    "P14",
+    "P15",
+    "P16",
+    "P17",
+    "P18",
+    "P19"
+  ],
+  "preserve_completed": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7"
+  ],
+  "reference_basis": "project engineering targets, not literature-mandated tolerances",
+  "strict": {
+    "boundary": 1e-8,
+    "constitutive": 1e-8,
+    "local": 1e-8,
+    "coupling": 1e-8,
+    "force": 1e-7,
+    "mass": 1e-7
+  },
+  "operator_targets": {
+    "smooth": 1e-8,
+    "stress_gradient": 0.000001,
+    "smooth_Jv": 0.00001,
+    "same_discrete_root": 0.000001,
+    "fmm": 0.00001
+  },
+  "minimum_refinement_levels": 3,
+  "phase_targets": {
+    "P8": {
+      "cylinder": {
+        "stress_L2": 0.02,
+        "displacement_L2": 0.01,
+        "plastic_radius": 0.02,
+        "dissipation": 0.02,
+        "refinement_response": 0.02
+      },
+      "footing": {
+        "limit_load": 0.05,
+        "high_accuracy": 0.02,
+        "domain_support_difference": 0.02,
+        "reaction_settlement": 0.03
+      },
+      "srm": {
+        "reference_interval_distance": 0.05,
+        "high_accuracy": 0.03,
+        "excellent": 0.01,
+        "refinement_Fs": 0.02,
+        "search_resolution": 0.005,
+        "reference_pr": 16
+      }
+    },
+    "P9": {
+      "scope_certification": true,
+      "existing_regressions": true,
+      "release_approval_required": true
+    },
+    "P10": {
+      "head_L2": 0.01,
+      "series_flux": 0.01,
+      "general_flux_L2": 0.02
+    },
+    "P11": {
+      "settlement": 0.02,
+      "stress_L2": 0.03
+    },
+    "P12": {
+      "pressure_L2": 0.02,
+      "cumulative_drainage": 0.02,
+      "BE_time_order": 1
+    },
+    "P13": {
+      "final_settlement": 0.01,
+      "settlement_history": 0.02,
+      "pressure_L2": 0.02,
+      "drainage": 0.02,
+      "t50_t90": 0.03,
+      "same_discrete_root": 0.000001
+    },
+    "P14": {
+      "pressure_displacement_history": 0.03,
+      "pressure_peak": 0.03,
+      "peak_time": 0.05,
+      "final_settlement": 0.02,
+      "initial_undrained_pressure": 0.02
+    },
+    "P15": {
+      "settlement_pressure": 0.03,
+      "complex_reference": 0.05
+    },
+    "P16": {
+      "reference_Fs": 0.05,
+      "refinement_Fs": 0.02,
+      "search_resolution": 0.005
+    },
+    "P17": {
+      "smooth_operator": 1e-8,
+      "stress_gradient": 0.000001
+    },
+    "P18": {
+      "same_discrete_root": 0.000001
+    },
+    "P19": {
+      "fmm_operator": 0.00001,
+      "scope_certification": true
+    }
+  },
+  "sensitivity_only": {
+    "deformation_hydro": {
+      "global": 0.000001,
+      "coupling": 0.000001,
+      "local": 1e-8,
+      "force": 0.00001,
+      "mass": 0.00001
+    },
+    "srm": {
+      "global": 0.00001,
+      "coupling": 0.00001,
+      "local": 1e-8,
+      "force": 0.0001,
+      "mass": 0.0001
+    },
+    "mass_per_step_candidate": 0.00001,
+    "mass_cumulative_candidate": 0.0001,
+    "approval_required": true
+  },
+  "performance": {
+    "reference_pr": 14,
+    "auto_speedup_target": 1.2,
+    "consecutive_scales": 2,
+    "repetitions": 3
+  },
+  "dependency_proposal": {
+    "active": false,
+    "approval_required": true,
+    "P10": [
+      "verified_required_P0_P7_linear_features"
+    ],
+    "P11": [
+      "P10",
+      "verified_elastic_mechanics"
+    ],
+    "P12": [
+      "P11"
+    ],
+    "P13": [
+      "P12"
+    ],
+    "P14": [
+      "P13"
+    ],
+    "P15": [
+      "P14",
+      "verified_elastoplastic_mechanics"
+    ],
+    "P16": [
+      "P15",
+      "verified_dry_SRM"
+    ],
+    "P17": [
+      "P14"
+    ],
+    "P18": [
+      "P17",
+      "verified_target_P15_features"
+    ],
+    "P19": [
+      "all_dependencies_of_advertised_features"
+    ]
+  },
+  "preserve_existing_results": true,
+  "all_Fs_unconfirmed": true
+}

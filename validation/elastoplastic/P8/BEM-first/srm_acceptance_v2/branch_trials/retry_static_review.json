@@ -1,0 +1,25 @@
+{
+  "status": "REVIEWED_AFTER_REGRESSION",
+  "changes": [
+    "Optional strength derivative step; default remains 1e-5.",
+    "Separate trust-region research trial retains original 1e-12 root and strict physical gates."
+  ],
+  "checks": [
+    "Existing constrained-column F=2/4 regression PASS.",
+    "Explicit default and implicit default fingerprints identical.",
+    "All derivative steps 1e-5 through 1e-8 reproduce independent F=2 oracle.",
+    "Invalid/nonfinite/below-resolution steps rejected.",
+    "Local MC commit and stale-parent validation in trust-region path."
+  ],
+  "corrected_findings": [
+    "Trust-region prototype initially omitted local commit validation; corrected before adoption and verified against independent oracle."
+  ],
+  "measured": "Four FD trials and trust-region trial remain rejected; no Fs, collapse or bound inferred.",
+  "source_LF_sha256": {
+    "source\\elastic_bem_unified\\elasticbem\\srm_continuation.py": "1e7c124212a78b906e8f30447df4ee11b9bfcb8d3552a5c9e643161da82935ac",
+    "validation\\elastoplastic\\P8\\BEM-first\\trial_strength_difference.py": "9b3880f8e54e9f08f4e2e17a69843df631240a11c5b848ac34a97db0f0e181a2",
+    "validation\\elastoplastic\\P8\\BEM-first\\verify_strength_difference.py": "53ae2575997eea4f6c99913369893c051507b347c6006ca79c9c93198798f457",
+    "validation\\elastoplastic\\P8\\BEM-first\\trust_srm_trial.py": "1e1c1efec9ad90cc8b58455fc7d93752b780cca604978dd2554bcc9c4fd046d8",
+    "validation\\elastoplastic\\P8\\BEM-first\\verify_trust_srm.py": "4746da17b05599f487f065988438df8ef6abd9344a1e9db558b12c045e2dae21"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "status": "PASS_TARGETED_CONTROLS",
+  "reviewed": [
+    "Related material uses psi equal to the reduced phi for fixed F=.7. All five BEM steps and independent point paths are virgin replay.",
+    "The original-control coupled history uses fixed reduced physical c/phi, distinct from variable-strength SRM.",
+    "Hardening prototype defines alpha as sum of nonnegative multipliers and intercept k0+H*alpha. Independent H=0 returns coincide with Exact MC.",
+    "Hardening histories remain separate from the original model. Imposed-strain replay does not assert BEM equilibrium."
+  ],
+  "evidence": {
+    "hardening_material_control.json": "055e7c6cade904c7e2aec13c4b52fcfd4df991c15e152ed38d9f4f79e0957f4d",
+    "original/report.json": "7babec208f5138957eb7598a78aa3b1e8c7c0c13385499cbbb9c15ad956584bb",
+    "related/report.json": "452f6ea7abfe2f605a81be88a0d6eedb49e1b8bbbaa6e927d5850c21b2db470d",
+    "original/holdout/report.json": "c22635e64ec28fbf90c53291eb26ff69a4b00ff8bae27cc990e8e34b75bfb012",
+    "related/holdout/report.json": "2453acde8e46757dcab1c132b251325a409f2c1bfcd8512b2987fa8c4fa3aa8f"
+  },
+  "remaining": [
+    "Hardening full BEM coupling and equilibrium",
+    "Case1/2/4 related material BEM controls"
+  ]
+}

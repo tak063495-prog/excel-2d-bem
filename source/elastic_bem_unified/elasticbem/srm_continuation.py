@@ -30,11 +30,17 @@ def boundary_control(problem,region_name,point,component):
     return row,dict(region=region_name,point=point.tolist(),component=component,element=int(e),natural_coordinate=st.tolist())
 
 
-def displacement_trial(solver,parent,region_name,point,component,target,*,strength_guess=None,maxiter=60):
+def displacement_trial(solver,parent,region_name,point,component,target,*,strength_guess=None,maxiter=60,strength_difference_step=1e-5):
+    """Vary the strength derivative for diagnostics without changing root gates."""
     solver._check(parent);p=solver.problem
     if parent.current.coupled.factor!=1.:raise ValueError('Complete gravity ramp before displacement-parameterized SRM.')
     if not np.isscalar(target) or isinstance(target,(bool,np.bool_)) or not np.isfinite(target):raise ValueError('Finite control displacement required.')
     if not isinstance(maxiter,int) or isinstance(maxiter,bool) or maxiter<1:raise ValueError('Positive continuation iteration limit required.')
+    try:
+        valid_step=not isinstance(strength_difference_step,(bool,np.bool_)) and isinstance(strength_difference_step,(int,float,np.integer,np.floating)) and np.isfinite(float(strength_difference_step)) and strength_difference_step>0
+    except (TypeError,ValueError,OverflowError):valid_step=False
+    if not valid_step:
+        raise ValueError('Positive finite strength derivative step required.')
     row,control=boundary_control(p,region_name,point,component);target=float(target)
     current=p.length*float(row@parent.current.coupled.boundary_unknown)
     if abs(target-current)<=1e-14*max(1.,abs(current)):raise ValueError('Continuation requires a changed control displacement.')
@@ -46,7 +52,8 @@ def displacement_trial(solver,parent,region_name,point,component,target,*,streng
         with solver._strength(F):packet=p.reduced_residual(q,1.,fixed_parent,1e-13,jacobian)
         r,tr,z=packet[:3];res=np.r_[r,row@z-target/p.length]
         if not jacobian:return res,tr,z
-        h=min(1e-5*max(1.,F),.25*F)
+        h=min(strength_difference_step*max(1.,F),.25*F)
+        if F+h==F or F-h==F:raise ValueError('Strength derivative step is below floating-point resolution.')
         with solver._strength(F+h):plus=p.reduced_residual(q,1.,fixed_parent)[0]
         with solver._strength(F-h):minus=p.reduced_residual(q,1.,fixed_parent)[0]
         J=np.empty((p.np+1,p.np+1));J[:-1,:-1]=packet[3];J[:-1,-1]=(plus-minus)/(2*h)
@@ -77,7 +84,8 @@ def displacement_trial(solver,parent,region_name,point,component,target,*,streng
     if parent.fingerprint()!=before:raise RuntimeError('Displacement continuation changed its accepted parent.')
     report=dict(converged=True,kind='strength_displacement_control',strength_factor=F,gravity_load_factor=1.,control=control,
                 iterations=iteration,residual_history=history,physical_checks=checks,parent_preserved=True,
-                classification='ACCEPTED_EQUILIBRIUM_BRANCH; stability and Fs not established',strength_derivative='centered finite difference; fixed parent; unchanged C and source maps')
+                classification='ACCEPTED_EQUILIBRIUM_BRANCH; stability and Fs not established',strength_derivative='centered finite difference; fixed parent; unchanged C and source maps',
+                strength_difference_step=float(strength_difference_step))
     if F<=parent.current.strength_factor:
         raise NonlinearError('STRENGTH_TURNING_CANDIDATE','A certified root has nonincreasing F; accepted prefix retained; turning candidate is not a collapse or Fs conclusion.',dict(report,converged=False,classification='CERTIFIED_TURNING_CANDIDATE; not committed; Fs not established',candidate=candidate.to_dict()))
     state=SRMState(solver.signature,parent.frames+(SRMFrame(F,'strength',candidate),))

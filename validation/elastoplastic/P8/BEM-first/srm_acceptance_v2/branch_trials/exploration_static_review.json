@@ -1,0 +1,30 @@
+{
+  "status": "REVIEWED_AFTER_REGRESSION",
+  "static_analysis": "pyflakes clean",
+  "source_LF_sha256": {
+    "complementarity_strength_trial.py": "5fe7eb6f655563e4da068a82872d0adbed2bc477f243de83d556e1168e297a74",
+    "verify_complementarity_strength.py": "e2d847f2b37ee50c02e7cd98f9c64c684c5ecdc199ada8d1a12c3a9ca3ea2c83",
+    "trace_complementarity_strength.py": "95e0a2a84d938b8c9c657d7e2d4eb603b1b56b6cbe6e7066598f0c79c9eba476",
+    "krylov_strength_trial.py": "3920767bedbc9660259357ee1b6e3e873bb6062b1e80e0c427d234dda17d206c",
+    "verify_krylov_strength.py": "ca1ca043e73f81658b227437e08b775c940184f8260808e699d2fe105e16def4",
+    "retry_strength_control.py": "83b0e36ff9e2884992df9c34d20d833f4f8b1f8134a67f5a11ab6958aa625bd4",
+    "uniform_slope_trial.py": "01be8435020e670d699420010b1340a51246f29b4888c44e5746ce7d2523a51a",
+    "verify_srm_exploration.py": "9341748bb2293f271851d5e90ae7741830285b28779cd203af913dbdf5e3a234"
+  },
+  "regressions": {
+    "complementarity_regression/report.json": "e05ecb5e92288965e620abd774c7c03973149895c6ad54704cc5829dc4ff529f",
+    "matrix_free_regression/report.json": "83f75ae7787f2eb0c4eee0c89e081b0ea492f6c245c2d83acd24e5b0fb09f98f",
+    "exploration_regression.json": "d95f76101e12ba46439babb30058d19d426075360664f2db8df95472e1ff33c1"
+  },
+  "checks": [
+    "Principal ordering uses all six invariant faces; fixed in-plane basis avoids division by equal axial/in-plane principal values. Unsupported degenerate in-plane trial spectrum is rejected.",
+    "Analytic Jacobian includes flow rotation and complementarity derivatives; random finite differences include nonzero rotation, and independent frictional/nonfrictional column oracles pass.",
+    "Only candidates satisfying the original exact-return root, fresh strict physical checks and local commit enter immutable connected SRM histories.",
+    "Identical-parent direct steps and matrix-free failures preserved; success at the same target proves that numerical failure alone is not collapse.",
+    "Virgin uniform replay compares the same material, physical load sequence and fixed independent 50 points; boundary cofactor is disclosed.",
+    "L3/L4 capability guards and all-Newton system counts rerun; no performance, full causal, spatial convergence or Fs claim."
+  ],
+  "P8_status": "UNDETERMINED",
+  "Fs": null,
+  "release_authorized": false
+}

@@ -1,0 +1,22 @@
+{
+  "status": "PASS_TARGETED_REGRESSIONS",
+  "files": {
+    "verify_localization_directions.py": "6c4c5dda2b36a99e81bcdfadee4494d0855d5acc8baa518e6aa22c1542197fa0"
+  },
+  "reviewed": [
+    "Physical shear convention checked by stress tensor contraction. Both polarities tested against exact one-sided return.",
+    "Rate differences converge at h=1e-7,1e-8,1e-9. Face loading direction is admitted only if exact response agrees with the frozen branch.",
+    "Repeated roots use the nonlinear exact return. Manufactured edge-max, edge-min and apex pass rotation and one-sided convergence.",
+    "Negative rank-one work is classified as local strong-ellipticity failure. No global Fs or unique solver cause inferred."
+  ],
+  "tests": {
+    "Case1": "964b9ab9853ef03e482c5eb45a56e3e478e92264c00be3577f2fb6d1a0284ac2",
+    "Case2": "c08a2382b2af5c6e24c84f46b72eab40ae59e7026c4dbca84551a51fed0a6c82",
+    "Case3": "b3c33361ba1edb28d9935ee47eb89da2872f79a063ebf83d3c2e59b4604dd276",
+    "Case4": "bb0bd2849fea17a0234ddfc2fe0e450fdd2a3582e301981ec9436b4246f4b462"
+  },
+  "remaining": [
+    "Untested directions and 3D normals",
+    "Global bifurcation and uniqueness of equilibrium branch"
+  ]
+}
