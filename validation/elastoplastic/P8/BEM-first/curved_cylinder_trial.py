@@ -18,6 +18,7 @@ from elasticbem.benchmark_history import plastic_work_increment
 from compare_refinements import checked_state,physical
 from curved_actual_sources import evaluate as actual_source
 from curved_pressure_batch import evaluate as pressure_evaluate
+from mapped_curved_sources import load_sector
 
 
 def model_for(angular,rings,axis_h,inner_rings=None,axis_radii=None,axis_min_subdivisions=1):
@@ -70,6 +71,9 @@ class CurvedProblem(BenchmarkProblem):
     def __init__(self,model,actual_batch=False,pressure_batch=False):
         if type(actual_batch) is not bool or type(pressure_batch) is not bool:raise ValueError('Batching flags must be boolean.')
         self.actual_batch=actual_batch;self.pressure_batch=pressure_batch
+        mapped=any('direction_segments' in s for r in model.get('regions',[]) for s in r.get('plastic_support',[]))
+        if mapped and model.get('curved_cell_scheme')!=2:raise ValueError('Mapped source input requires curved scheme 2.')
+        if model.get('curved_cell_scheme') not in (1,2):raise ValueError('Unsupported curved source scheme.')
         if model.get('solver',{}).get('backend','dense')!='dense':raise ValueError('Curved prototype currently requires Dense.')
         if model.get('dimension')!=2 or model.get('state')!='plane_strain' or len(model.get('regions',[]))!=1 or model.get('interfaces'):
             raise ValueError('Curved cylinder prototype requires one plane-strain region.')
@@ -88,7 +92,15 @@ class CurvedProblem(BenchmarkProblem):
         expected={(a,b,lo,hi) for a,b in zip(radii,radii[1:]) for lo,hi in zip(angles,angles[1:])}
         if len(bounds)!=len(expected) or set(bounds)!=expected or angles[0]!=0 or angles[-1]!=np.pi/2:
             raise ValueError('Curved supports must completely tile one quarter-annulus without overlaps.')
-        cells=[CurvedSector(*bound) for bound in bounds]
+        cells=[load_sector(spec) for spec in supports]
+        directions={}
+        for cell in cells:
+            key=(cell.lo,cell.hi)
+            pieces=getattr(cell,'direction_segments',[(cell.lo,cell.hi,getattr(cell,'direction_controls',None))])
+            signature=[(lo,hi,np.asarray(g).tolist()) for lo,hi,g in pieces]
+            if key in directions and signature!=directions[key]:
+                raise ValueError('All radial layers must share identical angular geometry.')
+            directions[key]=signature
         for spec,cell in zip(supports,cells):np.testing.assert_allclose(spec['vertices'],cell.vertices[:4],rtol=0.,atol=1e-12*cell.scale)
         mesh=r['mesh'];s,w=mesh.regular_rule(48)
         area=sum(.5*float((w*mesh.geometry(e,s)[1])@np.sum(mesh.geometry(e,s)[0]*mesh.geometry(e,s)[2],axis=1)) for e in range(mesh.ne))
@@ -107,7 +119,12 @@ class CurvedProblem(BenchmarkProblem):
             if kind in ('inner','outer'):
                 for point in mesh.geometry(e,np.array([[-1.],[0.],[1.]]))[0]:
                     theta=np.arctan2(point[1],point[0]);candidates=inner if kind=='inner' else outer
-                    distance=min((cell.mesh.closest(3 if kind=='inner' else 1,point)[1] for (lo,hi),cell in candidates.items() if lo-1e-12<=theta<=hi+1e-12),default=np.inf)
+                    distances=[]
+                    for (lo,hi),cell in candidates.items():
+                        if lo-1e-12<=theta<=hi+1e-12:
+                            edges=getattr(cell,'inner_edges' if kind=='inner' else 'outer_edges',[3 if kind=='inner' else 1])
+                            distances.extend(cell.mesh.closest(edge,point)[1] for edge in edges)
+                    distance=min(distances,default=np.inf)
                     if distance>1e-10*mesh.scale:raise ValueError('Curved exterior and source-cell interfaces disagree.')
         return cells
     def _cell_points(self,ids):return np.array([self.bindings[i][1].center for i in ids])
@@ -163,7 +180,9 @@ class CurvedProblem(BenchmarkProblem):
         return checks
 
 
-def run(angular,rings,large_step=False,inner_rings=None,boundary_template=None,resume=False,actual_batch=False,tag=None,pressure_batch=False):
+def run(angular,rings,large_step=False,inner_rings=None,boundary_template=None,resume=False,actual_batch=False,tag=None,pressure_batch=False,model_override=None):
+    if model_override is not None and (resume or boundary_template is not None):
+        raise ValueError('An explicit factor-study model requires a virgin run without a boundary template.')
     suffix='' if inner_rings is None else f'_band{inner_rings}'
     if boundary_template is not None:suffix+='_fixed_boundary'
     if tag is not None:
@@ -173,7 +192,9 @@ def run(angular,rings,large_step=False,inner_rings=None,boundary_template=None,r
     if resume:
         if (out/'report.json').exists():raise FileExistsError('Completed or failed trials are not overwritten.')
         model=read(out/'input.json')
-    else:out.mkdir(parents=True,exist_ok=False);model=model_for(angular,rings,.05,inner_rings)
+    else:
+        out.mkdir(parents=True,exist_ok=False)
+        model=copy.deepcopy(model_override) if model_override is not None else model_for(angular,rings,.05,inner_rings)
     start=time.perf_counter()
     if boundary_template is not None and not resume:
         frozen=read(boundary_template)
@@ -190,6 +211,11 @@ def run(angular,rings,large_step=False,inner_rings=None,boundary_template=None,r
     provenance['fresh_actual_source_batch']=actual_batch
     provenance['fresh_pressure_batch']=pressure_batch
     write(out/('resume_provenance.json' if resume else 'provenance.json'),provenance)
+    if model_override is not None:
+        archived=out/'execution_sources';archived.mkdir()
+        for source in Path(__file__).parent.glob('*curved*.py'):
+            (archived/source.name).write_bytes(source.read_bytes())
+        write(archived/'manifest.json',{p.name:digest(p) for p in archived.glob('*.py')})
     problem=CurvedProblem(model,actual_batch,pressure_batch);a=problem.initial_state();states=[a];steps=[];work=[];failure=None
     write(out/('resume_curved_map_reports.json' if resume else 'curved_map_reports.json'),problem.curved_map_reports)
     print('assembled',problem.n,problem.m,flush=True)

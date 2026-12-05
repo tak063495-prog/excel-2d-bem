@@ -83,9 +83,60 @@
       "cumulative_work": 0.0007628871394169799,
       "failed_candidate": null,
       "input_hash": "90089b87213befec03dc9e78c18a1dc2d8d72b79214aabceba07d641e2620731"
+    },
+    {
+      "name": "nonlinear_a16_r24_band20_fixed_boundary_arc8",
+      "status": "ACCEPTED_PATH",
+      "accepted": 4,
+      "n_boundary": 2352,
+      "source_cells": 384,
+      "strict_physical": {
+        "maximum_final_nonlinear_residual": 5.04441935233377e-14,
+        "boundary_residual": 5.379574310125535e-13,
+        "constitutive_stress_residual": 1.3084464417496434e-10,
+        "local_state_residual": 7.646525397124762e-16,
+        "relative_force_imbalance": 3.554423831561086e-09
+      },
+      "cumulative_work": 0.0007628691154057819,
+      "failed_candidate": null,
+      "input_hash": "a188c2678df52732bff13c5dc9aed50f090f370326cd93a2bfc1d8c2f940962c"
+    },
+    {
+      "name": "nonlinear_a16_r24_band20_fixed_boundary_arc16",
+      "status": "ACCEPTED_PATH",
+      "accepted": 4,
+      "n_boundary": 3888,
+      "source_cells": 384,
+      "strict_physical": {
+        "maximum_final_nonlinear_residual": 5.6765855577371906e-14,
+        "boundary_residual": 5.265148643920235e-13,
+        "constitutive_stress_residual": 1.4719989846823928e-10,
+        "local_state_residual": 7.028981780022569e-16,
+        "relative_force_imbalance": 3.719641916787279e-09
+      },
+      "cumulative_work": 0.0007628678366824254,
+      "failed_candidate": null,
+      "input_hash": "6dd023d1df33470ce062e4a65e1d803c6018a0c4f79408e0acb56395b1551753"
     }
   ],
   "radial_study": [
+    {
+      "name": "nonlinear_a16_r20_band16_fixed_boundary_arc4",
+      "status": "ACCEPTED_PATH",
+      "accepted": 4,
+      "n_boundary": 1584,
+      "source_cells": 320,
+      "strict_physical": {
+        "maximum_final_nonlinear_residual": 7.943474979350829e-18,
+        "boundary_residual": 2.172075473356303e-14,
+        "constitutive_stress_residual": 1.1501798420959452e-13,
+        "local_state_residual": 7.403409949253861e-16,
+        "relative_force_imbalance": 3.2336108269391994e-08
+      },
+      "cumulative_work": 0.0007620100645173828,
+      "failed_candidate": null,
+      "input_hash": "cc044c843cbe55610ae663b2cc4a5f7c90cacc21c4323ae5a7eb212c5e9c5b94"
+    },
     {
       "name": "nonlinear_a16_r24_band20_fixed_boundary_arc4",
       "status": "ACCEPTED_PATH",
@@ -102,6 +153,23 @@
       "cumulative_work": 0.0007628871394169799,
       "failed_candidate": null,
       "input_hash": "90089b87213befec03dc9e78c18a1dc2d8d72b79214aabceba07d641e2620731"
+    },
+    {
+      "name": "nonlinear_a16_r28_band24_fixed_boundary_arc4",
+      "status": "ACCEPTED_PATH",
+      "accepted": 4,
+      "n_boundary": 1584,
+      "source_cells": 448,
+      "strict_physical": {
+        "maximum_final_nonlinear_residual": 2.0565626511579836e-13,
+        "boundary_residual": 1.5216702250507273e-12,
+        "constitutive_stress_residual": 5.107922076257382e-10,
+        "local_state_residual": 7.336731554351888e-16,
+        "relative_force_imbalance": 4.708309076582313e-08
+      },
+      "cumulative_work": 0.0007636409931370352,
+      "failed_candidate": null,
+      "input_hash": "6f29fad4472cc3a30a19af9c560784ca62bf595d7faa92b44700d4f9fae1e513"
     }
   ],
   "axis_only_study": [

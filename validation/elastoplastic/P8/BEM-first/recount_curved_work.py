@@ -7,7 +7,7 @@ import numpy as np
 from relocate_case3 import read,write,digest
 from cylinder_geometry_audit import OUT
 from compare_refinements import checked_state,physical
-from verify_curved_sources import CurvedSector
+from mapped_curved_sources import load_sector
 from elasticbem.benchmarks import cylinder_reference
 
 
@@ -20,7 +20,7 @@ def main(folder):
     signature=hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     assert all(s.signature==signature and len(s.factors)==i for i,s in enumerate(states))
     assert all(b.factors[:-1]==a.factors for a,b in zip(states,states[1:]))
-    cells=[CurvedSector(*s['curved_sector']) for s in spec['plastic_support']];area=np.array([c.measure for c in cells]);assert min(area)>0
+    cells=[load_sector(s) for s in spec['plastic_support']];area=np.array([c.measure for c in cells]);assert min(area)>0
     tensors=[(np.array([p.stress for p in s.plastic_states]),np.array([p.plastic_strain for p in s.plastic_states])) for s in states]
     assert not np.any(tensors[0][1])
     values=[float(np.einsum('n,nij,nij->',area,stress,ep-tensors[i][1])) for i,(stress,ep) in enumerate(tensors[1:])]

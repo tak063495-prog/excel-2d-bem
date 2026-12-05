@@ -39,7 +39,7 @@ def verify(folder):
 def main():
     base=OUT/'C3';original=read(base/'nonlinear_a16_r24_band20/input.json')
     source=original['regions'][0]['plastic_support'];rows=[]
-    for tag in ('','_fixed_boundary_arc2','_fixed_boundary_arc4','_fixed_boundary_arc8'):
+    for tag in ('','_fixed_boundary_arc2','_fixed_boundary_arc4','_fixed_boundary_arc8','_fixed_boundary_arc16'):
         name='nonlinear_a16_r24_band20'+tag;folder=base/name
         if not (folder/'report.json').exists():continue
         model=read(folder/'input.json');assert model['regions'][0]['plastic_support']==source
