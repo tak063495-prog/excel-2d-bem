@@ -1,4 +1,4 @@
-"""Direct mixed-boundary Biot BIE for a homogeneous plane-strain BE increment."""
+"""Direct mixed-boundary Biot BIE for homogeneous 2D plane-strain and 3D BE steps."""
 
 import numpy as np
 from .biot_kernel import BiotKernel, biot_batch

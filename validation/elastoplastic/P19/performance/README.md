@@ -21,3 +21,5 @@ python validation/elastoplastic/P19/performance/compare.py darcy2d before-after.
 2D のサイズ引数は正方形の一辺の分割数。タイミングは各バックエンドを新規プロセスで起動し、初回を除いた3回の中央値とする。実行順は交互に入れ替える。直接残差監査と結果評価を含める。3D Darcy の単発測定は darcy_cube_results.json に収録した。300要素の測定では Dense が約2.2秒、FMM が約15.5秒であり、この規模の3Dでは Dense が速い。
 
 108要素の3D Biot では遠方クラスタ対528組を使い、独立残差は 5.10e-14、Dense との最大圧力差は 3e-13 kPa 未満。解析解との最大圧力差は両方式とも 0.0428 kPa で、定数要素の離散化誤差を含む。Dense は10.1秒、FMM は71.2秒（各1回）。二次要素12枚では解析解との最大圧力差は 0.000174 kPa。各評価点は biot_cube_results.json を参照。
+
+2D 浸透流192境界要素では旧FMM 12.70秒、新FMM 3.87秒、Dense 1.61秒（中央値）。比較元は 8cf519992a8f3759631d45986c505e8fa7c8d093。計算結果と全試行は darcy_before_after.json に含めた。
