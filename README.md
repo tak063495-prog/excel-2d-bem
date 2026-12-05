@@ -8,6 +8,8 @@
 
 このブランチでは、定常・非定常浸透、片連成、固定応力法による線形圧密をPythonで実行できます。[実行方法とAPI](docs/elastoplastic_bem/P10_P14_PYTHON.md)、[最新基準による工程判定・適用範囲・計算履歴](validation/elastoplastic/P10_P14/transient/RESULTS.md)を参照してください。
 
+P15・P16の材料点連成、拘束圧密、圧密履歴からの強度試行は[独立成分の検証結果と再現手順](validation/elastoplastic/P15_P16/RESULTS.md)にまとめています。
+
 ## ダウンロードと実行
 
 - [VBA組込済みExcelブック](outputs/bem_vba_stage3/Elastic_BEM_VBA_Full.xlsm)

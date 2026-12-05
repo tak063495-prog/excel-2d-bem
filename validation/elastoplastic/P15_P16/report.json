@@ -1,0 +1,102 @@
+{
+  "triaxial": [
+    {
+      "c": 10.0,
+      "psi": 30.0,
+      "mode": "drained_equilibrium",
+      "steps": 24,
+      "error": 3.9463186045599805e-15,
+      "mass": 0.0
+    },
+    {
+      "c": 10.0,
+      "psi": 30.0,
+      "mode": "undrained_increment",
+      "steps": 24,
+      "error": 7.682600923097548e-15,
+      "mass": 1.507315684305215e-15
+    },
+    {
+      "c": 10.0,
+      "psi": 5.0,
+      "mode": "drained_equilibrium",
+      "steps": 24,
+      "error": 3.1829788937418656e-15,
+      "mass": 0.0
+    },
+    {
+      "c": 10.0,
+      "psi": 5.0,
+      "mode": "undrained_increment",
+      "steps": 24,
+      "error": 4.1004438041353644e-15,
+      "mass": 9.177042332967312e-15
+    },
+    {
+      "c": 0.0,
+      "psi": 0.0,
+      "mode": "drained_equilibrium",
+      "steps": 24,
+      "error": 5.074066167232183e-15,
+      "mass": 0.0
+    },
+    {
+      "c": 0.0,
+      "psi": 0.0,
+      "mode": "undrained_increment",
+      "steps": 24,
+      "error": 4.8177445467885465e-15,
+      "mass": 1.3877787807814457e-09
+    }
+  ],
+  "strength_trials": [
+    {
+      "parent_step": 0,
+      "mode": "frozen_pressure",
+      "pressure": 10.0
+    },
+    {
+      "parent_step": 0,
+      "mode": "undrained_increment",
+      "pressure": 10.03164890811267
+    },
+    {
+      "parent_step": 0,
+      "mode": "drained_equilibrium",
+      "pressure": 9.0
+    },
+    {
+      "parent_step": 12,
+      "mode": "frozen_pressure",
+      "pressure": 10.52219321148825
+    },
+    {
+      "parent_step": 12,
+      "mode": "undrained_increment",
+      "pressure": 10.485841866328306
+    },
+    {
+      "parent_step": 12,
+      "mode": "drained_equilibrium",
+      "pressure": 9.0
+    },
+    {
+      "parent_step": 24,
+      "mode": "frozen_pressure",
+      "pressure": 10.52219321148825
+    },
+    {
+      "parent_step": 24,
+      "mode": "undrained_increment",
+      "pressure": 10.485841866328306
+    },
+    {
+      "parent_step": 24,
+      "mode": "drained_equilibrium",
+      "pressure": 9.0
+    }
+  ],
+  "component_checks": "PASS",
+  "P15": "UNDETERMINED",
+  "P16": "UNDETERMINED"
+}
