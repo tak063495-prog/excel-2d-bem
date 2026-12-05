@@ -51,6 +51,10 @@ class OpeningInterface:
         # Irreversible tension cut-off (interface damage): a node whose compression reaches zero
         # loses its cohesion; friction remains if it re-closes. Set by follow(debond=True).
         self.debonded = np.zeros(n, bool)
+        # event mode: bonded (not yet debonded) nodes are kept closed (zero gap); a bonded node
+        # whose compression would become negative triggers a debond event at p = 0 (tension-crack
+        # initiation: cohesion lost, friction kept, opening allowed by complementarity).
+        self.event_mode = False
 
     def _state(self, prev_t, prev_g, ut, ug):
         c = self.c
@@ -64,7 +68,7 @@ class OpeningInterface:
         c, n = self.c, self.n
         E, L = c.stress_scale, c.length_scale
         jt, g, s, p = self._state(prev_t, prev_g, ut, ug)
-        closed = g / L <= (p - pressure) / E
+        closed = (g / L <= (p - pressure) / E) | (self.event_mode & ~self.debonded)
         strength = law.cohesion * ~self.debonded + law.friction * np.maximum(p - pressure, 0)
         lim = np.where(closed, lam * strength / E, 0.)
         target = s / E - ut
@@ -92,7 +96,7 @@ class OpeningInterface:
         strength = law.cohesion + law.friction * np.maximum(self.p0 - pressure, 0)
         return float(1 / np.min(strength / np.maximum(np.abs(self.s0), 1e-300)))
 
-    def step(self, law, prev_t, prev_g, lam_prev, control, guess=None, tol=1e-11, max_iter=100, pressure=0.):
+    def step(self, law, prev_t, prev_g, lam_prev, control, guess=None, tol=1e-9, max_iter=100, pressure=0.):
         n, L = self.n, self.c.length_scale
         x = np.zeros(2 * n) if guess is None else np.array(guess[0], float)
         lam = lam_prev if guess is None else float(guess[1])
@@ -166,7 +170,7 @@ class OpeningInterface:
         shear = np.sum(it_ * c.tangent, axis=1)
         comp = -np.sum(it_ * c.normal, axis=1)
         gap = self.orient * np.sum(dj * c.normal, axis=1)
-        closed = gap / L <= (comp - pressure) / E
+        closed = (gap / L <= (comp - pressure) / E) | (self.event_mode & ~self.debonded)
         red = law.reduced(1 / lam)
         cap = np.where(closed, red.cohesion * ~self.debonded + red.friction * np.maximum(comp - pressure, 0), 0.)
         berr = np.linalg.norm(c.boundary.apply(uu, tt) - c.rhs)
@@ -199,26 +203,43 @@ class OpeningInterface:
         guess = None if mode == "displacement" else (np.zeros(2 * n), lam - .5 * dm / psi)
         steps, status, m = [], "STEP_CAP", 0.
         self.debonded[:] = False
+        self.event_mode = bool(debond)
         self.events = []
+        self.failures = []
+        tension_node = None
         last_p = self.p0.copy()
+        dm_ok = dm
         while len(steps) < max_steps:
             control = ("displacement", sigma, m + dm) if mode == "displacement" else ("arclength", dm, psi, last)
+            if dm >= 1e-8 * L:
+                tension_node = None
             try:
                 x, ln, its, slide, opened = self.step(law, pt, pg, lam, control, guess, pressure=pressure)
-                if mode == "arclength" and np.mean(L * x[:n] * last[0]) + psi ** 2 * (ln - lam) * last[1] < 0:
+                if mode == "arclength" and steps and np.mean(L * x[:n] * last[0]) + psi ** 2 * (ln - lam) * last[1] < 0:
                     raise PathFailure("backward arc-length root")
+                if mode == "arclength" and not steps and sigma * np.mean(x[:n]) < 0:
+                    raise PathFailure("first arc-length step must increase the mean slip")
                 if mode == "displacement" and sigma * np.mean(L * x[:n]) < .5 * dm:
                     raise PathFailure("no control progress")
+                if self.event_mode:
+                    _, _, _, ptry = self._state(pt, pg, x[:n], x[n:])
+                    bonded = np.flatnonzero(~self.debonded)
+                    neg = bonded[(ptry[bonded] - pressure) < 0]
+                    if len(neg):
+                        tension_node = int(neg[np.argmin(ptry[neg])])
+                        raise PathFailure("bonded node in tension")
                 result, gap = self.finish(law, pt, pg, x, ln, its, pressure)
                 if not result.report["converged"]:
                     raise PathFailure("state failed the contact report")
             except PathFailure as error:
-                near = (last_p - pressure) / self.c.stress_scale < debond_tol
-                if debond and law.cohesion > 0 and np.any(near & ~self.debonded):
-                    new = np.flatnonzero(near & ~self.debonded)
-                    self.debonded[new] = True
-                    self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, nodes=new.tolist(),
-                                            compression_kPa=last_p[new].tolist(), reason=str(error)))
+                self.failures.append(dict(after_step=len(steps), dm=float(dm), reason=str(error)))
+                if debond and law.cohesion > 0 and dm < 1e-8 * L and tension_node is not None:
+                    k = tension_node
+                    self.debonded[k] = True
+                    self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=int(k),
+                                            compression_kPa_last=float(last_p[k]), reason=str(error)))
+                    tension_node = None
+                    dm = dm_ok
                     guess = None
                     continue
                 dm *= .25
@@ -232,6 +253,7 @@ class OpeningInterface:
             pt, pg, lam, last = result.jump.copy(), pg + L * x[n:], ln, inc
             m = float(sigma * np.mean(pt))
             last_p = result.compression.copy()
+            dm_ok = dm
             rec = dict(debonded_nodes=int(self.debonded.sum()), F=1 / lam, lam=lam, mean_slip_m=m, max_slip_m=float(np.max(abs(pt))),
                        sliding_nodes=int(np.count_nonzero(slide & ~opened)), open_nodes=int(np.count_nonzero(opened)),
                        nodes=n, newton_iterations=its, step_control=dm, result=result, max_gap_m=float(np.max(pg)))
