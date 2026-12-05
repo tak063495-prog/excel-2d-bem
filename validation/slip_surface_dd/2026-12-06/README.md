@@ -26,6 +26,16 @@ Diagnosis of the Case4 stop without cracks: diag-c4a-turning-case4.json (node 5 
 closed-sliding <-> open; c -> 0 jump). Slopes with --crack: c3-slopes-f2crack-case*.json and diag-c4c-slope-*.json
 (still DIAGNOSTIC; see HANDOFF_20261206.md).
 
+## Session 4 (2026-12-06 06:2x JST)
+- Correction: c4b-crack-run3-relctl / c2e-follow2-run3-relctl were not run with a relative control equation (that
+  code was lost in a box replacement before commit); they are plain re-runs. Final re-check with the current code:
+  c4b-crack-run5-session4.json, c2e-follow2-run5-session4.json (same numbers as above).
+- Cut-end node response (diag-c5a-end-nodes-case1..4.json): opening relieves compression at every node, no non-positive
+  diagonal or 2x2 principal minor -> the end nodes are not ill-posed by themselves.
+- Slope Case1 (diag-c5b-*, diag-c5c-*): stops at F 0.581126 (74/147 sliding); node 144 cracks; gradual cohesion release
+  stalls at factor 0.869; forcing it open gives penetration -> suspected non-existence of the coupled friction/opening
+  solution at that state. DIAGNOSTIC.
+
 ## Not resolved (DIAGNOSTIC values)
 - planar Case4 c,phi: tension cut-off stops at 2.917151 (Newton cycling; LE 3.055901, -4.54%); cohesive zone gc=1e-3 m
   reaches 2.934140 then the root unloads (at peak 70 sliding + 9 open / 87, not a mechanism). Debond variants stall at
