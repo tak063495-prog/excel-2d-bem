@@ -35,7 +35,7 @@ def lines(source):
     return json.loads(open(source).read())
 
 
-def evaluate(index, line, spacing, end_spacing, max_steps=800, method="follow2", debond=False):
+def evaluate(index, line, spacing, end_spacing, max_steps=800, method="follow2", debond=False, gc=None, mu=()):
     case = MANIFEST["cases"][index]
     law = Coulomb(case["c"], math.tan(math.radians(case["phi_deg"])))
     t0 = time.time()
@@ -45,7 +45,8 @@ def evaluate(index, line, spacing, end_spacing, max_steps=800, method="follow2",
     op = OpeningInterface(closed)
     t1 = time.time()
     if method == "follow2":
-        steps, status = op.follow2(law, control="arclength", debond=debond, max_steps=max_steps)
+        steps, status = op.follow2(law, control="arclength", debond=debond, max_steps=max_steps, gc=gc, cz=gc is not None,
+                                   mu_path=mu)
     else:
         steps, status = op.follow(law, mode="displacement", debond=True, max_steps=max_steps)
     path_s = time.time() - t1
@@ -67,7 +68,7 @@ def evaluate(index, line, spacing, end_spacing, max_steps=800, method="follow2",
     fails = {}
     for f in op.failures:
         fails[f["reason"][:40]] = fails.get(f["reason"][:40], 0) + 1
-    return dict(id=case["id"], method=method, debond=debond, failure_counts=fails, line_m=line, spacing_m=spacing, end_spacing_m=end_spacing, summary=s,
+    return dict(id=case["id"], method=method, debond=debond, cohesive_zone_gc_m=gc, smoothing_mu_path=list(mu), failure_counts=fails, line_m=line, spacing_m=spacing, end_spacing_m=end_spacing, summary=s,
                 events=op.events, steps=recs, timing=dict(contact_build_s=build, path_s=path_s))
 
 
@@ -92,6 +93,8 @@ def main():
     p.add_argument("--tag", default="")
     p.add_argument("--method", default="follow2", choices=["follow2", "follow"])
     p.add_argument("--debond", action="store_true")
+    p.add_argument("--gc", type=float, default=None, help="cohesive-zone opening length (m); enables the cz form")
+    p.add_argument("--mu", default="", help="smoothing continuation, e.g. 1e-6,1e-8 (final solve always mu = 0)")
     a = p.parse_args()
     src = lines(a.line)
     path = HERE / f"c3-slopes{a.tag}.json"
@@ -100,7 +103,8 @@ def main():
         cid = MANIFEST["cases"][i]["id"]
         if cid not in src:
             continue
-        row = evaluate(i, src[cid], a.spacing, a.end_spacing, method=a.method, debond=a.debond)
+        row = evaluate(i, src[cid], a.spacing, a.end_spacing, method=a.method, debond=a.debond, gc=a.gc,
+                       mu=tuple(float(v) for v in a.mu.split(",") if v))
         row["v6_strict_1e-7"] = v6(i, row, 1e-7)
         row["v6_relaxed_1e-5"] = v6(i, row, 1e-5)
         out["rows"] = [r for r in out["rows"] if r["id"] != cid] + [row]

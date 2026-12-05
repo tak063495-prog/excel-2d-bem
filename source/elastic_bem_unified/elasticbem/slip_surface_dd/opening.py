@@ -55,6 +55,10 @@ class OpeningInterface:
         # whose compression would become negative triggers a debond event at p = 0 (tension-crack
         # initiation: cohesion lost, friction kept, opening allowed by complementarity).
         self.event_mode = False
+        # optional cohesive-zone softening (2026-12-06): an OPEN node keeps shear strength
+        # c * max(0, 1 - gap/gc) (normal traction zero), so the strength is continuous at opening
+        # instead of jumping c -> 0. None = plain tension cut-off.
+        self.gc = None
 
     def _state(self, prev_t, prev_g, ut, ug):
         c = self.c
@@ -64,13 +68,56 @@ class OpeningInterface:
         p = self.p0 + c.pressure_response @ jt + self.Pg @ g
         return jt, g, s, p
 
+    def _residual_cz(self, law, prev_t, prev_g, ut, ug, lam, jacobian=False, pressure=0.):
+        """Cohesive-zone form (self.gc set, self.cz True): strength is continuous in (gap, p),
+        lim = lam (c ~debonded clip(1 - g/gc, 0, 1) + tan(phi) <p - pw>) for every node, and the
+        normal complementarity min(g/L, (p-pw)/E) = 0 is smoothed (CHKS) with self.mu (mu = 0 exact)."""
+        c, n = self.c, self.n
+        E, L = c.stress_scale, c.length_scale
+        jt, g, s, p = self._state(prev_t, prev_g, ut, ug)
+        soft = np.clip(1 - g / self.gc, 0., 1.) * ~self.debonded
+        strength = law.cohesion * soft + law.friction * np.maximum(p - pressure, 0)
+        lim = lam * strength / E
+        target = s / E - ut
+        Rt = s / E - np.clip(target, -lim, lim)
+        a, b = g / L, (p - pressure) / E
+        r = np.sqrt((a - b) ** 2 + 4 * self.mu ** 2)
+        Rn = .5 * (a + b - r)
+        R = np.r_[Rt, Rn]
+        if not jacobian:
+            return R
+        up, dn = target > lim, target < -lim
+        St, Sg = c.shear_response * L / E, self.Sg * L / E
+        Pt, Pg = c.pressure_response * L / E, self.Pg * L / E
+        fr = (lam * law.friction * (p > pressure))[:, None]
+        sgn = np.where(up, 1., np.where(dn, -1., 0.))[:, None]
+        slide = (up | dn)[:, None]
+        dsoft = np.where((g > 0) & (g < self.gc) & ~self.debonded, lam * law.cohesion * L / (self.gc * E), 0.)
+        I = np.eye(n)
+        Jtt = np.where(slide, St - sgn * fr * Pt, I)
+        Jtg = np.where(slide, Sg - sgn * fr * Pg + sgn * np.diag(dsoft), 0.)
+        rr = np.where(r > 0, (a - b) / np.maximum(r, 1e-300), np.where(a > b, 1., -1.))
+        da, db = .5 * (1 - rr), .5 * (1 + rr)
+        Jnt = db[:, None] * Pt
+        Jng = da[:, None] * I + db[:, None] * Pg
+        dl = np.where(up, -strength / E, np.where(dn, strength / E, 0.))
+        J = np.block([[Jtt, Jtg], [Jnt, Jng]])
+        return R, J, np.r_[dl, np.zeros(n)], (up | dn), g / L > b
+
     def residual(self, law, prev_t, prev_g, ut, ug, lam, jacobian=False, pressure=0.):
+        if getattr(self, "cz", False):
+            return self._residual_cz(law, prev_t, prev_g, ut, ug, lam, jacobian, pressure)
         c, n = self.c, self.n
         E, L = c.stress_scale, c.length_scale
         jt, g, s, p = self._state(prev_t, prev_g, ut, ug)
         closed = (g / L <= (p - pressure) / E) | (self.event_mode & ~self.debonded)
         strength = law.cohesion * ~self.debonded + law.friction * np.maximum(p - pressure, 0)
-        lim = np.where(closed, lam * strength / E, 0.)
+        if self.gc:
+            soft = np.clip(1 - g / self.gc, 0., 1.)
+            ostr = law.cohesion * ~self.debonded * soft
+            lim = np.where(closed, lam * strength / E, lam * ostr / E)
+        else:
+            lim = np.where(closed, lam * strength / E, 0.)
         target = s / E - ut
         Rt = s / E - np.clip(target, -lim, lim)
         Rn = np.where(closed, g / L, (p - pressure) / E)
@@ -89,6 +136,11 @@ class OpeningInterface:
         Jnt = np.where(closed[:, None], 0., Pt)
         Jng = np.where(closed[:, None], I, Pg)
         dl = np.where(up & closed, -strength / E, np.where(dn & closed, strength / E, 0.))
+        if self.gc:
+            o = ~closed
+            dl = np.where(up & o, -ostr / E, np.where(dn & o, ostr / E, dl))
+            dsoft = np.where(o & (g > 0) & (g < self.gc) & ~self.debonded, lam * law.cohesion * L / (self.gc * E), 0.)
+            Jtg = Jtg + np.diag(sgn[:, 0] * dsoft)
         J = np.block([[Jtt, Jtg], [Jnt, Jng]])
         return R, J, np.r_[dl, np.zeros(n)], (up | dn), ~closed
 
@@ -97,6 +149,23 @@ class OpeningInterface:
         return float(1 / np.min(strength / np.maximum(np.abs(self.s0), 1e-300)))
 
     def step(self, law, prev_t, prev_g, lam_prev, control, guess=None, tol=1e-9, max_iter=100, pressure=0., floor=None):
+        if getattr(self, "cz", False) and getattr(self, "mu_path", None) and not getattr(self, "_in_mu", False):
+            # smoothing continuation: mu_path ... -> 0; only the final mu = 0 solve is the reported state
+            self._in_mu = True
+            try:
+                for mu in list(self.mu_path) + [0.]:
+                    self.mu = mu
+                    try:
+                        x, lam_, its, sl, op_ = self.step(law, prev_t, prev_g, lam_prev, control, guess, tol, max_iter,
+                                                          pressure, floor)
+                        guess = (x, lam_)
+                    except PathFailure:
+                        if mu == 0.:
+                            raise
+                return x, lam_, its, sl, op_
+            finally:
+                self._in_mu = False
+                self.mu = 0.
         n, L = self.n, self.c.length_scale
         x = np.zeros(2 * n) if guess is None else np.array(guess[0], float)
         lam = lam_prev if guess is None else float(guess[1])
@@ -190,7 +259,8 @@ class OpeningInterface:
         gap = self.orient * np.sum(dj * c.normal, axis=1)
         closed = (gap / L <= (comp - pressure) / E) | (self.event_mode & ~self.debonded)
         red = law.reduced(1 / lam)
-        cap = np.where(closed, red.cohesion * ~self.debonded + red.friction * np.maximum(comp - pressure, 0), 0.)
+        ocap = red.cohesion * ~self.debonded * np.clip(1 - gap / self.gc, 0., 1.) if self.gc else 0.
+        cap = np.where(closed, red.cohesion * ~self.debonded + red.friction * np.maximum(comp - pressure, 0), ocap)
         berr = np.linalg.norm(c.boundary.apply(uu, tt) - c.rhs)
         bscale = max(np.linalg.norm(c.rhs), np.linalg.norm(c.boundary.apply(c.boundary.u0, c.boundary.t0)),
                      L * np.finfo(float).eps)
@@ -199,7 +269,8 @@ class OpeningInterface:
                       normal_jump_relative=float(np.max(np.abs(gap[closed]), initial=0) / L),
                       penetration_relative=float(max(0, -np.min(gap)) / L),
                       tension_relative=float(max(0, np.max(pressure - comp[closed], initial=0)) / E),
-                      open_traction_relative=float(np.max(np.hypot(shear, comp)[~closed], initial=0) / E),
+                      open_traction_relative=float(np.max((np.hypot(shear, comp) if not self.gc else
+                                                            np.hypot(np.maximum(abs(shear) - cap, 0), comp))[~closed], initial=0) / E),
                       open_nodes=int(np.count_nonzero(~closed)), iterations=iterations, message="semi-smooth Newton")
         values["converged"] = all(values[k] <= 1e-8 for k in (
             "boundary_relative", "constitutive_relative", "normal_jump_relative", "penetration_relative",
@@ -224,6 +295,7 @@ class OpeningInterface:
         self.event_mode = bool(debond)
         self.events = []
         self.failures = []
+        self.cz, self.gc = False, None
         tension_node = None
         last_p = self.p0.copy()
         dm_ok = dm
@@ -303,7 +375,7 @@ class OpeningInterface:
 
     def follow2(self, law, *, control="arclength", ds0=None, max_steps=400, grow=1.2, plateau_tol=1e-5,
                 plateau_steps=4, m_max=None, m_min=None, pressure=0., callback=None, debond=False,
-                psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False):
+                psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False, gc=None, cz=False, mu_path=()):
         """Path following v2 (2026-12-06).
 
         control:
@@ -334,6 +406,8 @@ class OpeningInterface:
         self.debonded[:] = False
         self.event_mode = bool(debond)
         self.events, self.failures = [], []
+        self.gc = gc
+        self.cz, self.mu_path, self.mu = bool(cz and gc), tuple(mu_path), 0.
         tension_node = None
         sec = None  # previous secant (x, dlam)
         psi = None
@@ -341,6 +415,8 @@ class OpeningInterface:
         guess = None
         k_node = node
         while len(steps) < max_steps:
+            if sec is not None and not (np.sqrt(np.mean(sec[0] ** 2)) > 0 and abs(sec[1]) > 0):
+                sec = None  # degenerate secant (no slip or no lambda change): re-seed with mean-slip control
             if sec is None or control == "mean":
                 cx = np.r_[np.full(n, sigma / n), np.zeros(n)]
                 ctl, w = ("linear", cx, 0., ds), None
