@@ -23,7 +23,9 @@ OPENBLAS_NUM_THREADS=1 python verify_hydro.py /tmp/hydro-p14.json P14
 
 末尾に検証名の接頭辞を指定すると対象を限定できます。検証スクリプト内に固定メッシュ生成条件、物性、境界・初期条件、解析式を収録しています。症例ごとの誤差・閾値・時間、Linux 実行環境、ピーク RSS、ソース SHA-256 を JSON に保存します。3D の三段階分割は dense 行列と近接・自己積分を毎回構築するため実行に数分を要します。
 
-Terzaghi は一次元の保存形離散化と Fourier 解を比較します。Mandel と Cryer はそれぞれ平面ひずみと球対称の縮約方程式を用い、固有関数級数と Galerkin 離散化の圧力時刻歴を照合します。独立参照が揃った段階で、実際の BEM 解との比較には荷重制御の剛体載荷板と曲面領域を覆う履歴支持の検証が残ります。
+Terzaghi と Mandel では平面ひずみの力学 BEM と二次元の浸透 BEM を結合します。固定した物性・時間刻みで求めた線形応答を再利用します。Terzaghi の固定応力反復は各増分で物理残差と独立質量台帳を確認し、同一離散化の一括解法と比較します。
+
+Cryer の球対称解は `elasticbem.spherical_diffusion.DrainedSphere(radius, divisions, dt, mobility, storage, alpha, bulk, shear)` で計算します。引数 `mobility` は透水係数を水の単位体積重量で割った値です。三次元 Yukawa 核を同心球面上で角度積分し、内部の履歴源と排水面に置く単層ポテンシャルを重ねます。球面の法線微分から外向き排水量を求めます。半径方向に一次補間した圧力への投影は球の体積平均を保存します。`advance` の出力は過剰水圧、流出量、独立質量台帳です。`displacement_operator` は指定半径の変位を返す線形作用素です。適用範囲は等方・均質な球、一様な外力、表面排水、球対称な初期平衡です。
 
 - [GEOS の Mandel 検証例](https://geosx-geosx.readthedocs-hosted.com/en/develop/docs/sphinx/advancedExamples/validationStudies/poromechanics/mandel/Example.html)
 - [PyLith の多孔質弾性実装と Mandel・Cryer 検証](https://academic.oup.com/gji/article/235/3/2442/7283140)
@@ -34,4 +36,4 @@ Terzaghi は一次元の保存形離散化と Fourier 解を比較します。Ma
 
 境界各辺 8、16、32、64 分割、時間 32 分割の最大増分質量誤差はそれぞれ 4.17e-5、4.22e-6、4.15e-7、3.63e-8 でした。64 分割で累積質量誤差は 4.78e-9、最終圧力の相対誤差は 1.56%、累積排水量の相対誤差は 0.661% でした。
 
-Terzaghi の二次元連成計算（境界32分割、支持4分割、時間刻み0.01）では、最大増分質量誤差1.53e-5、圧力誤差4.00%、初回を含む最大累積排水誤差11.39%を記録しました。Mandel（境界32分割、支持2分割、時間刻み0.01）の圧力誤差は6.31%、中心圧ピーク時刻は0.10（参照0.09）でした。P13、P14の工程判定にはこれらの誤差改善とCryerの実BEM時刻歴が必要です。
+工程別の実測値、粗い分割での失敗、球八分体を用いた汎用3D診断は[非定常浸透と線形圧密の回帰結果](../../validation/elastoplastic/P10_P14/transient/RESULTS.md)に記載しています。

@@ -70,6 +70,18 @@ def run(nu, dt, k):
         mechanics, regions, links, cells, storage, alpha, vertical=[1.0, 0.0]
     )
 
+    try:
+        FixedStressBEM(
+            mechanics, regions, links, cells, [0.0, 0.0], alpha, vertical=[1.0, 0.0]
+        )
+    except ValueError as exc:
+        if "null-space" not in str(exc):
+            raise
+    else:
+        raise AssertionError(
+            "Unconstrained zero-storage component was silently accepted"
+        )
+
     def initial_strain(i):
         mat = mechanics.actions.regions[i]["mat"]
         return (
@@ -81,6 +93,16 @@ def run(nu, dt, k):
     initial = prob.state_from_fields(
         [lambda x: 9.81 * (2 - x[:, 0])] * 2, [initial_strain(i) for i in range(2)]
     )
+    saved = (tuple(initial.pressure), tuple(initial.volume_strain))
+    try:
+        prob.advance(initial, [0.0, 0.0], dt, max_iterations=1)
+    except RuntimeError as exc:
+        if "rejected" not in str(exc):
+            raise
+    else:
+        raise AssertionError("One trial iteration unexpectedly converged")
+    if (initial.pressure, initial.volume_strain) != saved:
+        raise AssertionError("Rejected increment mutated the accepted state")
     step = prob.advance(initial, [0.0, 0.0], dt)
     direct = prob.advance(initial, [0.0, 0.0], dt, monolithic=True)
     dp = np.array(step.state.pressure) - initial.pressure
@@ -90,6 +112,7 @@ def run(nu, dt, k):
         dt=dt,
         k=k,
         storage=storage.tolist(),
+        oscillation_amplitude=np.ptp(dp) / exact_pressure,
         pressure_error=max(abs(dp / exact_pressure - 1)),
         strain_error=max(abs(strain / np.repeat(exact_strain, 3) - 1)),
         pressure_root_difference=np.linalg.norm(

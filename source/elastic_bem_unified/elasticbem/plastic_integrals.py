@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import numpy as np
 from .material import kernels, gradients
 from .plastic_support import validate_supports
-from .rules import gauss01
+from .rules import gauss01, triangle_polar
 
 
 def _weak_face_rule(st,angular_order):
@@ -84,7 +84,10 @@ def source_displacement(points,cell,polynomial,mat,rtol=1e-10,atol=1e-13,max_poi
             for e,(st,distance) in enumerate(closest):
                 on_face=distance<=cell.scale*1e-10
                 if on_face and d==3: s,w=_weak_face_rule(st,face_orders[level])
-                else: s,w=mesh.integration_rule(e,x,self_param=st if on_face else None,level=min(level,6),order=order)
+                elif extended_gauss_3d and d == 3 and distance <= .2*mesh.element_length[e]:
+                    speed = np.linalg.norm(mesh.derivatives(e,st[None])[0],ord=2)
+                    s,w = triangle_polar(st,distance/speed,0,method="asinh",gauss_order=order)
+                else: s,w=mesh.integration_rule(e,x,self_param=st if on_face else None,level=level,order=order)
                 keep=w>0;s=s[keep];w=w[keep]  # collapsed fans at an exact corner
                 count+=len(w)
                 if count>max_points: raise RuntimeError('Plastic displacement quadrature point budget exceeded.')

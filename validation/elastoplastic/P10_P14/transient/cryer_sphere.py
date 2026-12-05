@@ -14,14 +14,17 @@ def run(divisions, dt):
     sphere = DrainedSphere(1.0, divisions, dt, D, storage, alpha, bulk, mu)
     initial = sphere.initial_pressure(load)
     p = initial.copy()
-    local, nonlocal_s = sphere.local, sphere.nonlocal_storage
+    longitudinal = E * (1 - nu) / ((1 + nu) * (1 - 2 * nu))
+    local = storage + alpha**2 / longitudinal
+    nonlocal_s = alpha**2 * (1 / bulk - 1 / longitudinal)
+    initial_reference = alpha * load / (bulk * storage + alpha**2)
 
     def equation(b):
         return 3 * nonlocal_s * (np.sin(b) - b * np.cos(b)) - (
             local + nonlocal_s
         ) * b * b * np.sin(b)
 
-    ends = np.arange(161) * np.pi / 2
+    ends = np.arange(321) * np.pi / 2
     ends[0] = 1e-3
     modes = np.array(
         [
@@ -34,12 +37,12 @@ def run(divisions, dt):
     def shapes(r):
         return np.sinc(np.outer(r, modes) / np.pi) - np.sinc(modes / np.pi)
 
-    nodes, weights = roots_legendre(256)
+    nodes, weights = roots_legendre(512)
     r = (nodes + 1) / 2
     w = weights * 1.5 * r * r
     mean = w @ shapes(r)
     coefficient = (
-        initial[0]
+        initial_reference
         * (local + nonlocal_s)
         * mean
         / (local * (w @ shapes(r) ** 2) + nonlocal_s * mean**2)
@@ -55,12 +58,29 @@ def run(divisions, dt):
         method="bounded",
         options={"xatol": 1e-12},
     ).x
+    probes = np.array([0.25, 0.5, 0.75, 1.0])
+    displacement, load_response = sphere.displacement_operator(probes)
+    modal_displacement = []
+    for radius in probes:
+        x = radius * modes
+        weighted_mean = 3 * (np.sin(x) - x * np.cos(x)) / x**3 - np.sinc(modes / np.pi)
+        modal_displacement.append(
+            alpha
+            * radius
+            / (3 * longitudinal)
+            * (weighted_mean + 4 * mu / (3 * bulk) * mean)
+        )
+    modal_displacement = np.array(modal_displacement)
+    spatial_modes = shapes(sphere.grid)
+    initial_reference = alpha * load / (bulk * storage + alpha**2)
     history = []
     for j in range(1, 1 + int(np.ceil(1 / dt))):
         p, flow, ledger = sphere.advance(p)
         t = j * dt
         modal = decay(t)
-        exact = shapes(sphere.grid) @ modal
+        exact = spatial_modes @ modal
+        exact_u = modal_displacement @ modal - probes * load / (3 * bulk)
+        actual_u = displacement @ p + load_response * load
         settlement = (load - alpha * (mean @ modal)) / (3 * bulk)
         history.append(
             [
@@ -69,6 +89,7 @@ def run(divisions, dt):
                 np.linalg.norm(p - exact) / max(np.linalg.norm(exact), 1e-10),
                 abs(sphere.settlement(p, load) / settlement - 1),
                 ledger["relative"],
+                np.linalg.norm(actual_u - exact_u) / np.linalg.norm(exact_u),
             ]
         )
     h = np.array(history)
@@ -78,6 +99,8 @@ def run(divisions, dt):
         divisions=divisions,
         dt=dt,
         max_mass=h[:, 4].max(),
+        initial_pressure_relative=abs(initial[0] / initial_reference - 1),
+        displacement_relative=h[:, 5].max(),
         max_pressure_error=h[:, 2].max(),
         max_settlement_error=h[:, 3].max(),
         final_settlement_error=h[-1, 3],

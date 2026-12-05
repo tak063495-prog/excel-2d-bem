@@ -35,13 +35,13 @@ def triangle_self(st,order=24):
         z.append((st+a[:,None,None]*direction[None]).reshape(-1,2)); w.append((a[:,None]*wa[:,None]*wb[None]*det).ravel())
     return np.concatenate(z),np.concatenate(w)
 
-def triangle_polar(st,distance,level,method='de'):
+def triangle_polar(st,distance,level,method='de',gauss_order=None):
     """Natural triangle: nearest-point fan and angular asinh mapping.
     Physical curvature enters geometry mapping/Jacobian after this rule.
     """
     v=np.array([[0.,0.],[1.,0.],[0.,1.]]); z=np.asarray(st); d=max(distance,1e-15)
-    radial,rw=de01(level) if method=='de' else gauss01(24*2**min(level,3))
-    ag,aw=gauss01(12*2**min(level,4) if method=='de' else 24*2**min(level,3))
+    radial,rw=de01(level) if method=='de' else gauss01(gauss_order or 24*2**min(level,3))
+    ag,aw=gauss01(12*2**min(level,4) if method=='de' else (gauss_order or 24*2**min(level,3)))
     points=[]; weights=[]
     for a,b in zip(v,np.roll(v,-1,axis=0)):
         ra=a-z; rb=b-z; edge=b-a; outward=np.array([edge[1],-edge[0]])/np.linalg.norm(edge); height=ra@outward

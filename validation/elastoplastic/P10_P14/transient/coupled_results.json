@@ -445,6 +445,7 @@
         2.5277777777777776e-05,
         4.295075757575756e-06
       ],
+      "oscillation_amplitude": 5.70653035936175e-10,
       "pressure_error": 3.883137034144113e-09,
       "strain_error": 2.514695562894076e-09,
       "pressure_root_difference": 3.587428244132159e-09,
@@ -460,6 +461,7 @@
         2.5277777777777776e-05,
         9.519444444444452e-07
       ],
+      "oscillation_amplitude": 6.765090532212525e-09,
       "pressure_error": 1.0314579967918291e-08,
       "strain_error": 5.557315496673709e-09,
       "pressure_root_difference": 7.902155923917378e-09,
@@ -475,6 +477,7 @@
         2.5277777777777776e-05,
         4.82297854785479e-07
       ],
+      "oscillation_amplitude": 1.8078640806606927e-09,
       "pressure_error": 1.0171265274472319e-08,
       "strain_error": 6.378639172410772e-09,
       "pressure_root_difference": 9.265310138037226e-09,
@@ -491,6 +494,112 @@
     "refined_before_retry": {
       "first_increment": "REJECTED",
       "reason": "Two consecutive converged refinements were not attained for the boundary displacement integral."
+    }
+  },
+  "certification_cases": {
+    "terzaghi": {
+      "fixed_history_mass": 1.3730435528755947e-09,
+      "fixed_history_residual": 8.558915553930096e-11,
+      "fixed_history_pressure_difference": 8.47239778808546e-09,
+      "fixed_history_settlement_difference": 9.897256766772506e-12,
+      "fixed_history_max_iterations": 5,
+      "reporting_interval": 0.02,
+      "max_reported_pressure": 0.010214699418941535,
+      "max_reported_drainage": 0.01535587065325177,
+      "max_reported_settlement": 4.2274006433643164e-05,
+      "divisions": 4,
+      "supports": 16,
+      "dt": 0.0025,
+      "steps": 249,
+      "max_mass": 4.020199068799618e-12,
+      "first_step_drainage_relative": 0.11377648378277583,
+      "max_pointwise_in_time_relative": [
+        0.03149321058962425,
+        0.11377648378277583,
+        0.00011066065658589835
+      ],
+      "history_relative_l2": {
+        "pressure": 0.008875417032501722,
+        "drainage": 0.002286922478869965,
+        "settlement": 2.146763115714716e-05
+      },
+      "final_settlement_relative": 7.4101657256431215e-06,
+      "consolidation_times": {
+        "0.5": {
+          "actual": 0.09836077063882093,
+          "reference": 0.0976672510595788,
+          "relative_error": 0.007100840575712253
+        },
+        "0.9": {
+          "actual": 0.42340080760144283,
+          "reference": 0.4210331881440207,
+          "relative_error": 0.005623355887593995
+        }
+      },
+      "fixed_stress_probe_steps": [
+        1,
+        40
+      ],
+      "fixed_pressure_difference": 1.4017997887532058e-08,
+      "fixed_settlement_difference": 1.0565760451976102e-10,
+      "fixed_residual": 7.684588812029689e-10,
+      "fixed_mass": 6.131154731080152e-08
+    },
+    "mandel": {
+      "initial_pressure_error": 2.220446049250313e-16,
+      "max_lateral_error": 0.002419533833846854,
+      "divisions": 4,
+      "supports": 8,
+      "dt": 0.0025,
+      "steps": 200,
+      "max_mass": 9.191704547670883e-14,
+      "max_pressure_error": 0.013495190375829788,
+      "max_settlement_error": 0.002347032474866253,
+      "final_settlement_error": 0.000137889663218538,
+      "initial_pressure": 0.5403687221869041,
+      "peak_pressure": 0.5845618162813568,
+      "peak_reference": 0.5852525846291534,
+      "peak_time": 0.09,
+      "peak_time_reference": 0.08956588846297914,
+      "peak_pressure_relative": 0.0011802909819429441,
+      "peak_time_relative": 0.004846840069032465
+    },
+    "cryer_spherical": {
+      "divisions": 128,
+      "dt": 0.00015625,
+      "max_mass": 2.7420098148808907e-13,
+      "initial_pressure_relative": 0.0,
+      "displacement_relative": 0.020559508429706445,
+      "max_pressure_error": 0.015592903416289574,
+      "max_settlement_error": 0.025409034649473417,
+      "final_settlement_error": 8.60057405593917e-06,
+      "initial_pressure": 1.0955961331901183,
+      "peak_pressure": 1.400385788523547,
+      "reference_peak": 1.4008315943571994,
+      "peak_time": 0.0653125,
+      "reference_time": 0.06537314586040616,
+      "peak_error": 0.00031824370284638803,
+      "peak_time_error": 0.0009276876553510061
+    },
+    "general_3D_undrained": {
+      "metrics": {
+        "pressure_error_kPa": 1.5673286848927326e-08,
+        "strain_relative_error": 1.3198550881953833e-07,
+        "monolithic_pressure_relative": 3.620442943882647e-10,
+        "physical_residual": 3.634901539334549e-10,
+        "relative_mass_error": 7.590366340991254e-09,
+        "iterations": 3
+      },
+      "limits": {
+        "pressure_error_kPa": 1e-05,
+        "strain_relative_error": 0.02,
+        "monolithic_pressure_relative": 1e-06,
+        "physical_residual": 1e-08,
+        "relative_mass_error": 1e-07
+      },
+      "failures": {},
+      "status": "PASS",
+      "seconds": 83.68970604799961
     }
   }
 }

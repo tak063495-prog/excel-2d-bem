@@ -10,14 +10,14 @@ from scipy.linalg import lu_factor, lu_solve
 
 
 class DrainedSphere:
-    def __init__(self, radius, divisions, dt, diffusivity, storage, alpha, bulk, shear):
+    def __init__(self, radius, divisions, dt, mobility, storage, alpha, bulk, shear):
         if (
             not isinstance(divisions, int)
             or divisions < 2
             or not np.isfinite(
-                [radius, dt, diffusivity, storage, alpha, bulk, shear]
+                [radius, dt, mobility, storage, alpha, bulk, shear]
             ).all()
-            or min(radius, dt, diffusivity, storage, bulk, shear) <= 0
+            or min(radius, dt, mobility, storage, bulk, shear) <= 0
             or not 0 <= alpha <= 1
         ):
             raise ValueError(
@@ -30,7 +30,7 @@ class DrainedSphere:
         self.nonlocal_storage = 4 * shear * alpha**2 / (3 * self.H * bulk)
         self.grid = np.linspace(0, radius, divisions + 1)
         dx = radius / divisions
-        shift = np.sqrt(self.local / (diffusivity * dt))
+        shift = np.sqrt(self.local / (mobility * dt))
         theta, weights = np.polynomial.legendre.leggauss(12)
         radii = (self.grid[:-1, None] + (theta + 1) * dx / 2).ravel()
         volume = (3 / radius**3) * radii**2 * np.tile(weights * dx / 2, divisions)
@@ -99,7 +99,7 @@ class DrainedSphere:
             4
             * np.pi
             * radius**2
-            * diffusivity
+            * mobility
             * shift
             * (1 + 1 / np.tanh(shift * radius))
             * boundary
@@ -121,6 +121,37 @@ class DrainedSphere:
         result[np.arange(len(r)), indices + 1] = fraction
         return result
 
+    def displacement_operator(self, radii):
+        """Radial displacement at the requested radii, per pressure DOF and load."""
+        radii = np.asarray(radii, dtype=float)
+        if (
+            radii.ndim != 1
+            or not np.isfinite(radii).all()
+            or np.any((radii < 0) | (radii > self.radius))
+        ):
+            raise ValueError("Evaluation radii must lie inside the sphere")
+        rows = []
+        theta, weights = np.polynomial.legendre.leggauss(3)
+        for r in radii:
+            row = np.zeros(len(self.grid))
+            if r > 0:
+                knots = np.r_[self.grid[self.grid < r], r]
+                half = np.diff(knots) / 2
+                points = (knots[:-1, None] + half[:, None] * (theta + 1)).ravel()
+                integ = ((half[:, None] * weights).ravel() * points**2) @ self._basis(
+                    points
+                )
+                row = (
+                    self.alpha
+                    / self.H
+                    * (
+                        integ / r**2
+                        + 4 * self.shear * r / (9 * self.bulk) * self.average
+                    )
+                )
+            rows.append(row)
+        return np.array(rows), -radii / (3 * self.bulk)
+
     def initial_pressure(self, load):
         return (
             self.alpha
@@ -138,6 +169,9 @@ class DrainedSphere:
 
     def advance(self, pressure):
         """Return projected pressure, outward discharge and independent mass ledger."""
+        pressure = np.asarray(pressure, dtype=float)
+        if pressure.shape != self.grid.shape or not np.isfinite(pressure).all():
+            raise ValueError("Finite pressure history on all radial knots required")
         effective = pressure + self.ratio * (self.average @ pressure)
         updated = lu_solve(self.factor, self.response @ effective)
         discharge = self.outflow @ (effective - self.ratio * (self.average @ updated))
@@ -148,11 +182,18 @@ class DrainedSphere:
         )
         drained = self.dt * discharge
         residual = storage + drained
+        relative = abs(residual) / max(1e-9, abs(storage) + abs(drained))
+        if not np.isfinite(relative) or relative > 1e-7:
+            raise RuntimeError(
+                f"Spherical increment rejected by independent mass ledger: {relative}"
+            )
         return (
             updated,
             discharge,
             dict(
                 residual=residual,
-                relative=abs(residual) / max(1e-9, abs(storage) + abs(drained)),
+                relative=relative,
+                storage=storage,
+                outflow=drained,
             ),
         )

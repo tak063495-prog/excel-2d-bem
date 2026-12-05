@@ -246,7 +246,8 @@ class FixedStressBEM:
             if max(error, mechanical.boundary_residual, fluid.residual) <= 1e-8:
                 ledger, residual, relative, interface_defect = mass_balance(p, strain, fluid)
                 mass_failed = (max(relative, *(item["relative_error"] for item in ledger)) > 1e-7
-                or any(abs(q) > 1e-7 * sum(item["scale"] for item in ledger) for q in interface_defect))
+                               or any(abs(q) > 1e-7 * sum(item["scale"] for item in ledger)
+                                      for q in interface_defect))
                 if not mass_failed:
                     break
                 if monolithic or error <= 10 * np.finfo(float).eps:

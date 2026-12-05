@@ -73,13 +73,19 @@ def run(n, cells, dt):
                 for j in faces[3]
             ]
         )
-        return e, -top.mean()
+        side = np.concatenate(
+            [
+                r.displacement[0][j * mesh.nfield : (j + 1) * mesh.nfield, 0]
+                for j in faces[1]
+            ]
+        )
+        return e, np.array([-top.mean(), side.mean()])
 
     base_e, base_u = solid(hydro)
     zero_e, zero_u = solid(zero)
     columns = [solid(v) for v in modes]
     E = np.column_stack([e - zero_e for e, u in columns])
-    U = np.array([u - zero_u for e, u in columns])
+    U = np.array([u - zero_u for e, u in columns]).T
 
     def fluid(p):
         h, r = problem._fluid(hydro + p, zero, zero, [0.0], dt, np.zeros(1))
@@ -99,7 +105,7 @@ def run(n, cells, dt):
     initial = c * F / (C * (local + nonlocal_storage))
     p = np.full(problem.n, initial)
     e = np.full(problem.n, -S * initial / alpha)
-    from scipy.optimize import brentq
+    from scipy.optimize import brentq, minimize_scalar
     from scipy.special import roots_legendre
 
     def eigen(x):
@@ -136,8 +142,9 @@ def run(n, cells, dt):
         probe = np.array([[0.01, 0.5]])
         traced = problem.cells[0][0].interpolate(newp[:3])(probe)[0]
         exact_probe = (shape(probe[:, 0]) @ decay)[0]
-        settlement = base_u + U @ newp
+        settlement, lateral = base_u + U @ newp
         exact_settlement = (F - c * (mean @ decay)) / C
+        exact_lateral = (alpha * (mean @ decay) + mat.lam * exact_settlement) / H
         records.append(
             [
                 t,
@@ -146,13 +153,29 @@ def run(n, cells, dt):
                 abs(settlement - exact_settlement) / exact_settlement,
                 traced,
                 exact_probe,
+                abs(lateral / exact_lateral - 1),
             ]
         )
         p, e = newp, newe
     r = np.array(records)
     peak = r[r[:, 4].argmax()]
-    peak_ref = r[r[:, 5].argmax()]
+    pressure_probe = shape(np.array([0.01]))[0]
+
+    def center_pressure(t):
+        return pressure_probe @ (coef * np.exp(-k / (9.81 * local) * t * modes**2))
+
+    ref_time = minimize_scalar(
+        lambda t: -center_pressure(t),
+        bounds=(0.015, 0.35),
+        method="bounded",
+        options={"xatol": 1e-12},
+    ).x
+    ref_peak = center_pressure(ref_time)
     result = dict(
+        initial_pressure_error=abs(
+            initial / (alpha * F / (2 * (S * (mat.lam + mat.mu) + alpha**2))) - 1
+        ),
+        max_lateral_error=r[:, 6].max(),
         divisions=n,
         supports=cells,
         dt=dt,
@@ -163,14 +186,18 @@ def run(n, cells, dt):
         final_settlement_error=r[-1, 3],
         initial_pressure=initial,
         peak_pressure=peak[4],
-        peak_reference=peak_ref[5],
+        peak_reference=ref_peak,
         peak_time=peak[0],
-        peak_time_reference=peak_ref[0],
-        peak_pressure_relative=abs(peak[4] / peak_ref[5] - 1),
-        peak_time_relative=abs(peak[0] / peak_ref[0] - 1),
+        peak_time_reference=ref_time,
+        peak_pressure_relative=abs(peak[4] / ref_peak - 1),
+        peak_time_relative=abs(peak[0] / ref_time - 1),
     )
-    print(json.dumps(result, indent=2))
+    return result
 
 
 if __name__ == "__main__":
-    run(int(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3]))
+    print(
+        json.dumps(
+            run(int(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3])), indent=2
+        )
+    )

@@ -446,42 +446,46 @@ def transient_volume_oracle(dimension, shift):
     return {"relative_action_error": float(abs(value - reference) / abs(reference))}
 
 
-def undrained_bem(alpha, dt, storage, conductivity, nu):
+def undrained_bem(alpha, dt, storage, conductivity, nu, d=2):
     """Exact uniaxial increment about an equilibrated hydrostatic state."""
-    d = 2
     cell = support(d)
     spec, _ = region("column", d, nu=nu)
     vertices = np.asarray(spec["vertices"])
     bcs = []
-    end = None
     for i, conn in enumerate(spec["elements"]):
         x = vertices[conn]
         if np.allclose(x[:, 0], 0.):
-            kinds = ["u", "u"]
+            kinds = ["u"]*d
         elif np.allclose(x[:, 0], 1.):
-            kinds = ["t", "t"]
-            end = i
+            kinds = ["t"]*d
         else:
-            kinds = ["t", "u"]
-        bcs.append(dict(elements=[i], type=kinds, values=[0., 0.]))
+            kinds = ["t"]*d
+            for j in range(1,d):
+                if np.allclose(x[:,j],0.) or np.allclose(x[:,j],1.):
+                    kinds[j]="u"
+        bcs.append(dict(elements=[i], type=kinds, values=[0.]*d))
     spec["boundary_conditions"] = bcs
     model = dict(dimension=d, regions=[spec], solver=dict(backend="dense"),
                  integration=dict(boundary_order=24, self_order=64))
     baseline = OneWayElasticity(model)
-    spec["boundary_conditions"][end]["values"][0] = -20.
+    for condition in spec["boundary_conditions"]:
+        face=vertices[np.asarray(spec["elements"][condition["elements"][0]])]
+        if np.allclose(face[:,0],1.):
+            condition["values"][0]=-20.
     mechanics = OneWayElasticity(model)
     mesh = mechanics.actions.regions[0]["mesh"]
     material = mechanics.actions.regions[0]["mat"]
     problem = FixedStressBEM(mechanics, [HydraulicRegion(mesh, conductivity, insulated(mesh))],
                              (), [[cell]], [storage], [alpha])
-    hydrostatic = lambda x: 9.81 * (1 - x[:, 1])
-    base = baseline.solve([[PressureCell(cell, {(0, 0): 4.905, (0, 1): -9.81})]], [alpha])
+    hydrostatic = lambda x: 9.81 * (1 - x[:, -1])
+    base = baseline.solve([[PressureCell(cell, {(0,)*d: 4.905, (0,)*(d-1)+(1,): -9.81})]], [alpha])
     def initial_strain(points):
         stress = base.evaluate(0, points)[2]
         return np.trace(stress, axis1=1, axis2=2) * (1 - 2 * material.nu) / material.E
     initial = problem.state_from_fields([hydrostatic], [initial_strain])
-    answer = problem.advance(initial, [constant(0.)], dt)
-    direct = problem.advance(initial, [constant(0.)], dt, monolithic=True)
+    source = [0.] if d==3 else [constant(0.)]
+    answer = problem.advance(initial, source, dt)
+    direct = problem.advance(initial, source, dt, monolithic=True)
     uniaxial = -20 / (material.lam + 2 * material.mu + alpha**2 / storage)
     p_delta = -alpha * uniaxial / storage
     pressure = np.asarray(answer.state.pressure) - initial.pressure
@@ -719,6 +723,17 @@ def layered_convolution():
                 gradient_absolute=float(np.max(abs(gradient-reference[:,1:]))))
 
 
+def coupled_benchmark(script, *args):
+    from runpy import run_path
+    directory = Path(__file__).resolve().parents[2] / "validation/elastoplastic/P10_P14/transient"
+    result = run_path(str(directory / (script + ".py")))["run"](*args)
+    if script == "terzaghi_history":
+        result.update({f"history_{key}": value for key,value in result["history_relative_l2"].items()})
+        for name,degree in (("t50","0.5"),("t90","0.9")):
+            result[name] = result["consolidation_times"][degree]["relative_error"]
+    return result
+
+
 def main():
     report = {
         "baseline_sha": subprocess.check_output(["git", "rev-parse", "origin/main"], text=True).strip(),
@@ -825,12 +840,37 @@ def main():
                 dict(pressure_error_kPa=1e-5, strain_relative_error=.02,
                      monolithic_pressure_relative=1e-6, physical_residual=1e-8,
                      relative_mass_error=1e-7), alpha, dt, storage, conductivity, nu)
+        run("P14-3D-undrained-general-mesh",undrained_bem,
+            dict(pressure_error_kPa=1e-5, strain_relative_error=.02,monolithic_pressure_relative=1e-6,
+                 physical_residual=1e-8,relative_mass_error=1e-7),.7,.1,.003,.02,.3,3)
+        run("P13-Terzaghi-BEM-history", coupled_benchmark,
+            dict(max_reported_pressure=.02,max_reported_drainage=.02,max_reported_settlement=.02,
+                 history_pressure=.02,history_drainage=.02,history_settlement=.02,
+                 final_settlement_relative=.01,t50=.03,t90=.03,max_mass=1e-7,
+                 fixed_history_mass=1e-7,fixed_history_residual=1e-8,fixed_history_pressure_difference=1e-6,
+                 fixed_history_settlement_difference=1e-6,fixed_pressure_difference=1e-6,
+                 fixed_settlement_difference=1e-6,fixed_mass=1e-7,fixed_residual=1e-8),
+            "terzaghi_history",4,16,.0025)
+        run("P14-Mandel-plane-strain-history",coupled_benchmark,
+            dict(max_pressure_error=.03,max_settlement_error=.03,max_lateral_error=.03,initial_pressure_error=.02,
+                 peak_pressure_relative=.03,peak_time_relative=.05,final_settlement_error=.02,max_mass=1e-7),
+            "mandel_history",4,8,.0025)
+        run("P14-Cryer-spherical-boundary-history",coupled_benchmark,
+            dict(max_pressure_error=.03,displacement_relative=.03,max_settlement_error=.03,
+                 initial_pressure_relative=.02,final_settlement_error=.02,peak_error=.03,
+                 peak_time_error=.05,max_mass=1e-7),"cryer_sphere",128,.00015625)
+        for nu,dt,k in ((.45,.1,.002),(.49,.01,.0002),(.495,1.,.00002)):
+            run(f"P14-bonded-undrained-nu{nu}",coupled_benchmark,
+                dict(pressure_error=.02,strain_error=.02,oscillation_amplitude=1e-6,pressure_root_difference=1e-6,
+                     mass=1e-7,interface_flux_defect=1e-8,residual=1e-8),"bonded_increment",nu,dt,k)
     import hashlib
     root = Path(__file__).parent
     report["source_sha256"] = {
         name: hashlib.sha256((root / name).read_bytes()).hexdigest()
-        for name in ("elasticbem/seepage.py", "elasticbem/poroelastic.py", "elasticbem/hydro_bem.py", "elasticbem/axial_diffusion.py", "elasticbem/plastic_integrals.py", "verify_axial_drainage.py", "verify_hydro.py")
+        for name in ("elasticbem/seepage.py", "elasticbem/poroelastic.py", "elasticbem/hydro_bem.py", "elasticbem/axial_diffusion.py", "elasticbem/plastic_integrals.py", "elasticbem/rules.py", "elasticbem/spherical_diffusion.py", "verify_axial_drainage.py", "verify_hydro.py")
     }
+    for path in sorted((root.resolve().parents[1]/"validation/elastoplastic/P10_P14/transient").glob("*.py")):
+        report["source_sha256"][str(path.relative_to(root.resolve().parents[1]))]=hashlib.sha256(path.read_bytes()).hexdigest()
     steady_checks = [v for k, v in report["checks"].items() if k.startswith("P10-")]
     if len(steady_checks) == 24:
         report["release_gates"]["P10"] = (
@@ -855,10 +895,29 @@ def main():
     if required_p12 <= report["checks"].keys():
         report["release_gates"]["P12"] = (
             "PASS" if all(report["checks"][k]["status"] == "PASS" for k in required_p12) else "FAIL")
-    p14_checks = [v for k, v in report["checks"].items() if k.startswith("P14-")]
-    if p14_checks:
-        report["release_gates"]["P14"] = (
-            "UNDETERMINED" if all(test["status"] == "PASS" for test in p14_checks) else "FAIL")
+    required_p13 = {
+        *(f"P13-algebra-alpha{a}-dt{t}-S{v}" for a in (0.,.7) for t in (.01,.1,1.) for v in (0.,.01)),
+        *(f"P13-Terzaghi-independent-1D-n{n}" for n in (16,32,64)), "P13-Terzaghi-BEM-history",
+    }
+    required_p14 = {
+        "P14-3D-undrained-general-mesh","P14-rigid-plate","P14-Mandel-plane-strain-history","P14-Cryer-spherical-boundary-history",
+        *(f"P14-independent-{kind}-n{n}" for kind in ("Mandel","Cryer") for n in (32,64,128)),
+        *(f"P14-bonded-undrained-nu{nu}" for nu in (.45,.49,.495)),
+        *(f"P14-undrained-alpha{a}-dt{t}-S{v}" for a,t,v in ((0.,1.,.001),(.7,1.,.001),(.7,.1,.0003))),
+    }
+    for phase,required in (("P13",required_p13),("P14",required_p14)):
+        checks=report["checks"]
+        if any(checks[k]["status"]!="PASS" for k in required.intersection(checks)):
+            report["release_gates"][phase]="FAIL"
+        elif required<=checks.keys():
+            report["release_gates"][phase]="PASS"
+        elif required.intersection(checks):
+            report["release_gates"][phase]="UNDETERMINED"
+    report["release_scope"] = {
+        "P13":"Plane-strain drained Terzaghi; reported output interval .02 s, internal step .0025 s.",
+        "P14":"Plane-strain Mandel, angular-integrated 3D homogeneous spherical Cryer, and closed bonded columns.",
+        "Cryer_unstructured_3D":"Not certified. See transient/RESULTS.md for tetrahedral octant diagnostics."
+    }
     report["peak_rss_kib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     output = Path(sys.argv[1])
     output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
