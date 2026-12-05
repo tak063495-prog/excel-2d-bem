@@ -23,7 +23,7 @@ law = Coulomb(case["c"], math.tan(math.radians(case["phi_deg"])))
 recs = []
 op.trace = []
 E_ = __import__("os").environ
-steps, status = op.follow2(law, control="arclength", crack_on_cycle=True, first_load=bool(E_.get("FIRST_LOAD")), branch_guard=bool(E_.get("GUARD")), ds_max=float(E_.get("DS_MAX", "0")) or None, restart_after_crack=bool(E_.get("RESTART")), release_steps=int(E_.get("RELEASE", "0")), open_mouth=bool(E_.get("MOUTH")), callback=recs.append, max_steps=int(sys.argv[3]) if len(sys.argv) > 3 else 200)
+steps, status = op.follow2(law, control="arclength", crack_on_cycle=True, first_load=bool(E_.get("FIRST_LOAD")), branch_guard=bool(E_.get("GUARD")), ds_max=float(E_.get("DS_MAX", "0")) or None, restart_after_crack=bool(E_.get("RESTART")), release_steps=int(E_.get("RELEASE", "0")), open_mouth=bool(E_.get("MOUTH")), pivot_fallback=bool(E_.get("PIVOT")), callback=recs.append, max_steps=int(sys.argv[3]) if len(sys.argv) > 3 else 200)
 tr = op.trace[-300:]
 sw = collections.Counter()
 for a, b in zip(tr, tr[1:]):

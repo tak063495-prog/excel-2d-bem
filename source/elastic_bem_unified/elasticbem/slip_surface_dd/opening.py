@@ -381,11 +381,84 @@ class OpeningInterface:
         return steps, status
 
 
+    def pivot_solve(self, law, prev_t, prev_g, lam, max_iter=400, pressure=0.):
+        """Active-set pivoting at FIXED lambda (fallback when the semi-smooth Newton cycles, 2026-12-06).
+        States per node: stick (no slip increment, gap 0), slide+/- (|shear| = lam*strength, gap 0), open (shear 0,
+        compression 0). For a fixed state set the equations are linear in the slip/gap increments. Start from
+        the state of the previous converged point; flip all violating nodes for the first 10 iterations
+        (primal-dual active set), then only the most violated one (no revisiting of state sets).
+        Returns (x, slide_mask, open_mask) with x in units of L, or None."""
+        c, n = self.c, self.n
+        L, E = c.length_scale, c.stress_scale
+        S, Sg, P, Pg = c.shear_response, self.Sg, c.pressure_response, self.Pg
+        s_now = self.s0 + S @ prev_t + Sg @ prev_g
+        p_now = self.p0 + P @ prev_t + Pg @ prev_g
+        cf = self.cfac * ~self.debonded
+        strength = law.cohesion * cf + law.friction * np.maximum(p_now - pressure, 0)
+        st = np.where(prev_g > 1e-12 * L, 3, np.where(np.abs(s_now) >= lam * strength * (1 - 1e-9),
+                                                       np.where(s_now > 0, 1, 2), 0))  # 0 stick 1 slide+ 2 slide- 3 open
+        st[self.force_open] = 3
+        seen = set()
+        tf = law.friction
+        for it in range(max_iter):
+            key = st.tobytes()
+            if key in seen:
+                return None
+            seen.add(key)
+            A = np.zeros((2 * n, 2 * n))
+            b = np.zeros(2 * n)
+            op_ = st == 3
+            A[np.flatnonzero(op_), :n] = S[op_]
+            A[np.flatnonzero(op_), n:] = Sg[op_]
+            b[op_] = -s_now[op_]
+            A[n + np.flatnonzero(op_), :n] = P[op_]
+            A[n + np.flatnonzero(op_), n:] = Pg[op_]
+            b[n:][op_] = -(p_now[op_] - pressure)
+            cl = ~op_
+            A[n + np.flatnonzero(cl), n + np.flatnonzero(cl)] = 1.
+            b[n:][cl] = -prev_g[cl]
+            sk = st == 0
+            A[np.flatnonzero(sk), np.flatnonzero(sk)] = 1.
+            for code, sg in ((1, 1.), (2, -1.)):
+                m = st == code
+                if m.any():
+                    idx = np.flatnonzero(m)
+                    A[idx, :n] = S[m] - sg * lam * tf * P[m]
+                    A[idx, n:] = Sg[m] - sg * lam * tf * Pg[m]
+                    b[idx] = -(s_now[m] - sg * lam * (law.cohesion * cf[m] + tf * (p_now[m] - pressure)))
+            try:
+                x = np.linalg.solve(A, b)
+            except np.linalg.LinAlgError:
+                return None
+            dj, dg = x[:n], x[n:]
+            sh = s_now + S @ dj + Sg @ dg
+            pr = p_now + P @ dj + Pg @ dg - pressure
+            g = prev_g + dg
+            lim = lam * (law.cohesion * cf + tf * np.maximum(pr, 0))
+            v = np.zeros(n)
+            new = st.copy()
+            tolp, tolg = 1e-9 * E, 1e-11 * L
+            m = (st == 3) & (g < -tolg); v[m] = -g[m] / L * E; new[m] = 0
+            m = (st != 3) & (pr < -tolp) & ~self.force_open; v[m] = np.maximum(v[m], -pr[m]); new[m] = 3
+            m = (st == 0) & (np.abs(sh) > lim + tolp); v[m] = np.maximum(v[m], np.abs(sh[m]) - lim[m])
+            new[m & (sh > 0)] = 1; new[m & (sh <= 0)] = 2
+            m = (st == 1) & (dj > 1e-13 * L); v[m] = np.maximum(v[m], dj[m] / L * E); new[m] = 0
+            m = (st == 2) & (dj < -1e-13 * L); v[m] = np.maximum(v[m], -dj[m] / L * E); new[m] = 0
+            if not (v > 0).any():
+                return x / L, (st == 1) | (st == 2), st == 3
+            if it < 10:
+                st = new
+            else:
+                i = int(np.argmax(v))
+                st = st.copy()
+                st[i] = new[i]
+        return None
+
     def follow2(self, law, *, control="arclength", ds0=None, max_steps=400, grow=1.2, plateau_tol=1e-5,
                 plateau_steps=4, m_max=None, m_min=None, pressure=0., callback=None, debond=False,
                 psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False, gc=None, cz=False, mu_path=(), branch_guard=False, gap_weight=1., crack_on_cycle=False,
                 first_load=False, ds_max=None, restart_after_crack=False, release_steps=0,
-                open_mouth=False, rel_control=False):
+                open_mouth=False, rel_control=False, pivot_fallback=False):
         """Path following v2 (2026-12-06).
 
         control:
@@ -487,7 +560,27 @@ class OpeningInterface:
                     raise PathFailure("state failed the contact report")
             except PathFailure as error:
                 self.failures.append(dict(after_step=len(steps), ds=float(ds * L), reason=str(error)))
-                if crack_on_cycle and law.cohesion > 0 and str(error).startswith("no convergence") and self.trace:
+                if pivot_fallback and ctl[1].any() == False and str(error).startswith(("no convergence", "line search")):
+                    # fixed-lambda step (load control / release): try active-set pivoting at the prescribed lambda
+                    lam_t = lam + (ctl[3] / ctl[2] if ctl[2] else 0.)
+                    pv = self.pivot_solve(law, pt, pg, lam_t, pressure=pressure)
+                    if pv is not None:
+                        x, slide, opened = pv
+                        result, gap = self.finish(law, pt, pg, x, lam_t, -1, pressure)
+                        if result.report["converged"]:
+                            self.events.append(dict(after_step=len(steps), F=1 / lam_t, node=None,
+                                                    reason="fixed-lambda step solved by active-set pivoting"))
+                            ln, its = lam_t, -1
+                            pivot_ok = True
+                        else:
+                            pivot_ok = False
+                    else:
+                        pivot_ok = False
+                else:
+                    pivot_ok = False
+                if pivot_ok:
+                    pass
+                elif crack_on_cycle and law.cohesion > 0 and str(error).startswith("no convergence") and self.trace:
                     # crack front: a still-bonded node toggling closed <-> open while Newton cycles sits at
                     # p = 0 where the tension cut-off strength jumps (c -> 0). It cracks: cohesion lost
                     # (irreversible), friction kept; then the same step is retried (no step reduction).
@@ -521,44 +614,45 @@ class OpeningInterface:
                         if restart_after_crack:
                             sec, first_load, dlam0, flipped = None, True, -1e-3 * lam, False
                         continue
-                if debond and law.cohesion > 0 and ds < 1e-8 and tension_node is not None:
-                    k = tension_node
-                    self.debonded[k] = True
-                    self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=int(k),
-                                            compression_kPa_last=float(last_p[k]), reason=str(error)))
-                    tension_node = None
-                    ds = ds_ok
-                    guess = None
-                    continue
-                if release is not None:
-                    ri, rf, dec = release
-                    self.cfac[ri] = rf
-                    if dec > 1e-4:
-                        release = (ri, rf, dec * .5)
+                if not pivot_ok:
+                    if debond and law.cohesion > 0 and ds < 1e-8 and tension_node is not None:
+                        k = tension_node
+                        self.debonded[k] = True
+                        self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=int(k),
+                                                compression_kPa_last=float(last_p[k]), reason=str(error)))
+                        tension_node = None
+                        ds = ds_ok
                         guess = None
                         continue
-                    # no equilibrium at this F while releasing: the crack snaps; finish it instantly and
-                    # re-seed with a load step (F up, else F down)
-                    self.cfac[ri] = 0.
-                    self.debonded[ri] = True
-                    self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=ri,
-                                            cohesion_factor_at_snap=float(rf), reason="release stalled: crack snaps"))
-                    release = None
-                    sec, first_load, dlam0, flipped = None, True, -1e-3 * lam, False
+                    if release is not None:
+                        ri, rf, dec = release
+                        self.cfac[ri] = rf
+                        if dec > 1e-4:
+                            release = (ri, rf, dec * .5)
+                            guess = None
+                            continue
+                        # no equilibrium at this F while releasing: the crack snaps; finish it instantly and
+                        # re-seed with a load step (F up, else F down)
+                        self.cfac[ri] = 0.
+                        self.debonded[ri] = True
+                        self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=ri,
+                                                cohesion_factor_at_snap=float(rf), reason="release stalled: crack snaps"))
+                        release = None
+                        sec, first_load, dlam0, flipped = None, True, -1e-3 * lam, False
+                        guess = None
+                        continue
+                    ds *= .25
+                    if sec is None and first_load:
+                        dlam0 *= .25
+                        if restart_after_crack and abs(dlam0) < 1e-9 * lam and dlam0 < 0 and not flipped and steps:
+                            dlam0, flipped = 1e-3 * lam, True
+                            self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=None,
+                                                    reason="no equilibrium at higher F: load step with F decreasing"))
                     guess = None
+                    if ds < 1e-12 or abs(dlam0) < 1e-12 * lam:
+                        status = f"FAILED: {error}"
+                        break
                     continue
-                ds *= .25
-                if sec is None and first_load:
-                    dlam0 *= .25
-                    if restart_after_crack and abs(dlam0) < 1e-9 * lam and dlam0 < 0 and not flipped and steps:
-                        dlam0, flipped = 1e-3 * lam, True
-                        self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=None,
-                                                reason="no equilibrium at higher F: load step with F decreasing"))
-                guess = None
-                if ds < 1e-12 or abs(dlam0) < 1e-12 * lam:
-                    status = f"FAILED: {error}"
-                    break
-                continue
             was_release = release is not None
             if was_release:
                 ri, rf, dec = release

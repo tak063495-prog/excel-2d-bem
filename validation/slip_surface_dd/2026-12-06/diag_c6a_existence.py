@@ -4,7 +4,7 @@ state (lambda fixed), keeps the stick/slide/open state of all other nodes, and f
 {stick, slide+, slide-, open(shear 0, p 0)} (4^w combinations); each is a linear system in the slip/gap increments.
 Admissible = window nodes satisfy their own inequalities (stick |s|<=lim, slide direction, closed p>=0, open g>=0);
 other-node violations are counted. Variants: base model and a model without slip->normal coupling (dP/dj = 0).
-Usage: diag_c6a_existence.py CASE_INDEX OUT.json [half_window]"""
+Usage: diag_c6a_existence.py CASE_INDEX OUT.json [half_window] [post]"""
 import itertools
 import math
 import sys
@@ -95,8 +95,14 @@ def solve(states, decouple):
                 p_window=[float(p[i]) for i in win], g_window=[float(g[i]) for i in win], dj_window=[float(dj[i]) for i in win])
 
 
+POST = len(sys.argv) > 4 and sys.argv[4] == "post"
+if POST:
+    # post-crack question: the window centre loses its cohesion (crack), lambda unchanged -> any admissible state?
+    op.debonded[center] = True
+    op.cfac[center] = 0.
+    cfac = op.cfac * ~op.debonded
 base = ["open" if open_now[i] else ("slide+" if slide_now[i] and s_now[i] > 0 else "slide-" if slide_now[i] else "stick") for i in range(n)]
-out = dict(case=case["id"], status=status, F=1 / lam, window=win, crack_events=op.events, base_states=[base[i] for i in win], variants={})
+out = dict(case=case["id"], post_crack=POST, status=status, F=1 / lam, window=win, crack_events=op.events, base_states=[base[i] for i in win], variants={})
 for decouple in (False, True):
     rows = []
     for combo in itertools.product(("stick", "slide+", "slide-", "open"), repeat=len(win)):
