@@ -84,3 +84,40 @@ Table: c7-tension-table.md / .json (make_table_c7.py); runs: run_c7_tension.py -
 - Therefore no whole-surface limit for the slopes in either no-cut-off form; tolerance table, candidate re-selection
   and V5/V6 not run (they need a whole-surface F).
 - regression/test_tension.py (block equal in all three modes; stored planar values) + test_contact/test_search OK.
+
+## Session 6 (07:00-07:45 JST): lines replaced by a circle / log-spiral (user decision), folder d/
+Main condition: tension="mc_cap" (FEM has no tension cut-off); closed and cutoff are reference only.
+- d1 (run_d1_fit.py, common_d.py -> d1-fit-lines.json): circle and log-spiral r = r0 exp(theta tan(phi)) (phi of the case;
+  r grows toward the exit, i.e. the dilatant upper-bound orientation) through the fixed entry and exit, least squares
+  in the single free parameter (sweep angle). Candidates: b1-refined + K0 method A (local-full, local-shear;
+  k0/k0-candidate-lines.json). Max deviation from the original line: b1 Case1/2/4 0.06-0.13 m (already near circular),
+  b1 Case3 (floor line) 2.1 m, K0 lines 0.23-0.63 m. Elastic ratio R on every fit is in d1/d-table.
+- d3 (run_d3_le.py, le_d.py -> d3-le-run2.json): Spencer (force + moment equilibrium, any shape; reproduces the planar
+  rigid-wedge LE within 2e-6, regression/test_d.py), Bishop simplified (reference), log-spiral kinematic upper bound with
+  the consistent phi_F. d3-le.json = first run (Spencer start-point failures on Case3 K0 circles).
+- d2 (run_d2_dd.py): DD path following on all 24 fitted curves (mc_cap). Every curve reaches a full mechanism (all nodes
+  sliding). After it F keeps rising slowly; the rise rate is proportional to the chord of the polyline (0.25 -> 0.125 ->
+  0.0625 m halves it each time: kinematic incompatibility of straight chords under rigid rotation; the BEM spacing alone
+  does not change it, d2-Case4-...-h0.125). Hence F = F at mechanism formation, refined in the chord (d4).
+  The PLATEAU status printed by these runs comes from tiny steps (per-step tolerance) and is not used.
+  opening.py follow2 mech_switch (default False): after the mechanism, a failing arc-length step switches to mean-slip
+  control (before the pivot fallback, which produced all-stick unloading states; earlier runs in pass1-nomech/,
+  pass2-mechswitch-v1/). Planar established values re-checked after each change: unchanged.
+- V5 (re-selection by the redistributed whole-surface limit, minimum F at mechanism, chord 0.25): Case1 b1 circle,
+  Case2 b1 circle (K0 local-shear circle equal to 1e-5), Case3 K0-A local-shear circle, Case4 b1 circle. Circles are
+  always slightly below the log-spirals (the DD slip is non-dilatant, so the spiral cannot rotate rigidly either).
+- d4 (make_tol_d.py -> d4-tolerance-v5v6.md): selected curves, F at mechanism for chord 0.25 / 0.125 / 0.0625 m and the
+  linear chord->0 extrapolation:
+  Case1 0.685832 / 0.684235 / 0.683480 / 0.682724; Case2 1.320109 / 1.317942 / 1.316726 / 1.315509;
+  Case3 1.189561 / 1.186275 / 1.184749 / 1.183223; Case4 2.281893 / 2.277654 / 2.275639 / 2.273624.
+  At chord 0.0625: vs eSPFEM +0.51 / +1.29 / +0.40 / +0.25 %, vs FEM -0.94 / -3.18 / -1.27 / -0.19 %, vs Spencer on the same
+  circle +0.55 / +0.40 / +0.79 / +0.44 %. All inside [eSPFEM, FEM] (reference_comparison distance 0, tier excellent).
+- Force residual at the mechanism is proportional to the chord: 2.1-2.6e-5 (0.25), 1.1-1.5e-5 (0.125), 5.6-8.0e-6 (0.0625).
+  1e-6 is not reached; the estimated F difference between the 1e-5 and 1e-6 levels is 0.18 / 0.10 / 0.21 / 0.11 % (>= 0.1 %)
+  -> tolerance NOT relaxed. V6 strict (1e-7): no state qualifies -> UNDETERMINED. PR16 gate (assess_srm) with only the
+  evidence actually available: UNDETERMINED in all cases (missing model/limit/history evidence fields).
+- References on the selected circles: closed: F at mechanism 0.686846 / 1.325396 / 1.190586 / 2.292685, then F rises without
+  bound (no limit); cutoff: Case1 STEP_CAP 0.646693 (87+1/168), Case2 1.196793, Case4 2.104779 (no convergence, no
+  mechanism) -> diagnostic; Case3 cutoff run see d2-Case3-k0-A-local-shear-circle-cutoff.log.
+- Figures: figs_report_20261206/d-lines-overlay.png (original lines, circles, log-spirals, RPFEM top-decile jumps, selected),
+  d-F-slip.png. Tables: d/d-table.md, d/d4-tolerance-v5v6.md. Regression: test_contact, test_search, test_tension, test_d OK.
