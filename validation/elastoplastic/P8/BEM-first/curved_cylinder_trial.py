@@ -17,6 +17,7 @@ from elasticbem.precision import fields,QuadraturePolicy
 from elasticbem.benchmark_history import plastic_work_increment
 from compare_refinements import checked_state,physical
 from curved_actual_sources import evaluate as actual_source
+from curved_pressure_batch import evaluate as pressure_evaluate
 
 
 def model_for(angular,rings,axis_h,inner_rings=None,axis_radii=None,axis_min_subdivisions=1):
@@ -66,9 +67,9 @@ def model_for(angular,rings,axis_h,inner_rings=None,axis_radii=None,axis_min_sub
 
 
 class CurvedProblem(BenchmarkProblem):
-    def __init__(self,model,actual_batch=False):
-        if type(actual_batch) is not bool:raise ValueError('Actual-source batching flag must be boolean.')
-        self.actual_batch=actual_batch
+    def __init__(self,model,actual_batch=False,pressure_batch=False):
+        if type(actual_batch) is not bool or type(pressure_batch) is not bool:raise ValueError('Batching flags must be boolean.')
+        self.actual_batch=actual_batch;self.pressure_batch=pressure_batch
         if model.get('solver',{}).get('backend','dense')!='dense':raise ValueError('Curved prototype currently requires Dense.')
         if model.get('dimension')!=2 or model.get('state')!='plane_strain' or len(model.get('regions',[]))!=1 or model.get('interfaces'):
             raise ValueError('Curved cylinder prototype requires one plane-strain region.')
@@ -119,23 +120,26 @@ class CurvedProblem(BenchmarkProblem):
             self.R[:,i*4:(i+1)*4]=eps[:,[0,1,0],[0,1,1],:].reshape(-1,4)
             self.curved_map_reports.append(dict(source=i,displacement=qu,strain=qe))
     def _assemble(self):
-        super()._assemble();r=self.regions[0];mesh=r['mesh'];mat=r['mat'];p=self.model['normal_pressure']
-        self.pressure_boundary=np.array([correction(mesh,mat,x,self.t0[0],pressure=p)[0] for x in mesh.x])
+        super()._assemble();r=self.regions[0];mesh=r['mesh']
+        self.pressure_boundary=self._pressure_values(mesh.x)
         self.b=self.b+self.pressure_boundary.ravel()/self.length
-        for i,x in enumerate(self._cell_points(self.region_cells[0])):
-            value,_=correction(mesh,mat,x,self.t0[0],True,pressure=p)
+        for i,value in enumerate(self._pressure_values(self._cell_points(self.region_cells[0]),True)):
             grad=value[2:].reshape(2,2);eps=(grad+grad.T)/2
             self.known_strain[i*3:(i+1)*3]+=eps[[0,1,0],[0,1,1]]
         self.zb=self.elastic_inverse(self.b,1e-13);self.epsilon_elastic=self.L@self.zb+self.known_strain
         self.boundary_bundle=None
+    def _pressure_values(self,points,interior=False):
+        mesh=self.regions[0]['mesh'];mat=self.regions[0]['mat'];p=self.model['normal_pressure']
+        if self.pressure_batch:
+            return np.concatenate([pressure_evaluate(points[i:i+256],mesh,mat,self.t0[0],interior,p)[0] for i in range(0,len(points),256)])
+        return np.array([correction(mesh,mat,x,self.t0[0],interior,pressure=p)[0] for x in points])
     def _certify_source_displacement(self,points,cell,P,mat):
         return actual_source(points,cell,P,mat)[0] if self.actual_batch else source_displacement(points,cell,P,mat)[0]
     def _certify_source_stress(self,points,cell,P,mat):
         return actual_source(points,cell,P,mat,True)[1] if self.actual_batch else source_fields(points,cell,P,mat).stress
     def _certify_boundary_fields(self,points,mesh,mat,u,t):
         uv,stress,reports=fields(points,mesh,mat,u,t,QuadraturePolicy(batch_far_2d=self.actual_batch))
-        for i,x in enumerate(points):
-            value,_=correction(mesh,mat,x,self.t0[0],True,pressure=self.model['normal_pressure'])
+        for i,value in enumerate(self._pressure_values(points,True)):
             uv[i]+=self._pressure_factor*value[:2];grad=value[2:].reshape(2,2)
             stress[i]+=self._pressure_factor*mat.stress((grad+grad.T)/2)
         return uv,stress,reports
@@ -159,7 +163,7 @@ class CurvedProblem(BenchmarkProblem):
         return checks
 
 
-def run(angular,rings,large_step=False,inner_rings=None,boundary_template=None,resume=False,actual_batch=False,tag=None):
+def run(angular,rings,large_step=False,inner_rings=None,boundary_template=None,resume=False,actual_batch=False,tag=None,pressure_batch=False):
     suffix='' if inner_rings is None else f'_band{inner_rings}'
     if boundary_template is not None:suffix+='_fixed_boundary'
     if tag is not None:
@@ -184,8 +188,9 @@ def run(angular,rings,large_step=False,inner_rings=None,boundary_template=None,r
     provenance=solver_provenance(__file__)
     provenance['experimental_helper_LF_sha256']={p.name:digest(p) for p in Path(__file__).parent.glob('*curved*.py')}
     provenance['fresh_actual_source_batch']=actual_batch
+    provenance['fresh_pressure_batch']=pressure_batch
     write(out/('resume_provenance.json' if resume else 'provenance.json'),provenance)
-    problem=CurvedProblem(model,actual_batch);a=problem.initial_state();states=[a];steps=[];work=[];failure=None
+    problem=CurvedProblem(model,actual_batch,pressure_batch);a=problem.initial_state();states=[a];steps=[];work=[];failure=None
     write(out/('resume_curved_map_reports.json' if resume else 'curved_map_reports.json'),problem.curved_map_reports)
     print('assembled',problem.n,problem.m,flush=True)
     cells=[c for _,c,_ in problem.bindings]
@@ -220,5 +225,5 @@ def run(angular,rings,large_step=False,inner_rings=None,boundary_template=None,r
 
 if __name__=='__main__':
     from threadpoolctl import threadpool_limits
-    parser=argparse.ArgumentParser();parser.add_argument('--angular',type=int,default=8);parser.add_argument('--rings',type=int,default=4);parser.add_argument('--large-step',action='store_true');parser.add_argument('--inner-rings',type=int);parser.add_argument('--boundary-template',type=Path);parser.add_argument('--resume',action='store_true');parser.add_argument('--actual-batch',action='store_true');parser.add_argument('--tag');args=parser.parse_args()
-    with threadpool_limits(1):run(args.angular,args.rings,args.large_step,args.inner_rings,args.boundary_template,args.resume,args.actual_batch,args.tag)
+    parser=argparse.ArgumentParser();parser.add_argument('--angular',type=int,default=8);parser.add_argument('--rings',type=int,default=4);parser.add_argument('--large-step',action='store_true');parser.add_argument('--inner-rings',type=int);parser.add_argument('--boundary-template',type=Path);parser.add_argument('--resume',action='store_true');parser.add_argument('--actual-batch',action='store_true');parser.add_argument('--pressure-batch',action='store_true');parser.add_argument('--tag');args=parser.parse_args()
+    with threadpool_limits(1):run(args.angular,args.rings,args.large_step,args.inner_rings,args.boundary_template,args.resume,args.actual_batch,args.tag,args.pressure_batch)

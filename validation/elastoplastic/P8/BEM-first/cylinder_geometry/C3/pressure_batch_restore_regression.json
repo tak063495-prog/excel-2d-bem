@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "fingerprint": "ab7de4092bdfe2284bbe358808c72eecfac030d51984c0be21ac5faeeb188008",
+  "original_checks": {
+    "converged": true,
+    "factor": 1.0,
+    "iterations": 3,
+    "residual_history": [
+      4.3716881905384765e-05,
+      1.393955508931854e-05,
+      3.904507132480443e-07,
+      1.6224883672558666e-14
+    ],
+    "seconds": 319.87471820018254,
+    "parent_preserved": true,
+    "elastic_inverse_calls": 0,
+    "boundary_residual": 1.403963461869322e-13,
+    "constitutive_stress_residual": 4.1471383710843246e-11,
+    "local_state_residual": 6.65156675139322e-16,
+    "relative_force_imbalance": 1.1359617104238565e-08,
+    "force_imbalance_kN": [
+      2.868228545505058e-07,
+      2.8682284835927774e-07
+    ],
+    "source_evaluation": "Fresh curved-cell boundary integrals and pointwise normal-pressure correction"
+  },
+  "fresh_checks": {
+    "boundary_residual": 1.4039575216007805e-13,
+    "constitutive_stress_residual": 4.1471364566603545e-11,
+    "local_state_residual": 6.65156675139322e-16,
+    "relative_force_imbalance": 1.1359617104238565e-08,
+    "force_imbalance_kN": [
+      2.868228545505058e-07,
+      2.8682284835927774e-07
+    ],
+    "source_evaluation": "Fresh curved-cell boundary integrals and pointwise normal-pressure correction"
+  },
+  "source_hashes": {
+    "curved_cylinder_trial.py": "82c5690f836726d2a5f6ba537b518e20f9d5a5e7c3d5d3a9c15bffe8689a2db1",
+    "curved_pressure_batch.py": "b1c995331110f45c64f14f02df649f6b02b9b47d8bf174dfd5b051ca6d16f4ea"
+  },
+  "scope": "Same accepted nonlinear state, fresh pressure correction in RHS, strain and independent field certification; strict defaults maintained."
+}
