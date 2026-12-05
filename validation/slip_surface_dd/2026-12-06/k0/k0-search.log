@@ -174,3 +174,9 @@ crest-shear/Case4 level1 grid=0.25 rep=1 edges=11278 R=4.272062 dense=4.272080 t
 crest-shear/Case4 level1 grid=0.25 rep=2 edges=11065 R=4.272062 dense=4.272080 t=2s
 crest-shear/Case4 level2 grid=0.125 rep=1 edges=30476 R=4.262577 dense=4.262595 t=23s
 crest-shear/Case4 level2 grid=0.125 rep=2 edges=30016 R=4.262577 dense=4.262595 t=4s
+
+# Note 2026-12-06 06:57 JST: after git pull --rebase replaced the redirected log inode, later lines were written only to the deleted fd.
+# The on-disk log was periodically copied from /proc/<pid>/fd/1. The last copy was during crest-shear/Case4 level2.
+# Process 17704 had already exited by 06:56 JST, so the level3 lines of crest-shear/Case4 are missing here.
+# The completed result is in k0-search.json (crest-shear/Case4: R_orig=3.264582, R_sel=4.259006, R_full=1.442148, min_y=1.6875, on_floor=false, wall=110 s).
+# Search finished: 20/20 variant-case combinations done. Quadrature converged (0 unconverged targets).

@@ -71,7 +71,7 @@ def figures():
     ground = np.asarray(D["meta"]["ground"])
     styles = {"none": ("k", "-", 2.2), "local-full": ("tab:red", "-", 1.6), "local-shear": ("tab:orange", "--", 1.4),
               "crest-full": ("tab:blue", "-", 1.6), "crest-shear": ("tab:cyan", "--", 1.4)}
-    plt.rcParams["font.family"] = ["Noto Sans CJK JP", "IPAexGothic", "DejaVu Sans"]
+    plt.rcParams["font.family"] = ["Noto Sans CJK JP"]
     fig, axes = plt.subplots(2, 2, figsize=(13, 8.5))
     for ax, case in zip(axes.ravel(), CASES):
         ax.fill_between(ground[:, 0], ground[:, 1], 0, color="#eeeeee")
