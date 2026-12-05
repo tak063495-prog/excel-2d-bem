@@ -1,0 +1,394 @@
+{
+  "status": "PASS",
+  "tests": [
+    {
+      "test": "profile accepted with sensitivity evidence Case1",
+      "status": "PASS",
+      "result": "PASS_BENCHMARK",
+      "reasons": []
+    },
+    {
+      "test": "profile accepted with sensitivity evidence Case2",
+      "status": "PASS",
+      "result": "PASS_BENCHMARK",
+      "reasons": []
+    },
+    {
+      "test": "profile accepted with sensitivity evidence Case3",
+      "status": "PASS",
+      "result": "PASS_BENCHMARK",
+      "reasons": []
+    },
+    {
+      "test": "profile accepted with sensitivity evidence Case4",
+      "status": "PASS",
+      "result": "PASS_BENCHMARK",
+      "reasons": []
+    },
+    {
+      "test": "strict unchanged (accepted)",
+      "status": "PASS",
+      "result": "PASS_BENCHMARK",
+      "reasons": []
+    },
+    {
+      "test": "strict force 1.1e-7 still rejected",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "STRICT_PHYSICAL_GATE_UNMET",
+        "DISCRETIZATION_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "unknown profile name A",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SENSITIVITY_PROFILE_REQUIRES_STRICT_RECERTIFICATION"
+      ]
+    },
+    {
+      "test": "unknown profile name srm_candidate",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SENSITIVITY_PROFILE_REQUIRES_STRICT_RECERTIFICATION"
+      ]
+    },
+    {
+      "test": "unknown profile name tight",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SENSITIVITY_PROFILE_REQUIRES_STRICT_RECERTIFICATION"
+      ]
+    },
+    {
+      "test": "unknown profile name srm_v4",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SENSITIVITY_PROFILE_REQUIRES_STRICT_RECERTIFICATION"
+      ]
+    },
+    {
+      "test": "v2 judge without profile policy stays strict",
+      "status": "PASS"
+    },
+    {
+      "test": "unapproved profile ignored",
+      "status": "PASS"
+    },
+    {
+      "test": "missing sensitivity evidence",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_SENSITIVITY_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "empty sensitivity evidence",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_SENSITIVITY_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "non-dict sensitivity evidence",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_SENSITIVITY_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "Fs diff 0.6% (above 0.5%)",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_FS_SENSITIVITY_EXCEEDED"
+      ]
+    },
+    {
+      "test": "Fs diff below tight (-0.6%)",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_FS_SENSITIVITY_EXCEEDED"
+      ]
+    },
+    {
+      "test": "tight boundary only 5x",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_TIGHT_TOLERANCE_INSUFFICIENT"
+      ]
+    },
+    {
+      "test": "tight force only 5x",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_TIGHT_TOLERANCE_INSUFFICIENT"
+      ]
+    },
+    {
+      "test": "tight tolerance missing",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_TIGHT_TOLERANCE_INSUFFICIENT"
+      ]
+    },
+    {
+      "test": "tight run residual above its tolerance",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_TIGHT_RUN_PHYSICAL_GATE_UNMET"
+      ]
+    },
+    {
+      "test": "tight run local MC above 1e-8",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_TIGHT_RUN_PHYSICAL_GATE_UNMET"
+      ]
+    },
+    {
+      "test": "tight run not converged",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_TIGHT_RUN_PHYSICAL_GATE_UNMET"
+      ]
+    },
+    {
+      "test": "tight run limit unconfirmed",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_TIGHT_RUN_UNCONFIRMED"
+      ]
+    },
+    {
+      "test": "tight run coarse search",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_TIGHT_RUN_UNCONFIRMED"
+      ]
+    },
+    {
+      "test": "tight classification differs",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_ROOT_CLASSIFICATION_MISMATCH"
+      ]
+    },
+    {
+      "test": "tight limit method differs",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_ROOT_CLASSIFICATION_MISMATCH"
+      ]
+    },
+    {
+      "test": "mechanism not verified",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_ROOT_CLASSIFICATION_MISMATCH"
+      ]
+    },
+    {
+      "test": "same run reused as tight run",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_DISTINCT_TIGHT_RUN_REQUIRED"
+      ]
+    },
+    {
+      "test": "missing run ids",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_DISTINCT_TIGHT_RUN_REQUIRED"
+      ]
+    },
+    {
+      "test": "tight Fs missing",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_TIGHT_FS_REQUIRED"
+      ]
+    },
+    {
+      "test": "tight Fs NaN",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_TIGHT_FS_REQUIRED"
+      ]
+    },
+    {
+      "test": "tight Fs bool",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_TIGHT_FS_REQUIRED"
+      ]
+    },
+    {
+      "test": "local MC 1.1e-8",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_LOCAL_MC_GATE_UNMET",
+        "DISCRETIZATION_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "local state 1.1e-8",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_LOCAL_MC_GATE_UNMET",
+        "DISCRETIZATION_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "resultant 1.1e-4",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_GLOBAL_GATE_UNMET",
+        "DISCRETIZATION_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "global residual 1.1e-5",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_GLOBAL_GATE_UNMET",
+        "DISCRETIZATION_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "NaN residual",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_GLOBAL_GATE_UNMET",
+        "DISCRETIZATION_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "level residual above profile",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SRM_PROFILE_GLOBAL_GATE_UNMET",
+        "DISCRETIZATION_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "not converged history",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "UNVERIFIED_PHYSICAL_HISTORY",
+        "DISCRETIZATION_EVIDENCE_REQUIRED"
+      ]
+    },
+    {
+      "test": "missing history",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "MISSING_PHYSICAL_HISTORY"
+      ]
+    },
+    {
+      "test": "solver failure never Fs",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "LIMIT_CLASSIFICATION_REQUIRED",
+        "SRM_PROFILE_ROOT_CLASSIFICATION_MISMATCH"
+      ]
+    },
+    {
+      "test": "coarse search",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "SEARCH_RESOLUTION_UNMET"
+      ]
+    },
+    {
+      "test": "unconverged levels",
+      "status": "PASS",
+      "result": "UNDETERMINED",
+      "reasons": [
+        "FS_DISCRETIZATION_UNCONVERGED",
+        "NONMONOTONIC_DISCRETIZATION_UNRESOLVED"
+      ]
+    },
+    {
+      "test": "reference distance >10%",
+      "status": "PASS",
+      "result": "UNMET_REFERENCE"
+    },
+    {
+      "test": "boundary thresholds (10x, strict comparison, 0.5%)",
+      "status": "PASS"
+    },
+    {
+      "test": "cylinder rejects srm_v3",
+      "status": "PASS",
+      "reasons": [
+        "SENSITIVITY_PROFILE_IS_NOT_ADOPTED",
+        "SRM_PROFILE_NOT_APPLICABLE_TO_THIS_FEATURE",
+        "STRICT_PHYSICAL_GATE_UNMET"
+      ]
+    },
+    {
+      "test": "P8/footing rejects srm_v3",
+      "status": "PASS"
+    },
+    {
+      "test": "P8/benchmark rejects srm_v3",
+      "status": "PASS"
+    },
+    {
+      "test": "P9/release rejects srm_v3",
+      "status": "PASS"
+    },
+    {
+      "test": "P0/regression rejects srm_v3",
+      "status": "PASS"
+    },
+    {
+      "test": "P7/fmm rejects srm_v3",
+      "status": "PASS"
+    }
+  ],
+  "policy_hash": "1d3ae7fba7044a8f4a769b5dc4e54e8f766f76fbc6705c7913eb29b5775327e4",
+  "srm_policy_hash": "2bba0bdc88471f35db9df5ed42a205430802c0917ba25995ae1fb430f16ca173",
+  "protected_hashes": {
+    "docs/elastoplastic_bem/specification.yaml": "a571a640e4af3e6e81856b131a115cabeed7d0e14f1b15960f4cb1c0cdd4c485"
+  },
+  "scope": "P8/srm only; strict default elsewhere",
+  "release_authorized": false
+}
