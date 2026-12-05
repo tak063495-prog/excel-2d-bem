@@ -67,3 +67,7 @@ python "$p/srm_limit_probe/holdout_summary.py" /tmp/case3-holdout "$c/input.json
 python "$p/srm_limit_probe/probe.py" "$c" /tmp/case3-displacement --mode displacement --point 4.61182336182336 10 --increment .0025 --workers 4
 python "$p/srm_limit_probe/assemble_checkpoint.py" "$c/accepted.json" /tmp/case3-1218936-accepted.json --latest
 ```
+
+## 追加の因子分離試験
+
+Case3について、材料・形状・境界条件・荷重履歴を固定し、境界と塑性支持を別々に細分した。[因子分離の結果と再現](CASE3_ISOLATION.md)
