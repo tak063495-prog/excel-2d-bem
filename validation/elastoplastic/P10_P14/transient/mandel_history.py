@@ -10,7 +10,7 @@ from elasticbem.poroelastic import LoadControlledPlate
 from elasticbem.hydro_bem import FixedStressBEM
 
 
-def run(n, cells, dt):
+def run(n, cells, dt, trace_path=None):
     k, S, alpha, F = 0.05 * 9.81, 0.008, 0.85, 1.0
     spec, faces = region("quarter", 2, n=n, E=10.0, nu=0.25)
     spec["material"]["gamma"] = alpha * 9.81
@@ -126,6 +126,7 @@ def run(n, cells, dt):
         / (local * (w @ (shape(g) ** 2)) + nonlocal_storage * mean**2)
     )
     records = []
+    trace = []
     lhs = np.eye(problem.n) + alpha / S * A @ E
     for j in range(1, 1 + int(np.ceil(0.5 / dt))):
         newp = np.linalg.solve(lhs, p_ref + A @ (p + alpha / S * (e - base_e)))
@@ -156,7 +157,43 @@ def run(n, cells, dt):
                 abs(lateral / exact_lateral - 1),
             ]
         )
+        if trace_path:
+            trace.append(
+                (
+                    t,
+                    traced,
+                    exact_probe,
+                    settlement,
+                    exact_settlement,
+                    lateral,
+                    exact_lateral,
+                    parts[0],
+                    parts[1],
+                    parts[2],
+                    mass,
+                )
+            )
         p, e = newp, newe
+    if trace_path:
+        np.savez_compressed(
+            trace_path,
+            columns=np.array(
+                [
+                    "time_s",
+                    "probe_pressure_kPa",
+                    "reference_pressure_kPa",
+                    "settlement_m",
+                    "reference_settlement_m",
+                    "lateral_displacement_m",
+                    "reference_lateral_m",
+                    "storage_m2",
+                    "strain_m2",
+                    "increment_drainage_m2",
+                    "mass_relative",
+                ]
+            ),
+            values=np.array(trace),
+        )
     r = np.array(records)
     peak = r[r[:, 4].argmax()]
     pressure_probe = shape(np.array([0.01]))[0]
@@ -198,6 +235,7 @@ def run(n, cells, dt):
 if __name__ == "__main__":
     print(
         json.dumps(
-            run(int(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3])), indent=2
+            run(int(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3]), *sys.argv[4:]),
+            indent=2,
         )
     )

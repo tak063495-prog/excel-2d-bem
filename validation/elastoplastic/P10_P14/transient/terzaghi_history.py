@@ -12,7 +12,7 @@ from elasticbem.poroelastic import OneWayElasticity
 from elasticbem.hydro_bem import FixedStressBEM
 
 
-def run(n, cells, dt):
+def run(n, cells, dt, trace_path=None):
     k, S, alpha, F = 0.02, 0.001, 0.7, 20.0
     spec, faces = region("column", 2, n=n)
     spec["material"]["gamma"] = 9.81 * alpha
@@ -112,6 +112,7 @@ def run(n, cells, dt):
     fixed_mass_history = fixed_root_history = fixed_u_history = (
         fixed_residual_history
     ) = 0.0
+    trace = []
     for j in range(1, 1 + int(np.ceil(1.25 / (rate * dt)))):
         newp = np.linalg.solve(lhs, p_ref + A @ (p + alpha / S * (e - base_e)))
         newe = base_e + E @ newp
@@ -206,7 +207,49 @@ def run(n, cells, dt):
                 abs(settlement - exact_settlement) / exact_settlement,
             ]
         )
+        if trace_path:
+            trace.append(
+                (
+                    t,
+                    weights @ newp,
+                    exact_avg,
+                    settlement,
+                    exact_settlement,
+                    qsum,
+                    exact_drainage,
+                    parts[0],
+                    parts[1],
+                    parts[2],
+                    mass,
+                    ledger,
+                    residual,
+                    iteration,
+                )
+            )
         p, e = newp, newe
+    if trace_path:
+        np.savez_compressed(
+            trace_path,
+            columns=np.array(
+                [
+                    "time_s",
+                    "mean_excess_pressure_kPa",
+                    "reference_mean_pressure_kPa",
+                    "settlement_m",
+                    "reference_settlement_m",
+                    "cumulative_drainage_m2",
+                    "reference_drainage_m2",
+                    "storage_m2",
+                    "strain_m2",
+                    "increment_drainage_m2",
+                    "monolithic_mass_relative",
+                    "fixed_stress_mass_relative",
+                    "fixed_stress_residual",
+                    "fixed_stress_iterations",
+                ]
+            ),
+            values=np.array(trace),
+        )
     r = np.array(records)
 
     def theory(t):
@@ -260,6 +303,7 @@ def run(n, cells, dt):
 if __name__ == "__main__":
     print(
         json.dumps(
-            run(int(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3])), indent=2
+            run(int(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3]), *sys.argv[4:]),
+            indent=2,
         )
     )

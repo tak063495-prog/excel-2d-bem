@@ -8,7 +8,7 @@ from scipy.special import roots_legendre
 from elasticbem.spherical_diffusion import DrainedSphere
 
 
-def run(divisions, dt):
+def run(divisions, dt, trace_path=None):
     E, nu, alpha, storage, D, load = 10.0, 0.25, 0.85, 0.008, 0.05, 1.0
     bulk, mu = E / (3 * (1 - 2 * nu)), E / (2 * (1 + nu))
     sphere = DrainedSphere(1.0, divisions, dt, D, storage, alpha, bulk, mu)
@@ -74,6 +74,7 @@ def run(divisions, dt):
     spatial_modes = shapes(sphere.grid)
     initial_reference = alpha * load / (bulk * storage + alpha**2)
     history = []
+    trace = []
     for j in range(1, 1 + int(np.ceil(1 / dt))):
         p, flow, ledger = sphere.advance(p)
         t = j * dt
@@ -82,6 +83,23 @@ def run(divisions, dt):
         exact_u = modal_displacement @ modal - probes * load / (3 * bulk)
         actual_u = displacement @ p + load_response * load
         settlement = (load - alpha * (mean @ modal)) / (3 * bulk)
+        if trace_path:
+            trace.append(
+                (
+                    t,
+                    p[0],
+                    exact[0],
+                    sphere.settlement(p, load),
+                    settlement,
+                    flow,
+                    ledger["storage"],
+                    ledger["outflow"],
+                    ledger["residual"],
+                    ledger["relative"],
+                    *actual_u,
+                    *exact_u,
+                )
+            )
         history.append(
             [
                 t,
@@ -91,6 +109,25 @@ def run(divisions, dt):
                 ledger["relative"],
                 np.linalg.norm(actual_u - exact_u) / np.linalg.norm(exact_u),
             ]
+        )
+    if trace_path:
+        columns = [
+            "time_s",
+            "center_pressure_kPa",
+            "reference_pressure_kPa",
+            "settlement_m",
+            "reference_settlement_m",
+            "outflow_m3_s",
+            "combined_storage_m3",
+            "increment_outflow_m3",
+            "mass_residual_m3",
+            "mass_relative",
+        ]
+        columns += [
+            f"{kind}_u_r{r:g}_m" for kind in ("computed", "reference") for r in probes
+        ]
+        np.savez_compressed(
+            trace_path, columns=np.array(columns), values=np.array(trace)
         )
     h = np.array(history)
     peak = h[h[:, 1].argmax()]
@@ -115,4 +152,6 @@ def run(divisions, dt):
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(int(sys.argv[1]), float(sys.argv[2])), indent=2))
+    print(
+        json.dumps(run(int(sys.argv[1]), float(sys.argv[2]), *sys.argv[3:]), indent=2)
+    )

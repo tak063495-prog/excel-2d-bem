@@ -2,6 +2,12 @@
 
 [工程別回帰](base_regression.json) の98件は全件合格し、P10、P11、P12 が PASS。P12片面排水の境界4段階・時間3段階と粗い分割での失敗も [single_drain.json](single_drain.json) に収録した。時間16、32、64分割で最終圧力の誤差は3.08%、1.56%、0.786%。
 
+## 計算履歴
+
+![過剰間隙水圧のBEMと級数解の比較](pressure_histories.png)
+
+[Terzaghiの249増分](traces/terzaghi.npz)、[Mandelの200増分](traces/mandel.npz)、[球対称Cryerの6400増分](traces/cryer.npz)を公開した。NumPyで `np.load(path, allow_pickle=False)` として読み、`columns` で列名・単位、`values` で全時刻の解、参照値、独立質量台帳を取得できる。各検証コマンドの末尾にNPZの保存先を指定すると再生成できる。
+
 ## 連成問題
 
 [実測値と細分化結果](coupled_results.json)。Terzaghi と Mandel は二次元の境界要素と支持セルを用いる。支持ごとの不連続な一次履歴源の特解と、境界データに適合させた同次解を加えてから残りの境界未知数を解く。参照解は比較時だけに用いる。独立質量台帳を満たすまで固定応力反復を続ける。

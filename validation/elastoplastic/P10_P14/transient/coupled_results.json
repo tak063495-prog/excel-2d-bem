@@ -494,6 +494,13 @@
     "refined_before_retry": {
       "first_increment": "REJECTED",
       "reason": "Two consecutive converged refinements were not attained for the boundary displacement integral."
+    },
+    "coarse_final": {
+      "step": 1,
+      "dt": 0.03,
+      "mass_relative": 0.011596528528123986,
+      "mass_signed_m3": 0.00019284477294429295,
+      "status": "FAIL"
     }
   },
   "certification_cases": {
@@ -601,5 +608,268 @@
       "status": "PASS",
       "seconds": 83.68970604799961
     }
+  },
+  "independent_refinements": {
+    "terzaghi": [
+      {
+        "fixed_history_mass": 9.045430090790483e-12,
+        "fixed_history_residual": 9.138418905713193e-13,
+        "fixed_history_pressure_difference": 5.179052415685438e-11,
+        "fixed_history_settlement_difference": 6.110153581613168e-14,
+        "fixed_history_max_iterations": 6,
+        "reporting_interval": 0.02,
+        "max_reported_pressure": 0.03894942796478335,
+        "max_reported_drainage": 0.053627345647648636,
+        "max_reported_settlement": 0.00014913759673383547,
+        "divisions": 2,
+        "supports": 4,
+        "dt": 0.01,
+        "steps": 63,
+        "max_mass": 8.116339865215137e-13,
+        "first_step_drainage_relative": 0.11387609577560516,
+        "max_pointwise_in_time_relative": [
+          0.03983868876304033,
+          0.11387609577560516,
+          0.00022303917555555405
+        ],
+        "history_relative_l2": {
+          "pressure": 0.017757637160506635,
+          "drainage": 0.007513644171086198,
+          "settlement": 7.14758041558466e-05
+        },
+        "final_settlement_relative": 2.6478034626945384e-05,
+        "consolidation_times": {
+          "0.5": {
+            "actual": 0.10020473893898112,
+            "reference": 0.0976672510595788,
+            "relative_error": 0.025980949109076557
+          },
+          "0.9": {
+            "actual": 0.4295435330081635,
+            "reference": 0.4210331881440207,
+            "relative_error": 0.020213002451558992
+          }
+        },
+        "fixed_stress_probe_steps": [
+          1,
+          10
+        ],
+        "fixed_pressure_difference": 2.1207669074282147e-08,
+        "fixed_settlement_difference": 2.1010345558799996e-10,
+        "fixed_residual": 1.0895044581477021e-09,
+        "fixed_mass": 6.098970557719081e-08
+      },
+      {
+        "fixed_history_mass": 1.3724219362276623e-09,
+        "fixed_history_residual": 8.434603975940994e-11,
+        "fixed_history_pressure_difference": 8.546953082817052e-09,
+        "fixed_history_settlement_difference": 9.963106789211911e-12,
+        "fixed_history_max_iterations": 5,
+        "reporting_interval": 0.02,
+        "max_reported_pressure": 0.06703874799096138,
+        "max_reported_drainage": 0.013509081334080618,
+        "max_reported_settlement": 3.7257251810694786e-05,
+        "divisions": 4,
+        "supports": 8,
+        "dt": 0.0025,
+        "steps": 249,
+        "max_mass": 4.394038477068891e-12,
+        "first_step_drainage_relative": 0.11387930606877796,
+        "max_pointwise_in_time_relative": [
+          0.06724746158049918,
+          0.11387930606877796,
+          0.00011097799946343707
+        ],
+        "history_relative_l2": {
+          "pressure": 0.01886458208227128,
+          "drainage": 0.0015325105503615757,
+          "settlement": 1.442518494200862e-05
+        },
+        "final_settlement_relative": 5.41849659641324e-06,
+        "consolidation_times": {
+          "0.5": {
+            "actual": 0.0981004229203463,
+            "reference": 0.0976672510595788,
+            "relative_error": 0.004435180227436275
+          },
+          "0.9": {
+            "actual": 0.4203608352284568,
+            "reference": 0.4210331881440207,
+            "relative_error": 0.0015969119169150225
+          }
+        },
+        "fixed_stress_probe_steps": [
+          1,
+          40
+        ],
+        "fixed_pressure_difference": 1.368299789969486e-08,
+        "fixed_settlement_difference": 1.0506430954619632e-10,
+        "fixed_residual": 7.485408635005077e-10,
+        "fixed_mass": 6.095079113849025e-08
+      }
+    ],
+    "mandel": [
+      {
+        "initial_pressure_error": 2.220446049250313e-16,
+        "max_lateral_error": 0.001967283358776939,
+        "divisions": 2,
+        "supports": 8,
+        "dt": 0.0025,
+        "steps": 200,
+        "max_mass": 6.886611225885273e-14,
+        "max_pressure_error": 0.013493184697975872,
+        "max_settlement_error": 0.003244528039406422,
+        "final_settlement_error": 0.00019867824583440818,
+        "initial_pressure": 0.5403687221869041,
+        "peak_pressure": 0.5845562149701357,
+        "peak_reference": 0.5852525846291534,
+        "peak_time": 0.09,
+        "peak_time_reference": 0.08956588846297914,
+        "peak_pressure_relative": 0.0011898617405662337,
+        "peak_time_relative": 0.004846840069032465
+      },
+      {
+        "initial_pressure_error": 2.220446049250313e-16,
+        "max_lateral_error": 0.01016441134217283,
+        "divisions": 4,
+        "supports": 2,
+        "dt": 0.0025,
+        "steps": 200,
+        "max_mass": 6.803648126265729e-11,
+        "max_pressure_error": 0.10175696369507008,
+        "max_settlement_error": 0.007309243944105899,
+        "final_settlement_error": 0.005525522220998035,
+        "initial_pressure": 0.5403687221869041,
+        "peak_pressure": 0.6005341284229572,
+        "peak_reference": 0.5852525846291534,
+        "peak_time": 0.095,
+        "peak_time_reference": 0.08956588846297914,
+        "peak_pressure_relative": 0.026111023163591707,
+        "peak_time_relative": 0.060671664517311985
+      },
+      {
+        "initial_pressure_error": 2.220446049250313e-16,
+        "max_lateral_error": 0.002469768245783932,
+        "divisions": 8,
+        "supports": 8,
+        "dt": 0.0025,
+        "steps": 200,
+        "max_mass": 1.1761244721908814e-13,
+        "max_pressure_error": 0.013501796845723568,
+        "max_settlement_error": 0.0022067300529616577,
+        "final_settlement_error": 0.00013326041920990215,
+        "initial_pressure": 0.5403687221869041,
+        "peak_pressure": 0.5845621392255066,
+        "peak_reference": 0.5852525846291534,
+        "peak_time": 0.09,
+        "peak_time_reference": 0.08956588846297914,
+        "peak_pressure_relative": 0.0011797391789125644,
+        "peak_time_relative": 0.004846840069032465
+      }
+    ],
+    "cryer_sphere": [
+      {
+        "divisions": 128,
+        "dt": 0.00015625,
+        "max_mass": 2.7420098148808907e-13,
+        "initial_pressure_relative": 0.0,
+        "displacement_relative": 0.020559508429706445,
+        "max_pressure_error": 0.015592903416289574,
+        "max_settlement_error": 0.025409034649473417,
+        "final_settlement_error": 8.60057405593917e-06,
+        "initial_pressure": 1.0955961331901183,
+        "peak_pressure": 1.400385788523547,
+        "reference_peak": 1.4008315943571994,
+        "peak_time": 0.0653125,
+        "reference_time": 0.06537314586040616,
+        "peak_error": 0.00031824370284638803,
+        "peak_time_error": 0.0009276876553510061
+      },
+      {
+        "divisions": 128,
+        "dt": 0.0003125,
+        "max_mass": 1.2268401465098608e-13,
+        "initial_pressure_relative": 0.0,
+        "displacement_relative": 0.027276462549098903,
+        "max_pressure_error": 0.017221304331277942,
+        "max_settlement_error": 0.03288451452693664,
+        "final_settlement_error": 1.8101280027771338e-05,
+        "initial_pressure": 1.0955961331901183,
+        "peak_pressure": 1.3996451307286581,
+        "reference_peak": 1.4008315943571994,
+        "peak_time": 0.0653125,
+        "reference_time": 0.06537314586040616,
+        "peak_error": 0.0008469709230720657,
+        "peak_time_error": 0.0009276876553510061
+      },
+      {
+        "divisions": 128,
+        "dt": 0.000625,
+        "max_mass": 4.7563937093285004e-14,
+        "initial_pressure_relative": 0.0,
+        "displacement_relative": 0.03549161802562947,
+        "max_pressure_error": 0.019667487715267495,
+        "max_settlement_error": 0.04152216112453333,
+        "final_settlement_error": 3.669153246965706e-05,
+        "initial_pressure": 1.0955961331901183,
+        "peak_pressure": 1.3983187356102806,
+        "reference_peak": 1.4008315943571994,
+        "peak_time": 0.065,
+        "reference_time": 0.06537314586040616,
+        "peak_error": 0.0017938335750286027,
+        "peak_time_error": 0.005707937953650655
+      },
+      {
+        "divisions": 256,
+        "dt": 0.00015625,
+        "max_mass": 3.473445975411331e-13,
+        "initial_pressure_relative": 0.0,
+        "displacement_relative": 0.02048628202720146,
+        "max_pressure_error": 0.013850517649365774,
+        "max_settlement_error": 0.025409034649472195,
+        "final_settlement_error": 9.121315630022941e-06,
+        "initial_pressure": 1.0955961331901183,
+        "peak_pressure": 1.4002092739939644,
+        "reference_peak": 1.4008315943571994,
+        "peak_time": 0.0653125,
+        "reference_time": 0.06537314586040616,
+        "peak_error": 0.00044425066206510433,
+        "peak_time_error": 0.0009276876553510061
+      },
+      {
+        "divisions": 32,
+        "dt": 0.00015625,
+        "max_mass": 2.2617238095285212e-13,
+        "initial_pressure_relative": 0.0,
+        "displacement_relative": 0.05719988999602853,
+        "max_pressure_error": 0.028031974387517353,
+        "max_settlement_error": 0.049509643634749634,
+        "final_settlement_error": 1.515211457392418e-05,
+        "initial_pressure": 1.0955961331901183,
+        "peak_pressure": 1.4087613472330065,
+        "reference_peak": 1.4008315943571994,
+        "peak_time": 0.0653125,
+        "reference_time": 0.06537314586040616,
+        "peak_error": 0.005660746736259714,
+        "peak_time_error": 0.0009276876553510061
+      },
+      {
+        "divisions": 64,
+        "dt": 0.00015625,
+        "max_mass": 3.98656809168106e-13,
+        "initial_pressure_relative": 0.0,
+        "displacement_relative": 0.02193237667089186,
+        "max_pressure_error": 0.019145486394171053,
+        "max_settlement_error": 0.025409034649472195,
+        "final_settlement_error": 4.9237616661645944e-06,
+        "initial_pressure": 1.0955961331901183,
+        "peak_pressure": 1.4016363478983906,
+        "reference_peak": 1.4008315943571994,
+        "peak_time": 0.0653125,
+        "reference_time": 0.06537314586040616,
+        "peak_error": 0.0005744827175750977,
+        "peak_time_error": 0.0009276876553510061
+      }
+    ]
   }
 }
