@@ -1,0 +1,19 @@
+{
+  "status": "REVIEWED_AFTER_REGRESSION",
+  "static_analysis": "pyflakes clean",
+  "source_LF_sha256": {
+    "curved_area_l2.py": "16372876cbf9e648bf530d67285943ee495b3db1eecc7b1cb0e3754de8e685a0",
+    "summarize_curved_v3.py": "c4c0528a28db1685e0be630ce8c5ed46dd270eb991e2bf60b17e774e7cf7069e",
+    "freeze_curved_radial_samples.py": "e9235e4cbd27cc03720919c361268ab6ca77cd73a50b2d411827551af306463f"
+  },
+  "checks": [
+    "Positive frozen area weights and physical floors; saved full stress/displacement arrays independently recounted and compared with report norms.",
+    "Actual source quadrature independent of assembly maps; scalar source oracle, full-field pressure-batch parity and old unit-source reconstruction comparison pass.",
+    "Full saved history, source side, coverage and all strict steps/large increment checked; initial-tensor work recount remains separate.",
+    "Nonmonotonic quadrature sensitivity and controlling point diagnosis remain unresolved; no inferred true evidence flags.",
+    "Conservative v3 assessor requires UNDETERMINED and release_authorized=false; existing gate and dependency specification retained."
+  ],
+  "reassessment_sha256": "97c71ba28ac93a951d51842dc96c35fe452a417e6249037ecd09b65b2ad4b7a6",
+  "P8_status": "UNDETERMINED",
+  "release_authorized": false
+}
