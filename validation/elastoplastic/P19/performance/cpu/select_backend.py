@@ -9,7 +9,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 FILES = {
     "darcy2d": ["sizing_darcy2d.json"],
-    "darcy3d": ["darcy3d.json", "sizing_darcy588.json"],
+    "darcy3d": ["darcy3d_recalibrated.json"],
     "biot3d": ["biot3d.json", "sizing_biot192.json", "sizing_biot300.json"],
 }
 

@@ -4,7 +4,7 @@
 
 ## 規模・速度・メモリ
 
-時間は起動・モデル準備・求解・全境界の残差検証・内部評価を含む新規プロセスの壁時計秒。3回計測のケースは初回ウォームアップを時間中央値から除く。メモリは子プロセスでOSから取得したピーク常駐量（MiB、1 MiB = 2²⁰ bytes）の記録値の最大値（108要素Biotの初回にはRSS記録なし）。単回ケースは試算。3D浸透流588要素は初回のFMMが約316秒に達したため、両方式の初回のみ採用した。境界未知数は2D浸透流で要素あたり3、3D浸透流で1、3D Biotで4。
+時間は起動・モデル準備・求解・全境界の残差検証・内部評価を含む新規プロセスの壁時計秒。3回計測のケースは初回ウォームアップを時間中央値から除く。メモリは子プロセスでOSから取得したピーク常駐量（MiB、1 MiB = 2²⁰ bytes）の記録値の最大値（108要素Biotの初回にはRSS記録なし）。単回ケースは試算。3D浸透流は遠方変換改良後の3回の再計測値を使用した。[改良前後の原因分析](DARCY_3D.md)を参照。境界未知数は2D浸透流で要素あたり3、3D浸透流で1、3D Biotで4。
 
 | ケース | 要素数 / 境界未知数 | 計測回数 | 秒 Dense / FMM | ピークMiB Dense / FMM |
 |---|---:|---:|---:|---:|
@@ -12,9 +12,9 @@
 | 2D浸透流 | 512 / 1536 | 3 | 6.18 / 7.70 | 490.4 / 145.6 |
 | 2D浸透流 | 768 / 2304 | 3 | 22.11 / 15.62 | 978.7 / 181.9 |
 | 2D浸透流 | 1024 / 3072 | 3 | 64.92 / 20.23 | 1671.8 / 203.1 |
-| 3D浸透流 | 108 / 108 | 3 | 1.00 / 2.08 | 83.2 / 105.6 |
-| 3D浸透流 | 300 / 300 | 3 | 2.56 / 9.60 | 101.8 / 208.5 |
-| 3D浸透流 | 588 / 588 | 1 | 6.70 / 315.74 | 143.0 / 502.7 |
+| 3D浸透流 | 108 / 108 | 3 | 0.96 / 1.89 | 84.0 / 86.5 |
+| 3D浸透流 | 300 / 300 | 3 | 2.48 / 5.66 | 99.4 / 97.5 |
+| 3D浸透流 | 588 / 588 | 3 | 5.73 / 13.20 | 145.6 / 119.4 |
 | 3D Biot | 108 / 432 | 3 | 33.60 / 34.44 | 145.2 / 145.1 |
 | 3D Biot | 192 / 768 | 1 | 94.65 / 94.11 | 218.9 / 212.9 |
 | 3D Biot | 300 / 1200 | 1 | 206.92 / 197.47 | 224.9 / 228.3 |
@@ -32,6 +32,7 @@
 | 2D浸透流 | 1024 | 192 | 154 | 両方式とも予算外 |
 | 3D浸透流 | 300 | 192 | 154 | dense |
 | 3D浸透流 | 588 | 512 | 410 | dense |
+| 3D浸透流 | 588 | 160 | 128 | fmm |
 | 3D Biot | 300 | 512 | 410 | fmm |
 
 ## 選定ツール
@@ -49,7 +50,7 @@ python validation/elastoplastic/P19/performance/cpu/select_backend.py biot3d 300
 
 ```sh
 python validation/elastoplastic/P19/performance/compare.py darcy2d sizing_darcy2d.json 48 128 192 256
-python validation/elastoplastic/P19/performance/compare.py darcy3d sizing_darcy588.json 7 --single
+python validation/elastoplastic/P19/performance/compare.py darcy3d darcy3d_recalibrated.json 3 5 7
 python validation/elastoplastic/P19/performance/compare.py biot3d sizing_biot192.json 4 --single
 python validation/elastoplastic/P19/performance/compare.py biot3d sizing_biot300.json 5 --single
 ```
