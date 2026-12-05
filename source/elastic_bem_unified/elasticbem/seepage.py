@@ -451,7 +451,9 @@ class SeepageResult:
             layer = boundary_action(op,local,h,j/op.k,gradient=False)[0][:,0]
         elif backend in ("dense","auto"):
             double, single = op.boundary_rows(local)
-            layer = double @ h + single @ j / op.k
+            # Preserve the established Dense evaluation order for stored histories.
+            return (op.reference_at(local, ref, gradient)[0] - double @ h - single @ j / op.k
+                    + op.source_action(local, self._sources[region]))
         else:
             raise ValueError("Expected dense, fmm or auto hydraulic backend")
         return op.reference_at(local, ref, gradient)[0] - layer + op.source_action(local, self._sources[region])
