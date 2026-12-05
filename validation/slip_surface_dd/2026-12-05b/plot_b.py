@@ -216,8 +216,55 @@ def v5():
     plt.close(fig)
 
 
+def whole_surface():
+    tags = ("case1", "case2", "case3", "case3-floor3", "case4")
+    rows = [(t, r) for t in tags for r in (load(f"b6-whole-surface-{t}.json") or {"rows": []})["rows"]]
+    if not rows:
+        return
+    fig, ax = plt.subplots(figsize=(9, 5.5))
+    for t, r in rows:
+        i = int(r["id"][-1]) - 1
+        tr = sorted(r["trials"], key=lambda x: x["factor"])
+        x = [q["factor"] / MANIFEST["cases"][i]["espfem"] for q in tr]
+        y = [q["sliding_nodes"] / q["nodes"] if q["contact_converged"] else np.nan for q in tr]
+        line, = ax.plot(x, y, "o-", label=f"{t}: R/eSPFEM={r['elastic_ratio'] / MANIFEST['cases'][i]['espfem']:.3f}")
+        bad = [q["factor"] / MANIFEST["cases"][i]["espfem"] for q in tr if not q["contact_converged"]]
+        ax.plot(bad, [1.02] * len(bad), "x", color=line.get_color())
+    ax.axvline(1, color="g", ls="--", lw=1, label="F = eSPFEM")
+    ax.set_xlabel("strength-reduction factor F / eSPFEM")
+    ax.set_ylabel("sliding node fraction (converged trials); x = contact not converged")
+    ax.set_title("Item 5b: fixed-cut contact continuation stalls before whole-surface sliding")
+    ax.legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(OUT / "b6_whole_surface_continuation.png", dpi=130)
+    plt.close(fig)
+
+
+def footing_convergence():
+    f = load("b4-footing-refine.json")
+    if not f:
+        return
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for key, val in f["results"].items():
+        lv = {r["level"]: r for r in val["levels"]}
+        xs = sorted(lv)
+        g = [lv[k].get("grid_m") or .25 for k in xs]
+        ax.plot(g, [lv[k]["ratio"] for k in xs], "o-", label=f"BEM {key} (search)")
+        ax.plot(g, [lv[k]["dense_reintegrated_ratio"] for k in xs], "x:", label=f"BEM {key} (dense re-int.)")
+    ax.axhline(2 + math.pi, color="k", ls="--", label="Prandtl 5.142")
+    ax.set_xscale("log", base=2)
+    ax.invert_xaxis()
+    ax.set_xlabel("local search grid along the line (m)")
+    ax.set_ylabel("q/c")
+    ax.set_title("strip footing: local refinement x BEM mesh")
+    ax.legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(OUT / "b4_footing_convergence.png", dpi=130)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
-    for fn in (sweep, refine, paths, footing, case3, contact, v5):
+    for fn in (sweep, refine, paths, footing, case3, contact, v5, whole_surface, footing_convergence):
         try:
             fn()
         except Exception as error:  # keep other figures
