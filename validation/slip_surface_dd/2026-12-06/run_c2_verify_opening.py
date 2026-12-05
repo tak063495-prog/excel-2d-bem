@@ -8,8 +8,10 @@
     cut-off is an upper reference; with opening the elastic solution may lose cohesion on opened
     nodes, so F <= LE is expected and the opened length is reported.
 Output c2-verify-opening.json (c1-verify.json is the closed-interface run, kept).
+Optional argv[1]: output name (re-checks write a NEW file, e.g. c2-verify-opening-recheck1.json).
 """
 import math
+import sys
 import time
 
 import numpy as np
@@ -22,6 +24,7 @@ from elasticbem.slip_surface_dd.opening import OpeningInterface
 from run_v1 import MANIFEST
 from test_contact import LAW, block_model
 
+OUT = sys.argv[1] if len(sys.argv) > 1 else "c2-verify-opening.json"
 MATERIAL = {key: MANIFEST["material"][key] for key in ("E", "nu", "gamma")}
 CONDITIONS = [(edge["type"], edge["values"]) for edge in MANIFEST["edges"]]
 
@@ -73,7 +76,7 @@ def main():
     up["boundary_conditions"][1]["values"] = [driving, sn]
     a = LAW.strength(-sn) / driving
     res["block"] = dict(analytic_F=a, **modes(ClosedInterface(model), LAW, "block", a))
-    write_json("c2-verify-opening.json", res)
+    write_json(OUT, res)
     x0 = 6.
     line = np.array([[x0, 10.], [16., 4.]])
     theta = math.atan2(6., 16. - x0)
@@ -91,7 +94,7 @@ def main():
                  reference_F=ref, reference_kind="exact (c=0)" if c == 0 else "rigid-wedge LE without tension cut-off (upper reference)",
                  **modes(closed, Coulomb(c, tp), f"planar {label}", ref))
         res["planar"].append(r)
-        write_json("c2-verify-opening.json", res)
+        write_json(OUT, res)
 
 
 if __name__ == "__main__":
