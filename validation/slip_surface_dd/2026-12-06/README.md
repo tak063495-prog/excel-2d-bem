@@ -19,6 +19,13 @@ PLATEAU (or PEAK) with every node sliding or open (mechanism). Everything else i
 | planar c=0 phi5/25/35 | follow (mean slip), recheck after opening.py edits | — | exact | -9.99e-7 | 83+4/87 | c2-verify-opening-recheck1.json |
 | planar Case1 c,phi (tension cut-off) | follow2 arc-length | 1.050268 (PLATEAU) | LE 1.090259 (upper) | -3.67% | 77+10/87 | c2e-follow2-run1.json |
 
+## Added 2026-12-06 (session 3)
+| planar Case4 c,phi (tension cut-off + crack_on_cycle) | follow2 arc-length | peak 2.997135; post-peak mechanism plateau 2.989445 (78+9/87) | LE 3.055901 (upper) | -1.92% (peak) | at peak 77+8/87, 1 crack (node 5) | c4b-crack-run2-peak15.json (re-checked after the control change: c4b-crack-run3-relctl.json) |
+
+Diagnosis of the Case4 stop without cracks: diag-c4a-turning-case4.json (node 5 at the opening front toggles
+closed-sliding <-> open; c -> 0 jump). Slopes with --crack: c3-slopes-f2crack-case*.json and diag-c4c-slope-*.json
+(still DIAGNOSTIC; see HANDOFF_20261206.md).
+
 ## Not resolved (DIAGNOSTIC values)
 - planar Case4 c,phi: tension cut-off stops at 2.917151 (Newton cycling; LE 3.055901, -4.54%); cohesive zone gc=1e-3 m
   reaches 2.934140 then the root unloads (at peak 70 sliding + 9 open / 87, not a mechanism). Debond variants stall at

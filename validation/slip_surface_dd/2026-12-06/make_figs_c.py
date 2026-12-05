@@ -27,6 +27,7 @@ out = []
 e = load("c2e-follow2-run1.json")
 f2 = load("c2f-cohesive-zone-run2-cz.json")
 f3 = load("c2f-cohesive-zone-run3-cz-guard.json")
+cr = load("c4b-crack-run2-peak15.json")
 fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
 for ax, lab in zip(axes, ("c0_phi35", "Case1_c_phi", "Case4_c_phi")):
     ref = e[lab]["reference_F"]
@@ -37,6 +38,8 @@ for ax, lab in zip(axes, ("c0_phi35", "Case1_c_phi", "Case4_c_phi")):
         if src and lab in src:
             for r in src[lab]["runs"]:
                 curve(ax, r["steps"], f"{tag} gc={r['gc_m']} ({r['summary']['status'][:12]})", ls="--")
+    if cr and lab in cr:
+        curve(ax, cr[lab]["steps"], f"cut-off + crack_on_cycle ({cr[lab]['summary']['status']} Fmax={cr[lab]['summary']['F_max']:.5f})", lw=2.2, color="k")
     ax.axhline(ref, color="k", lw=.8, ls=":", label=("exact" if lab.startswith("c0") else "rigid-wedge LE (upper ref.)") + f" {ref:.4f}")
     ax.set_title(f"planar cut {lab}")
     ax.set_xlabel("mean slip (mm)")
