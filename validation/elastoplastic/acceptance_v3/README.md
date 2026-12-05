@@ -15,3 +15,11 @@ python validation/elastoplastic/acceptance_v3/assess.py --phase P8 --feature cyl
 ```
 
 CLIは既存出力への上書きを拒否する。`regression.json`は境界値・異常入力・strict残差・未対応機能・依存関係保全の回帰記録。`static_review.json`は回帰後の静的レビュー。数値実測と収束研究は`cylinder/`へ追加し、その証拠が揃うまでP8全体の合格を宣言しない。P0〜P7の仕様、既定許容値、既存gateは変更していない。
+
+## 追補A1：SRM専用プロファイル `srm_v3`（2026-12-05 ユーザー承認）
+SRM判定（`P8/srm`）に限り、`p8_p19_validation_policy_v3.json`の`adopted_profiles.srm_v3`（全体1e-5、局所MC 1e-8、合力1e-4）を受け付ける。採用の条件は、より厳しい許容値での別実行（全体・合力とも1/10以下、strictでも可）とのFs差が0.5%以内、同じ根の分類・限界手法・機構、局所MC 1e-8以下であり、証拠が欠ければUNDETERMINEDとなる。円筒・他の機能・P0〜P7・FMM既定はstrictのままで、`srm_v3`を指定すると`SRM_PROFILE_NOT_APPLICABLE_TO_THIS_FEATURE`が付く。`srm_acceptance.assess_srm`は`profile_policy`を渡されない限り従来どおりstrictのみで、旧記録は上書きしない。
+
+```powershell
+python validation/elastoplastic/acceptance_v3/verify_srm_profile.py
+```
+出力は新規の`srm_profile_regression.json`（既存なら上書きを拒否）。保存済み証拠の再判定は`srm_profile_reassessment.json`（全ケースUNDETERMINED）。

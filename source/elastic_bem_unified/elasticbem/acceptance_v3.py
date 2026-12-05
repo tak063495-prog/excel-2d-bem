@@ -1,5 +1,14 @@
-"""Purpose-specific assessment with unchanged strict physical certification."""
+"""Purpose-specific assessment. Strict certification is the default; the only relaxed
+profile is the approved SRM-only profile in policy['adopted_profiles'], routed to
+srm_acceptance.assess_srm and gated on tolerance-sensitivity evidence."""
 from .srm_acceptance import finite, physical_reasons, assess_srm
+
+
+def srm_only_profile(evidence, policy):
+    """True when the evidence asks for an adopted SRM-only tolerance profile."""
+    name = evidence.get('tolerance_profile') if isinstance(evidence, dict) else None
+    profiles = policy.get('adopted_profiles')
+    return isinstance(name, str) and isinstance(profiles, dict) and name in profiles
 
 
 def assess_cylinder(evidence, policy):
@@ -19,6 +28,8 @@ def assess_cylinder(evidence, policy):
             reasons.append(key.upper() + '_REQUIRED')
     if evidence.get('tolerance_profile') != 'strict':
         reasons.append('SENSITIVITY_PROFILE_IS_NOT_ADOPTED')
+        if srm_only_profile(evidence, policy):
+            reasons.append('SRM_PROFILE_NOT_APPLICABLE_TO_THIS_FEATURE')
     reasons.extend(physical_reasons(evidence.get('physical_history'), dict(physical_default=policy['strict'])))
     samples = evidence.get('samples', {})
     if not isinstance(samples, dict):
@@ -75,9 +86,13 @@ def assess_feature(phase, feature, evidence, policy, srm_policy=None):
             return dict(status='UNDETERMINED', reasons=['SRM_V2_POLICY_REQUIRED'], release_authorized=False)
         if evidence.get('case') not in [c['id'] for c in srm_policy['cases']]:
             return dict(status='UNDETERMINED', Fs=None, reasons=['SRM_CASE_REQUIRED'], release_authorized=False)
-        result = assess_srm(evidence.get('case'), evidence, srm_policy)
+        result = assess_srm(evidence.get('case'), evidence, srm_policy,
+                            profile_policy=policy.get('adopted_profiles'))
         result['validation_policy_version'] = 3
         result['release_authorized'] = False
         return result
+    reasons = ['FEATURE_ASSESSMENT_NOT_IMPLEMENTED']
+    if srm_only_profile(evidence, policy):
+        reasons.append('SRM_PROFILE_NOT_APPLICABLE_TO_THIS_FEATURE')
     return dict(schema_version=3, phase=phase, feature=feature, status='NOT_RUN',
-                reasons=['FEATURE_ASSESSMENT_NOT_IMPLEMENTED'], release_authorized=False)
+                reasons=reasons, release_authorized=False)

@@ -185,6 +185,61 @@
       "all_dependencies_of_advertised_features"
     ]
   },
+  "adopted_profiles": {
+    "srm_v3": {
+      "approved": true,
+      "approval": {
+        "date": "2026-12-05",
+        "by": "project owner (user)",
+        "decision": "Adopt the SRM residual profile listed in sensitivity_only.srm for P8/srm judging only, gated on tolerance-sensitivity evidence."
+      },
+      "derived_from": "sensitivity_only.srm",
+      "scope": [
+        "P8/srm"
+      ],
+      "not_applicable_to": [
+        "P8/cylinder",
+        "P8/footing",
+        "other benchmarks",
+        "P0-P7 regressions",
+        "FMM defaults",
+        "deformation_hydro"
+      ],
+      "tolerances": {
+        "boundary": 0.00001,
+        "constitutive": 1e-8,
+        "local": 1e-8,
+        "force": 0.0001
+      },
+      "tolerance_mapping": "global residual (boundary_residual) <- sensitivity_only.srm.global 1e-5; constitutive_stress_residual and local_state_residual <- sensitivity_only.srm.local 1e-8 (kept strict); relative_force_imbalance (resultant) <- sensitivity_only.srm.force 1e-4. coupling 1e-5 and mass 1e-4 are not evaluated by the dry SRM judge.",
+      "sensitivity_gate": {
+        "tight_factor_min": 10,
+        "Fs_relative_max": 0.005,
+        "Fs_relative_definition": "abs(Fs_profile - Fs_tight) / Fs_tight",
+        "require_distinct_tight_run": true,
+        "require_same_classification_and_mechanism": true,
+        "tight_run_must_confirm_limit_with_search_resolution": true,
+        "missing_evidence_result": "UNDETERMINED"
+      },
+      "other_srm_gates_unchanged": {
+        "reference_distance_max": 0.05,
+        "Fs_refinement_relative_max": 0.02,
+        "Fs_search_resolution": 0.005,
+        "non_convergence_never_counts_as_Fs": true
+      }
+    }
+  },
+  "addenda": [
+    {
+      "id": "A1",
+      "date": "2026-12-05",
+      "title": "SRM residual profile srm_v3 adopted for the P8/srm judge",
+      "approved_by": "project owner (user), 2026-12-05",
+      "rationale": "resultant 1e-7 is at the quadrature/discretization floor (40-sector elastic cylinder gives 1.168e-7) and near the SRM limit state the tangent is nearly singular, so strict 1e-7 cannot be met even by a converged analysis. Adoption is therefore decided by evidence of Fs insensitivity to the tolerance (tighter run within 0.5%), not by the residual value alone.",
+      "effect": "adopted_profiles.srm_v3 is accepted only by the SRM assessment path. Strict remains the default and the only profile for cylinder, footing, other benchmarks, existing regressions, FMM defaults and P0-P7.",
+      "old_values_preserved": "strict, sensitivity_only and phase_targets are unchanged; no existing record or gate_status is overwritten."
+    }
+  ],
   "preserve_existing_results": true,
   "all_Fs_unconfirmed": true
 }
