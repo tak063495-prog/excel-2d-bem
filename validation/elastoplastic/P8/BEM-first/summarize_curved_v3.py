@@ -39,7 +39,7 @@ def difference(left,right):
 
 def main():
     policy=read(ROOT/'docs/elastoplastic_bem/p8_p19_validation_policy_v3.json')
-    samples={digest(p):p for p in DEST.glob('*.json') if p.name.startswith(('samples','curved_radial_composite'))}
+    samples={digest(p):p for p in DEST.glob('*.json') if p.name.startswith(('samples','curved_radial_composite_q','curved_factor_radial_q','curved_factor_angular_q','curved_factor_geometry_q'))}
     rows=[]
     for folder in sorted((OUT/'C3').glob('nonlinear_*')):
         audits=[verify_audit(folder,p.parent,samples) for p in sorted(folder.glob('area_*/report.json'))]

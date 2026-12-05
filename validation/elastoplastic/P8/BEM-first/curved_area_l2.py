@@ -11,7 +11,7 @@ from cylinder_geometry_audit import OUT
 from curved_pressure_control import correction
 from curved_pressure_batch import evaluate as pressure_evaluate
 from curved_actual_sources import evaluate as actual_source,contains
-from verify_curved_sources import CurvedSector
+from mapped_curved_sources import load_sector
 from plot_cases import decode
 from elasticbem.meshes import Mesh,geom_line
 from elasticbem.material import Material
@@ -23,6 +23,7 @@ from elasticbem.benchmarks import cylinder_reference
 
 
 def local_coordinates(points,cell):
+    if hasattr(cell,'radial_coordinates'):return cell.radial_coordinates(points)
     theta=np.arctan2(points[:,1],points[:,0]);r=np.linalg.norm(points,axis=1)
     result=np.full(len(points),np.nan)
     for i in np.flatnonzero((theta>cell.lo)&(theta<cell.hi)):
@@ -53,10 +54,11 @@ def main(folder,order,sample_file=None,label=None,pressure_batch=False):
     assert all(b.factors[:-1]==a.factors for a,b in zip(states,states[1:]))
     checks=physical(read(folder/'physical.json')+[report['large_increment']['physical']])
     mesh=Mesh(spec['vertices'],spec['elements'],2,2);mat=Material(m['E'],m['nu'],2,'plane_strain')
-    par=MCParameters(m['E'],m['nu'],m['c'],0.,0.);cells=[CurvedSector(*s['curved_sector']) for s in spec['plastic_support']]
+    par=MCParameters(m['E'],m['nu'],m['c'],0.,0.);cells=[load_sector(s) for s in spec['plastic_support']]
     cache={};masks=[];coverage=np.zeros(len(points),int)
     for cell in cells:
-        key=(cell.lo,cell.hi)
+        pieces=getattr(cell,'direction_segments',[(cell.lo,cell.hi,getattr(cell,'direction_controls',None))])
+        key=tuple((lo,hi,np.asarray(g).tobytes()) for lo,hi,g in pieces)
         if key not in cache:cache[key]=local_coordinates(points,cell)
         rho=cache[key];finite=np.isfinite(rho)
         assert not np.any(finite&((abs(rho-cell.a)<1e-12)|(abs(rho-cell.b)<1e-12))),'Frozen point exactly on source interface.'
@@ -109,7 +111,7 @@ def main(folder,order,sample_file=None,label=None,pressure_batch=False):
         field_source_evaluation='Fresh actual P0 eigenstress quadrature, no assembly maps reused',pressure_batch=pressure_batch,
         scope='Saved P0 curved-cylinder area field audit, not factor-wise acceptance.'))
     provenance=solver_provenance(__file__)
-    provenance['helper_LF_sha256']={name:digest(HERE/name) for name in ('curved_actual_sources.py','curved_pressure_control.py','curved_pressure_batch.py','verify_curved_sources.py')}
+    provenance['helper_LF_sha256']={name:digest(HERE/name) for name in ('curved_actual_sources.py','curved_pressure_control.py','curved_pressure_batch.py','verify_curved_sources.py','mapped_curved_sources.py')}
     write(audit/'provenance.json',provenance)
     print(folder.name,abs_s/den_s,abs_u/den_u,flush=True)
 

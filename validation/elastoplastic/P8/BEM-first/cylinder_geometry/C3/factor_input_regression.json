@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "factor": "angular",
+      "level": 32,
+      "source_cells": 768,
+      "exact_geometry_and_moments": true,
+      "boundary_frozen": true
+    },
+    {
+      "factor": "angular",
+      "level": 48,
+      "source_cells": 1152,
+      "exact_geometry_and_moments": true,
+      "boundary_frozen": true
+    },
+    {
+      "factor": "geometry",
+      "level": 32,
+      "source_partition_and_axis_boundary_frozen": true,
+      "panels": 648,
+      "maximum_axis_coordinate_roundoff": 1.3877787807814457e-17,
+      "maximum_radial_geometry_error": 2.2677368649581808e-08,
+      "relative_area_error": 1.2095038033197655e-08
+    },
+    {
+      "factor": "geometry",
+      "level": 64,
+      "source_partition_and_axis_boundary_frozen": true,
+      "panels": 648,
+      "maximum_axis_coordinate_roundoff": 1.3877787807814457e-17,
+      "maximum_radial_geometry_error": 1.4174508233821825e-09,
+      "relative_area_error": 7.559975864725738e-10
+    }
+  ],
+  "inverse_and_internal_join_regression": true,
+  "malformed_radial_geometry_rejected": true,
+  "disconnected_angular_geometry_rejected": true,
+  "manifest_hash": "86d2fa1838cca8588aaf67b0a99c903318c52942936c3f9fe55b2014e2620f9a",
+  "source_hash": "1f743a7f2f04314a7d0ead383ba14603c7c519fb536e0336b6dc295f0e5a0005",
+  "scope": "Factor input verification; nonlinear and field evidence is assessed separately."
+}
