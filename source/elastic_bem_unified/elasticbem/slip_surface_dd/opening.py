@@ -122,6 +122,7 @@ class OpeningInterface:
 
         F, Jf, slide, opened = full(x, lam)
         norm = np.max(abs(F))
+        merit = np.linalg.norm(F)  # line-search merit: 2-norm (smooth a.e.); convergence test: max-norm
         nonmono = 0
         for it in range(max_iter):
             if norm <= tol:
@@ -136,7 +137,8 @@ class OpeningInterface:
                 if ln > 0:
                     Fn, Jn, sn, on = full(xn, ln)
                     nn = np.max(abs(Fn))
-                    if nn < (1 - 1e-4 * t) * norm or nn <= tol:
+                    mn = np.linalg.norm(Fn)
+                    if mn < (1 - 1e-4 * t) * merit or nn <= tol:
                         break
                 t *= .5
             else:
@@ -147,11 +149,14 @@ class OpeningInterface:
                     raise PathFailure(f"line search failed at iteration {it}, residual {norm:.3e}")
                 Fn, Jn, sn, on = full(xn, ln)
                 nn = np.max(abs(Fn))
+                mn = np.linalg.norm(Fn)
                 nonmono += 1
                 if nonmono > 30 or not np.isfinite(nn):
                     raise PathFailure(f"line search failed at iteration {it}, residual {norm:.3e}")
-            x, lam, F, Jf, slide, opened, norm = xn, ln, Fn, Jn, sn, on, nn
+            x, lam, F, Jf, slide, opened, norm, merit = xn, ln, Fn, Jn, sn, on, nn, mn
         if norm <= tol:
+            # NOTE 2026-12-06 04:55: accepting stagnated iterates at the 1e-8 report floor was tried and
+            # REJECTED: with dm ~1e-9 L it admitted spurious states (F 2.770 -> 0.056, 1 sliding node).
             return x, lam, max_iter, slide, opened
         raise PathFailure(f"no convergence in {max_iter} iterations, residual {norm:.3e}")
 
@@ -219,7 +224,7 @@ class OpeningInterface:
                     raise PathFailure("backward arc-length root")
                 if mode == "arclength" and not steps and sigma * np.mean(x[:n]) < 0:
                     raise PathFailure("first arc-length step must increase the mean slip")
-                if mode == "displacement" and sigma * np.mean(L * x[:n]) < .5 * dm:
+                if mode == "displacement" and dm > 1e-6 * L and sigma * np.mean(L * x[:n]) < .5 * dm:
                     raise PathFailure("no control progress")
                 if self.event_mode:
                     _, _, _, ptry = self._state(pt, pg, x[:n], x[n:])
