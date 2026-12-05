@@ -89,7 +89,7 @@ def main():
     p.add_argument("--cases", default="0,1,2,3")
     p.add_argument("--line", default="refined")
     p.add_argument("--spacing", type=float, default=.5)
-    p.add_argument("--end-spacing", type=float, default=.0625)
+    p.add_argument("--end-spacing", type=float, default=.0625, help="< 0: no end grading")
     p.add_argument("--tag", default="")
     p.add_argument("--method", default="follow2", choices=["follow2", "follow"])
     p.add_argument("--debond", action="store_true")
@@ -104,7 +104,7 @@ def main():
         cid = MANIFEST["cases"][i]["id"]
         if cid not in src:
             continue
-        row = evaluate(i, src[cid], a.spacing, a.end_spacing, method=a.method, debond=a.debond, gc=a.gc,
+        row = evaluate(i, src[cid], a.spacing, None if a.end_spacing < 0 else a.end_spacing, method=a.method, debond=a.debond, gc=a.gc,
                        mu=tuple(float(v) for v in a.mu.split(",") if v), crack=a.crack)
         row["v6_strict_1e-7"] = v6(i, row, 1e-7)
         row["v6_relaxed_1e-5"] = v6(i, row, 1e-5)

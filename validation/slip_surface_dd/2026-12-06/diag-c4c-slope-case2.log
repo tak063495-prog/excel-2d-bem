@@ -1,0 +1,11 @@
+Case2 FAILED: no convergence in 100 iterations, residual 3.003e-05 n 120 F_first 0.4060312522927669 steps 47
+{'F': np.float64(0.9462813222451137), 'm': 0.00014526407602275063, 'slide': 20, 'open': 0, 'its': 2, 'ds': 9.645375914797115e-05, 'psi': 8.243806813765032e-05}
+{'F': np.float64(0.9781832827483528), 'm': 0.00018310762096049592, 'slide': 22, 'open': 0, 'its': 2, 'ds': 0.00011574451097756539, 'psi': 0.00010541269435793079}
+{'F': np.float64(1.0100962713348627), 'm': 0.000230646787790514, 'slide': 23, 'open': 0, 'its': 2, 'ds': 0.00013889341317307845, 'psi': 0.00013378835180723983}
+{'F': np.float64(1.0416053955537372), 'm': 0.00029159412139630463, 'slide': 28, 'open': 0, 'its': 4, 'ds': 0.00016667209580769414, 'psi': 0.0001721752315708874}
+{'F': np.float64(1.0716278226824718), 'm': 0.0003745306554064702, 'slide': 34, 'open': 0, 'its': 3, 'ds': 0.00020000651496923297, 'psi': 0.00022452932101246762}
+failures [(0, '2.0e-05', 'line search failed at iteration 33, residual 9.831'), (0, '5.0e-06', 'line search failed at iteration 64, residual 2.331'), (0, '1.2e-06', 'no convergence in 100 iterations, residual 4.818e-'), (0, '3.1e-07', 'no convergence in 100 iterations, residual 9.281e-'), (47, '2.4e-04', 'no convergence in 100 iterations, residual 3.123e-'), (47, '2.4e-04', 'no convergence in 100 iterations, residual 1.175e-'), (47, '6.0e-05', 'no convergence in 100 iterations, residual 4.077e-'), (47, '1.5e-05', 'no convergence in 100 iterations, residual 2.221e-'), (47, '3.8e-06', 'no convergence in 100 iterations, residual 1.778e-'), (47, '9.4e-07', 'no convergence in 100 iterations, residual 1.674e-'), (47, '2.3e-07', 'no convergence in 100 iterations, residual 1.649e-'), (47, '5.9e-08', 'no convergence in 100 iterations, residual 1.651e-')]
+events [{'after_step': 47, 'F': np.float64(1.0716278226824718), 'mean_slip_m': 0.0003745306554064702, 'node': 111, 'toggles': 12, 'compression_kPa_last': 0.5947038367993556, 'reason': 'crack at cycling opening front'}]
+switches [(('open', 111), 24), (('slide', 97), 1), (('slide', 96), 1)]
+stick [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59]
+min p 0.5947038367993556 argmin 111
