@@ -60,3 +60,27 @@ python run_c3_slopes.py --cases 0 --tag=-NAME [--gc 1e-3 --mu 1e-6,1e-8] [--debo
 python make_figs_c.py
 ```
 superseded/ holds killed or wrong runs (kept as evidence). HANDOFF_20261206.md (repo root) has the step log.
+
+## Session 5 (06:30-06:55 JST): no tension cut-off (main condition for comparison with FEM)
+The reference FEM is computed without a tension cut-off, so the no-cut-off results are the main comparison; the
+tension-cut-off results are listed only as a reference. eSPFEM's tension treatment is not known.
+`OpeningInterface.follow2(..., tension=...)`: `"cutoff"` (default, unchanged), `"closed"` (the interface never opens,
+slip only by Mohr-Coulomb friction + cohesion, strength c + tan(phi)<p>), `"mc_cap"` (Mohr-Coulomb with the tension
+truncated at the apex c*cot(phi): closed while p >= -c cot(phi), strength c + tan(phi) p, an open node carries
+-c cot(phi) and no shear). Also `pivot_march=(h0,hmin,hmax)` (after the arc-length Newton fails, march F upward by
+active-set pivoting; no state even at F(1+hmin) -> status PIVOT_LIMIT). Default results re-checked unchanged:
+c2e-follow2-run6-tensionopt (block 1.4000000031, c0 -5.7e-7), c4b-crack-run6-tensionopt (Case4 2.997135, Case1 1.050268).
+Table: c7-tension-table.md / .json (make_table_c7.py); runs: run_c7_tension.py -> c7-tension-{planar,slope}-*.json.
+
+- planar (rigid-wedge LE 1.090259 / 3.055901): mc_cap Case1 PLATEAU 1.090258 (-5.9e-7), Case4 PLATEAU 3.055899 (-7.3e-7);
+  closed 1.091173 (+0.08 %) / 3.059910 (+0.13 %); 87/87 sliding, force residual 2.3e-7 (cut-off: 1.050268 / 2.997135).
+- slopes, closed: no limit. F rises without bound with all nodes sliding (F > 800 at 0.6-0.8 m mean slip, tension up
+  to 12 MPa, force residual up to 2e-4): a curved line cannot move as a rigid body without opening or penetration.
+- slopes, mc_cap (DIAGNOSTIC, no mechanism): the arc-length Newton fails from step ~23-25 and active-set pivoting finds
+  no state above F(1+1e-5) (PIVOT_LIMIT) with one node open at the apex and 23/147, 37/120, 3/264, 24/120 nodes
+  still sticking. Case1 0.644863 (FEM 0.69 -6.5 %), Case2 1.185440 (-12.8 %), Case3 2.331606 (+94 %; c 20, phi 5:
+  apex 229 kPa, 260/264 sliding, locked like "closed"), Case4 2.188559 (-4.0 %). Force residual at the stop
+  6e-6 to 1.8e-5 (> 1e-7 gate, >= 1e-6). The run without pivot march stops at the step cap with nearly the same F.
+- Therefore no whole-surface limit for the slopes in either no-cut-off form; tolerance table, candidate re-selection
+  and V5/V6 not run (they need a whole-surface F).
+- regression/test_tension.py (block equal in all three modes; stored planar values) + test_contact/test_search OK.
