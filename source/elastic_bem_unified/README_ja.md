@@ -30,6 +30,8 @@ python verify.py
 python verify_fmm3d.py
 ```
 
+3D定常浸透流の平面定数三角形では、このディレクトリで `python -m pip install -r requirements-fmm3d.txt` を実行すると、`solve_seepage(..., backend="fmm")` が単一CPUスレッドのFMM3D経路を利用します。ライブラリの有無とメモリ予算に合わせた選択は [P19の実測比較](../../validation/elastoplastic/P19/performance/cpu/LARGE_DARCY.md) を参照してください。
+
 `verify_fmm3d.py` は大きめの3D二次要素メッシュで密行列と遠方FMMを比較します。メモリは数百MB以上、実行時間は小規模の検証より長くなります。既存のLinux記録に加え、既存弾性回帰とP0〜P7拡張回帰をWindows・倍精度・BLAS 1スレッドで実行済みです。拡張全体のLinux再現はP9のrelease gateに含まれます。
 
 ## 入力と二次要素

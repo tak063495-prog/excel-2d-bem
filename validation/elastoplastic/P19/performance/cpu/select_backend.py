@@ -14,9 +14,20 @@ FILES = {
 }
 
 
-def measurements(case):
+def measurements(case, fmm3d="auto"):
     by_size = {}
-    for filename in FILES[case]:
+    files = FILES[case]
+    if case == "darcy3d":
+        if fmm3d == "auto":
+            try:
+                from fmm3dpy import lfmm3d
+            except (ImportError, OSError):
+                fmm3d = "absent"
+            else:
+                fmm3d = "installed"
+        native_file = "darcy3d_native.json"
+        files = [native_file] if fmm3d == "installed" else [*files, native_file]
+    for filename in files:
         data = json.loads((HERE / filename).read_text())
         for row in data["runs"]:
             method = row["method"]
@@ -24,9 +35,27 @@ def measurements(case):
                 continue
             result = row["result"]
             size = result.get("panels", result.get("boundary_segments"))
+            # Without the native library, retain calibrated Chebyshev timings
+            # and use the latest Dense measurements throughout the wider range.
+            if case == "darcy3d" and fmm3d == "absent":
+                expected_method = "dense" if filename == native_file else "fmm"
+                if method != expected_method:
+                    continue
             rss = result.get("peak_rss_KiB", result.get("peak_KiB"))
             record = by_size.setdefault(size, {}).setdefault(
-                method, {"times": [], "rss": []}
+                method,
+                {
+                    "times": [],
+                    "rss": [],
+                    "engine": result.get(
+                        "engine",
+                        (
+                            "chebyshev"
+                            if case == "darcy3d" and method == "fmm"
+                            else method
+                        ),
+                    ),
+                },
             )
             if rss is not None:
                 record["rss"].append(rss / 1024)
@@ -54,21 +83,33 @@ def choose(samples, panels, memory_mib, reserve):
         }
     lo = max(n for n in sizes if n <= panels)
     hi = min(n for n in sizes if n >= panels)
-    fraction = math.log(panels / lo) / math.log(hi / lo) if hi != lo else 0
     usable = memory_mib * (1 - reserve / 100)
     candidates = {}
     for method in ("dense", "fmm"):
-        a, b = samples[lo][method], samples[hi][method]
+        calibrated = [n for n in sizes if method in samples[n]]
+        if not calibrated or not calibrated[0] <= panels <= calibrated[-1]:
+            candidates[method] = dict(
+                eligible=False, reason="no_calibration_for_installed_engine"
+            )
+            continue
+        left = max(n for n in calibrated if n <= panels)
+        right = min(n for n in calibrated if n >= panels)
+        fraction = (
+            math.log(panels / left) / math.log(right / left) if left != right else 0.0
+        )
+        a, b = samples[left][method], samples[right][method]
         ta, tb = map(statistics.median, (a["times"], b["times"]))
         seconds = ta * (tb / ta) ** fraction
         rss = max(max(a["rss"]), max(b["rss"]))
         candidates[method] = dict(
+            engine=a.get("engine", method),
+            panel_bracket=[left, right],
             seconds=seconds,
             peak_mib=rss,
             within_budget=rss <= usable,
             minimum_repetitions=min(len(a["times"]), len(b["times"])),
         )
-    fits = [m for m, r in candidates.items() if r["within_budget"]]
+    fits = [m for m, r in candidates.items() if r.get("within_budget", False)]
     backend = min(fits, key=lambda m: candidates[m]["seconds"]) if fits else None
     return dict(
         status="selected" if fits else "no_measured_fit",
@@ -95,10 +136,19 @@ if __name__ == "__main__":
         default=20,
         help="User-adjustable budget reserve, default 20%%",
     )
+    p.add_argument(
+        "--fmm3d",
+        choices=("auto", "installed", "absent"),
+        default="auto",
+        help="3D Darcy CPU library on the target host (default: check locally)",
+    )
     args = p.parse_args()
     try:
         result = choose(
-            measurements(args.case), args.panels, args.memory_mib, args.reserve_percent
+            measurements(args.case, args.fmm3d),
+            args.panels,
+            args.memory_mib,
+            args.reserve_percent,
         )
     except ValueError as exc:
         p.error(str(exc))

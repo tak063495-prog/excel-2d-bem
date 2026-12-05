@@ -40,3 +40,5 @@ python validation/elastoplastic/P19/performance/compare.py darcy3d darcy3d.json 
 [生の計測値](raw_timings.csv)・[単回測定と段階別の結果](report.json)・[モデル規模とメモリ予算による選定](SIZING.md)
 
 3D浸透流のその後の再計測と原因分析は [588要素の遠方変換改善](DARCY_3D.md) を参照。解法選定器には再計測値を反映した。
+
+FMM3Dを使う定常・平面定数三角形の大規模ケースと現在の速度逆転範囲は [3D浸透流の CPU 比較](LARGE_DARCY.md) にまとめた。
