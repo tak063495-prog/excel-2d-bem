@@ -82,12 +82,13 @@ class ClosedInterface:
         self.shear_response = np.einsum("ni,nik->nk", self.tangent, influence)
         self.pressure_response = -np.einsum("ni,nik->nk", self.normal, influence)
 
-    def solve(self, law, *, previous_jump=None, pore_pressure=0):
+    def solve(self, law, *, previous_jump=None, pore_pressure=0, xtol=1e-10):
         """Return a trial without mutating the accepted slip history.
 
         Positive jump is side A relative to B along tangent. Shear on side A
         opposes the slip increment. Unsupported tension is diagnosed as an
-        unresolved closed-contact trial.
+        unresolved closed-contact trial. ``xtol`` is the nonlinear solver step
+        tolerance (default 1e-10, unchanged).
         """
         previous = np.zeros(self.count) if previous_jump is None else np.asarray(previous_jump, dtype=float)
         pressure = np.broadcast_to(np.asarray(pore_pressure, dtype=float), (self.count,))
@@ -117,7 +118,7 @@ class ClosedInterface:
             increment, message, evaluations = start, "previous jump satisfies the equations", 1
         else:
             solved = root(residual, start, jac=lambda value: residual(value, jacobian=True),
-                          options={"xtol": 1e-10})
+                          options={"xtol": xtol})
             increment, message, evaluations = solved.x, str(solved.message), solved.nfev
         jump = previous + increment * self.length_scale
         z = self.bonded + self.response @ jump

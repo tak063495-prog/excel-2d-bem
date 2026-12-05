@@ -6,7 +6,8 @@ from .srm import force_balance
 from .stress import interior_stress
 
 
-def recover_cut_stress(points, line, surface, problem, result, *, guard, backend="direct"):
+def recover_cut_stress(points, line, surface, problem, result, *, guard, backend="direct",
+                       evaluator=interior_stress):
     """Evaluate on the owning side; average two offset values near the cut.
 
     The diagnostic guard is a vertical sampling offset, reduced near the
@@ -32,9 +33,9 @@ def recover_cut_stress(points, line, surface, problem, result, *, guard, backend
         near_ids = near[indices]
         targets[near_ids, 1] = cut_height[indices[near_ids]] + (1 - 2 * side) * offset[indices[near_ids]]
         region = problem.regions[side]
-        values, check = interior_stress(targets, region["mesh"], region["mat"],
-                                        result.displacement[side], result.traction[side],
-                                        backend=backend, check_inside=False)
+        values, check = evaluator(targets, region["mesh"], region["mat"],
+                                  result.displacement[side], result.traction[side],
+                                  backend=backend, check_inside=False)
         stress[indices] += values * np.where(near_ids, .5, 1)[:, None, None]
         checks.append(dict(side=region["name"], **check))
     return stress, dict(offset_m=guard, offset_sample_count=int(np.count_nonzero(near)),
@@ -43,7 +44,8 @@ def recover_cut_stress(points, line, surface, problem, result, *, guard, backend
 
 
 def iterate_surface(graph, starting_nodes, ground, build_model, law, factor, *,
-                    guard, max_iterations=5, exploratory=False, backend="direct"):
+                    guard, max_iterations=5, exploratory=False, backend="direct",
+                    evaluator=interior_stress):
     """Alternate fresh contact trials and path searches at fixed strength.
 
     No slip history is carried between incompatible cuts. Exploratory mode can
@@ -72,7 +74,7 @@ def iterate_surface(graph, starting_nodes, ground, build_model, law, factor, *,
         if not force_pass and not exploratory:
             return "UNRESOLVED_FORCE_BALANCE", history
         values, checks = recover_cut_stress(points, line, ground, problem, result,
-                                            guard=guard, backend=backend)
+                                            guard=guard, backend=backend, evaluator=evaluator)
         row["stress"] = checks
         if not checks["quadrature_converged"]:
             return "UNRESOLVED_STRESS_QUADRATURE", history

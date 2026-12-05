@@ -6,13 +6,14 @@ import numpy as np
 from ..gravity import measure
 
 
-def force_balance(problem, result):
+def force_balance(problem, result, order=32):
+    """Region and whole-model force residuals; ``order`` is the per-panel Gauss order (default 32)."""
     records = []
     net_force = np.zeros(2)
     net_scale = 0.
     for region, traction in zip(problem.regions, result.traction):
         mesh = region["mesh"]
-        point, weight = mesh.regular_rule(32)
+        point, weight = mesh.regular_rule(order)
         basis = mesh.shape(point)
         boundary = np.zeros(2)
         boundary_scale = 0.

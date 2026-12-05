@@ -4,8 +4,42 @@ import numpy as np
 from .search import SlipGraph
 
 
-def polygon_region(name, vertices, conditions, material, spacing):
-    """Build a CCW discontinuous quadratic boundary; None denotes an interface."""
+def _side_parameters(start, end, spacing, refine):
+    """Panel break parameters in [0, 1] for one straight side.
+
+    Without ``refine`` this is the original uniform division. With
+    ``refine=(points, end_spacing, grading)`` the local panel length is
+    min(spacing, end_spacing + grading * distance to the nearest refine
+    point). The division is built in a direction-independent order so that
+    the two faces of an interface get identical break points.
+    """
+    length = np.linalg.norm(end - start)
+    if refine is None:
+        count = max(1, int(np.ceil(length / spacing - 1e-12)))
+        return np.linspace(0, 1, count + 1)
+    targets, end_spacing, grading = refine
+    targets = np.asarray(targets, dtype=float).reshape(-1, 2)
+    flip = tuple(end) < tuple(start)
+    a, b = (end, start) if flip else (start, end)
+    size = lambda s: min(spacing, end_spacing + grading * np.min(
+        np.linalg.norm(targets - (a + (b - a) * s / length), axis=1)))
+    marks = [0.]
+    while marks[-1] < length * (1 - 1e-12):
+        step = size(marks[-1])
+        # Midpoint correction keeps the grading symmetric about the target.
+        step = size(min(length, marks[-1] + step / 2))
+        marks.append(marks[-1] + step)
+    marks = np.asarray(marks) * (length / marks[-1])
+    params = marks / length
+    return 1 - params[::-1] if flip else params
+
+
+def polygon_region(name, vertices, conditions, material, spacing, refine=None):
+    """Build a CCW discontinuous quadratic boundary; None denotes an interface.
+
+    ``refine`` optionally grades panels toward given points (see
+    ``_side_parameters``); the default keeps uniform panels.
+    """
     polygon = np.asarray(vertices, dtype=float)
     if len(polygon) != len(conditions) or not np.isfinite(spacing) or spacing <= 0:
         raise ValueError("Provide one condition per polygon side and positive panel spacing.")
@@ -17,9 +51,15 @@ def polygon_region(name, vertices, conditions, material, spacing):
     previous = 0
     for index, (start, condition) in enumerate(zip(polygon, conditions)):
         end = polygon[(index + 1) % len(polygon)]
-        count = max(1, int(np.ceil(np.linalg.norm(end - start) / spacing - 1e-12)))
+        if refine is None:  # original uniform division, bit-for-bit
+            count = max(1, int(np.ceil(np.linalg.norm(end - start) / spacing - 1e-12)))
+            points = np.linspace(start, end, count + 1)
+        else:
+            params = _side_parameters(start, end, spacing, refine)
+            count = len(params) - 1
+            points = start + params[:, None] * (end - start)
+            points[-1] = end
         sides.append(list(range(len(elements), len(elements) + count)))
-        points = np.linspace(start, end, count + 1)
         for segment, (a, b) in enumerate(zip(points[:-1], points[1:])):
             middle = len(geometry)
             geometry.append(((a + b) / 2).tolist())
@@ -36,26 +76,51 @@ def polygon_region(name, vertices, conditions, material, spacing):
                 material=dict(material), boundary_conditions=bcs), sides
 
 
-def surface_graph(surface, spacing, starts, exits, *, floor=0, max_slope=2):
+def surface_graph(surface, spacing, starts, exits, *, floor=0, max_slope=2, reach=1, order=3,
+                  band=None):
     """Sample x-monotone candidates below a piecewise-linear ground profile.
 
     Entry and exit ranges are inclusive. All vertices between them lie below
     the ground and above the floor. Edge interiors are checked at both Gauss
     samples and ground breakpoints.
+
+    ``reach`` is the number of preceding columns a vertex may connect to.
+    ``reach=1`` (the default) reproduces the 2026-12-05 graph exactly, whose
+    edge slopes are limited to multiples of one grid step per column
+    (0, +-1, +-2 for ``max_slope=2``). Larger values add the slopes
+    k/m for column distances m <= reach, so the admissible directions become
+    dense without changing the grid. The slope limit applies to every edge.
+    ``order`` is the Gauss order per edge (default 3, unchanged).
+    ``band=(line, halfwidth)`` keeps only interior vertices within the vertical
+    distance ``halfwidth`` of an x-monotone polyline ``line`` and ground
+    endpoints within ``halfwidth`` (in x) of the line ends. It is used for
+    local refinement around a previous path; ``None`` keeps the full grid.
     """
     surface = np.asarray(surface, dtype=float)
     if (surface.ndim != 2 or surface.shape[1] != 2 or len(surface) < 2
             or not np.isfinite(surface).all() or np.any(np.diff(surface[:, 0]) <= 0)
-            or not np.isfinite([spacing, floor, max_slope]).all() or min(spacing, max_slope) <= 0):
+            or not np.isfinite([spacing, floor, max_slope]).all() or min(spacing, max_slope) <= 0
+            or int(reach) != reach or reach < 1):
         raise ValueError("Provide an increasing x ground profile and positive grid controls.")
     xmin, xmax = starts[0], exits[1]
     columns = np.linspace(xmin, xmax, int(np.ceil((xmax - xmin) / spacing)) + 1)
     ground = lambda x: np.interp(x, surface[:, 0], surface[:, 1])
-    points, edges, first, last, previous = [], [], [], [], []
+    points, edges, first, last, history = [], [], [], [], []
+    if band is not None:
+        band_line, halfwidth = np.asarray(band[0], dtype=float), float(band[1])
+        if (band_line.ndim != 2 or band_line.shape[1] != 2 or len(band_line) < 2
+                or np.any(np.diff(band_line[:, 0]) <= 0) or not halfwidth > 0):
+            raise ValueError("A band needs an increasing x polyline and a positive half-width.")
     for x in columns:
         top = float(ground(x))
         levels = list(np.arange(floor + spacing, top - spacing * .4, spacing))
         at_start, at_end = starts[0] <= x <= starts[1], exits[0] <= x <= exits[1]
+        if band is not None:
+            centre = np.interp(x, band_line[:, 0], band_line[:, 1])
+            inside_x = band_line[0, 0] - halfwidth <= x <= band_line[-1, 0] + halfwidth
+            levels = [y for y in levels if inside_x and abs(y - centre) <= halfwidth + 1e-12]
+            at_start = at_start and abs(x - band_line[0, 0]) <= halfwidth + 1e-12
+            at_end = at_end and abs(x - band_line[-1, 0]) <= halfwidth + 1e-12
         if at_start or at_end:
             levels.append(top)
             (first if at_start else last).append(len(points) + len(levels) - 1)
@@ -64,20 +129,26 @@ def surface_graph(surface, spacing, starts, exits, *, floor=0, max_slope=2):
             right = len(points)
             points.append((x, y))
             current.append(right)
-            for left in previous:
-                a, b = points[left]
-                if abs(y - b) > max_slope * (x - a) or (left in first and right in last):
-                    continue
-                knots = surface[(a < surface[:, 0]) & (surface[:, 0] < x), 0]
-                test = np.r_[knots, a + (x - a) * np.array([.1127, .5, .8873])]
-                if np.all(b + (y - b) * (test - a) / (x - a) < ground(test) - 1e-9):
-                    edges.append((left, right))
-        previous = current
-    return SlipGraph(points, edges, first, last)
+            # Nearest column first: for reach=1 the edge order is unchanged.
+            for previous in reversed(history[-int(reach):]):
+                for left in previous:
+                    a, b = points[left]
+                    if abs(y - b) > max_slope * (x - a) or (left in first and right in last):
+                        continue
+                    knots = surface[(a < surface[:, 0]) & (surface[:, 0] < x), 0]
+                    test = np.r_[knots, a + (x - a) * np.array([.1127, .5, .8873])]
+                    if np.all(b + (y - b) * (test - a) / (x - a) < ground(test) - 1e-9):
+                        edges.append((left, right))
+        history.append(current)
+    return SlipGraph(points, edges, first, last, order=order)
 
 
-def cut_model(vertices, conditions, line, material, spacing):
+def cut_model(vertices, conditions, line, material, spacing, *, end_spacing=None, grading=.5):
     """Split a simple slope polygon along a left-to-right ground-to-ground cut.
+
+    ``end_spacing`` optionally grades panels of both regions toward the two
+    cut endpoints (local length end_spacing + grading * distance, capped by
+    ``spacing``). The default keeps uniform panels.
 
     The exterior arc from the right endpoint to the left endpoint bounds the
     upper body. Each interface segment is meshed in both directions, paired
@@ -137,7 +208,8 @@ def cut_model(vertices, conditions, line, material, spacing):
         exterior = arc(begin, end)
         vertices = [*path, *(boundary[i] for i in exterior[1:])]
         bc = [None] * count + [tags[i] for i in exterior]
-        spec, sides = polygon_region(name, vertices, bc, material, spacing)
+        refine = None if end_spacing is None else (line[[0, -1]], end_spacing, grading)
+        spec, sides = polygon_region(name, vertices, bc, material, spacing, refine)
         return spec, [panel for panels in sides[:count] for panel in panels]
 
     upper, a = region("upper", line, indices[1], indices[0])
