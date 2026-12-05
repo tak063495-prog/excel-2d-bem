@@ -333,7 +333,13 @@ def solve_boundary(
 
     operator = LinearOperator((count, count), matvec=mv, dtype=float)
     preconditioner = None
-    if len(layers) == 1 and not pairs and not gauges and layers[0].plan.far:
+    if (
+        len(layers) == 1
+        and ops[0].d == 3
+        and not pairs
+        and not gauges
+        and layers[0].plan.far
+    ):
         from scipy.sparse import diags
         from scipy.sparse.linalg import spilu
 
