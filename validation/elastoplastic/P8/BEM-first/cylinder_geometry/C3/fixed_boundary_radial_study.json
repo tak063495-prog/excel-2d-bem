@@ -1,0 +1,95 @@
+{
+  "status": "UNDETERMINED",
+  "fixed_boundary_and_material_verified": true,
+  "history_work_regression": "PASS",
+  "rows": [
+    {
+      "name": "nonlinear_a16_r20_band16_fixed_boundary",
+      "status": "UNDETERMINED",
+      "accepted": 2,
+      "cumulative_work": 0.0,
+      "failure_code": "PHYSICAL_RESIDUAL_UNMET",
+      "failed_physical_checks": {
+        "boundary_residual": 1.0747870568082868e-14,
+        "constitutive_stress_residual": 2.3454776531610106e-14,
+        "local_state_residual": 5.450125995799171e-16,
+        "relative_force_imbalance": 1.0830915505390472e-06,
+        "force_imbalance_kN": [
+          2.4612576275395703e-05,
+          2.461257627923291e-05
+        ],
+        "source_evaluation": "Fresh curved-cell boundary integrals and pointwise normal-pressure correction"
+      },
+      "strict_physical": {
+        "maximum_final_nonlinear_residual": 0.0,
+        "boundary_residual": 6.038242690403623e-16,
+        "constitutive_stress_residual": 1.7627690906708444e-14,
+        "local_state_residual": 4.723669544294219e-16,
+        "relative_force_imbalance": 2.989147018774546e-08
+      },
+      "prefix_bitwise_preserved": true,
+      "independent_recount": null,
+      "area": null,
+      "input_hash": "a01701482c86dd3063d0cf10a6fdd20af4a99c8dc4a55b16a2c619657b7eeec2"
+    },
+    {
+      "name": "nonlinear_a16_r24_band20",
+      "status": "UNDETERMINED",
+      "accepted": 2,
+      "cumulative_work": 0.0,
+      "failure_code": "PHYSICAL_RESIDUAL_UNMET",
+      "failed_physical_checks": {
+        "boundary_residual": 1.3278595318135373e-14,
+        "constitutive_stress_residual": 3.18648124489516e-14,
+        "local_state_residual": 5.48944869064801e-16,
+        "relative_force_imbalance": 1.0756928491352613e-06,
+        "force_imbalance_kN": [
+          2.4444445683280414e-05,
+          2.4444445683564908e-05
+        ],
+        "source_evaluation": "Fresh curved-cell boundary integrals and pointwise normal-pressure correction"
+      },
+      "strict_physical": {
+        "maximum_final_nonlinear_residual": 0.0,
+        "boundary_residual": 6.038242690403623e-16,
+        "constitutive_stress_residual": 2.5514995073360962e-14,
+        "local_state_residual": 5.360686944423151e-16,
+        "relative_force_imbalance": 2.989147018774546e-08
+      },
+      "prefix_bitwise_preserved": true,
+      "independent_recount": null,
+      "area": null,
+      "input_hash": "c7d0d4e3c802906239a1edfe03385b5dac5f597de2c05ba66bdeced6e2d18cae"
+    },
+    {
+      "name": "nonlinear_a16_r28_band24_fixed_boundary",
+      "status": "UNDETERMINED",
+      "accepted": 2,
+      "cumulative_work": 0.0,
+      "failure_code": "PHYSICAL_RESIDUAL_UNMET",
+      "failed_physical_checks": {
+        "boundary_residual": 1.4042754316822712e-14,
+        "constitutive_stress_residual": 2.871449665334823e-14,
+        "local_state_residual": 5.311591217596386e-16,
+        "relative_force_imbalance": 1.0918623434332594e-06,
+        "force_imbalance_kN": [
+          2.4811886738640432e-05,
+          2.481188673714857e-05
+        ],
+        "source_evaluation": "Fresh curved-cell boundary integrals and pointwise normal-pressure correction"
+      },
+      "strict_physical": {
+        "maximum_final_nonlinear_residual": 0.0,
+        "boundary_residual": 6.038242690403623e-16,
+        "constitutive_stress_residual": 2.223475169508718e-14,
+        "local_state_residual": 4.771812386272908e-16,
+        "relative_force_imbalance": 2.989147018774546e-08
+      },
+      "prefix_bitwise_preserved": true,
+      "independent_recount": null,
+      "area": null,
+      "input_hash": "5044f672ac43072ee511674cff0f2bb4fb1d8ffb277345477fa8b128fbf4447f"
+    }
+  ],
+  "scope": "Three radial levels. Angular/geometry studies and unresolved independent diagnostics remain separate. No P8 release."
+}
