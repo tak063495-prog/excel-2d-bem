@@ -138,6 +138,45 @@ if d:
                    f"{t['dp_search_s']:.2f} | {t['v4_contact_s']:.0f} | {t['v5_s']:.0f} |")
     out.append("")
 
+
+d = load("b2b-case3-decomp.json")
+if d:
+    out += [f"## Item 2b: Case3 driving-shear decomposition (elastic field vs level-ground geostatic K0={d['K0']:.4f})", "",
+            "| cut | R (b2) | zone | length m | resist kN/m | drive kN/m | geostatic-K0 drive kN/m |", "|---|---|---|---|---|---|---|"]
+    for r in d["rows"]:
+        for z, v in r["zones"].items():
+            out.append(f"| {r['variant']} | {r['b2_ratio']:.5f} | {z} | {v['elastic']['length']:.2f} | {v['elastic']['resist']:.1f} | "
+                       f"{v['elastic']['drive']:.1f} | {v['geostatic_K0']['drive']:.1f} |")
+        out.append(f"| {r['variant']} | crest share of drive {r['crest_share_of_drive']:.3f}; geostatic/elastic crest drive {r['crest_geostatic_share_of_crest_drive']:.3f} | | | | | |")
+    out.append("")
+
+rows6 = []
+for tag in ("case1", "case2", "case3", "case3-floor3", "case4"):
+    d6 = load(f"b6-whole-surface-{tag}.json")
+    if d6:
+        rows6 += [(tag, r) for r in d6["rows"]]
+if rows6:
+    out += ["## Item 5b: whole-surface continuation on the fixed V5 cut (run_b6_whole_surface.py)", "",
+            "F is the strength-reduction factor (c/F, tan(phi)/F). F_stall = last converged contact trial before the first "
+            "non-converged one (bracket after 5 bisections). It is NOT a confirmed whole-surface limit: at F_stall only part of "
+            "the nodes slide and the failure is a solver stall. Acceptance gate unchanged (contact converged AND force <= 1e-7).", "",
+            "| case / cut | elastic R | F_stall | bracket | F_stall/R | sliding at F_stall | max force at F_stall | trials accepted | vs eSPFEM | V6 |",
+            "|---|---|---|---|---|---|---|---|---|---|"]
+    for tag, r in rows6:
+        ok = [t for t in r["trials"] if t["contact_converged"]]
+        last = max(ok, key=lambda t: t["factor"]) if ok else None
+        acc = sum(t["accepted"] for t in r["trials"])
+        i = int(r["id"][-1]) - 1
+        esp = MANIFEST["cases"][i]["espfem"]
+        fs = r["whole_surface_limit_F"]
+        br = "[" + ", ".join("-" if b is None else f"{b:.5f}" for b in r["bracket"]) + "]"
+        out.append(f"| {r['id']} / {r.get('cut_source', 'b5')} | {r['elastic_ratio']:.5f} | {'-' if fs is None else f'{fs:.5f}'} | {br} | " +
+                   ("-" if fs is None else format(fs / r["elastic_ratio"], ".3f")) + " | " +
+                   f"{'-' if last is None else str(last['sliding_nodes']) + '/' + str(last['nodes'])} | "
+                   f"{'-' if last is None else format(last['max_force_rel'], '.2e')} | {acc}/{len(r['trials'])} | "
+                   f"{'-' if fs is None else pct(fs / esp - 1)} | {r['v6']['status']} |")
+    out.append("")
+
 # Timing summary (wall seconds on the box; see machine.txt)
 mach = (HERE / "machine.txt").read_text().strip().splitlines()
 out += ["## Timing summary (wall clock, this box)", "", "Machine: " + "; ".join(l.strip() for l in mach if l.strip()), "",

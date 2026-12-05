@@ -64,6 +64,51 @@ Elastic BEM solve: 15.8 s; stress targets 975422, quadrature converged: True.
 
 Elastic BEM solve (mesh 0.5 m): 18.5 s.
 
+## Item 4b: footing local refinement (domain 4 m), composite rule; Prandtl 5.1416
+
+| BEM mesh m | level | grid m | reach | repeat | edges | q/c (DP) | q/c dense | vs 5.142 | wall s |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.5 | 0 | 0.25 | 4 | 0 | 1524 | 5.21961 | 5.11747 | +1.52% | 16 |
+| 0.5 | 1 | 0.125 | 6 | 1 | 5347 | 5.00817 | 4.94715 | -2.59% | 63 |
+| 0.5 | 1 | 0.125 | 6 | 2 | 4726 | 5.00817 | 4.94715 | -2.59% | 7 |
+| 0.5 | 2 | 0.0625 | 8 | 1 | 14156 | 4.86636 | 4.79331 | -5.35% | 95 |
+| 0.5 | 2 | 0.0625 | 8 | 2 | 13619 | 4.86636 | 4.79331 | -5.35% | 10 |
+| 0.5 | 3 | 0.03125 | 8 | 1 | 28247 | 4.80035 | 4.72777 | -6.64% | 94 |
+| 0.5 | 3 | 0.03125 | 8 | 2 | 26884 | 4.80035 | 4.72777 | -6.64% | 37 |
+| 0.5 | 4 | 0.015625 | 8 | 1 | 54469 | 4.77928 | 4.70526 | -7.05% | 482 |
+| 0.5 | 4 | 0.015625 | 8 | 2 | 52841 | 4.77928 | 4.70526 | -7.05% | 8 |
+| 0.5 | elastic solve 0.9 s | | | | | | | | |
+| 0.25 | 0 | 0.25 | 4 | 0 | 1524 | 5.43531 | 5.37814 | +5.71% | 20 |
+| 0.25 | 1 | 0.125 | 6 | 1 | 5347 | 5.25880 | 5.22457 | +2.28% | 86 |
+| 0.25 | 1 | 0.125 | 6 | 2 | 4726 | 5.25880 | 5.22457 | +2.28% | 9 |
+| 0.25 | 2 | 0.0625 | 8 | 1 | 14156 | 5.16661 | 5.12749 | +0.49% | 119 |
+| 0.25 | 2 | 0.0625 | 8 | 2 | 13556 | 5.16661 | 5.12749 | +0.49% | 18 |
+| 0.25 | 3 | 0.03125 | 8 | 1 | 28053 | 5.09393 | 5.05346 | -0.93% | 513 |
+| 0.25 | 3 | 0.03125 | 8 | 2 | 27282 | 5.09393 | 5.05346 | -0.93% | 41 |
+| 0.25 | 4 | 0.015625 | 8 | 1 | 55170 | 5.07759 | 5.03666 | -1.24% | 184 |
+| 0.25 | 4 | 0.015625 | 8 | 2 | 55358 | 5.07662 | 5.03569 | -1.26% | 38 |
+| 0.25 | 4 | 0.015625 | 8 | 3 | 55292 | 5.07662 | 5.03569 | -1.26% | 5 |
+| 0.25 | elastic solve 1.4 s | | | | | | | | |
+
+## Item 2: Case3 (and Case1) range / floor variants, 0.5 m grid, reach 6, composite rule
+
+| case | variant | R | vs eSPFEM | entry | exit | min y | at entry lim | at exit lim | on floor level | RPFEM dist m |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Case3 | V1 ranges | 1.15386 | -2.22% | [2.0, 10.0] | [19.0, 4.0] | 0.5 | lower | upper | True | 2.57 |
+| Case3 | wide ranges | 1.15386 | -2.22% | [2.0, 10.0] | [19.0, 4.0] | 0.5 | - | - | True | 2.57 |
+| Case3 | wide ranges, floor 1 m | 1.17638 | -0.31% | [3.0, 10.0] | [18.5, 4.0] | 1.5 | - | - | True | 2.00 |
+| Case3 | wide ranges, floor 2 m | 1.18768 | +0.65% | [4.0, 10.0] | [17.5, 4.0] | 2.5 | - | - | True | 1.08 |
+| Case3 | wide ranges, floor 3 m | 1.19047 | +0.89% | [5.0, 10.0] | [16.0, 4.0] | 3.5 | - | - | True | 0.51 |
+| Case3 | wide ranges, floor 3.5 m | 1.19870 | +1.58% | [5.5, 10.0] | [16.0, 4.0] | 4.0 | - | - | True | 0.50 |
+| Case1 | V1 ranges | 0.69073 | +1.58% | [6.5, 10.0] | [16.0, 4.0] | 4.0 | - | - | False | 0.29 |
+| Case1 | wide ranges | 0.69073 | +1.58% | [6.5, 10.0] | [16.0, 4.0] | 4.0 | - | - | False | 0.29 |
+| Case1 | wide ranges, floor 1 m | 0.69073 | +1.58% | [6.5, 10.0] | [16.0, 4.0] | 4.0 | - | - | False | 0.29 |
+| Case1 | wide ranges, floor 2 m | 0.69073 | +1.58% | [6.5, 10.0] | [16.0, 4.0] | 4.0 | - | - | False | 0.29 |
+| Case1 | wide ranges, floor 3 m | 0.69073 | +1.58% | [6.5, 10.0] | [16.0, 4.0] | 4.0 | - | - | False | 0.29 |
+| Case1 | wide ranges, floor 3.5 m | 0.69073 | +1.58% | [6.5, 10.0] | [16.0, 4.0] | 4.0 | - | - | True | 0.29 |
+
+Elastic yield-excess fraction (0.5 m interior grid): {"Case1": {"fraction": 0.8035143769968051, "fraction_below_y2": 0.93125, "fraction_x_lt_4": 0.8}, "Case2": {"fraction": 0.003194888178913738, "fraction_below_y2": 0.0, "fraction_x_lt_4": 0.0}, "Case3": {"fraction": 0.5782747603833865, "fraction_below_y2": 0.81875, "fraction_x_lt_4": 0.65}, "Case4": {"fraction": 0.0, "fraction_below_y2": 0.0, "fraction_x_lt_4": 0.0}}
+
 ## Item 3: fixed-cut contact force residual (first V4 factor, V1 0.5 m line)
 
 Uncut single region (same BEM, gravity): h=1.0 m: 4.620e-07, h=0.5 m: 1.403e-07, h=0.25 m: 4.029e-08
@@ -122,10 +167,39 @@ Uncut single region (same BEM, gravity): h=1.0 m: 4.620e-07, h=0.5 m: 1.403e-07,
 | case | elastic R | 5% band | refined R | refined band | V4 accepted | V4 first max force | V5 F | V5 status | steps | sliding | V5 max force | V5 new R | RPFEM dist elastic/V5 m | V6 | Fs |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Case1 | 0.69180 | in | 0.68197 | True | 0/1 | 5.08e-07 | 0.4200 | PATH_CYCLE | 3 | [8, 7, 8] | 5.14e-07, 4.50e-07, 4.59e-07 | 0.70027, 0.70016, 0.70017 | 0.29/0.27 | UNDETERMINED | None |
+| Case2 | 1.35285 | in | 1.33547 | True | 0/1 | 4.25e-07 | 0.7350 | ITERATION_CAP | 3 | [9, 7, 9] | 3.42e-07, 4.52e-07, 3.18e-07 | 1.37477, 1.37774, 1.37216 | 0.16/0.16 | UNDETERMINED | None |
+| Case3 | 1.15385 | in | 1.13900 | True | 0/1 | 3.40e-07 | 0.7350 | UNRESOLVED_CONTACT | 1 | [48] | 3.74e-07 | - | 2.57/2.57 | UNDETERMINED | None |
 
 | case | elastic solve s | graph s | stress s | DP s | V4 contact s | V5 s |
 |---|---|---|---|---|---|---|
 | Case1 | 16.7 | 1.0 | 448.3 | 0.10 | 34 | 1594 |
+| Case2 | 16.7 | 1.0 | 0.9 | 0.05 | 209 | 1926 |
+| Case3 | 16.7 | 1.0 | 1.6 | 0.08 | 481 | 96 |
+
+## Item 2b: Case3 driving-shear decomposition (elastic field vs level-ground geostatic K0=0.4286)
+
+| cut | R (b2) | zone | length m | resist kN/m | drive kN/m | geostatic-K0 drive kN/m |
+|---|---|---|---|---|---|---|
+| wide ranges | 1.15386 | all | 22.68 | 591.3 | 512.5 | 348.1 |
+| wide ranges | 1.15386 | crest | 11.34 | 283.6 | 302.7 | 260.7 |
+| wide ranges | 1.15386 | slope | 6.30 | 184.4 | 215.9 | 120.0 |
+| wide ranges | 1.15386 | toe | 5.04 | 123.3 | -6.2 | -32.7 |
+| wide ranges | crest share of drive 0.591; geostatic/elastic crest drive 0.861 | | | | | |
+| wide ranges, floor 3 m | 1.19047 | all | 13.71 | 333.4 | 278.1 | 167.6 |
+| wide ranges, floor 3 m | 1.19047 | crest | 7.42 | 172.7 | 133.0 | 115.4 |
+| wide ranges, floor 3 m | 1.19047 | slope | 6.30 | 160.6 | 145.1 | 52.2 |
+| wide ranges, floor 3 m | crest share of drive 0.478; geostatic/elastic crest drive 0.868 | | | | | |
+
+## Item 5b: whole-surface continuation on the fixed V5 cut (run_b6_whole_surface.py)
+
+F is the strength-reduction factor (c/F, tan(phi)/F). F_stall = last converged contact trial before the first non-converged one (bracket after 5 bisections). It is NOT a confirmed whole-surface limit: at F_stall only part of the nodes slide and the failure is a solver stall. Acceptance gate unchanged (contact converged AND force <= 1e-7).
+
+| case / cut | elastic R | F_stall | bracket | F_stall/R | sliding at F_stall | max force at F_stall | trials accepted | vs eSPFEM | V6 |
+|---|---|---|---|---|---|---|---|---|---|
+| Case1 / b5-v5-v6.json elastic_line_m | 0.69180 | 0.60749 | [0.60749, 0.60965] | 0.878 | 73/102 | 3.81e-06 | 0/7 | -10.66% | UNDETERMINED |
+| Case2 / b5-v5-v6.json elastic_line_m | 1.35285 | 1.11187 | [1.11187, 1.11610] | 0.822 | 32/84 | 1.47e-06 | 0/7 | -14.47% | UNDETERMINED |
+| Case3 / b5-v5-v6.json elastic_line_m | 1.15385 | - | [-, 0.92308] | - | - | - | 0/1 | - | UNDETERMINED |
+| Case3 / wide ranges, floor 3 m | 1.19047 | 1.06770 | [1.06770, 1.07142] | 0.897 | 75/105 | 6.07e-06 | 0/7 | -9.52% | UNDETERMINED |
 
 ## Timing summary (wall clock, this box)
 
@@ -136,8 +210,8 @@ RPFEM reference (Excel/VBA+DLL, user PC): D07A ~1,534 s, D03N ~9,415 s per case 
 | case | elastic BEM solve s | level-0 search s (graph+stress+DP) | refinement levels s (sum) | V4 contact s | V5 s | total s |
 |---|---|---|---|---|---|---|
 | Case1 | 18.5 | 268 | 700 | 34 | 1594 | 2614 |
-| Case2 | 18.5 | 1 | 671 | - | - | 690 |
-| Case3 | 18.5 | 1 | 1799 | - | - | 1819 |
+| Case2 | 18.5 | 1 | 671 | 209 | 1926 | 2826 |
+| Case3 | 18.5 | 1 | 1799 | 481 | 96 | 2395 |
 | Case4 | 18.5 | 2 | 204 | - | - | 224 |
 
 Level-0 stress evaluation is shared by the four cases (one stress cache per run); runs overlapped on 8 vCPU, so the values are upper bounds.
