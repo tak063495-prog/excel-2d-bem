@@ -38,9 +38,7 @@ def build_problem(n, cells):
         gravity_direction=[0.0, -1.0],
     )
     mechanics = LoadControlledPlate(model, 0, faces[3], 1, -F)
-    mat = mechanics.actions.regions[0]["mat"]
     mesh = mechanics.actions.regions[0]["mesh"]
-    H = mat.lam + 2 * mat.mu
     bc = insulated(mesh)
     for panel in faces[1]:
         bc[panel] = ("head", 1.0)

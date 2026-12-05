@@ -127,9 +127,19 @@ def spatial():
 
 
 if __name__ == "__main__":
+    from confined import confined
     from drainage import drainage_step
 
     results = dict(
-        spatial=spatial(), terzaghi=drainage_step(False), mandel=drainage_step(True)
+        spatial=spatial(),
+        confined=confined(),
+        terzaghi=drainage_step(False),
+        mandel=drainage_step(True),
     )
+    for case, plate in (("terzaghi", False), ("mandel", True)):
+        fine = drainage_step(plate, panels=4)
+        assert fine["relative_pressure"] < results[case]["relative_pressure"]
+        if plate:
+            assert fine["relative_settlement"] < results[case]["relative_settlement"]
+        results[case]["refined"] = fine
     Path(sys.argv[1]).write_text(json.dumps(results, indent=2) + "\n")

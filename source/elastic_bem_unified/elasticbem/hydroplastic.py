@@ -90,6 +90,25 @@ class HydroplasticBEM:
 
         return self._equilibrate(parent, response, max_evaluations)
 
+    def strength_bracket(
+        self, parent, drainage, lower, upper, classify, *, width=0.005, gauge_head=None
+    ):
+        """Bracket an explicitly classified limit, starting each factor at the same parent.
+
+        The classifier receives the factor and its equilibrated spatial increment.
+        It must return True (stable), False (unstable) or None (unresolved).
+        Equilibrium failures propagate and never certify an unstable bound.
+        """
+        from .srm_reference import refine_stability_bracket
+
+        def stability(factor):
+            trial = self.strength_increment(
+                parent, factor, drainage, gauge_head=gauge_head
+            )
+            return classify(factor, trial)
+
+        return refine_stability_bracket(stability, lower, upper, width)
+
     def strength_increment(
         self, parent, factor, drainage, *, gauge_head=None, max_evaluations=100
     ):

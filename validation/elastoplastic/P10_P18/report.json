@@ -15,14 +15,62 @@
     "undrained_increment_stress_residual": 6.163586839697959e-17,
     "drained_equilibrium_stress_residual": 3.698152103818518e-16
   },
+  "confined": [
+    {
+      "pressure": 1.4840351170164467e-12,
+      "settlement": 1.9916902328775965e-14,
+      "equivalent_plastic_strain": 0.0
+    },
+    {
+      "pressure": 8.268496998198316e-12,
+      "settlement": 8.004361062852183e-14,
+      "equivalent_plastic_strain": 2.4880271454197356e-14,
+      "settlement_limit_bracket": [
+        1.19671875,
+        1.200625
+      ],
+      "strength_modes": {
+        "frozen_pressure": {
+          "excess_pressure_kPa": 0.6239868624772464,
+          "pressure_error": 8.268496998198316e-12,
+          "displacement_error": 9.008722587355855e-14
+        },
+        "undrained_increment": {
+          "excess_pressure_kPa": 0.6720666830509475,
+          "pressure_error": 9.659495425751174e-12,
+          "displacement_error": 8.980533330871232e-14
+        },
+        "drained_equilibrium": {
+          "excess_pressure_kPa": 0.0,
+          "pressure_error": 1.687538997430238e-14,
+          "displacement_error": 9.292783556547057e-14
+        }
+      }
+    },
+    {
+      "pressure": 7.0216055192418025e-12,
+      "settlement": 6.510634045775454e-14,
+      "equivalent_plastic_strain": 2.4880271454197356e-14
+    }
+  ],
   "terzaghi": {
     "relative_pressure": 0.00016328558243451334,
-    "boundary_residual": 6.864274000452603e-16
+    "boundary_residual": 6.864274000452603e-16,
+    "refined": {
+      "relative_pressure": 1.50485573219224e-05,
+      "boundary_residual": 9.383698677502917e-16
+    }
   },
   "mandel": {
     "relative_pressure": 0.0003631987840180773,
     "boundary_residual": 4.549564425872728e-16,
     "relative_settlement": 0.0002896094594760923,
-    "resultant_error": 1.1102230246251565e-16
+    "resultant_error": 1.1102230246251565e-16,
+    "refined": {
+      "relative_pressure": 3.9616370753358164e-05,
+      "boundary_residual": 9.342336655629094e-16,
+      "relative_settlement": 3.6613400258955764e-05,
+      "resultant_error": 0.0
+    }
   }
 }

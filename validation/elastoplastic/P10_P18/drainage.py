@@ -11,9 +11,9 @@ import mandel_history
 import terzaghi_history
 
 
-def drainage_step(plate):
+def drainage_step(plate, panels=2):
     build = mandel_history.build_problem if plate else terzaghi_history.build_problem
-    model, _, load = build(2, 1)
+    model, _, load = build(panels, 1)
     alpha, storage = model.alpha[0], model.storage[0]
     mat = model.mechanics.actions.regions[0]["mat"]
     H = mat.lam + 2 * mat.mu

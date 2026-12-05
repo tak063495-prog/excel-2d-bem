@@ -29,9 +29,7 @@ def build_problem(n, cells):
             gravity_direction=[-1.0, 0.0],
         )
     )
-    mat = mechanics.actions.regions[0]["mat"]
     mesh = mechanics.actions.regions[0]["mesh"]
-    H = mat.lam + 2 * mat.mu
     bc = insulated(mesh)
     for panel in wall(mesh, 1.0):
         bc[panel] = ("pressure", 0.0)
