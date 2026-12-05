@@ -580,7 +580,7 @@ class OpeningInterface:
             rec = dict(debonded_nodes=int(self.debonded.sum()), F=1 / lam, lam=lam, mean_slip_m=m,
                        max_slip_m=float(np.max(abs(pt))), control_node=k_node, psi=psi,
                        sliding_nodes=int(np.count_nonzero(slide & ~opened)), open_nodes=int(np.count_nonzero(opened)),
-                       nodes=n, newton_iterations=its, step_control=ds * L, result=result, max_gap_m=float(np.max(pg)))
+                       nodes=n, newton_iterations=its, step_control=ds * L, result=result, max_gap_m=float(np.max(pg)), gap=pg.copy(), cohesion_factor=self.cfac.copy(), debonded=self.debonded.copy())
             steps.append(rec)
             if callback:
                 callback(rec)
