@@ -1,0 +1,58 @@
+{
+  "radial": {
+    "reviewed": true,
+    "field_hashes": [
+      "28ff9b4169507f9ed57ee7c6bb413f15d128690d1bf7c2b6ae73a5f5354e116d",
+      "7156d796848e75f9c90e46ce6ddaf1dff8d556a5091a4ee7da631513999b2aeb",
+      "623353eda92aeba0fc8ca4258648cb15124db832cc2ae7203f8e2ad160c68090"
+    ],
+    "work_hashes": [
+      "3bffabcea740a5c83f209ff69c3dc9baae4cf0cebe9983a6f4a96003a657c36e",
+      "85e3f80310245ad67b8b3e50fcaa03902fcab587c834bf16a293083761e9846a",
+      "ac0ddbb1ff20e2587a55e8b3b74e77bad1ab83d9f88cea8029e3541706959269"
+    ],
+    "rationale": "The active-front radii cross the exact radius on successive grids; exact-reference radius errors decrease, all three field/work results meet the response targets, and the last common-point stress/response difference is below 2%. No fitted convergence order or GCI is used.",
+    "observed_pair_differences": [
+      {
+        "stress": 0.00893497911712759,
+        "u": 7.847234960969527e-05,
+        "work": 0.001149678444267718,
+        "radius": 0.010416666666666628
+      },
+      {
+        "stress": 0.007330045925743641,
+        "u": 6.410990825862199e-05,
+        "work": 0.0009871834105668496,
+        "radius": 0.0017391304347825094
+      }
+    ]
+  },
+  "geometry": {
+    "reviewed": true,
+    "field_hashes": [
+      "2b0d5362239e221942310396e1178405323b4569e45214c384d0eedaef231215",
+      "f415849a248ee752bec9204722e317354f592e5a23b11066e1694d61b17b48cc",
+      "4064be29c2e4258a3ff70e6afa0d334e1b5af7de7f32908b536683d0bd26571d"
+    ],
+    "work_hashes": [
+      "061feb648b7ed741e642919eb28ac41a543bbac857fd9a72bb107f770af02cd3",
+      "205f49e359ff71eaf5120ed4768709b1147b8d2d9030cd3e3a41033256927939",
+      "d217cd5a173c2e4a8c253b15813ae4162f48add0af4e41427a976e8dd6def726"
+    ],
+    "rationale": "The small nonmonotonic work change is retained. Actual reference errors remain about 1.5766%, the geometry area errors shrink by about 16 per refinement, and final common-point field/work/radius differences are far below 2%. Fixed radial/angular discretization dominates the remaining error; no GCI is asserted.",
+    "observed_pair_differences": [
+      {
+        "stress": 2.1274135727767295e-06,
+        "u": 1.3177312360181518e-07,
+        "work": 2.9401751258019647e-08,
+        "radius": 0.0
+      },
+      {
+        "stress": 2.0301597550612493e-07,
+        "u": 3.9226867894749375e-08,
+        "work": 4.510636440520384e-07,
+        "radius": 0.0
+      }
+    ]
+  }
+}

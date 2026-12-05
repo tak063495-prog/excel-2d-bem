@@ -1,0 +1,35 @@
+{
+  "status": "DECLARED_BEFORE_NEW_FIELD_AUDITS",
+  "factors": {
+    "radial": [
+      20,
+      24,
+      28
+    ],
+    "angular": [
+      16,
+      32,
+      48
+    ],
+    "geometry": [
+      16,
+      32,
+      64
+    ]
+  },
+  "physical_tolerances": "Unchanged strict; nonlinear root 1e-12, boundary/constitutive/local 1e-8, force 1e-7.",
+  "composite_orders": [
+    2,
+    3,
+    4
+  ],
+  "quadrature_budget": {
+    "stress_L2": 0.001,
+    "displacement_L2": 0.0005
+  },
+  "quadrature_rule": "Conservative uncertainty = 2*max(abs(q3-q2),abs(q4-q3)) for each relative L2 norm. Require uncertainty within 5% of the output target and finest norm plus uncertainty below target. Preserve global Gauss12/24/36; no monotonicity or GCI inferred.",
+  "refinement_rule": "At least three levels per separated factor; compare fields on identical frozen points/positive weights plus work and radius. Last-pair representative response differences <=2%. Explicit additional assessment for nonmonotonic series.",
+  "independent_diagnosis": "Retain every frozen point. Report point maxima, weighted exceedance area, radial strata, yield excess and azimuthal variation; inspect location and refinement dependence before resolving controlling-violation flag.",
+  "baseline_retained": true,
+  "release_authorized": false
+}

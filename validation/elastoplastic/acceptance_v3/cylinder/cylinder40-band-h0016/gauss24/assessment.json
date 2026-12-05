@@ -1,0 +1,28 @@
+{
+  "schema_version": 3,
+  "benchmark": "P8/cylinder",
+  "status": "UNDETERMINED",
+  "reasons": [
+    "L2_QUADRATURE_CONVERGENCE_REQUIRED",
+    "INDEPENDENT_POINT_DIAGNOSIS_UNRESOLVED",
+    "RADIAL_REFINEMENT_EVIDENCE_REQUIRED",
+    "RADIAL_NONMONOTONIC_ASSESSMENT_REQUIRED",
+    "ANGULAR_REFINEMENT_EVIDENCE_REQUIRED",
+    "ANGULAR_NONMONOTONIC_ASSESSMENT_REQUIRED",
+    "GEOMETRY_REFINEMENT_EVIDENCE_REQUIRED",
+    "GEOMETRY_NONMONOTONIC_ASSESSMENT_REQUIRED",
+    "MISSING_OUTPUT_ERRORS"
+  ],
+  "release_authorized": false,
+  "targets": {
+    "stress_L2": 0.02,
+    "displacement_L2": 0.01,
+    "plastic_radius": 0.02,
+    "dissipation": 0.02,
+    "refinement_response": 0.02
+  },
+  "missing_metrics": [
+    "refinement_response"
+  ],
+  "failed_metrics": []
+}

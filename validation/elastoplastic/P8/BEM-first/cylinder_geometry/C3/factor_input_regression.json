@@ -1,0 +1,73 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "factor": "angular",
+      "level": 32,
+      "source_cells": 768,
+      "exact_geometry_and_moments": true,
+      "boundary_frozen": true
+    },
+    {
+      "factor": "angular",
+      "level": 48,
+      "source_cells": 1152,
+      "exact_geometry_and_moments": true,
+      "boundary_frozen": true
+    },
+    {
+      "factor": "angular",
+      "level": 32,
+      "boundary_arc_pieces": 8,
+      "boundary_frozen": true,
+      "source_partition_identical_to_arc4": true
+    },
+    {
+      "factor": "angular",
+      "level": 48,
+      "boundary_arc_pieces": 8,
+      "boundary_frozen": true,
+      "source_partition_identical_to_arc4": true
+    },
+    {
+      "factor": "angular",
+      "level": 32,
+      "boundary_arc_pieces": 12,
+      "boundary_frozen": true,
+      "source_partition_identical_to_arc4": true,
+      "source_ray_endpoints_are_boundary_element_endpoints": true
+    },
+    {
+      "factor": "angular",
+      "level": 48,
+      "boundary_arc_pieces": 12,
+      "boundary_frozen": true,
+      "source_partition_identical_to_arc4": true,
+      "source_ray_endpoints_are_boundary_element_endpoints": true
+    },
+    {
+      "factor": "geometry",
+      "level": 32,
+      "source_partition_and_axis_boundary_frozen": true,
+      "panels": 648,
+      "maximum_axis_coordinate_roundoff": 1.3877787807814457e-17,
+      "maximum_radial_geometry_error": 2.2677368649581808e-08,
+      "relative_area_error": 1.2095038033197655e-08
+    },
+    {
+      "factor": "geometry",
+      "level": 64,
+      "source_partition_and_axis_boundary_frozen": true,
+      "panels": 648,
+      "maximum_axis_coordinate_roundoff": 1.3877787807814457e-17,
+      "maximum_radial_geometry_error": 1.4174508233821825e-09,
+      "relative_area_error": 7.559975864725738e-10
+    }
+  ],
+  "inverse_and_internal_join_regression": true,
+  "malformed_radial_geometry_rejected": true,
+  "disconnected_angular_geometry_rejected": true,
+  "manifest_hash": "74cb4dc9cbdedf78f867d86a90625cb9ea2d049fc480ab8a82bcc9e3d2d88e8c",
+  "source_hash": "6b6e88ea6d60dd34d56bef97b0585a7213c5a78de8ea655e612a60b9b2a30998",
+  "scope": "Factor input verification; nonlinear and field evidence is assessed separately."
+}

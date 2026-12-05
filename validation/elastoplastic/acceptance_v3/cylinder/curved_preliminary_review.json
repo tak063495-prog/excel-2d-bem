@@ -1,0 +1,21 @@
+{
+  "status": "PRELIMINARY_REVIEW_AFTER_OPERATOR_AND_INPUT_REGRESSIONS",
+  "checks": [
+    "Exact quadratic restriction retains domain, source area and moment.",
+    "Geometry study holds source/radial partition, material, pressure and boundary panel count fixed; axis coordinate roundoff <=1.4e-17 m.",
+    "Composite inverse mapping retains internal geometry joins as source interior; malformed radial mappings rejected.",
+    "All archived legacy physical thresholds are unchanged; independent archived final-state restore passed.",
+    "Standalone mapped helper import repaired after actual postprocessor startup failure; point replay is rerunning."
+  ],
+  "hashes": {
+    "curved_area_l2.py": "3124bd9613186cf5b89691b328cf8130ed8bf32d86048d6402d674a1050d10a6",
+    "freeze_curved_factor_samples.py": "912f0899baa48de559f483081fded86c4147030c25ed6e6ea05ee17259f0155c",
+    "verify_curved_factor_inputs.py": "7b4ee0a438d6736dc68e6e314bc3afa29c0b2ac7e01fdde898a2932ccb41a38f",
+    "complete_curved_studies.py": "c3c12046b6687b174b6f1141f8de6e487fcf9eae8b6485c865fb005987625d7e",
+    "mapped_curved_sources.py": "b19e9e29ae401c2009a64f94ca320b52b952b8fa3a75660ef3f7d2ed4a7efb3d"
+  },
+  "numerical_factor_studies": "RUNNING",
+  "final_static_review": "PENDING",
+  "P8_status": "UNDETERMINED",
+  "release_authorized": false
+}
