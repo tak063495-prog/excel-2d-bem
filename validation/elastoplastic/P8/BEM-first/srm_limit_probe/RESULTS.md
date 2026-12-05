@@ -23,7 +23,37 @@ Case3 の変位制御で保存された最後の2区間は、下向き変位に�
 
 さらに下向き2.5 mmの試行は合力残差1.037e-7で棄却した。受理済み履歴は保持した。受理点F=1.218428の独立点再生でも、領域27点中11点で正規化降伏超過が1%を上回り、領域の複合診断RMSは14.41%。離散化を超えた限界機構と安全率の確認は引き続き必要。[変位制御の試行ログ](case3_displacement_2p5mm.json) · [新受理点の独立診断](holdout3_1218428_summary.json)
 
+保存増分の親を固定した接線診断では、F=1.216067 の最小特異値は0.003778、下向き変位に対する dF/du は +0.8829 /m。強度差分の3刻みで同じ符号を得た。接線は軟化傾向を示し、検査した離散増分で零勾配は観測しなかった。[保存点の接線診断](case3_tangent.json)
+
 固定親接線の診断式は、独立な拘束柱解の強度−変位微分と照合した。終点だけを再認証する探索オプションは、全フレームの指紋・経路を照合したうえで最後の2フレームに新しい物理認証を行う。全フレーム再認証が既定。拘束柱では両復元方法の指紋が一致し、破損履歴3種を拒否した。[独立接線回帰](tangent_column_regression.json)
+
+## 固定 F の追加試行と Case3 の刻み感度
+
+元の履歴の指紋と経路を照合し、最後の2フレームを新たに物理認証した探索試行。別プロセスでは4ケースの元の全保存フレームを物理再認証した。追加の既定高密度監視は途中で止め、全履歴の独立50点再生を別に完了した。[元履歴の再認証](archived_recertification.json)全ての新規受理点に元の物理基準を適用した。試行回数は各5回。
+
+| Case | 出発点 F | 最後の新規受理 F | 結果 |
+|---|---:|---:|---|
+| 1 | 0.845 | 0.845625 | F=0.846250 の再試行は合力1.0041e-7で棄却 |
+| 2 | 1.700 | 1.725 | ΔF=0.005 の5試行を受理。折返しの探索には至っていない |
+| 3 | 1.216067 | 1.218936 | 2.5 mmの受理を再現し、さらに0.625 mmを受理。次点は合力1.0003e-7で棄却 |
+| 4 | 2.900 | 2.925 | ΔF=0.005 の5試行を受理。折返しの探索には至っていない |
+
+[Case1](terminal_case1.json) · [Case2](terminal_case2.json) · [Case3](terminal_case3.json) · [Case4](terminal_case4.json)。Case3の2つ目の受理点で合力残差は9.819e-8。直前からの割線勾配は約 +0.813 /mだった。新しい2フレームは元の保存履歴を保持したまま、下記の `--latest` で復元できる。[F=1.218936 の独立診断](holdout3_1218936_summary.json)
+
+### 新規受理終点の独立50点再生
+
+| Case | 終点 F | 領域標本の複合診断RMS | 領域27点で正規化降伏超過1%超 |
+|---|---:|---:|---:|
+| 1 | 0.845625 | 28.70% | 19/27 |
+| 2 | 1.725000 | 22.45% | 16/27 |
+| 3 | 1.218936 | 14.67% | 11/27 |
+| 4 | 2.925000 | 23.33% | 18/27 |
+
+新しい終点でも違反が表れ、限界機構・少なくとも3段階の離散化に対するFs収束は未確認。4ケースともFsはnull。[判定](decision.json) · [Case1](latest_holdout_case1.json) · [Case2](latest_holdout_case2.json) · [Case4](latest_holdout_case4.json)
+
+## Linux 引き継ぎとの照合
+
+別のPR #15を対象とする参照用スナップショット `handoff/p8-srm-linux-20261205`（`9780d80`）のREADME・作業指示を確認し、別worktreeで保存データの整合性検査を通過した。そのスナップショットは Case2/4 の次の固定目標 F=1.4/2.35 と、Case3 の先読み方向試行を記録している。本試行は PR #16 が保有していた別の受理履歴を対象とし、どちらの親状態も上書きしていない。[引き継ぎ整合性ログ](linux_handoff_integrity.log)
 
 ## 再現
 
@@ -35,5 +65,5 @@ c=validation/elastoplastic/P8/Case3_typed_continuation
 python "$p/probe_case_corners.py" --case 3 --input "$c" --out /tmp/case3-holdout --holdout
 python "$p/srm_limit_probe/holdout_summary.py" /tmp/case3-holdout "$c/input.json" /tmp/case3-summary.json
 python "$p/srm_limit_probe/probe.py" "$c" /tmp/case3-displacement --mode displacement --point 4.61182336182336 10 --increment .0025 --workers 4
-python "$p/srm_limit_probe/assemble_checkpoint.py" "$c/accepted.json" /tmp/case3-1218428-accepted.json
+python "$p/srm_limit_probe/assemble_checkpoint.py" "$c/accepted.json" /tmp/case3-1218936-accepted.json --latest
 ```

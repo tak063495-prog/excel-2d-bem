@@ -1,0 +1,114 @@
+{
+  "status": "ALL_FOUR_ARCHIVES_PHYSICALLY_RECERTIFIED",
+  "default_grid_scope": "Stopped after archived re-certification; distinct 50-point full-history holdout completed for all cases.",
+  "cases": {
+    "Case1": {
+      "certification": {
+        "stage": "all_saved_frames_physically_recertified",
+        "frames": 17,
+        "seconds": 1068.7747285500009
+      },
+      "provenance": {
+        "source_sha": "3265a6fbb3ea91c56abf23edd461dcbb2c09777a",
+        "input_directory": "validation/elastoplastic/P8/BEM-first/B1/Case1_aligned_h05",
+        "input_hashes": {
+          "input.json": "0f263a5028973aeaf13f52963a233e2ffba65b8183222851c398649422cbc4da",
+          "accepted.json": "86f7d2adc24faec332473ca797cc42901f4833e177a6c37931e8a35588b3ee73"
+        },
+        "driver_LF_sha256": "392f7ce5e58adba94cf37f2199ddbdd2152601d610be2270dd2994a03d9f8b84"
+      },
+      "additional_default_grid_progress": [
+        {
+          "stage": "srm_path_monitor",
+          "step": 1,
+          "total": 16,
+          "strength_factor": 0.4
+        }
+      ]
+    },
+    "Case2": {
+      "certification": {
+        "stage": "all_saved_frames_physically_recertified",
+        "frames": 20,
+        "seconds": 1195.5053598519999
+      },
+      "provenance": {
+        "source_sha": "3265a6fbb3ea91c56abf23edd461dcbb2c09777a",
+        "input_directory": "validation/elastoplastic/P8/BEM-first/B1/Case2_aligned_h05",
+        "input_hashes": {
+          "input.json": "177be018004669eb748b20cd1b54a1d987aa33d0452d2bdba627ac35c0b1a9c5",
+          "accepted.json": "dda667af60a802dcb4b85a6fa6ab463e5bfe12b41c7225c594e5ecced17e6584"
+        },
+        "driver_LF_sha256": "392f7ce5e58adba94cf37f2199ddbdd2152601d610be2270dd2994a03d9f8b84"
+      },
+      "additional_default_grid_progress": [
+        {
+          "stage": "srm_path_monitor",
+          "step": 1,
+          "total": 19,
+          "strength_factor": 0.7
+        }
+      ]
+    },
+    "Case3": {
+      "certification": {
+        "stage": "all_saved_frames_physically_recertified",
+        "frames": 13,
+        "seconds": 410.9298557889997
+      },
+      "provenance": {
+        "source_sha": "3265a6fbb3ea91c56abf23edd461dcbb2c09777a",
+        "input_directory": "validation/elastoplastic/P8/Case3_typed_continuation",
+        "input_hashes": {
+          "input.json": "a8433f43f571f9ba84dd34248767301735632ba7966d6b1c9ac11627dd02e882",
+          "accepted.json": "83bfa7c1a579f865c2504b199524871865f425546e8505eae881040692475ebe"
+        },
+        "driver_LF_sha256": "392f7ce5e58adba94cf37f2199ddbdd2152601d610be2270dd2994a03d9f8b84"
+      },
+      "additional_default_grid_progress": [
+        {
+          "stage": "srm_path_monitor",
+          "step": 1,
+          "total": 12,
+          "strength_factor": 0.7
+        },
+        {
+          "stage": "srm_path_monitor",
+          "step": 2,
+          "total": 12,
+          "strength_factor": 0.7
+        },
+        {
+          "stage": "srm_path_monitor",
+          "step": 3,
+          "total": 12,
+          "strength_factor": 0.7
+        }
+      ]
+    },
+    "Case4": {
+      "certification": {
+        "stage": "all_saved_frames_physically_recertified",
+        "frames": 19,
+        "seconds": 1171.6200110069994
+      },
+      "provenance": {
+        "source_sha": "3265a6fbb3ea91c56abf23edd461dcbb2c09777a",
+        "input_directory": "validation/elastoplastic/P8/BEM-first/B1/Case4_aligned_h05",
+        "input_hashes": {
+          "input.json": "0bdcbd9e5f8d8e8b27c0e087d27f14e84066a496b5dee908238a2e71cb6f7290",
+          "accepted.json": "a748998f55e03f5c3ddecc1e0ecf82812ada94754fd02d769eabb12bd1a64211"
+        },
+        "driver_LF_sha256": "392f7ce5e58adba94cf37f2199ddbdd2152601d610be2270dd2994a03d9f8b84"
+      },
+      "additional_default_grid_progress": [
+        {
+          "stage": "srm_path_monitor",
+          "step": 1,
+          "total": 18,
+          "strength_factor": 1.0
+        }
+      ]
+    }
+  }
+}
