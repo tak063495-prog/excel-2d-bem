@@ -62,9 +62,11 @@ def main():
                 {k:v for k,v in f['detail'].items() if k in ('maximum_residual','constitutive_stress_residual')}))
     physical_mixed=physical(read(mixed/'physical.json'))
     counts=[r['linear'][-1]['unknowns'] for r in read(mixed/'physical.json') if r['linear']]
+    all_counts=[step['unknowns'] for report in read(mixed/'physical.json') for step in report['linear']]
     write(OUT/'post_trial_regression.json',dict(status='PASS',same_discrete_history=same,
         default_independent_replay_unchanged=True,related_controls=related,legacy_stop_reproduced=legacy,
         oversampling=oversampled,physical_multiplier_checks=physical_mixed,multiplier_last_step_unknowns=counts,
+        multiplier_all_newton_unknowns=all_counts,
         interpretation='Controlled regression passed. P8, global stopping cause, and all Case safety factors remain UNDETERMINED.'))
 
 

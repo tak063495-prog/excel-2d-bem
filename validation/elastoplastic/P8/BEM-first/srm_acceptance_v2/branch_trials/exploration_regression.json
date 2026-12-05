@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "same_physical_load_path": [
+    [
+      0.7,
+      0.0
+    ],
+    [
+      0.7,
+      0.1
+    ],
+    [
+      0.7,
+      0.25
+    ],
+    [
+      0.7,
+      0.5
+    ],
+    [
+      0.7,
+      0.75
+    ],
+    [
+      0.7,
+      1.0
+    ]
+  ],
+  "same_fixed50_points": true,
+  "original_independent_maximum": 0.2820799325984163,
+  "uniform_independent_maximum": 0.04205170774574145,
+  "fine_strict_physical": {
+    "maximum_final_nonlinear_residual": 4.336808689942018e-18,
+    "boundary_residual": 3.0582300698845443e-16,
+    "constitutive_stress_residual": 2.5693416630979385e-13,
+    "local_state_residual": 9.287238426677423e-16,
+    "relative_force_imbalance": 1.8062613559233872e-09
+  },
+  "failures": [
+    {
+      "label": "direct_strength_control",
+      "codes": [
+        "LINE_SEARCH_UNRESOLVED",
+        "LINE_SEARCH_UNRESOLVED",
+        "LINE_SEARCH_UNRESOLVED"
+      ]
+    },
+    {
+      "label": "active_strength_control",
+      "codes": [
+        "NONLINEAR_LIMIT",
+        "NONLINEAR_LIMIT",
+        "NONLINEAR_LIMIT"
+      ]
+    }
+  ],
+  "complementarity_equilibrium_F": 0.9462099656262507,
+  "complementarity_original_return_residual": 6.938893903907228e-18,
+  "Fs": null,
+  "scope": "Numerical stopping is not collapse: another certified formulation found an equilibrium beyond the stopped iterate. Global spatial/limit/Fs criteria remain unresolved."
+}

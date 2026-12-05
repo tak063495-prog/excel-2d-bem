@@ -4,20 +4,22 @@
   "checks": [
     "Positive weights and full-rank SVD projection; no normal equations.",
     "Independent local states retained; coefficient solve rejects a nonzero all-point root.",
-    "Continuous P1 rejects hanging nodes and foreign history; material regions keep separate vertices."
+    "Continuous P1 rejects hanging nodes and foreign history; material regions keep separate vertices.",
+    "Unsupported plane-stress/3D prototypes are explicitly rejected before matrix assembly; capability regression PASS."
   ],
   "regression": "post_trial_regression.json PASS",
   "static_analysis": "pyflakes clean",
   "source_LF_sha256": {
-    "oversampled_trial.py": "fce383bb1e63f048d8a016950c9f641a5b2ca3c3ab4a93f756e184d6745ea2e1",
+    "oversampled_trial.py": "24a14d6e6f28617aa8a463fa79a095276a495d95d2017d97e1d65e949d536c9b",
     "oversampled_coefficients.py": "c700def516393340c5e47afca0283871694c3a162deca4efb1103626f1e3d883",
     "continuous_source_trial.py": "30328b1263ac48d7186cf87c7d2bee48d03a4aa2734066cb21f115cb86af0af0",
     "verify_oversampled_coupling.py": "aa3f36833f042b35a40ce34edabac0c6b57e65e19d61839a92c9e8bbfc2abeaf",
-    "verify_localization_trials.py": "1a257e957c1af9eb7e1413cfedc963542a6edab54cd0c7d630f91d9977724d56"
+    "verify_localization_trials.py": "fec39e44e94ea7c13e5d98eb4ebcb4849c41497f27af792edb0db42ef2d22429"
   },
   "unresolved": [
     "Original Case1-4 Fs unconfirmed.",
     "Global numerical stopping and spatial errors not uniquely explained.",
     "No production adoption or P8 acceptance inferred from this review."
-  ]
+  ],
+  "capability_regression": "unsupported_input_regression.json PASS"
 }

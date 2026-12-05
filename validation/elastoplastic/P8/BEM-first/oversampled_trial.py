@@ -35,6 +35,8 @@ class OversampledPatch(PolynomialPatch):
 
 class OversampledProblem(PolynomialBenchmarkProblem):
     def __init__(self,model,ratio):
+        if model.get('dimension')!=2 or model.get('state','plane_strain')!='plane_strain':
+            raise ValueError('Oversampled prototype requires 2D plane strain.')
         self.ratio=ratio
         super().__init__(model)
     def _support_cells(self,r,supports):

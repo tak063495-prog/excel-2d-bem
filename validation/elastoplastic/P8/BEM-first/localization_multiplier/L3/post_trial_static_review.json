@@ -4,18 +4,21 @@
   "checks": [
     "Mixed basis preserves physical flow columns and completes stress-rotation derivative.",
     "Original full tensor linear residual and finite-difference Jv tested; no pseudo-inverse of global singular system.",
-    "Fresh strict physical certification before commit; legacy failure preserved."
+    "Fresh strict physical certification before commit; legacy failure preserved.",
+    "Aggregate explicitly records every Newton-system dimension as well as the last system per load increment.",
+    "Unsupported plane-stress/3D prototypes are explicitly rejected before matrix assembly; capability regression PASS."
   ],
   "regression": "post_trial_regression.json PASS",
   "static_analysis": "pyflakes clean",
   "source_LF_sha256": {
-    "multiplier_trial.py": "ffd392a31e3d6ff09c1bc0bb7481a6a6fe096d975d550c4840c104ce2deef726",
+    "multiplier_trial.py": "35a418bee4bed5d9bdca9142c6f4d022c96cdff7081a533cf317242b88763379",
     "run_localization_controls.py": "a5b781c5dc62777ec34e5da557f7c8e4a16059684f2cc3d1676e51c1d838a128",
-    "verify_localization_trials.py": "1a257e957c1af9eb7e1413cfedc963542a6edab54cd0c7d630f91d9977724d56"
+    "verify_localization_trials.py": "fec39e44e94ea7c13e5d98eb4ebcb4849c41497f27af792edb0db42ef2d22429"
   },
   "unresolved": [
     "Original Case1-4 Fs unconfirmed.",
     "Global numerical stopping and spatial errors not uniquely explained.",
     "No production adoption or P8 acceptance inferred from this review."
-  ]
+  ],
+  "capability_regression": "unsupported_input_regression.json PASS"
 }

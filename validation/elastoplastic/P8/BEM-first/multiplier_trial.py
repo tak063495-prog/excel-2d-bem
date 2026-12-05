@@ -61,6 +61,10 @@ def mixed_step(problem,p,factor,parent,residual,trials):
 
 
 class MultiplierProblem(BenchmarkProblem):
+    def __init__(self,model):
+        if model.get('dimension')!=2 or model.get('state','plane_strain')!='plane_strain' or model.get('nonlinear',{}).get('method')!='reduced_lu':
+            raise ValueError('Multiplier prototype requires 2D plane strain with reduced LU.')
+        super().__init__(model)
     def trial(self,factor,parent):
         self._check_parent(parent)
         if not np.isfinite(factor) or factor<0:raise ValueError('Finite nonnegative factor required.')
