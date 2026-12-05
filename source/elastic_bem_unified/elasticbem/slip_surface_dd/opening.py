@@ -469,7 +469,7 @@ class OpeningInterface:
                 psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False, gc=None, cz=False, mu_path=(), branch_guard=False, gap_weight=1., crack_on_cycle=False,
                 first_load=False, ds_max=None, restart_after_crack=False, release_steps=0,
                 open_mouth=False, rel_control=False, pivot_fallback=False,
-                tension="cutoff", pivot_march=None):
+                tension="cutoff", pivot_march=None, mech_switch=False):
         """Path following v2 (2026-12-06).
 
         control:
@@ -628,6 +628,16 @@ class OpeningInterface:
                     pivot_ok = False
                 if pivot_ok:
                     pass
+                elif (mech_switch and control == "arclength" and str(error).startswith("arc-length root unloads")
+                      and steps and steps[-1]["sliding_nodes"] + steps[-1]["open_nodes"] == n):
+                    # mech_switch: the whole surface already slides and the arc-length root turns back (limit
+                    # point): continue under mean-slip displacement control (F free), which is well posed on a
+                    # plateau or a softening branch
+                    control = "mean"
+                    self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=None,
+                                            reason="mechanism formed, arc-length root unloads: switch to mean-slip control"))
+                    guess = None
+                    continue
                 elif crack_on_cycle and law.cohesion > 0 and str(error).startswith("no convergence") and self.trace:
                     # crack front: a still-bonded node toggling closed <-> open while Newton cycles sits at
                     # p = 0 where the tension cut-off strength jumps (c -> 0). It cracks: cohesion lost
