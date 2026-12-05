@@ -1,0 +1,97 @@
+{
+  "Fs": null,
+  "status": "TRIALS_COMPLETE",
+  "attempts": [
+    {
+      "step": 0.08,
+      "status": "ACCEPTED",
+      "detail": {
+        "iterations": 6,
+        "residual_history": [
+          {
+            "equilibrium": 0.00018858365874077895,
+            "arc": 0.0
+          },
+          {
+            "equilibrium": 0.000195076118944845,
+            "arc": 7.003946034256359e-17
+          },
+          {
+            "equilibrium": 8.390245785214949e-05,
+            "arc": 9.540979117872439e-17
+          },
+          {
+            "equilibrium": 4.09058072899565e-05,
+            "arc": 2.7321894746634712e-17
+          },
+          {
+            "equilibrium": 1.6971816263894053e-07,
+            "arc": 7.28583859910259e-17
+          },
+          {
+            "equilibrium": 3.6951828708974184e-11,
+            "arc": 2.6020852139652106e-17
+          },
+          {
+            "equilibrium": 3.0357660829594124e-18,
+            "arc": 1.0234868508263162e-16
+          }
+        ],
+        "converged": true,
+        "Fs": null,
+        "F": 1.0740801418645096,
+        "from_F": 1.0,
+        "step": 0.08,
+        "previous_secant_dF_ds": 0.9607857609782875,
+        "q_scale": 0.2349468024894146,
+        "physical_checks": {
+          "boundary_residual": 2.5768549976348656e-16,
+          "constitutive_stress_residual": 3.392796185618062e-14,
+          "local_state_residual": 6.864679042103951e-16,
+          "relative_force_imbalance": 1.4669654682120558e-08,
+          "force_imbalance_kN": [
+            4.7630909633861185e-05,
+            9.365169353259262e-05
+          ],
+          "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+          "P2_full_source_fallbacks": 0,
+          "independent_P2_sample_checks": 497,
+          "maximum_independent_displacement_difference_m": 7.079321446911038e-14,
+          "maximum_independent_stress_difference_kPa": 2.2266546183263491e-13
+        },
+        "parent_preserved": true,
+        "classification": "DISCRETE_EQUILIBRIUM_ONLY"
+      }
+    }
+  ],
+  "input_hashes": {
+    "input.json": "37ea7ccf0d73284fcd22eafa0852b5910bc4c7e5df2a329f77c911cf16b25158",
+    "accepted.json": "0ba5311107ec0a47889f7cac902b4c3f794d1506f27d7065865343dbd6f4618e"
+  },
+  "seconds": 461.51576303599904,
+  "restored_frames": 9,
+  "parent_fingerprint": "f07adcd051e4e98b69edb3094d5fc74c0af3d8bdc5ae1d13c2db0dc0255d08ed",
+  "archived_F": 1.0,
+  "fixed_F": {
+    "code": "LINE_SEARCH_UNRESOLVED",
+    "detail": {
+      "residual_history": [
+        0.00022236134301449433,
+        0.0006022514097288249,
+        0.00010119379545871224,
+        0.0001065524067312305,
+        9.323336125597942e-05,
+        5.839514167430698e-05,
+        5.657020231268368e-05,
+        5.655639121556052e-05,
+        5.6335406688151277e-05,
+        5.628038784326805e-05,
+        5.625290623623028e-05,
+        5.623917237942847e-05,
+        5.623745609238803e-05,
+        5.623702703441572e-05,
+        5.6236973402603186e-05
+      ]
+    }
+  }
+}

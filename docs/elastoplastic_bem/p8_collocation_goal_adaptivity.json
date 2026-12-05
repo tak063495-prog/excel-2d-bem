@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "status": "planned_not_executed",
+  "baseline_sha": "4db3e10f93c8d01ea163fe9e0b7a12aee854c869",
+  "base_pr": 15,
+  "reference_pr16_sha": "9507f0750f857eec8f7f611ed6bd752106b02716",
+  "policy": {
+    "collocation_required": true,
+    "galerkin_excluded": true,
+    "production_support_boundary_integrals": true,
+    "independent_volume_quadrature_validation_only": true,
+    "monitor_points_not_unknowns": true,
+    "preserve_P0_P7": true,
+    "original_MC": true
+  },
+  "steps": [
+    {
+      "id": "S0",
+      "method": "factor_isolation",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S1",
+      "method": "same_budget_layout",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S2",
+      "method": "collocation_hpr",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S3",
+      "method": "complementarity_pseudo_arclength",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S4",
+      "method": "FMM_independent_monitor",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S5",
+      "method": "goal_oriented_discrete_adjoint",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S6",
+      "method": "stress_admissibility_diagnostic",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S7",
+      "method": "Davis_MSSR_diagnostic",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S8",
+      "method": "hierarchical_inverse_deflated_GMRES",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S9",
+      "method": "Fs_and_total_time",
+      "status": "NOT_RUN"
+    }
+  ],
+  "reference_support_counts": [
+    69,
+    138,
+    144,
+    576
+  ],
+  "reference_fixed_F": [
+    0.7,
+    0.8,
+    0.9,
+    1,
+    1.1
+  ],
+  "gates": {
+    "boundary": 1e-8,
+    "constitutive": 1e-8,
+    "local": 1e-8,
+    "force": 1e-7,
+    "reference_interval_distance": 0.05,
+    "Fs_refinement": 0.02,
+    "search_resolution": 0.005
+  },
+  "all_Fs_unconfirmed": true,
+  "preserve_active_linux_branch": true
+}
