@@ -1,0 +1,549 @@
+{
+  "source_actions": {
+    "status": "PASS",
+    "cases": [
+      {
+        "test": "conservative exclusive partitions",
+        "status": "PASS",
+        "seconds": 0.03981077999969784
+      },
+      {
+        "test": "2D point hierarchy and sweep",
+        "status": "PASS",
+        "seconds": 1.5307469399999718
+      },
+      {
+        "test": "3D point hierarchy and sweep",
+        "status": "PASS",
+        "seconds": 27.81729358800021
+      },
+      {
+        "test": "2D gravity order0",
+        "status": "PASS",
+        "seconds": 1.0617205159996956,
+        "errors": {
+          "u": 8.597867599527545e-10,
+          "gradient": 6.3441263643574915e-09
+        }
+      },
+      {
+        "test": "2D gravity order2",
+        "status": "PASS",
+        "seconds": 1.0959199980002268,
+        "errors": {
+          "u": 8.697068610649434e-10,
+          "gradient": 6.616173434550381e-09
+        }
+      },
+      {
+        "test": "3D gravity order0",
+        "status": "PASS",
+        "seconds": 18.300170553000044,
+        "errors": {
+          "u": 1.0525676711234662e-08,
+          "gradient": 2.1617454706138396e-07
+        }
+      },
+      {
+        "test": "3D gravity order2",
+        "status": "PASS",
+        "seconds": 19.68795771100031,
+        "errors": {
+          "u": 1.0532858080403732e-08,
+          "gradient": 2.2002382005587518e-07
+        }
+      },
+      {
+        "test": "2D plane_strain polynomial degree0",
+        "status": "PASS",
+        "seconds": 0.15809105000016643,
+        "errors": {
+          "u": 2.0252472396675894e-15,
+          "gradient": 3.1609944598645914e-17,
+          "stress": 1.964882709808329e-16,
+          "far_u": 2.3395565932650082e-14,
+          "far_gradient": 3.2726932971690874e-14,
+          "far_stress": 2.8055378927640785e-14
+        }
+      },
+      {
+        "test": "2D plane_strain polynomial degree1",
+        "status": "PASS",
+        "seconds": 0.16999691700038966,
+        "errors": {
+          "u": 7.832635451891217e-15,
+          "gradient": 7.881123741191122e-16,
+          "stress": 8.374669866421036e-16,
+          "far_u": 1.487632977532536e-13,
+          "far_gradient": 5.864668519668675e-13,
+          "far_stress": 8.328337772269241e-13
+        }
+      },
+      {
+        "test": "2D plane_strain polynomial degree2",
+        "status": "PASS",
+        "seconds": 0.18863579099979688,
+        "errors": {
+          "u": 1.465198369238071e-13,
+          "gradient": 8.03778852999081e-15,
+          "stress": 6.182832004593048e-15,
+          "far_u": 1.4977187951333557e-12,
+          "far_gradient": 7.759852408100573e-12,
+          "far_stress": 7.538394745377281e-12
+        }
+      },
+      {
+        "test": "2D plane_stress polynomial degree0",
+        "status": "PASS",
+        "seconds": 0.15525021299981745,
+        "errors": {
+          "u": 3.9387324957084755e-15,
+          "gradient": 2.0391001079154762e-17,
+          "stress": 2.494341213646909e-16,
+          "far_u": 4.7577099630791257e-14,
+          "far_gradient": 2.5361173412985243e-14,
+          "far_stress": 2.276095533312176e-14
+        }
+      },
+      {
+        "test": "2D plane_stress polynomial degree1",
+        "status": "PASS",
+        "seconds": 0.16958818400007658,
+        "errors": {
+          "u": 7.57568120651414e-15,
+          "gradient": 7.030833438068725e-16,
+          "stress": 9.135209679538839e-16,
+          "far_u": 1.2685594824840965e-13,
+          "far_gradient": 5.583860419751607e-13,
+          "far_stress": 8.192219821067931e-13
+        }
+      },
+      {
+        "test": "2D plane_stress polynomial degree2",
+        "status": "PASS",
+        "seconds": 0.18986137899992173,
+        "errors": {
+          "u": 1.497301257454471e-13,
+          "gradient": 5.374909364620499e-15,
+          "stress": 6.110700282090123e-15,
+          "far_u": 1.7745726106182714e-12,
+          "far_gradient": 5.6150500187614325e-12,
+          "far_stress": 5.493504534208543e-12
+        }
+      },
+      {
+        "test": "3D three_dimensional polynomial degree0",
+        "status": "PASS",
+        "seconds": 1.614332934000231,
+        "errors": {
+          "u": 6.959858743205233e-15,
+          "gradient": 1.874979225715281e-16,
+          "stress": 2.309338920022675e-16,
+          "far_u": 1.1002459055004158e-12,
+          "far_gradient": 5.517965207347052e-12,
+          "far_stress": 5.018700455635006e-12
+        }
+      },
+      {
+        "test": "3D three_dimensional polynomial degree1",
+        "status": "PASS",
+        "seconds": 1.8462477729999591,
+        "errors": {
+          "u": 2.868565287885936e-14,
+          "gradient": 1.803516022613644e-15,
+          "stress": 1.242951376621028e-15,
+          "far_u": 5.697662771931417e-11,
+          "far_gradient": 7.077338697666544e-11,
+          "far_stress": 1.2920029418464652e-10
+        }
+      },
+      {
+        "test": "3D three_dimensional polynomial degree2",
+        "status": "PASS",
+        "seconds": 2.2869735690001107,
+        "errors": {
+          "u": 9.592198367244123e-14,
+          "gradient": 1.290335347690803e-14,
+          "stress": 1.0671543165602424e-14,
+          "far_u": 6.975927131886094e-11,
+          "far_gradient": 4.99915609438298e-10,
+          "far_stress": 7.708336709600445e-10
+        }
+      },
+      {
+        "test": "2D fixed linear near/far action",
+        "status": "PASS",
+        "seconds": 0.18907549499999732
+      },
+      {
+        "test": "3D fixed linear near/far action",
+        "status": "PASS",
+        "seconds": 4.196696818999953
+      },
+      {
+        "test": "translations and face side limits",
+        "status": "PASS",
+        "seconds": 3.2753807300000517
+      },
+      {
+        "test": "curved and shifted gravity",
+        "status": "PASS",
+        "seconds": 0.9503412909998588
+      },
+      {
+        "test": "curved 3D gravity Bernstein envelopes",
+        "status": "PASS",
+        "seconds": 1.1385992850000548,
+        "error": 1.8905551972779439e-06
+      },
+      {
+        "test": "guards",
+        "status": "PASS",
+        "seconds": 0.006096114000229136
+      }
+    ]
+  },
+  "coupled_2d": {
+    "status": "PASS",
+    "cases": [
+      {
+        "test": "plane_strain_uniform",
+        "status": "PASS",
+        "seconds": 1.1014897899999596,
+        "maximum_relative_difference": {
+          "boundary": 7.759582800122037e-11,
+          "stress": 5.547419528931139e-12,
+          "plastic_strain": 9.848660958058215e-13
+        },
+        "tangent_error": 1.837636797199831e-12
+      },
+      {
+        "test": "plane_strain_mixed",
+        "status": "PASS",
+        "seconds": 1.884065316000033,
+        "maximum_relative_difference": {
+          "boundary": 1.1796342701216491e-11,
+          "stress": 5.482428759884688e-12,
+          "plastic_strain": 1.8179496498146976e-11
+        },
+        "tangent_error": 1.6030648816938237e-10
+      },
+      {
+        "test": "plane_strain gravity",
+        "status": "PASS",
+        "seconds": 1.2880002349997994,
+        "maximum_relative_difference": {
+          "boundary": 1.2327553321396345e-11,
+          "stress": 4.188650829318862e-12,
+          "plastic_strain": 1.4947967580145255e-11
+        },
+        "tangent_error": 5.7562298189755595e-08
+      },
+      {
+        "test": "plane_stress_uniform",
+        "status": "PASS",
+        "seconds": 1.1710054800000762,
+        "maximum_relative_difference": {
+          "boundary": 4.703991293666521e-10,
+          "stress": 6.81875808001182e-15,
+          "plastic_strain": 1.4379012946016029e-11
+        },
+        "tangent_error": 5.009566304203765e-12
+      },
+      {
+        "test": "plane_stress_mixed",
+        "status": "PASS",
+        "seconds": 2.0373647979999987,
+        "maximum_relative_difference": {
+          "boundary": 1.903386082902982e-11,
+          "stress": 2.6257150454895015e-11,
+          "plastic_strain": 1.9622189385176138e-11
+        },
+        "tangent_error": 2.3142053618828188e-10
+      },
+      {
+        "test": "plane_stress gravity",
+        "status": "PASS",
+        "seconds": 1.0675187039996672,
+        "maximum_relative_difference": {
+          "boundary": 3.015741712917555e-14,
+          "stress": 1.4908219535808667e-14,
+          "plastic_strain": 0.0
+        },
+        "tangent_error": 0.0
+      },
+      {
+        "test": "fault injection and cache ownership",
+        "status": "PASS",
+        "seconds": 0.5733167079997656
+      }
+    ]
+  },
+  "coupled_3d": {
+    "status": "PASS",
+    "cases": [
+      {
+        "test": "3D nonassociated independent volume coupling",
+        "status": "PASS",
+        "seconds": 204.60272860600026,
+        "maximum_relative_difference": {
+          "boundary": 1.2112506295986274e-11,
+          "stress": 2.3775332506523196e-11,
+          "plastic_strain": 1.2456300558811375e-11
+        },
+        "tangent_error": 4.490369928785211e-12
+      }
+    ]
+  },
+  "fixed_boundary_actions": {
+    "status": "PASS",
+    "cases": [
+      {
+        "test": "block_model_plane_strain_order0",
+        "status": "PASS",
+        "seconds": 0.017002759000206424
+      },
+      {
+        "test": "two_material_model_plane_strain_order0",
+        "status": "PASS",
+        "seconds": 0.030192428000191285
+      },
+      {
+        "test": "block_model_plane_strain_order2",
+        "status": "PASS",
+        "seconds": 0.055599471000277845
+      },
+      {
+        "test": "two_material_model_plane_strain_order2",
+        "status": "PASS",
+        "seconds": 0.10865572100010468
+      },
+      {
+        "test": "block_model_plane_stress_order0",
+        "status": "PASS",
+        "seconds": 0.0148917779997646
+      },
+      {
+        "test": "two_material_model_plane_stress_order0",
+        "status": "PASS",
+        "seconds": 0.03031508899994151
+      },
+      {
+        "test": "block_model_plane_stress_order2",
+        "status": "PASS",
+        "seconds": 0.05503001900024174
+      },
+      {
+        "test": "two_material_model_plane_stress_order2",
+        "status": "PASS",
+        "seconds": 0.10936583400007294
+      },
+      {
+        "test": "block_model_three_dimensional_order0",
+        "status": "PASS",
+        "seconds": 0.15587060799998653
+      },
+      {
+        "test": "two_material_model_three_dimensional_order0",
+        "status": "PASS",
+        "seconds": 0.31113692300004914
+      },
+      {
+        "test": "block_model_three_dimensional_order2",
+        "status": "PASS",
+        "seconds": 1.040478283000084
+      },
+      {
+        "test": "two_material_model_three_dimensional_order2",
+        "status": "PASS",
+        "seconds": 2.008370189999823
+      }
+    ]
+  },
+  "dry_elastic_elimination": {
+    "status": "PASS",
+    "cases": [
+      {
+        "test": "uniform plane_strain",
+        "status": "PASS",
+        "seconds": 2.3471396889999596
+      },
+      {
+        "test": "mixed plane_strain",
+        "status": "PASS",
+        "seconds": 3.233378213999913
+      },
+      {
+        "test": "two cells plane_strain",
+        "status": "PASS",
+        "seconds": 4.4507074800003465
+      },
+      {
+        "test": "uniform plane_stress",
+        "status": "PASS",
+        "seconds": 2.521621781000249
+      },
+      {
+        "test": "mixed plane_stress",
+        "status": "PASS",
+        "seconds": 3.775236705000225
+      },
+      {
+        "test": "two cells plane_stress",
+        "status": "PASS",
+        "seconds": 4.866415383000003
+      },
+      {
+        "test": "failures and output",
+        "status": "PASS",
+        "seconds": 2.0312083720000373
+      },
+      {
+        "test": "cache and input",
+        "status": "PASS",
+        "seconds": 0.6110823960002563
+      }
+    ]
+  },
+  "baseline_edges": {
+    "status": "PASS",
+    "cases": [
+      {
+        "name": "example block_2d_order0_plane_strain.json",
+        "status": "PASS"
+      },
+      {
+        "name": "example block_2d_order0_plane_stress.json",
+        "status": "PASS"
+      },
+      {
+        "name": "example block_2d_order2_plane_strain.json",
+        "status": "PASS"
+      },
+      {
+        "name": "example block_2d_order2_plane_stress.json",
+        "status": "PASS"
+      },
+      {
+        "name": "example block_3d_order0_three_dimensional.json",
+        "status": "PASS"
+      },
+      {
+        "name": "example block_3d_order2_three_dimensional.json",
+        "status": "PASS"
+      },
+      {
+        "name": "example two_materials_2d_order0_plane_strain.json",
+        "status": "PASS"
+      },
+      {
+        "name": "example two_materials_2d_order0_plane_stress.json",
+        "status": "PASS"
+      },
+      {
+        "name": "example two_materials_2d_order2_plane_strain.json",
+        "status": "PASS"
+      },
+      {
+        "name": "example two_materials_2d_order2_plane_stress.json",
+        "status": "PASS"
+      },
+      {
+        "name": "example two_materials_3d_order0_three_dimensional.json",
+        "status": "PASS"
+      },
+      {
+        "name": "example two_materials_3d_order2_three_dimensional.json",
+        "status": "PASS"
+      },
+      {
+        "name": "translation 2D plane_strain order=0",
+        "status": "PASS"
+      },
+      {
+        "name": "translation 2D plane_strain order=2",
+        "status": "PASS"
+      },
+      {
+        "name": "translated bonded 2D plane_strain",
+        "status": "PASS"
+      },
+      {
+        "name": "translation 2D plane_stress order=0",
+        "status": "PASS"
+      },
+      {
+        "name": "translation 2D plane_stress order=2",
+        "status": "PASS"
+      },
+      {
+        "name": "translated bonded 2D plane_stress",
+        "status": "PASS"
+      },
+      {
+        "name": "translation 3D three_dimensional order=0",
+        "status": "PASS"
+      },
+      {
+        "name": "translation 3D three_dimensional order=2",
+        "status": "PASS"
+      },
+      {
+        "name": "translated bonded 3D three_dimensional",
+        "status": "PASS"
+      },
+      {
+        "name": "invalid material values",
+        "status": "PASS"
+      },
+      {
+        "name": "translated far FMM 2D",
+        "status": "PASS"
+      }
+    ]
+  },
+  "bonded_strain_map": {
+    "status": "PASS",
+    "map_shape": [
+      3,
+      48
+    ],
+    "bonded_nodes": 3
+  },
+  "3d_boundary_far_action": [
+    {
+      "p": 4,
+      "far_pairs": 56,
+      "relative_operator_error": 4.655152830968206e-06,
+      "seconds": 21.813485367999874
+    },
+    {
+      "p": 6,
+      "far_pairs": 56,
+      "relative_operator_error": 5.697964335209379e-08,
+      "seconds": 24.633814506999897
+    }
+  ],
+  "curved_tri6": {
+    "elements": 128,
+    "interior_stress_error_kPa": 7.516207469393521e-05,
+    "traction_error_kPa": 0.030203218693813483,
+    "seconds": 44.910921318999954
+  },
+  "legacy_verify": {
+    "status": "PASS",
+    "input_rejections": "passed"
+  },
+  "plane_stress_mixed_newer_numpy": {
+    "numpy": "2.5.5",
+    "baseline": "LINE_SEARCH_UNRESOLVED",
+    "candidate": "LINE_SEARCH_UNRESOLVED",
+    "residual_history": [
+      0.003609284411637487,
+      3.3909148405841805e-10
+    ],
+    "pinned_numpy": "2.3.5",
+    "baseline_pinned": "PASS",
+    "candidate_pinned": "PASS"
+  }
+}

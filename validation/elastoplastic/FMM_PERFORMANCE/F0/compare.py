@@ -105,7 +105,7 @@ def benchmark(baseline, candidate, output, levels, fraction):
                     rows.append(row)
                     print(level, repeat, label, f"{process_wall:.3f}s", flush=True)
             with (output/"raw_timings.csv").open("w", newline="") as stream:
-                writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+                writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
                 writer.writeheader()
                 writer.writerows(rows)
         stats = {}
