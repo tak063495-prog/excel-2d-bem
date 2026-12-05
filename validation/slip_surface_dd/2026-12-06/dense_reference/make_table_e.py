@@ -14,10 +14,11 @@ def dist(F, L, U):
     return max((L - F) / L, (F - U) / U, 0.)
 
 
+CTL = sys.argv[1] if len(sys.argv) > 1 else "mean"
 rows = []
 for case in ("Case1", "Case2", "Case3", "Case4"):
-    for p in sorted(glob.glob(os.path.join(HERE, case, "ch*", "d2.json")), key=lambda q: -float(q.split("/ch")[-1].split("/")[0])):
-        d = json.load(open(p)); ch = float(p.split("/ch")[-1].split("/")[0]); m = mech(d)
+    for p in sorted(glob.glob(os.path.join(HERE, case, f"ch*-{CTL}", "d2.json")), key=lambda q: -float(q.split("/ch")[-1].split("-")[0])):
+        d = json.load(open(p)); ch = float(p.split("/ch")[-1].split("-")[0]); m = mech(d)
         meta = json.load(open(os.path.join(os.path.dirname(p), "meta.json"))) if os.path.exists(os.path.join(os.path.dirname(p), "meta.json")) else {}
         st = d["steps"]; k = m["step"] if m else None
         rows.append(dict(case=case, chord_m=ch, nodes=st[0]["nodes"], unknowns=meta.get("mesh", {}).get("unknowns"), status=d["summary"]["status"],
@@ -27,7 +28,7 @@ for case in ("Case1", "Case2", "Case3", "Case4"):
                          min_force_rel_after_mech=m and m["min_force_rel_after_mech"], F_max=max(r["F"] for r in st), steps=len(st),
                          build_s=d["timing"]["contact_build_s"], path_s=d["timing"]["path_s"], peak_rss_MB=d.get("peak_rss_MB")))
 out = dict(rows=rows, cases={})
-lines = ["# 弦長の細分化（Dense 基準、mc_cap、選んだ円弧）", "",
+lines = [f"# 弦長の細分化（Dense 基準、mc_cap、選んだ円弧、制御 {CTL}）", "",
          "F_mech は全節点がすべり（または開口）になった最初のステップの F です。面全体の限界の定義はまだ決まっていません（診断値）。", "",
          "| ケース | 弦長 m | 節点 | 未知数 | F_mech | 機構後の傾き dF/dm (1/m) | 傾き/弦長 | 合力誤差（機構時） | 上側/下側/全体 | 構築 s | 経路 s | 最大メモリ MB | 状態 |",
          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -60,6 +61,6 @@ for case in REF:
                  f"{f(c['diff_vs_prev_extrapolation'] and 100 * c['diff_vs_prev_extrapolation'], '+.3f')}% | {f(c['rel_espfem'] and 100 * c['rel_espfem'], '+.2f')}% | "
                  f"{f(c['rel_fem'] and 100 * c['rel_fem'], '+.2f')}% | {f(c['rel_spencer'] and 100 * c['rel_spencer'], '+.2f')}% | "
                  f"最細 {c['distance_finest']:.4f}／外挿 {f(c['distance_extrapolated'], '.4f')} |")
-open(os.path.join(HERE, "e-chord-table.md"), "w").write("\n".join(lines) + "\n")
-json.dump(out, open(os.path.join(HERE, "e-chord-table.json"), "w"), indent=1)
+open(os.path.join(HERE, f"e-chord-table-{CTL}.md"), "w").write("\n".join(lines) + "\n")
+json.dump(out, open(os.path.join(HERE, f"e-chord-table-{CTL}.json"), "w"), indent=1)
 print("\n".join(lines))

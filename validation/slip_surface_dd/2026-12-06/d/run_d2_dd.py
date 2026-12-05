@@ -27,7 +27,8 @@ SP, ESP = float(os.environ.get("SPACING", ".5")), float(os.environ.get("END_SPAC
 TAG = "" if (SP, ESP) == (.5, .0625) else f"-h{SP:g}-e{ESP:g}"
 ISP = float(os.environ["INTERFACE_SPACING"]) if os.environ.get("INTERFACE_SPACING") else None  # extra panels along the cut
 GR = float(os.environ.get("GRADING", ".5"))
-TAG += ("" if ISP is None else f"-i{ISP:g}") + ("" if GR == .5 else f"-g{GR:g}")
+CONTROL = os.environ.get("CONTROL", "arclength")  # arclength (default) | mean (mean-slip displacement control)
+TAG += ("" if CONTROL == "arclength" else f"-{CONTROL}") + ("" if ISP is None else f"-i{ISP:g}") + ("" if GR == .5 else f"-g{GR:g}")
 CH = float(os.environ.get("CHORD", "0.25"))  # chord of the circle/spiral polyline (fit JSON uses 0.25)
 TAG += ("" if CH == .25 else f"-ch{CH:g}") + ("" if os.environ.get("PLATEAU_TOL", "1e-5") == "1e-5" else "-pt" + os.environ["PLATEAU_TOL"])
 OUT = sys.argv[5] if len(sys.argv) > 5 else f"d2-{cid}-{source}-{shape}-{mode}{'-pm' if PM else ''}{TAG}.json"
@@ -50,7 +51,7 @@ with threadpool_limits(limits=int(os.environ.get("THREADS", "1"))):
     build = time.time() - t0
     op = OpeningInterface(closed)
     t1 = time.time()
-    steps, status = op.follow2(law, control="arclength", tension=mode, first_load=True, branch_guard=True, ds_max=.002,
+    steps, status = op.follow2(law, control=CONTROL, tension=mode, first_load=True, branch_guard=True, ds_max=.002,
                                crack_on_cycle=True, restart_after_crack=True, pivot_fallback=True, pivot_march=PM,
                                mech_switch=os.environ.get("MECH", "1") == "1",
                                plateau_tol=float(os.environ.get("PLATEAU_TOL", "1e-5")),
@@ -143,13 +144,14 @@ def _dump():  # dense reference dump for later FMM comparison (no matrices)
                           interface_nodes=len(pairs), region_nodes=[len(r["mesh"].x) for r in closed.regions], unknowns=int(closed.boundary.n)),
                 initial_stress="elastic gravity state of the cut model (body force via boundary integrals, gravity.boundary_rhs rtol 1e-10 "
                                "atol 1e-13); no K0 subtraction in the DD analysis (K0 only affected how the Case3 line was found)",
-                follow2=dict(control="arclength", first_load=True, branch_guard=True, ds_max=.002, crack_on_cycle=True,
+                follow2=dict(control=CONTROL, first_load=True, branch_guard=True, ds_max=.002, crack_on_cycle=True,
                              restart_after_crack=True, pivot_fallback=True, pivot_march=PM, mech_switch=os.environ.get("MECH", "1") == "1",
                              plateau_tol=float(os.environ.get("PLATEAU_TOL", "1e-5")), max_steps=int(os.environ.get("MAX_STEPS", "600")),
                              newton_tol=1e-9, contact_converged_if_all_relatives_le=1e-8),
                 force_balance=dict(gauss_order=32, definition="max over regions upper/lower/whole of |boundary traction integral + body force| / scale"),
                 state_rule="active set of the accepted follow2 step (open_mask / slide_mask, the same masks that give sliding_nodes and open_nodes); stick otherwise",
                 random_seed=None, randomness="none (deterministic; no random numbers are used)",
+                gravity_workers=int(os.environ.get("GRAVITY_WORKERS", "1")),
                 threads=int(os.environ.get("THREADS", "1")), host=dict(python=platform.python_version(), numpy=np.__version__, machine=platform.machine(),
                                                                          processor=platform.processor(), cpu_count=os.cpu_count()),
                 timing_s=dict(contact_build=build, path=path_s), peak_rss_MB=peak_rss_mb,
