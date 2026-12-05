@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "pressure": 1.0,
+      "interior": false,
+      "maximum_difference": 2.5166976876499057e-17,
+      "quadrature": {
+        "two_changes_required": true,
+        "absolute_control": 1e-16,
+        "relative_control": 1e-12,
+        "scalar_fallbacks": 0
+      }
+    },
+    {
+      "pressure": 1.0,
+      "interior": true,
+      "maximum_difference": 7.480914124359374e-22,
+      "quadrature": {
+        "two_changes_required": true,
+        "absolute_control": 1e-16,
+        "relative_control": 1e-12,
+        "scalar_fallbacks": 1
+      }
+    },
+    {
+      "pressure": 10.0,
+      "interior": false,
+      "maximum_difference": 1.9460916119598292e-21,
+      "quadrature": {
+        "two_changes_required": true,
+        "absolute_control": 1e-16,
+        "relative_control": 1e-12,
+        "scalar_fallbacks": 2
+      }
+    },
+    {
+      "pressure": 10.0,
+      "interior": true,
+      "maximum_difference": 6.483815750586323e-21,
+      "quadrature": {
+        "two_changes_required": true,
+        "absolute_control": 1e-16,
+        "relative_control": 1e-12,
+        "scalar_fallbacks": 1
+      }
+    }
+  ],
+  "scope": "Same pressure density and independent adaptive scalar correction, including near-boundary and boundary queries."
+}

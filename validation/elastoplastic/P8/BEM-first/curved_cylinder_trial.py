@@ -13,11 +13,13 @@ from elasticbem.meshes import Mesh
 from elasticbem.benchmark_problem import BenchmarkProblem
 from elasticbem.elastoplastic import DenseElastoplasticProblem
 from elasticbem.plastic_integrals import source_displacement,source_fields
-from elasticbem.precision import fields
+from elasticbem.precision import fields,QuadraturePolicy
 from elasticbem.benchmark_history import plastic_work_increment
+from compare_refinements import checked_state,physical
+from curved_actual_sources import evaluate as actual_source
 
 
-def model_for(angular,rings,axis_h,inner_rings=None):
+def model_for(angular,rings,axis_h,inner_rings=None,axis_radii=None,axis_min_subdivisions=1):
     if type(angular) is not int or angular<2 or type(rings) is not int or rings<1 or not np.isfinite(axis_h) or axis_h<=0:
         raise ValueError('Angular>=2, radial>=1 and positive symmetry-edge length required.')
     angles=np.linspace(0,np.pi/2,angular+1);radii=np.linspace(1.,2.,rings+1)
@@ -25,16 +27,20 @@ def model_for(angular,rings,axis_h,inner_rings=None):
         if type(inner_rings) is not int or not 1<=inner_rings<rings:
             raise ValueError('Band grid requires 1 <= inner rings < total rings.')
         radii=np.r_[np.linspace(1.,1.25,inner_rings+1),np.linspace(1.25,2.,rings-inner_rings+1)[1:]]
+    axis=np.asarray(radii if axis_radii is None else axis_radii,float)
+    if axis.ndim!=1 or len(axis)<2 or not np.isfinite(axis).all() or axis[0]!=1. or axis[-1]!=2. or np.any(np.diff(axis)<=0):
+        raise ValueError('Symmetry-edge radial interfaces must strictly partition [1,2].')
+    if type(axis_min_subdivisions) is not int or axis_min_subdivisions<1:raise ValueError('Positive integer axis subdivisions required.')
     vertices=[];elements=[];conditions=[]
     def add(y,kind):
         start=len(vertices);vertices.extend(y);elements.append([start,start+1,start+2])
         conditions.append(dict(elements=[len(elements)-1],type=kind,values=[0.,0.]))
-    for a,b in zip(radii,radii[1:]):
-        n=max(1,int(np.ceil(3*(b-a)/axis_h)));t=np.linspace(0,1,n+1);t=t**3/(t**3+(1-t)**3);r=a+(b-a)*t
+    for a,b in zip(axis,axis[1:]):
+        n=max(axis_min_subdivisions,int(np.ceil(3*(b-a)/axis_h)));t=np.linspace(0,1,n+1);t=t**3/(t**3+(1-t)**3);r=a+(b-a)*t
         for lo,hi in zip(r,r[1:]):add([[lo,0.],[(lo+hi)/2,0.],[hi,0.]],['t','u'])
     for lo,hi in zip(angles,angles[1:]):add((2*np.c_[np.cos([lo,(lo+hi)/2,hi]),np.sin([lo,(lo+hi)/2,hi])]).tolist(),['t','t'])
-    for a,b in zip(radii[::-1],radii[-2::-1]):
-        n=max(1,int(np.ceil(3*(a-b)/axis_h)));t=np.linspace(0,1,n+1);t=t**3/(t**3+(1-t)**3);r=a+(b-a)*t
+    for a,b in zip(axis[::-1],axis[-2::-1]):
+        n=max(axis_min_subdivisions,int(np.ceil(3*(a-b)/axis_h)));t=np.linspace(0,1,n+1);t=t**3/(t**3+(1-t)**3);r=a+(b-a)*t
         for lo,hi in zip(r,r[1:]):add([[0.,lo],[0.,(lo+hi)/2],[0.,hi]],['u','t'])
     for hi,lo in zip(angles[:0:-1],angles[-2::-1]):add(np.c_[np.cos([hi,(lo+hi)/2,lo]),np.sin([hi,(lo+hi)/2,lo])].tolist(),['t','t'])
     unique={};nodes=[];mapping=[]
@@ -60,7 +66,10 @@ def model_for(angular,rings,axis_h,inner_rings=None):
 
 
 class CurvedProblem(BenchmarkProblem):
-    def __init__(self,model):
+    def __init__(self,model,actual_batch=False):
+        if type(actual_batch) is not bool:raise ValueError('Actual-source batching flag must be boolean.')
+        self.actual_batch=actual_batch
+        if model.get('solver',{}).get('backend','dense')!='dense':raise ValueError('Curved prototype currently requires Dense.')
         if model.get('dimension')!=2 or model.get('state')!='plane_strain' or len(model.get('regions',[]))!=1 or model.get('interfaces'):
             raise ValueError('Curved cylinder prototype requires one plane-strain region.')
         if model['regions'][0].get('element_order')!=2:
@@ -119,10 +128,12 @@ class CurvedProblem(BenchmarkProblem):
             self.known_strain[i*3:(i+1)*3]+=eps[[0,1,0],[0,1,1]]
         self.zb=self.elastic_inverse(self.b,1e-13);self.epsilon_elastic=self.L@self.zb+self.known_strain
         self.boundary_bundle=None
-    def _certify_source_displacement(self,points,cell,P,mat):return source_displacement(points,cell,P,mat)[0]
-    def _certify_source_stress(self,points,cell,P,mat):return source_fields(points,cell,P,mat).stress
+    def _certify_source_displacement(self,points,cell,P,mat):
+        return actual_source(points,cell,P,mat)[0] if self.actual_batch else source_displacement(points,cell,P,mat)[0]
+    def _certify_source_stress(self,points,cell,P,mat):
+        return actual_source(points,cell,P,mat,True)[1] if self.actual_batch else source_fields(points,cell,P,mat).stress
     def _certify_boundary_fields(self,points,mesh,mat,u,t):
-        uv,stress,reports=fields(points,mesh,mat,u,t)
+        uv,stress,reports=fields(points,mesh,mat,u,t,QuadraturePolicy(batch_far_2d=self.actual_batch))
         for i,x in enumerate(points):
             value,_=correction(mesh,mat,x,self.t0[0],True,pressure=self.model['normal_pressure'])
             uv[i]+=self._pressure_factor*value[:2];grad=value[2:].reshape(2,2)
@@ -135,7 +146,7 @@ class CurvedProblem(BenchmarkProblem):
         r=self.regions[0];mesh=r['mesh'];mat=r['mat'];u,t=self.boundary_fields(state)
         Hu=r['op'].apply(np.zeros_like(t[0]),u[0]);minusGt=r['op'].apply(-t[0],np.zeros_like(u[0]))-state.factor*self.pressure_boundary
         source=np.zeros_like(mesh.x)
-        for cell,P in self.sources(state,0):source+=source_displacement(mesh.x,cell,P,mat)[0]
+        for cell,P in self.sources(state,0):source+=self._certify_source_displacement(mesh.x,cell,P,mat)
         scale=max(np.linalg.norm(Hu)+np.linalg.norm(minusGt)+np.linalg.norm(source),self.length*1e-12)
         checks['boundary_residual']=float(np.linalg.norm(Hu+minusGt-source)/scale)
         s,w=mesh.regular_rule(64);force=np.zeros(2);denominator=0.
@@ -148,12 +159,19 @@ class CurvedProblem(BenchmarkProblem):
         return checks
 
 
-def run(angular,rings,large_step=False,inner_rings=None,boundary_template=None):
+def run(angular,rings,large_step=False,inner_rings=None,boundary_template=None,resume=False,actual_batch=False,tag=None):
     suffix='' if inner_rings is None else f'_band{inner_rings}'
     if boundary_template is not None:suffix+='_fixed_boundary'
-    out=OUT/f'C3/nonlinear_a{angular}_r{rings}{suffix}';out.mkdir(parents=True,exist_ok=False)
-    start=time.perf_counter();model=model_for(angular,rings,.05,inner_rings)
-    if boundary_template is not None:
+    if tag is not None:
+        if not tag.isidentifier():raise ValueError('A plain trial tag is required.')
+        suffix+='_'+tag
+    out=OUT/f'C3/nonlinear_a{angular}_r{rings}{suffix}'
+    if resume:
+        if (out/'report.json').exists():raise FileExistsError('Completed or failed trials are not overwritten.')
+        model=read(out/'input.json')
+    else:out.mkdir(parents=True,exist_ok=False);model=model_for(angular,rings,.05,inner_rings)
+    start=time.perf_counter()
+    if boundary_template is not None and not resume:
         frozen=read(boundary_template)
         if frozen.get('curved_cell_scheme')!=1 or len(frozen.get('regions',[]))!=1:
             raise ValueError('A curved cylinder boundary template is required.')
@@ -162,15 +180,22 @@ def run(angular,rings,large_step=False,inner_rings=None,boundary_template=None):
             raise ValueError('Material and pressure must stay fixed in a radial comparison.')
         source['plastic_support']=model['regions'][0]['plastic_support'];model['regions'][0]=source
         model['frozen_boundary_input_sha256']=digest(boundary_template)
-    write(out/'input.json',model)
+    if not resume:write(out/'input.json',model)
     provenance=solver_provenance(__file__)
     provenance['experimental_helper_LF_sha256']={p.name:digest(p) for p in Path(__file__).parent.glob('*curved*.py')}
-    write(out/'provenance.json',provenance)
-    problem=CurvedProblem(model);a=problem.initial_state();states=[a];steps=[];work=[];failure=None
-    write(out/'curved_map_reports.json',problem.curved_map_reports)
+    provenance['fresh_actual_source_batch']=actual_batch
+    write(out/('resume_provenance.json' if resume else 'provenance.json'),provenance)
+    problem=CurvedProblem(model,actual_batch);a=problem.initial_state();states=[a];steps=[];work=[];failure=None
+    write(out/('resume_curved_map_reports.json' if resume else 'curved_map_reports.json'),problem.curved_map_reports)
     print('assembled',problem.n,problem.m,flush=True)
     cells=[c for _,c,_ in problem.bindings]
-    for f in (.5,.75,.9,1.):
+    if resume:
+        states=[checked_state(f) for f in read(out/'frames.json')['frames']];steps=read(out/'physical.json');physical(steps)
+        assert len(states)==len(steps)+1 and all(s.signature==problem.signature for s in states)
+        assert all(b.factors[:-1]==a.factors for a,b in zip(states,states[1:]))
+        a=problem.restore(states[-1].to_dict())
+        work=[plastic_work_increment(cells,x.plastic_states,y.plastic_states) for x,y in zip(states,states[1:])]
+    for f in (.5,.75,.9,1.)[len(steps):]:
         before=a.fingerprint()
         try:
             t=problem.trial(f,a);b=problem.commit(a,t);work.append(plastic_work_increment(cells,a.plastic_states,b.plastic_states));a=b
@@ -195,5 +220,5 @@ def run(angular,rings,large_step=False,inner_rings=None,boundary_template=None):
 
 if __name__=='__main__':
     from threadpoolctl import threadpool_limits
-    parser=argparse.ArgumentParser();parser.add_argument('--angular',type=int,default=8);parser.add_argument('--rings',type=int,default=4);parser.add_argument('--large-step',action='store_true');parser.add_argument('--inner-rings',type=int);parser.add_argument('--boundary-template',type=Path);args=parser.parse_args()
-    with threadpool_limits(1):run(args.angular,args.rings,args.large_step,args.inner_rings,args.boundary_template)
+    parser=argparse.ArgumentParser();parser.add_argument('--angular',type=int,default=8);parser.add_argument('--rings',type=int,default=4);parser.add_argument('--large-step',action='store_true');parser.add_argument('--inner-rings',type=int);parser.add_argument('--boundary-template',type=Path);parser.add_argument('--resume',action='store_true');parser.add_argument('--actual-batch',action='store_true');parser.add_argument('--tag');args=parser.parse_args()
+    with threadpool_limits(1):run(args.angular,args.rings,args.large_step,args.inner_rings,args.boundary_template,args.resume,args.actual_batch,args.tag)
