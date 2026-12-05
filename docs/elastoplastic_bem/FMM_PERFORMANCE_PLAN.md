@@ -39,3 +39,7 @@ P8 #12: 厚肉円筒256/384/768状態点の実荷重履歴を利用可能（P8�
 既存境界/構成/局所1e-8、合力1e-7、個別FMM作用1e-5、全連成/縮約1e-6、P8既存空間精度/散逸/Fs gate維持。全既存回帰を再実行し、凍結コードで静的レビュー。性能目標と物理gateを別報告。作用単体PASSを全求解PASSとしない。失敗を崩壊としない。
 validation/elastoplastic/FMM_PERFORMANCE/{F0..F4}/にreport.json, RESULTS.md, profiles, raw_timings.csv, inputs, logs, plots, source_hashesを保存。各行にbackend、設定、Nb/Ns/Nc、実far比/near密度、RSS、組立/作用/求解/認証/全wall、誤差・履歴・判定を記録。初期・改善後・失敗を残す。
 PR #12 B5への接続は、互いの合格済みコミットを明示して統合テスト。P8をマージせずに独立のFMM改善が実装できる部分を先行。既存mainへのマージは本PRの個別レビュー/承認後。P9・水圧連成への移行は従来gateのまま。初回の実装・回帰・計測は [F0 成果](../../validation/elastoplastic/FMM_PERFORMANCE/F0/RESULTS.md) を参照。
+
+
+## F5–F19 文献ベース高速化追補（2026-12-05）
+ユーザー指示により [FMM_LITERATURE_ACCELERATION_PLAN.md](FMM_LITERATURE_ACCELERATION_PLAN.md) を追加。F5/F7圧縮・バッチとF10/F11前処理・階層逆作用を並行優先し、F9残存L、F16乗数/相補、F17連成消去に接続する。F0–F4の実測・採用条件は保全。追補の候補は未実装・未計測。
