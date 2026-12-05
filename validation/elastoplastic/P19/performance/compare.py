@@ -17,6 +17,11 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("sizes", type=int, nargs="+")
     parser.add_argument("--base", type=Path)
+    parser.add_argument(
+        "--single",
+        action="store_true",
+        help="One cold measurement per method, for exploratory model sizing.",
+    )
     args = parser.parse_args()
     here = Path(__file__).resolve().parent
     root = here.parents[3]
@@ -27,7 +32,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         target = Path(tmp) / "result.json"
         for n in args.sizes:
-            for repeat in range(4):
+            for repeat in ([1] if args.single else range(4)):
                 for label, repo, backend in (impls if repeat % 2 == 0 else impls[::-1]):
                     env = dict(
                         os.environ,
@@ -99,7 +104,12 @@ def main():
             for name, _, _ in impls
         }
     args.output.write_text(
-        json.dumps(dict(case=args.case, medians_seconds=summary, runs=runs), indent=2)
+        json.dumps(
+            dict(
+                case=args.case, single=args.single, medians_seconds=summary, runs=runs
+            ),
+            indent=2,
+        )
         + "\n"
     )
 
