@@ -1,0 +1,120 @@
+{
+  "workflow_run": 47467143502,
+  "tested_commit": "39b3cfae4fbf85dd681d3216316134f9321bfbce",
+  "jobs": {
+    "windows": {
+      "artifact_id": 15910340829,
+      "sha256": "795122f7cc3756ff94575c72b5ab17a191c31e71b3af37c9538872607cc67c86",
+      "reports": [
+        "benchmark",
+        "biot",
+        "confined",
+        "drainage",
+        "interfaces",
+        "layers",
+        "transient"
+      ],
+      "platform": "Windows-2025Server-10.0.26100-SP0",
+      "python": "3.12.10",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "drainage": {
+        "terzaghi": {
+          "relative_pressure": 1.5048917830531349e-05,
+          "boundary_residual": 5.210750298673682e-13,
+          "fem": {
+            "nodes": 129,
+            "pressure_relative": 3.0118420798426796e-05,
+            "settlement_relative": 1.2815767658214128e-07,
+            "refinement_relative": 3.49938100834857e-05
+          }
+        },
+        "mandel": {
+          "relative_pressure": 3.961637289010646e-05,
+          "boundary_residual": 1.9814006523387606e-13,
+          "relative_settlement": 3.66134052107725e-05,
+          "resultant_error": 1.3322676295501878e-15,
+          "fem": {
+            "nodes": 129,
+            "pressure_relative": 5.250223845668413e-05,
+            "settlement_relative": 4.088251657541342e-05,
+            "refinement_relative": 6.740779540083522e-05
+          }
+        }
+      },
+      "dense_vs_fmm": {
+        "pressure_kPa": 3.108624468950438e-14,
+        "settlement_m": 1.3010426069826053e-18,
+        "version": 0.0,
+        "strain": 1.3010426069826053e-18,
+        "plastic_strain": 2.168404344971009e-19,
+        "stress": 1.0658141036401503e-14,
+        "equivalent_plastic_strain": 2.168404344971009e-19,
+        "step": 0.0
+      },
+      "kernel_max_relative": 2.104708065840289e-07
+    },
+    "ubuntu": {
+      "artifact_id": 15909857019,
+      "sha256": "654da7bedbc81dd0384567d74af5dcff21756609e94a3812348e1c456fae7049",
+      "reports": [
+        "benchmark",
+        "biot",
+        "confined",
+        "drainage",
+        "interfaces",
+        "layers",
+        "transient"
+      ],
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+      "python": "3.12.16",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "drainage": {
+        "terzaghi": {
+          "relative_pressure": 1.5049069772940088e-05,
+          "boundary_residual": 6.898739423581481e-13,
+          "fem": {
+            "nodes": 129,
+            "pressure_relative": 3.0118601286650118e-05,
+            "settlement_relative": 1.2816609340493557e-07,
+            "refinement_relative": 3.49938100834857e-05
+          }
+        },
+        "mandel": {
+          "relative_pressure": 3.9616372883531854e-05,
+          "boundary_residual": 1.9818731975985733e-13,
+          "relative_settlement": 3.6613405189900305e-05,
+          "resultant_error": 8.881784197001252e-16,
+          "fem": {
+            "nodes": 129,
+            "pressure_relative": 5.2502238448434974e-05,
+            "settlement_relative": 4.0882516554541226e-05,
+            "refinement_relative": 6.740779540083522e-05
+          }
+        }
+      },
+      "dense_vs_fmm": {
+        "pressure_kPa": 2.842170943040401e-14,
+        "settlement_m": 2.168404344971009e-18,
+        "version": 0.0,
+        "strain": 1.3010426069826053e-18,
+        "plastic_strain": 2.168404344971009e-19,
+        "stress": 1.0658141036401503e-14,
+        "equivalent_plastic_strain": 2.168404344971009e-19,
+        "step": 0.0
+      },
+      "kernel_max_relative": 2.104708065840289e-07
+    }
+  },
+  "windows_ubuntu_history_max_absolute": {
+    "pressure_kPa": 2.1760371282653068e-14,
+    "settlement_m": 1.3010426069826053e-18,
+    "version": 0.0,
+    "strain": 9.820785415033848e-19,
+    "plastic_strain": 4.59336804467699e-20,
+    "stress": 8.881784197001252e-15,
+    "equivalent_plastic_strain": 0.0,
+    "step": 0.0
+  }
+}
