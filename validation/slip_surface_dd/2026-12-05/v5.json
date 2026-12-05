@@ -1,0 +1,901 @@
+[
+  {
+    "id": "Case1",
+    "factor": 0.4417709120898964,
+    "approximate_local_slip_onset": 0.4207342019903775,
+    "status": "DIAGNOSTIC_FIXED_POINT",
+    "history": [
+      {
+        "step": 1,
+        "line_m": [
+          [
+            6.0,
+            10.0
+          ],
+          [
+            7.0,
+            8.0
+          ],
+          [
+            8.0,
+            7.0
+          ],
+          [
+            9.0,
+            6.0
+          ],
+          [
+            10.0,
+            5.0
+          ],
+          [
+            11.0,
+            4.0
+          ],
+          [
+            12.0,
+            4.0
+          ],
+          [
+            13.0,
+            4.0
+          ],
+          [
+            14.0,
+            4.0
+          ],
+          [
+            15.0,
+            4.0
+          ],
+          [
+            16.0,
+            4.0
+          ]
+        ],
+        "contact": {
+          "boundary_relative": 5.680488227996548e-16,
+          "constitutive_relative": 0.0,
+          "normal_jump_relative": 3.030437198788175e-22,
+          "tension_relative": 0.0,
+          "iterations": 5,
+          "message": "The solution converged.",
+          "converged": true
+        },
+        "force": [
+          {
+            "region": "upper",
+            "boundary_force": [
+              -0.011546779020342512,
+              579.9670397375992
+            ],
+            "body_force": [
+              0.0,
+              -580.0
+            ],
+            "relative_error": 2.9195389444266153e-05
+          },
+          {
+            "region": "lower",
+            "boundary_force": [
+              -0.002307090246585375,
+              2579.9972611742332
+            ],
+            "body_force": [
+              0.0,
+              -2580.0
+            ],
+            "relative_error": 5.199155182938178e-07
+          }
+        ],
+        "force_pass": false,
+        "sliding_nodes": 1,
+        "max_slip_m": 0.0001417037929989191,
+        "stress": {
+          "offset_m": 0.05,
+          "offset_sample_count": 30,
+          "quadrature_converged": true,
+          "subregions": [
+            {
+              "side": "upper",
+              "backend": "direct",
+              "quadrature_converged": true,
+              "unconverged_targets": [],
+              "max_panel_sum_last_change_kPa": 5.009760120633366e-09,
+              "stress_tolerance_kPa": 0.001,
+              "fmm_error_certified": null
+            },
+            {
+              "side": "lower",
+              "backend": "direct",
+              "quadrature_converged": true,
+              "unconverged_targets": [],
+              "max_panel_sum_last_change_kPa": 1.406831387495977e-09,
+              "stress_tolerance_kPa": 0.001,
+              "fmm_error_certified": null
+            }
+          ]
+        },
+        "new_ratio": 0.7623023305122025,
+        "new_line_m": [
+          [
+            6.0,
+            10.0
+          ],
+          [
+            7.0,
+            8.0
+          ],
+          [
+            8.0,
+            7.0
+          ],
+          [
+            9.0,
+            6.0
+          ],
+          [
+            10.0,
+            5.0
+          ],
+          [
+            11.0,
+            4.0
+          ],
+          [
+            12.0,
+            4.0
+          ],
+          [
+            13.0,
+            4.0
+          ],
+          [
+            14.0,
+            4.0
+          ],
+          [
+            15.0,
+            4.0
+          ],
+          [
+            16.0,
+            4.0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Case2",
+    "factor": 0.8075104203990775,
+    "approximate_local_slip_onset": 0.7690575432372166,
+    "status": "DIAGNOSTIC_FIXED_POINT",
+    "history": [
+      {
+        "step": 1,
+        "line_m": [
+          [
+            8.0,
+            10.0
+          ],
+          [
+            9.0,
+            8.0
+          ],
+          [
+            10.0,
+            7.0
+          ],
+          [
+            11.0,
+            6.0
+          ],
+          [
+            12.0,
+            5.0
+          ],
+          [
+            13.0,
+            4.0
+          ],
+          [
+            14.0,
+            4.0
+          ],
+          [
+            15.0,
+            4.0
+          ],
+          [
+            16.0,
+            4.0
+          ]
+        ],
+        "contact": {
+          "boundary_relative": 8.124202858386258e-16,
+          "constitutive_relative": 0.0,
+          "normal_jump_relative": 0.0,
+          "tension_relative": 0.0,
+          "iterations": 5,
+          "message": "The solution converged.",
+          "converged": true
+        },
+        "force": [
+          {
+            "region": "upper",
+            "boundary_force": [
+              -0.01340980275962167,
+              339.96355437465684
+            ],
+            "body_force": [
+              0.0,
+              -340.0
+            ],
+            "relative_error": 5.46316028147814e-05
+          },
+          {
+            "region": "lower",
+            "boundary_force": [
+              -0.002147791634726559,
+              2819.9974143400345
+            ],
+            "body_force": [
+              0.0,
+              -2820.0
+            ],
+            "relative_error": 4.88401755736161e-07
+          }
+        ],
+        "force_pass": false,
+        "sliding_nodes": 1,
+        "max_slip_m": 0.00014507537476842603,
+        "stress": {
+          "offset_m": 0.05,
+          "offset_sample_count": 24,
+          "quadrature_converged": true,
+          "subregions": [
+            {
+              "side": "upper",
+              "backend": "direct",
+              "quadrature_converged": true,
+              "unconverged_targets": [],
+              "max_panel_sum_last_change_kPa": 5.119362267436145e-09,
+              "stress_tolerance_kPa": 0.001,
+              "fmm_error_certified": null
+            },
+            {
+              "side": "lower",
+              "backend": "direct",
+              "quadrature_converged": true,
+              "unconverged_targets": [],
+              "max_panel_sum_last_change_kPa": 1.3033094885435415e-09,
+              "stress_tolerance_kPa": 0.001,
+              "fmm_error_certified": null
+            }
+          ]
+        },
+        "new_ratio": 1.5379875097887883,
+        "new_line_m": [
+          [
+            8.0,
+            10.0
+          ],
+          [
+            9.0,
+            8.0
+          ],
+          [
+            10.0,
+            7.0
+          ],
+          [
+            11.0,
+            6.0
+          ],
+          [
+            12.0,
+            5.0
+          ],
+          [
+            13.0,
+            4.0
+          ],
+          [
+            14.0,
+            4.0
+          ],
+          [
+            15.0,
+            4.0
+          ],
+          [
+            16.0,
+            4.0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Case3",
+    "factor": 0.7349999999999997,
+    "approximate_local_slip_onset": 0.6999999999999996,
+    "status": "PATH_CYCLE",
+    "history": [
+      {
+        "step": 1,
+        "line_m": [
+          [
+            3.0,
+            10.0
+          ],
+          [
+            4.0,
+            8.0
+          ],
+          [
+            5.0,
+            7.0
+          ],
+          [
+            6.0,
+            6.0
+          ],
+          [
+            7.0,
+            5.0
+          ],
+          [
+            8.0,
+            4.0
+          ],
+          [
+            9.0,
+            3.0
+          ],
+          [
+            10.0,
+            2.0
+          ],
+          [
+            11.0,
+            1.0
+          ],
+          [
+            12.0,
+            1.0
+          ],
+          [
+            13.0,
+            1.0
+          ],
+          [
+            14.0,
+            1.0
+          ],
+          [
+            15.0,
+            1.0
+          ],
+          [
+            16.0,
+            1.0
+          ],
+          [
+            17.0,
+            1.0
+          ],
+          [
+            18.0,
+            3.0
+          ],
+          [
+            19.0,
+            4.0
+          ]
+        ],
+        "contact": {
+          "boundary_relative": 7.571949659138554e-16,
+          "constitutive_relative": 4.336808689942018e-19,
+          "normal_jump_relative": 1.2332799712022612e-19,
+          "tension_relative": 0.0,
+          "iterations": 30,
+          "message": "The iteration is not making good progress, as measured by the \n improvement from the last ten iterations.",
+          "converged": true
+        },
+        "force": [
+          {
+            "region": "upper",
+            "boundary_force": [
+              0.005814976115207315,
+              1439.9903513865931
+            ],
+            "body_force": [
+              0.0,
+              -1440.0
+            ],
+            "relative_error": 3.7624202618316427e-06
+          },
+          {
+            "region": "lower",
+            "boundary_force": [
+              0.00022298293895062216,
+              1720.0019259497356
+            ],
+            "body_force": [
+              0.0,
+              -1720.0
+            ],
+            "relative_error": 2.7807464726666103e-07
+          }
+        ],
+        "force_pass": false,
+        "sliding_nodes": 27,
+        "max_slip_m": 0.0033399253416517656,
+        "stress": {
+          "offset_m": 0.05,
+          "offset_sample_count": 48,
+          "quadrature_converged": true,
+          "subregions": [
+            {
+              "side": "upper",
+              "backend": "direct",
+              "quadrature_converged": true,
+              "unconverged_targets": [],
+              "max_panel_sum_last_change_kPa": 2.5891223887075654e-09,
+              "stress_tolerance_kPa": 0.001,
+              "fmm_error_certified": null
+            },
+            {
+              "side": "lower",
+              "backend": "direct",
+              "quadrature_converged": true,
+              "unconverged_targets": [],
+              "max_panel_sum_last_change_kPa": 2.66201971577118e-09,
+              "stress_tolerance_kPa": 0.001,
+              "fmm_error_certified": null
+            }
+          ]
+        },
+        "new_ratio": 1.297195999584832,
+        "new_line_m": [
+          [
+            2.0,
+            10.0
+          ],
+          [
+            3.0,
+            8.0
+          ],
+          [
+            4.0,
+            7.0
+          ],
+          [
+            5.0,
+            6.0
+          ],
+          [
+            6.0,
+            5.0
+          ],
+          [
+            7.0,
+            4.0
+          ],
+          [
+            8.0,
+            3.0
+          ],
+          [
+            9.0,
+            2.0
+          ],
+          [
+            10.0,
+            1.0
+          ],
+          [
+            11.0,
+            1.0
+          ],
+          [
+            12.0,
+            1.0
+          ],
+          [
+            13.0,
+            1.0
+          ],
+          [
+            14.0,
+            1.0
+          ],
+          [
+            15.0,
+            1.0
+          ],
+          [
+            16.0,
+            1.0
+          ],
+          [
+            17.0,
+            1.0
+          ],
+          [
+            18.0,
+            3.0
+          ],
+          [
+            19.0,
+            4.0
+          ]
+        ]
+      },
+      {
+        "step": 2,
+        "line_m": [
+          [
+            2.0,
+            10.0
+          ],
+          [
+            3.0,
+            8.0
+          ],
+          [
+            4.0,
+            7.0
+          ],
+          [
+            5.0,
+            6.0
+          ],
+          [
+            6.0,
+            5.0
+          ],
+          [
+            7.0,
+            4.0
+          ],
+          [
+            8.0,
+            3.0
+          ],
+          [
+            9.0,
+            2.0
+          ],
+          [
+            10.0,
+            1.0
+          ],
+          [
+            11.0,
+            1.0
+          ],
+          [
+            12.0,
+            1.0
+          ],
+          [
+            13.0,
+            1.0
+          ],
+          [
+            14.0,
+            1.0
+          ],
+          [
+            15.0,
+            1.0
+          ],
+          [
+            16.0,
+            1.0
+          ],
+          [
+            17.0,
+            1.0
+          ],
+          [
+            18.0,
+            3.0
+          ],
+          [
+            19.0,
+            4.0
+          ]
+        ],
+        "contact": {
+          "boundary_relative": 7.297978741905025e-16,
+          "constitutive_relative": 8.673617379884035e-19,
+          "normal_jump_relative": 1.226503707624227e-19,
+          "tension_relative": 0.0,
+          "iterations": 35,
+          "message": "The iteration is not making good progress, as measured by the \n improvement from the last ten iterations.",
+          "converged": true
+        },
+        "force": [
+          {
+            "region": "upper",
+            "boundary_force": [
+              0.007419187194845023,
+              1619.9892718195483
+            ],
+            "body_force": [
+              0.0,
+              -1619.9999999999998
+            ],
+            "relative_error": 3.8822543723253675e-06
+          },
+          {
+            "region": "lower",
+            "boundary_force": [
+              0.0003873591055025827,
+              1540.0023475779208
+            ],
+            "body_force": [
+              0.0,
+              -1540.0
+            ],
+            "relative_error": 3.40882497348365e-07
+          }
+        ],
+        "force_pass": false,
+        "sliding_nodes": 27,
+        "max_slip_m": 0.0040160234973659085,
+        "stress": {
+          "offset_m": 0.05,
+          "offset_sample_count": 51,
+          "quadrature_converged": true,
+          "subregions": [
+            {
+              "side": "upper",
+              "backend": "direct",
+              "quadrature_converged": true,
+              "unconverged_targets": [],
+              "max_panel_sum_last_change_kPa": 2.5878189868766555e-09,
+              "stress_tolerance_kPa": 0.001,
+              "fmm_error_certified": null
+            },
+            {
+              "side": "lower",
+              "backend": "direct",
+              "quadrature_converged": true,
+              "unconverged_targets": [],
+              "max_panel_sum_last_change_kPa": 2.6634362146338297e-09,
+              "stress_tolerance_kPa": 0.001,
+              "fmm_error_certified": null
+            }
+          ]
+        },
+        "new_ratio": 1.2951975531486766,
+        "new_line_m": [
+          [
+            3.0,
+            10.0
+          ],
+          [
+            4.0,
+            8.0
+          ],
+          [
+            5.0,
+            7.0
+          ],
+          [
+            6.0,
+            6.0
+          ],
+          [
+            7.0,
+            5.0
+          ],
+          [
+            8.0,
+            4.0
+          ],
+          [
+            9.0,
+            3.0
+          ],
+          [
+            10.0,
+            2.0
+          ],
+          [
+            11.0,
+            1.0
+          ],
+          [
+            12.0,
+            1.0
+          ],
+          [
+            13.0,
+            1.0
+          ],
+          [
+            14.0,
+            1.0
+          ],
+          [
+            15.0,
+            1.0
+          ],
+          [
+            16.0,
+            1.0
+          ],
+          [
+            17.0,
+            1.0
+          ],
+          [
+            18.0,
+            3.0
+          ],
+          [
+            19.0,
+            4.0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Case4",
+    "factor": 1.3906280383310616,
+    "approximate_local_slip_onset": 1.324407655553392,
+    "status": "DIAGNOSTIC_FIXED_POINT",
+    "history": [
+      {
+        "step": 1,
+        "line_m": [
+          [
+            8.0,
+            10.0
+          ],
+          [
+            9.0,
+            8.0
+          ],
+          [
+            10.0,
+            7.0
+          ],
+          [
+            11.0,
+            6.0
+          ],
+          [
+            12.0,
+            5.0
+          ],
+          [
+            13.0,
+            4.0
+          ],
+          [
+            14.0,
+            4.0
+          ],
+          [
+            15.0,
+            4.0
+          ],
+          [
+            16.0,
+            4.0
+          ]
+        ],
+        "contact": {
+          "boundary_relative": 8.499284517252352e-16,
+          "constitutive_relative": 0.0,
+          "normal_jump_relative": 0.0,
+          "tension_relative": 0.0,
+          "iterations": 5,
+          "message": "The solution converged.",
+          "converged": true
+        },
+        "force": [
+          {
+            "region": "upper",
+            "boundary_force": [
+              -0.013456768532634555,
+              339.9634401151502
+            ],
+            "body_force": [
+              0.0,
+              -340.0
+            ],
+            "relative_error": 5.4805235697371046e-05
+          },
+          {
+            "region": "lower",
+            "boundary_force": [
+              -0.0021488910374145576,
+              2819.997413405644
+            ],
+            "body_force": [
+              0.0,
+              -2820.0
+            ],
+            "relative_error": 4.886082015343159e-07
+          }
+        ],
+        "force_pass": false,
+        "sliding_nodes": 1,
+        "max_slip_m": 0.00014439713466941285,
+        "stress": {
+          "offset_m": 0.05,
+          "offset_sample_count": 24,
+          "quadrature_converged": true,
+          "subregions": [
+            {
+              "side": "upper",
+              "backend": "direct",
+              "quadrature_converged": true,
+              "unconverged_targets": [],
+              "max_panel_sum_last_change_kPa": 5.119367041395151e-09,
+              "stress_tolerance_kPa": 0.001,
+              "fmm_error_certified": null
+            },
+            {
+              "side": "lower",
+              "backend": "direct",
+              "quadrature_converged": true,
+              "unconverged_targets": [],
+              "max_panel_sum_last_change_kPa": 1.3032423473724464e-09,
+              "stress_tolerance_kPa": 0.001,
+              "fmm_error_certified": null
+            }
+          ]
+        },
+        "new_ratio": 2.630623059920722,
+        "new_line_m": [
+          [
+            8.0,
+            10.0
+          ],
+          [
+            9.0,
+            8.0
+          ],
+          [
+            10.0,
+            7.0
+          ],
+          [
+            11.0,
+            6.0
+          ],
+          [
+            12.0,
+            5.0
+          ],
+          [
+            13.0,
+            4.0
+          ],
+          [
+            14.0,
+            4.0
+          ],
+          [
+            15.0,
+            4.0
+          ],
+          [
+            16.0,
+            4.0
+          ]
+        ]
+      }
+    ]
+  }
+]
