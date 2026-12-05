@@ -1,0 +1,108 @@
+{
+  "case": "biot3d",
+  "single": true,
+  "medians_seconds": {
+    "5": {
+      "dense": 206.91727443699892,
+      "fmm": 197.47048348600038
+    }
+  },
+  "runs": [
+    {
+      "n": 5,
+      "repeat": 1,
+      "method": "fmm",
+      "wall_seconds": 197.47048348600038,
+      "result": {
+        "backend": "fmm",
+        "order": 8,
+        "panel_order": 0,
+        "panels": 300,
+        "seconds": 58.447158479999416,
+        "boundary_residual": 1.3009188202151942e-13,
+        "displacement_error_m": 1.1725238734113397e-05,
+        "pressure_error_kPa": 0.022504084861362905,
+        "values": [
+          [
+            -0.0012062083257302163,
+            0.0004023377265859862,
+            -1.1725238734113397e-05,
+            4.6465040848613635
+          ],
+          [
+            -0.0020020202302563506,
+            0.0004979796553230852,
+            -1.0456357102034842e-05,
+            5.620750944313928
+          ],
+          [
+            -0.0027965340372690804,
+            0.000642397707442749,
+            -3.999970180074922e-06,
+            7.079322994642729
+          ]
+        ],
+        "peak_rss_KiB": 233824,
+        "solver_stats": {
+          "targets": 300,
+          "sources": 300,
+          "target_nodes": 191,
+          "source_nodes": 147,
+          "near_blocks": 10269,
+          "far_blocks": 5223,
+          "near_pairs": 71796,
+          "far_pairs": 18204,
+          "conservative_whole_source_envelopes": true,
+          "signature": "8d6d40326faad05fe5d59e8ada1b8c84e90b839289fcdcf768c04e7d8c04467a",
+          "iterations": 53,
+          "projected_far_blocks": 5223,
+          "translation_cache_bytes": 4914432,
+          "setup_seconds": 20.9886151339997,
+          "krylov_seconds": 3.7276495760015678,
+          "audit_seconds": 33.285661251999045,
+          "defect_corrections": 1
+        },
+        "far_pairs": 18204
+      }
+    },
+    {
+      "n": 5,
+      "repeat": 1,
+      "method": "dense",
+      "wall_seconds": 206.91727443699892,
+      "result": {
+        "backend": "dense",
+        "order": 8,
+        "panel_order": 0,
+        "panels": 300,
+        "seconds": 66.76246509200064,
+        "boundary_residual": 1.0392970218030032e-14,
+        "displacement_error_m": 1.172523873402303e-05,
+        "pressure_error_kPa": 0.022504084861612483,
+        "values": [
+          [
+            -0.0012062083257307543,
+            0.00040233772658568957,
+            -1.172523873402303e-05,
+            4.646504084861613
+          ],
+          [
+            -0.0020020202302570883,
+            0.0004979796553231552,
+            -1.0456357101610661e-05,
+            5.620750944314181
+          ],
+          [
+            -0.0027965340372704717,
+            0.0006423977074429644,
+            -3.999970179508833e-06,
+            7.0793229946430625
+          ]
+        ],
+        "peak_rss_KiB": 230348,
+        "solver_stats": {},
+        "far_pairs": null
+      }
+    }
+  ]
+}
