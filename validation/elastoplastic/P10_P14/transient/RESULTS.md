@@ -13,6 +13,8 @@
 
 [前段の回帰98件](base_regression.json)も保存した。P12片面排水の境界4段階・時間3段階と粗い分割での失敗は [single_drain.json](single_drain.json) に収録した。時間16、32、64分割で最終圧力の誤差は3.08%、1.56%、0.786%だった。
 
+既存の乾燥力学23件と、P2の独立体積積分・支持面応力・自由／拘束パッチ等40件も全件合格した。[既存力学の回帰63件](mechanical_regression.json)
+
 ## 計算履歴
 
 ![過剰間隙水圧のBEMと級数解の比較](pressure_histories.png)

@@ -1,0 +1,830 @@
+{
+  "baseline_edges": [
+    "example block_2d_order0_plane_strain.json PASS",
+    "example block_2d_order0_plane_stress.json PASS",
+    "example block_2d_order2_plane_strain.json PASS",
+    "example block_2d_order2_plane_stress.json PASS",
+    "example block_3d_order0_three_dimensional.json PASS",
+    "example block_3d_order2_three_dimensional.json PASS",
+    "example two_materials_2d_order0_plane_strain.json PASS",
+    "example two_materials_2d_order0_plane_stress.json PASS",
+    "example two_materials_2d_order2_plane_strain.json PASS",
+    "example two_materials_2d_order2_plane_stress.json PASS",
+    "example two_materials_3d_order0_three_dimensional.json PASS",
+    "example two_materials_3d_order2_three_dimensional.json PASS",
+    "translation 2D plane_strain order=0 PASS",
+    "translation 2D plane_strain order=2 PASS",
+    "translated bonded 2D plane_strain PASS",
+    "translation 2D plane_stress order=0 PASS",
+    "translation 2D plane_stress order=2 PASS",
+    "translated bonded 2D plane_stress PASS",
+    "translation 3D three_dimensional order=0 PASS",
+    "translation 3D three_dimensional order=2 PASS",
+    "translated bonded 3D three_dimensional PASS",
+    "invalid material values PASS",
+    "translated far FMM 2D PASS"
+  ],
+  "p2": {
+    "phase": "P2",
+    "status": "PASS",
+    "verified_at": "2026-12-05T00:39:25.048211+00:00",
+    "cases": [
+      {
+        "test": "triangle plane_strain m0",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.3463333333333333,
+              0.35933333333333334
+            ],
+            "relative_displacement_error": 1.543762103436907e-14,
+            "volume_reference_refinement_relative": 1.9201258821956533e-14,
+            "relative_stress_error": 2.998388227081497e-11,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 3.1417467932687327e-15,
+            "volume_reference_refinement_relative": 4.108438114274497e-15,
+            "relative_stress_error": 1.02175782004321e-10,
+            "inside": false
+          }
+        ],
+        "seconds": 0.0732855180003753
+      },
+      {
+        "test": "triangle plane_strain m1",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.3463333333333333,
+              0.35933333333333334
+            ],
+            "relative_displacement_error": 2.7149606092772262e-14,
+            "volume_reference_refinement_relative": 3.5683210520510666e-14,
+            "relative_stress_error": 4.0814372064420215e-11,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 3.61340797469625e-15,
+            "volume_reference_refinement_relative": 3.645961857281225e-15,
+            "relative_stress_error": 1.6744956166464515e-10,
+            "inside": false
+          }
+        ],
+        "seconds": 0.07760657600010745
+      },
+      {
+        "test": "triangle plane_strain m2",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.3463333333333333,
+              0.35933333333333334
+            ],
+            "relative_displacement_error": 2.683200791030221e-14,
+            "volume_reference_refinement_relative": 3.44136700152886e-14,
+            "relative_stress_error": 5.431453046021505e-11,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 7.733699429563274e-15,
+            "volume_reference_refinement_relative": 7.666671456070009e-15,
+            "relative_stress_error": 2.1572715545325853e-10,
+            "inside": false
+          }
+        ],
+        "seconds": 0.08892171099978441
+      },
+      {
+        "test": "triangle plane_stress m0",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.3463333333333333,
+              0.35933333333333334
+            ],
+            "relative_displacement_error": 1.3288917175215665e-14,
+            "volume_reference_refinement_relative": 2.176939229290806e-14,
+            "relative_stress_error": 2.4114636778689914e-11,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 4.856390751771256e-15,
+            "volume_reference_refinement_relative": 8.326816413631104e-15,
+            "relative_stress_error": 1.6786356045995328e-10,
+            "inside": false
+          }
+        ],
+        "seconds": 0.06733694499962439
+      },
+      {
+        "test": "triangle plane_stress m1",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.3463333333333333,
+              0.35933333333333334
+            ],
+            "relative_displacement_error": 2.0142062220273786e-14,
+            "volume_reference_refinement_relative": 2.937692012821503e-14,
+            "relative_stress_error": 7.312326871881427e-11,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 5.172523763625058e-15,
+            "volume_reference_refinement_relative": 7.900309279689504e-15,
+            "relative_stress_error": 2.1587962090484067e-10,
+            "inside": false
+          }
+        ],
+        "seconds": 0.07815210999979172
+      },
+      {
+        "test": "triangle plane_stress m2",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.3463333333333333,
+              0.35933333333333334
+            ],
+            "relative_displacement_error": 4.0759693861577e-14,
+            "volume_reference_refinement_relative": 3.57367766427226e-14,
+            "relative_stress_error": 3.148610808758576e-11,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 3.342438004385201e-15,
+            "volume_reference_refinement_relative": 6.647587906278672e-16,
+            "relative_stress_error": 1.2628999602615295e-10,
+            "inside": false
+          }
+        ],
+        "seconds": 0.08928680600001826
+      },
+      {
+        "test": "quadrilateral plane_strain m0",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.513,
+              0.526
+            ],
+            "relative_displacement_error": 3.6627277137648764e-15,
+            "volume_reference_refinement_relative": 7.812312490726163e-15,
+            "relative_stress_error": 6.584599973354613e-11,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 8.847977637821445e-16,
+            "volume_reference_refinement_relative": 6.946864743268492e-16,
+            "relative_stress_error": 3.4902030446523194e-10,
+            "inside": false
+          }
+        ],
+        "seconds": 0.07443437399979302
+      },
+      {
+        "test": "quadrilateral plane_strain m1",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.513,
+              0.526
+            ],
+            "relative_displacement_error": 8.523303170480982e-15,
+            "volume_reference_refinement_relative": 1.7906632567965144e-14,
+            "relative_stress_error": 7.502683612941996e-11,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 3.7310755307600516e-15,
+            "volume_reference_refinement_relative": 6.229859664218794e-15,
+            "relative_stress_error": 2.5965825512710105e-10,
+            "inside": false
+          }
+        ],
+        "seconds": 0.0825617959999363
+      },
+      {
+        "test": "quadrilateral plane_strain m2",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.513,
+              0.526
+            ],
+            "relative_displacement_error": 1.7083019743972767e-14,
+            "volume_reference_refinement_relative": 1.0220667227297414e-14,
+            "relative_stress_error": 6.723908248063848e-11,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 1.3657576180733616e-15,
+            "volume_reference_refinement_relative": 9.396698076308406e-16,
+            "relative_stress_error": 6.562586937687044e-11,
+            "inside": false
+          }
+        ],
+        "seconds": 0.09813079299965466
+      },
+      {
+        "test": "quadrilateral plane_stress m0",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.513,
+              0.526
+            ],
+            "relative_displacement_error": 1.3972242430187266e-14,
+            "volume_reference_refinement_relative": 1.8911091023064268e-14,
+            "relative_stress_error": 8.361670779393457e-11,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 8.820652522277796e-16,
+            "volume_reference_refinement_relative": 1.639105334904876e-15,
+            "relative_stress_error": 8.099096746570592e-11,
+            "inside": false
+          }
+        ],
+        "seconds": 0.0767458220007029
+      },
+      {
+        "test": "quadrilateral plane_stress m1",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.513,
+              0.526
+            ],
+            "relative_displacement_error": 6.83466449155357e-15,
+            "volume_reference_refinement_relative": 3.417332245776785e-15,
+            "relative_stress_error": 6.860782728265814e-11,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 1.950922215573429e-15,
+            "volume_reference_refinement_relative": 1.0525032455041883e-15,
+            "relative_stress_error": 9.940380545443884e-11,
+            "inside": false
+          }
+        ],
+        "seconds": 0.08781741900020279
+      },
+      {
+        "test": "quadrilateral plane_stress m2",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.513,
+              0.526
+            ],
+            "relative_displacement_error": 1.0565868241321669e-14,
+            "volume_reference_refinement_relative": 1.5548682247262463e-14,
+            "relative_stress_error": 1.1125691648023576e-10,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 8.427896705854672e-16,
+            "volume_reference_refinement_relative": 1.5082984992535626e-15,
+            "relative_stress_error": 1.993376802559352e-11,
+            "inside": false
+          }
+        ],
+        "seconds": 0.10498399399966729
+      },
+      {
+        "test": "tetrahedron three_dimensional m0",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.263,
+              0.276,
+              0.289
+            ],
+            "relative_displacement_error": 4.69863874631037e-14,
+            "volume_reference_refinement_relative": 3.4085746375514805e-13,
+            "relative_stress_error": 3.241240144995506e-10,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 2.5272321657825007e-13,
+            "volume_reference_refinement_relative": 7.740136809934172e-14,
+            "relative_stress_error": 2.881332314513897e-10,
+            "inside": false
+          }
+        ],
+        "seconds": 16.210865602000013
+      },
+      {
+        "test": "tetrahedron three_dimensional m1",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.263,
+              0.276,
+              0.289
+            ],
+            "relative_displacement_error": 6.291798432773478e-14,
+            "volume_reference_refinement_relative": 3.668270135439888e-13,
+            "relative_stress_error": 3.9797469336622104e-10,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 2.0235695790092282e-13,
+            "volume_reference_refinement_relative": 2.4142805237232527e-13,
+            "relative_stress_error": 7.565293448547925e-10,
+            "inside": false
+          }
+        ],
+        "seconds": 18.952275495000322
+      },
+      {
+        "test": "tetrahedron three_dimensional m2",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.263,
+              0.276,
+              0.289
+            ],
+            "relative_displacement_error": 5.6346976672631846e-14,
+            "volume_reference_refinement_relative": 3.5209730399506137e-13,
+            "relative_stress_error": 3.8756885715536054e-10,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 6.688388189751035e-14,
+            "volume_reference_refinement_relative": 1.5779229405156861e-13,
+            "relative_stress_error": 5.538974993355705e-10,
+            "inside": false
+          }
+        ],
+        "seconds": 25.96110380799928
+      },
+      {
+        "test": "hexahedron three_dimensional m0",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.513,
+              0.526,
+              0.539
+            ],
+            "relative_displacement_error": 8.43764056070487e-14,
+            "volume_reference_refinement_relative": 6.356366159773666e-14,
+            "relative_stress_error": 2.89056174475488e-10,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 4.929444129038149e-15,
+            "volume_reference_refinement_relative": 9.957275695536667e-15,
+            "relative_stress_error": 2.0186358435277169e-10,
+            "inside": false
+          }
+        ],
+        "seconds": 32.97336143499979
+      },
+      {
+        "test": "hexahedron three_dimensional m1",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.513,
+              0.526,
+              0.539
+            ],
+            "relative_displacement_error": 5.644797892242664e-14,
+            "volume_reference_refinement_relative": 1.2424545933260526e-13,
+            "relative_stress_error": 7.187779592603729e-10,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 2.5011348413908892e-14,
+            "volume_reference_refinement_relative": 3.0807504659660804e-14,
+            "relative_stress_error": 3.039328929899916e-10,
+            "inside": false
+          }
+        ],
+        "seconds": 41.75902521599983
+      },
+      {
+        "test": "hexahedron three_dimensional m2",
+        "status": "PASS",
+        "detail": [
+          {
+            "point": [
+              0.513,
+              0.526,
+              0.539
+            ],
+            "relative_displacement_error": 7.098731275540451e-14,
+            "volume_reference_refinement_relative": 1.1100809812602005e-13,
+            "relative_stress_error": 5.663218564169511e-10,
+            "inside": true
+          },
+          {
+            "point": [
+              1.7,
+              1.7,
+              1.7
+            ],
+            "relative_displacement_error": 2.802460679898311e-14,
+            "volume_reference_refinement_relative": 3.277079241437655e-14,
+            "relative_stress_error": 6.421817992961764e-10,
+            "inside": false
+          }
+        ],
+        "seconds": 61.73675335000007
+      },
+      {
+        "test": "free eigenstrain plane_strain",
+        "status": "PASS",
+        "detail": {
+          "displacement_absolute_error_m": 2.2497195079074217e-18,
+          "stress_absolute_error_kPa": 2.0853319071534315e-12
+        },
+        "seconds": 0.023244922000230872
+      },
+      {
+        "test": "fully restrained plane_strain",
+        "status": "PASS",
+        "detail": {
+          "displacement_absolute_error_m": 3.3881317890172014e-20,
+          "stress_absolute_error_kPa": 2.098321516541546e-14
+        },
+        "seconds": 0.022428079000746948
+      },
+      {
+        "test": "cell subdivision plane_strain",
+        "status": "PASS",
+        "detail": {
+          "displacement_max_difference_m": 1.6263032587282567e-19,
+          "stress_max_difference_kPa": 3.9968028886505635e-15
+        },
+        "seconds": 0.0804786469998362
+      },
+      {
+        "test": "translation and basis shift plane_strain",
+        "status": "PASS",
+        "detail": "1e6 translation and polynomial-basis shift preserve source fields",
+        "seconds": 0.05413190399940504
+      },
+      {
+        "test": "continuous face limits plane_strain",
+        "status": "PASS",
+        "detail": {
+          "offsets_m": [
+            0.01,
+            0.005
+          ],
+          "traction_jump_kPa": [
+            0.014191103032022284,
+            0.00710038120975621
+          ],
+          "discontinuous": false
+        },
+        "seconds": 0.08173611700021866
+      },
+      {
+        "test": "discontinuous face limits plane_strain",
+        "status": "PASS",
+        "detail": {
+          "offsets_m": [
+            0.01,
+            0.005
+          ],
+          "traction_jump_kPa": [
+            0.07436112728758155,
+            0.03720301364304203
+          ],
+          "discontinuous": true
+        },
+        "seconds": 0.08221228000002156
+      },
+      {
+        "test": "exact face and corner displacement plane_strain",
+        "status": "PASS",
+        "detail": {
+          "face_and_corner_relative_errors": [
+            1.801633221021963e-11,
+            1.0592680808218164e-11
+          ]
+        },
+        "seconds": 0.027541324000594614
+      },
+      {
+        "test": "free eigenstrain plane_stress",
+        "status": "PASS",
+        "detail": {
+          "displacement_absolute_error_m": 2.053207864144424e-18,
+          "stress_absolute_error_kPa": 1.9000079287678773e-12
+        },
+        "seconds": 0.022459949000221968
+      },
+      {
+        "test": "fully restrained plane_stress",
+        "status": "PASS",
+        "detail": {
+          "displacement_absolute_error_m": 2.625802136488331e-20,
+          "stress_absolute_error_kPa": 2.4646951146678475e-14
+        },
+        "seconds": 0.022496407000289764
+      },
+      {
+        "test": "cell subdivision plane_stress",
+        "status": "PASS",
+        "detail": {
+          "displacement_max_difference_m": 6.776263578034403e-20,
+          "stress_max_difference_kPa": 5.773159728050814e-15
+        },
+        "seconds": 0.0782766049997008
+      },
+      {
+        "test": "translation and basis shift plane_stress",
+        "status": "PASS",
+        "detail": "1e6 translation and polynomial-basis shift preserve source fields",
+        "seconds": 0.051036045000728336
+      },
+      {
+        "test": "continuous face limits plane_stress",
+        "status": "PASS",
+        "detail": {
+          "offsets_m": [
+            0.01,
+            0.005
+          ],
+          "traction_jump_kPa": [
+            0.012501234605445494,
+            0.0062549215857597455
+          ],
+          "discontinuous": false
+        },
+        "seconds": 0.07977307199962524
+      },
+      {
+        "test": "discontinuous face limits plane_stress",
+        "status": "PASS",
+        "detail": {
+          "offsets_m": [
+            0.01,
+            0.005
+          ],
+          "traction_jump_kPa": [
+            0.06924004119179886,
+            0.03464060377490376
+          ],
+          "discontinuous": true
+        },
+        "seconds": 0.07992647999981273
+      },
+      {
+        "test": "exact face and corner displacement plane_stress",
+        "status": "PASS",
+        "detail": {
+          "face_and_corner_relative_errors": [
+            1.669116288362122e-11,
+            9.941773843407643e-12
+          ]
+        },
+        "seconds": 0.026824008999938087
+      },
+      {
+        "test": "free eigenstrain three_dimensional",
+        "status": "PASS",
+        "detail": {
+          "displacement_absolute_error_m": 8.077306185017008e-18,
+          "stress_absolute_error_kPa": 1.5931200803009915e-11
+        },
+        "seconds": 0.2082720540001901
+      },
+      {
+        "test": "fully restrained three_dimensional",
+        "status": "PASS",
+        "detail": {
+          "displacement_absolute_error_m": 4.780349869475207e-15,
+          "stress_absolute_error_kPa": 5.875375741482003e-09
+        },
+        "seconds": 0.18640687199967942
+      },
+      {
+        "test": "cell subdivision three_dimensional",
+        "status": "PASS",
+        "detail": {
+          "displacement_max_difference_m": 9.994988777600744e-20,
+          "stress_max_difference_kPa": 2.3314683517128287e-14
+        },
+        "seconds": 15.34161469099945
+      },
+      {
+        "test": "translation and basis shift three_dimensional",
+        "status": "PASS",
+        "detail": "1e6 translation and polynomial-basis shift preserve source fields",
+        "seconds": 7.877607888000057
+      },
+      {
+        "test": "continuous face limits three_dimensional",
+        "status": "PASS",
+        "detail": {
+          "offsets_m": [
+            0.01,
+            0.005
+          ],
+          "traction_jump_kPa": [
+            0.025427948796547785,
+            0.012718761037819886
+          ],
+          "discontinuous": false
+        },
+        "seconds": 7.594258073000674
+      },
+      {
+        "test": "discontinuous face limits three_dimensional",
+        "status": "PASS",
+        "detail": {
+          "offsets_m": [
+            0.01,
+            0.005
+          ],
+          "traction_jump_kPa": [
+            0.07405185048992569,
+            0.03705123863661586
+          ],
+          "discontinuous": true
+        },
+        "seconds": 9.810109600000033
+      },
+      {
+        "test": "exact face and corner displacement three_dimensional",
+        "status": "PASS",
+        "detail": {
+          "face_and_corner_relative_errors": [
+            4.966467745301779e-15,
+            7.184436522252785e-15
+          ]
+        },
+        "seconds": 3.168741886999669
+      },
+      {
+        "test": "support validation",
+        "status": "PASS",
+        "detail": "orientation, convexity, overlap and ambiguous face rejected",
+        "seconds": 0.029438425000080315
+      }
+    ],
+    "source_sha": "b79d69fb4b403c9dd28f64c2c3460d86e04ccee4",
+    "source_hashes": {
+      "source/elastic_bem_unified/elasticbem/__init__.py": "f7e93010a23ad07a4932c609dc9f9bd4e2520ac83a510280277bcb56424cf10c",
+      "source/elastic_bem_unified/elasticbem/adaptive_boundary.py": "9d6cd3ffabcbb9c62076eb0b5b9a700d0817bcf20cc19296828914db46c2916e",
+      "source/elastic_bem_unified/elasticbem/adaptive_geometry.py": "901d29d1c90a4c3150f53e36462dc75f6d709386c7482d2a3f67bd4652a1cf16",
+      "source/elastic_bem_unified/elasticbem/adaptive_problem.py": "e5be35648905315b6ed562a5c07873385ca09c00b6deaf9fb374890a60c77992",
+      "source/elastic_bem_unified/elasticbem/adaptive_support.py": "218fe346345cfe3996385c3cf594035f672282b812073b189f09b5b1c1d985c2",
+      "source/elastic_bem_unified/elasticbem/analytic_sources2d.py": "4a0dd60745d0906eea33b1d579d6a25b89b0a47ff7600c2ece20920849009d31",
+      "source/elastic_bem_unified/elasticbem/axial_diffusion.py": "b41bbd8007aba08feea9fc98e164c4cdcfb1ba0e6fd231a9685668231d786d43",
+      "source/elastic_bem_unified/elasticbem/constant_source_action.py": "d9eab6276f7d2a9d3e1898adab6171ecf583397e9da72a9fa81a09c4429e776e",
+      "source/elastic_bem_unified/elasticbem/constitutive_mc.py": "c6297ead9eb7f5870b960d0bc54d19495c9f4ee0a15bc8582dbaf0f7bc7ecae6",
+      "source/elastic_bem_unified/elasticbem/elastic_elimination.py": "fd92cada2da71646ce067b10f17907e774f3bd78bfb24c40eb2d9e3fbb8d23a1",
+      "source/elastic_bem_unified/elasticbem/elastoplastic.py": "0b0d8d4589f9b8eb98088e195d213c6d6d7a949915fc37a0925398e57c292d6f",
+      "source/elastic_bem_unified/elasticbem/fmm_elastoplastic.py": "6f1b2b8afea772b4599ec872365199f500cf952dfc60343fee14656ca116e390",
+      "source/elastic_bem_unified/elasticbem/gravity.py": "e5a4dd29baad29eac4bca7d060ed07e88b4e21387b731c0e142046197aacba67",
+      "source/elastic_bem_unified/elasticbem/gravity_fmm.py": "723301c55e747593139a7d06a612daaa0e96eb24a7e3a8ce0257f1400150d483",
+      "source/elastic_bem_unified/elasticbem/hydro_bem.py": "866a30294c5015a50f64f6e090b9247441cb89d28facd4a9d98f01a7a0d41d7d",
+      "source/elastic_bem_unified/elasticbem/interior_maps.py": "030b93e8a4096bd620b794bc4c27683017b9ff197621bb57313457e71ad337ec",
+      "source/elastic_bem_unified/elasticbem/io.py": "0141152c31ed9fb4f380145cb72c5477d1fe05805b262cc31231e466260f7564",
+      "source/elastic_bem_unified/elasticbem/material.py": "9d18da8fefdef62fd3c303676f54ce279f469e63afa1a39f990d4f9d7dd7514f",
+      "source/elastic_bem_unified/elasticbem/meshes.py": "3a37759ad1314440df8e0ad4d46ccfdced7f696eb5674b13c87df43db93544fb",
+      "source/elastic_bem_unified/elasticbem/model.py": "b1866d58cd184b435ec93314c6f82d0f9510709ec8ec89ef0acefe61dddcf16e",
+      "source/elastic_bem_unified/elasticbem/operators.py": "cb24e97d1317dc0e8921bf2096e7928249eb895cb699ac44f7fa4a4a7f561dd4",
+      "source/elastic_bem_unified/elasticbem/plastic_fields.py": "ba5107eb538e226776a3e84b86050b929f21c508f900a259bf87a203008cf46b",
+      "source/elastic_bem_unified/elasticbem/plastic_fmm.py": "fb3ac12bd7c8a5b6bb51ebe33aa5d4a5226b94dab82f3d47e63e4b3154a698eb",
+      "source/elastic_bem_unified/elasticbem/plastic_integrals.py": "09a258cc68d6a89cc2fff7141b7a263f0b970b345d82670d6c6c6555e49e38d3",
+      "source/elastic_bem_unified/elasticbem/plastic_matrices.py": "4355d90f3a693c1ffcf5a7ad472fc528d750e5d43fba3b7e7c1c507ad433549c",
+      "source/elastic_bem_unified/elasticbem/plastic_support.py": "41ee7ed027f83298675981afb79e20463711e3ec627ee7aca2560dbedc0b109e",
+      "source/elastic_bem_unified/elasticbem/poroelastic.py": "ccc3879d631bc7a94e68dda4e5e02657305cfd607fddafd4df790b0863962950",
+      "source/elastic_bem_unified/elasticbem/precision.py": "5f6aaad88673be226726d0bee0b2f4547f35b99ad2b510e72c8d18e614122d17",
+      "source/elastic_bem_unified/elasticbem/rules.py": "2aa96bf023b80d2bdd876d85ca1c44b375db78ca25a023c9a4426a88ee8e9de4",
+      "source/elastic_bem_unified/elasticbem/seepage.py": "5e0a8c2d3bb914cd775b6f243102fcca6fbc4fc2ed77969dfd8bdfc133472101",
+      "source/elastic_bem_unified/elasticbem/source_fmm.py": "e9f3ae410e06f056cee9fc8952a02786c17da5c252cb893cde7c3e52f777cc45",
+      "source/elastic_bem_unified/elasticbem/source_tree.py": "294518950357af80c5b42ba493c2568351ad33c49bae9778de23ca064f7088b8",
+      "source/elastic_bem_unified/elasticbem/spherical_diffusion.py": "54cce5f0661d9f5d771e4b5bd024118a2a1f4d32d1cc3c8dff9d881dc115918c",
+      "source/elastic_bem_unified/elasticbem/tree.py": "5a90bce3758ad9b4f42aad06ee373e93443048d46112ab864542f10432aeb865"
+    },
+    "environment": {
+      "python": "3.14.8 (main, Oct  1 2026, 20:09:47) [GCC 15.3.0]",
+      "platform": "Linux-7.3.0-11-generic-x86_64-with-glibc2.44",
+      "blas": [
+        {
+          "user_api": "blas",
+          "internal_api": "openblas",
+          "num_threads": 1,
+          "prefix": "libscipy_openblas",
+          "filepath": "/home/takahiroshintani/Documents/Codex/2026-12-05/https-github-com-tak063495-prog-excel/work/venv/lib/python3.14/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+          "version": "0.3.34.237.2",
+          "threading_layer": "pthreads",
+          "architecture": "Haswell"
+        },
+        {
+          "user_api": "blas",
+          "internal_api": "openblas",
+          "num_threads": 1,
+          "prefix": "libscipy_openblas",
+          "filepath": "/home/takahiroshintani/Documents/Codex/2026-12-05/https-github-com-tak063495-prog-excel/work/venv/lib/python3.14/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+          "version": "0.3.31.dev",
+          "threading_layer": "pthreads",
+          "architecture": "Haswell"
+        }
+      ]
+    },
+    "process_peak_working_set_bytes": null
+  }
+}
