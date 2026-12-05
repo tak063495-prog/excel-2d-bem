@@ -12,10 +12,21 @@ class BiotDomainStep:
 
     Reuse the split BEM region, support partitions, gravity and accepted affine
     histories. Each plastic support carries a constant symmetric eigenstress.
+    fmm_projection_mib limits stored projected far blocks for this step;
+    other solver data and temporary arrays also contribute to peak RSS.
     """
 
     def __init__(
-        self, model, old, sources, dt, *, eigenstress=None, order=20, backend="dense"
+        self,
+        model,
+        old,
+        sources,
+        dt,
+        *,
+        eigenstress=None,
+        order=20,
+        backend="dense",
+        fmm_projection_mib=32
     ):
         if len(model.regions) != 1 or model.interfaces:
             raise ValueError(
@@ -104,7 +115,9 @@ class BiotDomainStep:
                 if isinstance(model.mechanics, LoadControlledPlate)
                 else None
             )
-            self.state, self.loads, self.residual = solve_biot(self, mask, data, plate)
+            self.state, self.loads, self.residual = solve_biot(
+                self, mask, data, plate, fmm_projection_mib
+            )
             return
         if backend not in ("dense", "auto"):
             raise ValueError("Unknown Biot boundary backend")

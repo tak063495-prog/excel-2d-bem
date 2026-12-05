@@ -27,7 +27,18 @@ def main():
         action="store_true",
         help="Run Dense first for a single cold pair.",
     )
+    parser.add_argument(
+        "--biot-projection-mib",
+        type=int,
+        default=32,
+        help="Projection budget for the current Biot FMM only.",
+    )
     args = parser.parse_args()
+    if args.biot_projection_mib <= 0 or (
+        args.case != "biot3d" and args.biot_projection_mib != 32
+    ):
+        parser.error("--biot-projection-mib requires a positive Biot projection budget")
+
     if args.dense_first and not args.single:
         parser.error("--dense-first applies only to --single")
 
@@ -70,6 +81,8 @@ def main():
                         if args.case == "biot3d"
                         else [str(n), str(target)]
                     )
+                    if args.case == "biot3d" and label == "fmm":
+                        arguments.append(str(args.biot_projection_mib))
                     start = time.perf_counter()
                     subprocess.run(
                         [sys.executable, str(script), backend, *arguments],

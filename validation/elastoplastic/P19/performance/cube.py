@@ -12,7 +12,7 @@ from elasticbem.seepage import HydraulicRegion
 from elasticbem.biot_domain import BiotDomainStep
 
 
-def run(backend, order, n, panel_order=2, *, boundary_fields=False):
+def run(backend, order, n, panel_order=2, *, boundary_fields=False, projection_mib=32):
     alpha, S = 0.7, 0.003
     spec, _ = region("cube", 3, n=n, order=panel_order, E=1000.0, nu=0.2)
     spec["material"]["gamma"] = alpha * 9.81
@@ -44,7 +44,18 @@ def run(backend, order, n, panel_order=2, *, boundary_fields=False):
     P = np.diag([0.02, 0.01, -0.01])
     start = time.perf_counter()
     step = BiotDomainStep(
-        model, old, [0.0], 0.2, eigenstress=[P], order=order, backend=backend
+        model,
+        old,
+        [0.0],
+        0.2,
+        eigenstress=[P],
+        order=order,
+        backend=backend,
+        **(
+            {"fmm_projection_mib": projection_mib}
+            if projection_mib != 32 and backend == "fmm"
+            else {}
+        ),
     )
     x = np.array([[0.3, 0.4, 0.6], [0.5, 0.5, 0.5], [0.7, 0.65, 0.35]])
     field = step.evaluate(x, backend=backend)
@@ -81,6 +92,7 @@ if __name__ == "__main__":
                 int(sys.argv[3]),
                 int(sys.argv[5]) if len(sys.argv) > 5 else 2,
                 boundary_fields=True,
+                projection_mib=int(sys.argv[6]) if len(sys.argv) > 6 else 32,
             ),
             indent=2,
         )

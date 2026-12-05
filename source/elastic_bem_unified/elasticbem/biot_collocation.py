@@ -38,14 +38,17 @@ def coefficients(kernel, offset):
 
 
 class BiotCollocation:
-    def __init__(self, step):
+    def __init__(self, step, projection_mib=32):
+        if type(projection_mib) is not int or projection_mib <= 0:
+            raise ValueError("Biot projection budget must be a positive integer in MiB")
         mesh = step.mesh.recentered()
         self.kernel = k = step.kernel
         d = k.dimension
         n = d + 1
         bounds = mesh.v[:: mesh.nfield]
         source_centers = bounds.mean(axis=1)
-        projection_budget = 32 * 1024**2
+        projection_budget = projection_mib * 1024**2
+        self.translation_budget = max(projection_budget, 64 * 1024**2)
         plan = self.plan = SourceTargetPlan(mesh.x, source_centers, bounds, 4, 0.28)
         if d == 3 and mesh.order == 0:
             # Coarsen the leaves if the small-block representation would spill
@@ -272,7 +275,7 @@ class BiotCollocation:
             K = self.cache.get(key)
             if K is None:
                 K = self.translation(a, b)
-                if K.nbytes + self.cache_bytes <= 64 * 1024**2:
+                if K.nbytes + self.cache_bytes <= self.translation_budget:
                     self.cache[key] = K
                     self.cache_bytes += K.nbytes
             for start in range(0, len(sources), 16):

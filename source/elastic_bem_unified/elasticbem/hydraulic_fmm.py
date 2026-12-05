@@ -702,7 +702,7 @@ class HydraulicCollocation:
         )
 
 
-def solve_biot(step, mask, data, plate):
+def solve_biot(step, mask, data, plate, projection_mib=32):
     """Mixed-trace Biot GMRES with direct histories and independent row audit."""
     from scipy.sparse.linalg import LinearOperator, gmres
 
@@ -714,9 +714,10 @@ def solve_biot(step, mask, data, plate):
 
     from .biot_collocation import BiotCollocation
 
-    plan = BiotCollocation(step)
+    plan = BiotCollocation(step, projection_mib)
     layer = plan.apply
     step.fmm_stats = plan.plan.stats()
+    step.fmm_stats["projection_budget_mib"] = projection_mib
     n = data.shape[1]
     rhs, unit = map(np.asarray, zip(*(step._volume(pt) for pt in x)))
     correction = np.zeros((len(x), n, n))
