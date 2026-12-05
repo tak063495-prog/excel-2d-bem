@@ -1,0 +1,194 @@
+{
+  "p3": {
+    "status": "PASS",
+    "scope": "Exact MC constitutive points",
+    "cases": [
+      {
+        "test": "active-set oracle phi=30.0 psi=0.0 c=10.0",
+        "status": "PASS",
+        "seconds": 0.21992032999992261
+      },
+      {
+        "test": "active-set oracle phi=30.0 psi=10.0 c=10.0",
+        "status": "PASS",
+        "seconds": 0.25280699800009643
+      },
+      {
+        "test": "active-set oracle phi=30.0 psi=30.0 c=10.0",
+        "status": "PASS",
+        "seconds": 0.25349214199991366
+      },
+      {
+        "test": "active-set oracle phi=0.0 psi=0.0 c=10.0",
+        "status": "PASS",
+        "seconds": 0.2683594180000455
+      },
+      {
+        "test": "active-set oracle phi=30.0 psi=0.0 c=0.0",
+        "status": "PASS",
+        "seconds": 0.23995613799979765
+      },
+      {
+        "test": "triaxial compression psi=0.0",
+        "status": "PASS",
+        "seconds": 0.0008780760001627641
+      },
+      {
+        "test": "triaxial extension psi=0.0",
+        "status": "PASS",
+        "seconds": 0.0008369560000573983
+      },
+      {
+        "test": "repeated-root rotations psi=0.0",
+        "status": "PASS",
+        "seconds": 0.016682575000004363
+      },
+      {
+        "test": "triaxial compression psi=10.0",
+        "status": "PASS",
+        "seconds": 0.000776703999918027
+      },
+      {
+        "test": "triaxial extension psi=10.0",
+        "status": "PASS",
+        "seconds": 0.0007935339999676216
+      },
+      {
+        "test": "repeated-root rotations psi=10.0",
+        "status": "PASS",
+        "seconds": 0.01670213500005957
+      },
+      {
+        "test": "triaxial compression psi=30.0",
+        "status": "PASS",
+        "seconds": 0.0007684649999646354
+      },
+      {
+        "test": "triaxial extension psi=30.0",
+        "status": "PASS",
+        "seconds": 0.000794555000084074
+      },
+      {
+        "test": "repeated-root rotations psi=30.0",
+        "status": "PASS",
+        "seconds": 0.01995569600012459
+      },
+      {
+        "test": "3D tangent face",
+        "status": "PASS",
+        "seconds": 0.012770131000024776
+      },
+      {
+        "test": "3D tangent edge_max",
+        "status": "PASS",
+        "seconds": 0.021287755000003017
+      },
+      {
+        "test": "3D tangent edge_min",
+        "status": "PASS",
+        "seconds": 0.012957472000152848
+      },
+      {
+        "test": "plane_strain tangent",
+        "status": "PASS",
+        "seconds": 0.012029716000142798
+      },
+      {
+        "test": "plane_stress tangent",
+        "status": "PASS",
+        "seconds": 0.051740997000024436
+      },
+      {
+        "test": "plane-stress independent thickness psi=0.0",
+        "status": "PASS",
+        "seconds": 0.18920917700006612
+      },
+      {
+        "test": "plane-stress independent thickness psi=10.0",
+        "status": "PASS",
+        "seconds": 0.2987381010000263
+      },
+      {
+        "test": "plane-stress independent thickness psi=30.0",
+        "status": "PASS",
+        "seconds": 0.530289699999912
+      },
+      {
+        "test": "history lifecycle",
+        "status": "PASS",
+        "seconds": 0.0041060559999550605
+      },
+      {
+        "test": "one-sided nonsmooth derivatives",
+        "status": "PASS",
+        "seconds": 0.019674194999879546
+      },
+      {
+        "test": "close distinct principal roots tangent",
+        "status": "PASS",
+        "seconds": 0.0036011530000905623
+      },
+      {
+        "test": "zero-strength plane-stress origin and tangent",
+        "status": "PASS",
+        "seconds": 0.026989671000137605
+      },
+      {
+        "test": "plane-state history/restart against oracle",
+        "status": "PASS",
+        "seconds": 0.632749332000003
+      },
+      {
+        "test": "hydrostatic/apex/degenerate cases and input guards",
+        "status": "PASS",
+        "seconds": 0.00570300699996551
+      }
+    ]
+  },
+  "p5": {
+    "status": "PASS",
+    "scope": "2D only",
+    "cases": [
+      {
+        "test": "uniform plane_strain",
+        "status": "PASS",
+        "seconds": 2.075179543999866
+      },
+      {
+        "test": "mixed plane_strain",
+        "status": "PASS",
+        "seconds": 3.129928994000011
+      },
+      {
+        "test": "two cells plane_strain",
+        "status": "PASS",
+        "seconds": 4.024004453000089
+      },
+      {
+        "test": "uniform plane_stress",
+        "status": "PASS",
+        "seconds": 2.226275396999881
+      },
+      {
+        "test": "mixed plane_stress",
+        "status": "PASS",
+        "seconds": 3.7061350640001365
+      },
+      {
+        "test": "two cells plane_stress",
+        "status": "PASS",
+        "seconds": 4.355512316999921
+      },
+      {
+        "test": "failures and output",
+        "status": "PASS",
+        "seconds": 1.8370898240000315
+      },
+      {
+        "test": "cache and input",
+        "status": "PASS",
+        "seconds": 0.5589702859999761
+      }
+    ]
+  }
+}
