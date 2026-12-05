@@ -50,3 +50,5 @@ S7 Davis/MSSR: 適用条件・低減後phi/psiの規則を原文から導出し�
 - PR14のF5–F19、固定A逆作用/H-ACA/圧縮M2L/バッチ、Deflated GMRES/FGMRESの検証済み範囲を統合。近限界の左右モードを粗空間/deflation候補とし、非対称性を維持。新たな枝に古いdeflationを無条件再利用しない。Dense LU再利用も比較。総wallに組立・履歴再生・監視・直接認証・適応を含める。warmup+3回、RSS/状態点/係数/境界DOF/反復を報告。
 - PR16 v2: 参照区間から5%以内候補、Fs分割差2%、探索分解能.005、原材料・限界状態・履歴・物理・独立診断必須。v3との整合、既定strict境界/構成/局所1e-8、合力1e-7を保全。最大内点1%は診断であって一律gateではないが、機構を支配する未解決降伏違反はUNDETERMINED。Fs過大評価を独立検証。全Case1–4で同じ目的精度・総時間と状態点数を比較。全Case Fs未確定、数値試験なしでPASSにしない。
 - 成果物 validation/elastoplastic/P8/BEM-first/collocation_goal_adaptivity/S0..S9/ にSHA、入力、履歴、設計/holdout点、局所感度/実測変化、非線形失敗、Fs推定/不確かさ、監視費、総時間/RSS、回帰/静的レビューを保存。S0/S1/S3先行、S4/S5並行、S2と統合、S6/7独立対照、S8/9最終。成功した候補のみ採用。PR15への統合は担当者が最新枝と照合してレビュー後に判断。main直接マージ禁止、P8未達・Draft維持。
+
+[Case3のS0・S1・S3試作と回帰](../../validation/elastoplastic/P8/BEM-first/collocation_goal_adaptivity/RESULTS.md)
