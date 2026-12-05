@@ -85,6 +85,9 @@ s["F_kind"] = "whole-surface limit" if s["limit_reached"] else "DIAGNOSTIC (no p
 s["rel"] = {k: (None if s.get("F_max") is None else s["F_max"] / case[k] - 1) for k in ("espfem", "fem")}
 import resource  # noqa: E402
 peak_rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+GAP_OPEN_M = 1e-12  # opening threshold for the reported node state (stored gaps of closed nodes are ~1e-19 or less)
+
+
 def _dump():  # dense reference dump for later FMM comparison (no matrices)
     import csv
     import platform
@@ -97,7 +100,9 @@ def _dump():  # dense reference dump for later FMM comparison (no matrices)
                         F=np.array([r["F"] for r in recs]),
                         slip=np.array([st_["result"].jump for st_ in steps]), opening=np.array([st_.get("gap") for st_ in steps]),
                         shear=np.array([st_["result"].shear for st_ in steps]), compression=np.array([st_["result"].compression for st_ in steps]),
-                        capacity=np.array([st_["result"].capacity for st_ in steps]), sliding=np.array([st_["result"].sliding for st_ in steps]))
+                        capacity=np.array([st_["result"].capacity for st_ in steps]), sliding=np.array([st_["result"].sliding for st_ in steps]),
+                        slide_mask=np.array([st_.get("slide_mask", st_["result"].sliding) for st_ in steps]),
+                        open_mask=np.array([st_.get("open_mask", np.zeros(len(pairs), bool)) for st_ in steps]))
     with open(os.path.join(dd, "steps.csv"), "w", newline="") as fh:
         w = csv.writer(fh)
         keys = ["F", "mean_slip_m", "max_slip_m", "max_gap_m", "sliding_nodes", "open_nodes", "nodes", "newton_iterations",
@@ -111,8 +116,10 @@ def _dump():  # dense reference dump for later FMM comparison (no matrices)
                                                       r["contact"].get("constitutive_relative")])
     def dump_nodes(k, name):
         st_ = steps[k]; res = st_["result"]; g = np.asarray(st_.get("gap", np.zeros(len(pairs))), float)
-        opn = g > 0
-        state = np.where(opn, "open", np.where(np.asarray(res.sliding, bool), "slide", "stick"))
+        if "open_mask" in st_:  # active set of the accepted step (same masks as sliding_nodes/open_nodes)
+            state = np.where(st_["open_mask"], "open", np.where(st_["slide_mask"], "slide", "stick"))
+        else:
+            state = np.where(g > GAP_OPEN_M, "open", np.where(np.asarray(res.sliding, bool), "slide", "stick"))
         with open(os.path.join(dd, name), "w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["node", "x_m", "y_m", "tx", "ty", "nx", "ny", "slip_m", "opening_m", "shear_kPa", "compression_kPa",
@@ -141,7 +148,7 @@ def _dump():  # dense reference dump for later FMM comparison (no matrices)
                              plateau_tol=float(os.environ.get("PLATEAU_TOL", "1e-5")), max_steps=int(os.environ.get("MAX_STEPS", "600")),
                              newton_tol=1e-9, contact_converged_if_all_relatives_le=1e-8),
                 force_balance=dict(gauss_order=32, definition="max over regions upper/lower/whole of |boundary traction integral + body force| / scale"),
-                state_rule="open: stored gap > 0; slide: |slip increment| > 1e-8 in the step; stick otherwise",
+                state_rule="active set of the accepted follow2 step (open_mask / slide_mask, the same masks that give sliding_nodes and open_nodes); stick otherwise",
                 random_seed=None, randomness="none (deterministic; no random numbers are used)",
                 threads=int(os.environ.get("THREADS", "1")), host=dict(python=platform.python_version(), numpy=np.__version__, machine=platform.machine(),
                                                                          processor=platform.processor(), cpu_count=os.cpu_count()),
