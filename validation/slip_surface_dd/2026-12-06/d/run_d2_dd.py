@@ -104,7 +104,7 @@ def _dump():  # dense reference dump for later FMM comparison (no matrices)
                         slide_mask=np.array([st_.get("slide_mask", st_["result"].sliding) for st_ in steps]),
                         open_mask=np.array([st_.get("open_mask", np.zeros(len(pairs), bool)) for st_ in steps]))
     with open(os.path.join(dd, "steps.csv"), "w", newline="") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         keys = ["F", "mean_slip_m", "max_slip_m", "max_gap_m", "sliding_nodes", "open_nodes", "nodes", "newton_iterations",
                 "max_force_rel", "max_tension_kPa"]
         w.writerow(["step"] + keys + ["force_rel_upper", "force_rel_lower", "force_rel_whole", "contact_converged",
@@ -121,7 +121,7 @@ def _dump():  # dense reference dump for later FMM comparison (no matrices)
         else:
             state = np.where(g > GAP_OPEN_M, "open", np.where(np.asarray(res.sliding, bool), "slide", "stick"))
         with open(os.path.join(dd, name), "w", newline="") as fh:
-            w = csv.writer(fh)
+            w = csv.writer(fh, lineterminator="\n")
             w.writerow(["node", "x_m", "y_m", "tx", "ty", "nx", "ny", "slip_m", "opening_m", "shear_kPa", "compression_kPa",
                         "capacity_kPa", "cohesion_factor", "debonded", "state"])
             cf = st_.get("cohesion_factor"); db = st_.get("debonded")
