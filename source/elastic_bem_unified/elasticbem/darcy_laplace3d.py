@@ -170,11 +170,13 @@ class LaplacePanels:
         )
         # Bound distance-array temporaries independently of total panel count.
         q = len(self.high_w)
+        # Keep the same work-array ceiling for higher user-selected quadrature orders.
+        panel_batch = min(256, max(1, 589824 // (16 * q)))
         for a in range(0, len(h), 16):
             rows = slice(a, a + 16)
             x = self.x[rows]
-            for b in range(0, len(h), 256):
-                cols = slice(b, b + 256)
+            for b in range(0, len(h), panel_batch):
+                cols = slice(b, b + panel_batch)
                 r = cdist(x, self.high[cols].reshape(-1, 3))
                 inv = np.divide(1.0, r, out=r, where=r != 0.0).reshape(len(x), -1, q)
                 w = self.area[cols] / (4 * np.pi)
