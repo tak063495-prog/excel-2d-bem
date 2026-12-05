@@ -8,15 +8,7 @@ from elasticbem.seepage import HydraulicRegion, solve_seepage
 from generate_examples import region
 
 
-def peak_kib():
-    if sys.platform == "win32":
-        import psutil
-
-        return psutil.Process().memory_info().peak_wset / 1024
-    import resource
-
-    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    return rss / 1024 if sys.platform == "darwin" else rss
+from verify_hydro import peak_kib
 
 
 def run(backend, n):

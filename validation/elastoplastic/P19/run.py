@@ -18,6 +18,7 @@ if __name__ == "__main__":
         ("check", "layers"),
         ("biot", "biot"),
         ("interfaces", "interfaces"),
+        ("transient", "transient"),
         ("coupled", "confined"),
         ("drainage_response", "drainage"),
         ("benchmark", "benchmark"),

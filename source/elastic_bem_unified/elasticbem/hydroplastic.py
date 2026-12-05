@@ -149,10 +149,15 @@ class HydroplasticBEM:
                 gamma_w=model.gamma_w,
                 vertical=model.vertical,
                 gauge_head=0.0 if gauge_head is None else gauge_head,
+                backend=model.hydraulic_backend,
             )
             fixed_p = np.concatenate(
                 [
-                    cell.project(lambda x, r=r: flow.evaluate(r, x)[1])
+                    cell.project(
+                        lambda x, r=r: flow.evaluate(
+                            r, x, backend=model.hydraulic_backend
+                        )[1]
+                    )
                     for r, cells in enumerate(model.cells)
                     for cell in cells
                 ]

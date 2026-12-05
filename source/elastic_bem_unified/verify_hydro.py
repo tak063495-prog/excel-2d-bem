@@ -2,7 +2,6 @@
 import json
 from pathlib import Path
 import platform
-import resource
 import subprocess
 import sys
 import time
@@ -20,6 +19,17 @@ from elasticbem.poroelastic import (
 )
 from elasticbem.seepage import AffineFluidField, HydraulicInterface, HydraulicRegion, _RegionOperator, solve_seepage
 from generate_examples import box_mesh, region, two_material_model
+
+
+def peak_kib():
+    if sys.platform == "win32":
+        import psutil
+
+        return psutil.Process().memory_info().peak_wset / 1024
+    import resource
+
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return rss / 1024 if sys.platform == "darwin" else rss
 
 
 def constant(value):
@@ -918,7 +928,7 @@ def main():
         "P14":"Plane-strain Mandel, angular-integrated 3D homogeneous spherical Cryer, and closed bonded columns.",
         "Cryer_unstructured_3D":"Not certified. See transient/RESULTS.md for tetrahedral octant diagnostics."
     }
-    report["peak_rss_kib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    report["peak_rss_kib"] = peak_kib()
     output = Path(sys.argv[1])
     output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     return int(any(item["status"] != "PASS" for item in report["checks"].values()))
