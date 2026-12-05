@@ -88,16 +88,19 @@ class ReducedElastoplasticProblem(DenseElastoplasticProblem):
             epsilon=self.L@z+self.R@p+factor*self.known_strain
         update,trials,derivatives=self._local(epsilon,parent,jacobian)
         if not jacobian:return p-update,trials,z
-        B=np.zeros((self.np,self.ne))
-        for i,D in enumerate(derivatives):B[i*self.kp:(i+1)*self.kp,i*self.ke:(i+1)*self.ke]=D
-        if self.method=='reduced_lu':J=np.eye(self.np)-B@self.S
+        blocks=np.asarray(derivatives).reshape(self.m,self.kp,self.ke)
+        if self.method=='reduced_lu':
+            J=np.eye(self.np)-(blocks@self.S.reshape(self.m,self.ke,self.np)).reshape(self.np,self.np)
         else:
             # The inverse action is a nonsymmetric GMRES solve; no explicit
             # A, inverse, Schur matrix or CG iteration is constructed here.
             # Keep a consistent high-accuracy linear action for Krylov. The
             # looser outer residual inverse is not accurate enough to solve
             # this tangent system to 1e-9 (notably in gravity columns).
-            def jv(v):return v-B@(self.L@self.elastic_inverse(self.Q@v,1e-13)+self.R@v)
+            def jv(v):
+                strain=self.L@self.elastic_inverse(self.Q@v,1e-13)+self.R@v
+                update=(blocks@strain.reshape(self.m,self.ke,1)).reshape(self.np)
+                return v-update.reshape(v.shape)
             J=LinearOperator((self.np,self.np),matvec=jv,dtype=float)
         return p-update,trials,z,J
 

@@ -1,0 +1,198 @@
+{
+  "baseline_sha": "4f0c08fa55b014a21dfeefe9d6ce481b12eab1bf",
+  "candidate_sha": "388a7b6b8e0ad4b8304e966ecb9b06bbd2d2aefb",
+  "source_hashes": {
+    "constant_source_action.py": "f85acbca2a0d61a4b0d7bb0d54e67bee5cead3c6c57e8b48c3b7bf386731210a",
+    "source_fmm.py": "db6cfd02a382c903c5c86bbf63137b4104a56c8778ed9eee01c614c831379acc",
+    "model.py": "80b06be5f50e14efe6ec2576e4bc19f460f6dec4cdbd5555f674f54c1657e4ee",
+    "operators.py": "92ff1b07b74ed22b10ac03cccc5ff6bb1150a7c0ef031a7d69e8eadbb24f10f9",
+    "elastic_elimination.py": "6e1cb53ad8b85a0e2b94259e6da55ad361bd72b4f6b616fb5440dce3549ff667",
+    "elastoplastic.py": "1b419ae4244701718b375fbc7cfc2f1d024a8b30f9b03c6598f30622a5bdaecd",
+    "fmm_elastoplastic.py": "d010da8bbb8759c7d6b05744016917e94424bcd68fca0a1de969210a44a57991"
+  },
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "cpu": "x86_64",
+  "python": "3.12.3",
+  "blas_threads": 1,
+  "numpy": "2.3.5",
+  "scipy": "1.18.1",
+  "summaries": [
+    {
+      "level": 1,
+      "variants": {
+        "baseline_fmm": {
+          "process_wall_seconds": {
+            "median": 0.8206738220001171,
+            "min": 0.8150214979996235,
+            "max": 0.8390478629999052
+          },
+          "setup_seconds": {
+            "median": 0.07247118500026772,
+            "min": 0.07068758500008698,
+            "max": 0.07592471399993883
+          },
+          "peak_rss_mib": {
+            "median": 81.515625,
+            "min": 80.76171875,
+            "max": 81.89453125
+          },
+          "max_history_error": 3.3910085289122093e-13
+        },
+        "candidate_fmm": {
+          "process_wall_seconds": {
+            "median": 0.7150867909999761,
+            "min": 0.7030007739999746,
+            "max": 0.7321360129999448
+          },
+          "setup_seconds": {
+            "median": 0.0612033029997292,
+            "min": 0.0586084070000652,
+            "max": 0.061558713000067655
+          },
+          "peak_rss_mib": {
+            "median": 79.63671875,
+            "min": 79.55859375,
+            "max": 79.7421875
+          },
+          "max_history_error": 3.3910085289122093e-13
+        },
+        "baseline_dense": {
+          "process_wall_seconds": {
+            "median": 0.6129501909999817,
+            "min": 0.5974582020003254,
+            "max": 0.6458723820001069
+          },
+          "setup_seconds": {
+            "median": 0.04398523600002591,
+            "min": 0.04037985600007232,
+            "max": 0.04428241799996613
+          },
+          "peak_rss_mib": {
+            "median": 79.55859375,
+            "min": 79.3984375,
+            "max": 80.25
+          },
+          "max_history_error": 0.0
+        }
+      }
+    },
+    {
+      "level": 2,
+      "variants": {
+        "baseline_fmm": {
+          "process_wall_seconds": {
+            "median": 4.2362736180002685,
+            "min": 4.171553132000099,
+            "max": 4.269303872999899
+          },
+          "setup_seconds": {
+            "median": 0.31641112899978907,
+            "min": 0.3081368240000302,
+            "max": 0.340789123000377
+          },
+          "peak_rss_mib": {
+            "median": 85.4921875,
+            "min": 85.26953125,
+            "max": 86.1328125
+          },
+          "max_history_error": 2.3247986650868902e-12
+        },
+        "candidate_fmm": {
+          "process_wall_seconds": {
+            "median": 2.6748877750001157,
+            "min": 2.6664030700003423,
+            "max": 2.6787988599999153
+          },
+          "setup_seconds": {
+            "median": 0.27537402799998745,
+            "min": 0.27064392700003737,
+            "max": 0.28386754900020605
+          },
+          "peak_rss_mib": {
+            "median": 82.0625,
+            "min": 81.97265625,
+            "max": 82.41796875
+          },
+          "max_history_error": 2.3247986650868902e-12
+        },
+        "baseline_dense": {
+          "process_wall_seconds": {
+            "median": 1.8343148430003566,
+            "min": 1.808395480999934,
+            "max": 1.8679810359999465
+          },
+          "setup_seconds": {
+            "median": 0.12991166000028898,
+            "min": 0.12947401699966576,
+            "max": 0.1306676270000935
+          },
+          "peak_rss_mib": {
+            "median": 81.91796875,
+            "min": 81.52734375,
+            "max": 82.078125
+          },
+          "max_history_error": 0.0
+        }
+      }
+    },
+    {
+      "level": 3,
+      "variants": {
+        "baseline_fmm": {
+          "process_wall_seconds": {
+            "median": 9.925400546000219,
+            "min": 9.620233463000204,
+            "max": 10.373680175000118
+          },
+          "setup_seconds": {
+            "median": 0.8528264990000025,
+            "min": 0.8094720120002421,
+            "max": 0.9232445249999728
+          },
+          "peak_rss_mib": {
+            "median": 89.27734375,
+            "min": 88.7109375,
+            "max": 89.43359375
+          },
+          "max_history_error": 3.23182016972849e-12
+        },
+        "candidate_fmm": {
+          "process_wall_seconds": {
+            "median": 7.005164648000118,
+            "min": 6.8690860579999935,
+            "max": 7.285720264999782
+          },
+          "setup_seconds": {
+            "median": 0.8223322359999656,
+            "min": 0.7855057659999147,
+            "max": 0.8560279160001301
+          },
+          "peak_rss_mib": {
+            "median": 82.82421875,
+            "min": 82.61328125,
+            "max": 83.0703125
+          },
+          "max_history_error": 3.23182016972849e-12
+        },
+        "baseline_dense": {
+          "process_wall_seconds": {
+            "median": 5.044756996999695,
+            "min": 4.968735516999914,
+            "max": 5.054135267999754
+          },
+          "setup_seconds": {
+            "median": 0.28119536700023673,
+            "min": 0.2744159089997993,
+            "max": 0.2961407580000923
+          },
+          "peak_rss_mib": {
+            "median": 82.01953125,
+            "min": 81.31640625,
+            "max": 82.3203125
+          },
+          "max_history_error": 0.0
+        }
+      }
+    }
+  ]
+}

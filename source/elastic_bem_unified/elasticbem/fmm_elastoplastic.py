@@ -21,12 +21,15 @@ from .adaptive_problem import BoundaryBundle,boundary_key
 
 class _DirectBoundary:
     def __init__(self,mesh,mat):self.mesh=mesh;self.mat=mat
-    def apply(self,t,u):
-        mesh=self.mesh;ids=np.arange(len(mesh.x));out=np.zeros_like(mesh.x)
+    def apply_split(self,t,u):
+        mesh=self.mesh;ids=np.arange(len(mesh.x))
+        traction=np.zeros_like(mesh.x);displacement=np.zeros_like(mesh.x)
         for start in range(0,len(ids),4):
             rows=ids[start:start+4];G,T=blocks(mesh,rows,ids,self.mat)
-            out[rows]=np.einsum('nsij,sj->ni',G,t)+np.einsum('nsij,sj->ni',T,u)-np.einsum('nij,nj->ni',T.sum(axis=1),u[rows])
-        return out
+            traction[rows]=np.einsum('nsij,sj->ni',G,t)
+            displacement[rows]=(np.einsum('nsij,sj->ni',T,u)
+                                -np.einsum('nij,nj->ni',T.sum(axis=1),u[rows]))
+        return displacement,traction
 
 
 class FMMElastoplasticProblem(ReducedElastoplasticProblem):
@@ -76,23 +79,16 @@ class FMMElastoplasticProblem(ReducedElastoplasticProblem):
         # L remains an explicit finite map. Its setup/memory and every final
         # direct certification are included in end-to-end timings, never hidden
         # in an FMM-only speed claim.
-        maps=[];self.known_strain=np.zeros(self.ne)
+        self.known_strain=np.zeros(self.ne)
+        self.L=np.zeros((self.ne,self.n))
         for k,r in enumerate(self.regions):
             ids=self.region_cells[k]
-            if not ids:maps.append(None);continue
+            if not ids:continue
             mapping=BoundaryStrainMap(self._cell_points(ids),r['mesh'],r['mat'],
                        u_scale=self.length,t_scale=r['mat'].E,stress_tol=1e-7)
-            maps.append(mapping)
-            known=mapping.apply(self.u0[k],self.t0[k],True).reshape(len(ids),self.ke)
-            for row,index in enumerate(ids):self.known_strain[index*self.ke:(index+1)*self.ke]=known[row]
-        self.L=np.empty((self.ne,self.n))
-        for j in range(self.n):
-            z=np.zeros(self.n);z[j]=self.length;uu,tt=self.decode(z);column=np.zeros(self.ne)
-            for k,mapping in enumerate(maps):
-                if mapping is None:continue
-                ids=self.region_cells[k];values=mapping.apply(uu[k],tt[k]).reshape(len(ids),self.ke)
-                for row,index in enumerate(ids):column[index*self.ke:(index+1)*self.ke]=values[row]
-            self.L[:,j]=column
+            rows=(np.asarray(ids)[:,None]*self.ke+np.arange(self.ke)).ravel()
+            self.known_strain[rows]=mapping.apply(self.u0[k],self.t0[k],True)
+            self.actions.scatter_regional_columns(self.L,rows,k,mapping.U,mapping.T,self.length)
         self.A=self.actions.operator();self._assemble_sources()
         if self.boundary_bundle is None:
             self.b.setflags(write=False)
@@ -137,22 +133,23 @@ class FMMElastoplasticProblem(ReducedElastoplasticProblem):
         except RuntimeError as exc:
             raise NonlinearError('FMM_ACTION_UNMET',str(exc),dict(parent_preserved=True)) from exc
 
+    def _certify_boundary_actions(self, region, traction, displacement):
+        return _DirectBoundary(region['mesh'],region['mat']).apply_split(-traction,displacement)
+
     def certify(self,state):
         # Independent final direct action. Do not certify FMM accuracy by
         # applying the same approximate operator a second time.
-        saved=[r['op'] for r in self.regions];gravity=self.gravity
+        gravity=self.gravity
         try:
             self.gravity=[boundary_rhs(r['mesh'],r['mat'])[0] for r in self.regions]
-            for r in self.regions:r['op']=_DirectBoundary(r['mesh'],r['mat'])
             return super().certify(state)
         finally:
             self.gravity=gravity
-            for r,op in zip(self.regions,saved):r['op']=op
 
     def solve_path(self,factors,parent=None):
         regions,u,t,report=super().solve_path(factors,parent)
         report.update(backend='fmm',coupling='reduced_fmm',explicit_boundary_strain_map_MB=self.L.nbytes/1024**2,
-                      explicit_local_derivative_storage_MB=self.np*self.ne*8/1024**2,
+                      explicit_local_derivative_storage_MB=self.m*self.kp*self.ke*8/1024**2,
                       explicit_dense_source_matrix=False,source_storage_scope='direct near CSR blocks; may be full in all-near cases',
                       final_certification='direct boundary/source integrals; unchanged P4 gates',
                       gravity_fmm=self.gravity_reports,
