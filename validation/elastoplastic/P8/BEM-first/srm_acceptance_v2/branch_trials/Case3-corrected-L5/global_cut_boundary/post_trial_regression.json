@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "original_candidates_all_rejected": 24,
+  "first_extra_decreasing_cut": 24,
+  "linear_relative_residual": 1.0091455670618406e-14,
+  "initial_signed_derivative": {
+    "direction": "newton",
+    "sign": 1.0,
+    "h": 1e-05,
+    "relative_derivative_error": 2.1965750110839058e-07,
+    "worst_cell": 90,
+    "maximum_cell_derivative_error": 2.2311387013434792e-12,
+    "norm_merit_slope_prediction": -0.9999999999999996,
+    "norm_merit_slope_observed": -0.999999987375567,
+    "candidate_residual_norm": 2.2277050645457165e-05
+  },
+  "failed_forward_derivative": {
+    "direction": "newton",
+    "sign": 1.0,
+    "h": 1e-05,
+    "relative_derivative_error": 14.521138321342114,
+    "worst_cell": 15,
+    "maximum_cell_derivative_error": 1.5042750617745156e-05,
+    "norm_merit_slope_prediction": -1.000000000000001,
+    "norm_merit_slope_observed": 13.521121833061649,
+    "candidate_residual_norm": 1.0360609639171259e-06
+  },
+  "failed_reverse_derivative": {
+    "direction": "newton",
+    "sign": -1.0,
+    "h": 1e-05,
+    "relative_derivative_error": 1.6232180324662357e-06,
+    "worst_cell": 75,
+    "maximum_cell_derivative_error": 7.871333340033587e-13,
+    "norm_merit_slope_prediction": -1.000000000000001,
+    "norm_merit_slope_observed": -0.999999827602856,
+    "candidate_residual_norm": 1.035931254997859e-06
+  },
+  "hashes": {
+    "failed_global_tangent": "45d433a0b2bfcec6870cdfa52980ebf9371562f5de2d88b79de382a8de53f843",
+    "global_cut_boundary": "971b10f0f749de49b648601dde71a782d2f225fe77ab9580f18239f57df72993"
+  },
+  "Fs": null,
+  "P8_status": "UNDETERMINED",
+  "scope": "Local cause of this reproduced stopping event: finite search window and active-face transition. More cuts alone are not thereby shown to converge, and no universal stopping or collapse cause is asserted."
+}

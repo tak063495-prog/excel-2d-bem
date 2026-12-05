@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "full_replay": 19,
+  "original_independent_prefix_numerically_preserved": true,
+  "prefix_maximum_absolute_differences": {
+    "stress": 1.4210854715202004e-14,
+    "displacement": 6.938893903907228e-18,
+    "independent_plastic_strain": 0.0,
+    "relative_errors": 2.476566611735927e-16
+  },
+  "maximum_indicator": 1.8701014316580606,
+  "worst_step": 18,
+  "worst_F": 0.9886709031262507,
+  "worst_point": [
+    16.022476395604954,
+    3.9443689687259926
+  ],
+  "selected_counts_over_1_5_10_percent": [
+    35,
+    17,
+    14
+  ],
+  "domain_point_maximum": 0.2324411419234702,
+  "domain_points_over_1_percent_at_worst_step": 19,
+  "direct_yield_witness": {
+    "relative_excess": 0.6205940414905119,
+    "excess_kPa": 170.83375548567437,
+    "point": [
+      16.05821774357656,
+      3.98548468626402
+    ],
+    "step": 19,
+    "F": 0.9957900437512507,
+    "gravity": 1.0
+  },
+  "input_hash": "d5b0f1dfac572d704050922705ccc65070ff3441bc4cee2684895f05084b2827",
+  "history_hash": "60f9a3fd909718ea6aba1e755af646b172cb0f9d99f1a22ad0e95d0645c43d75",
+  "replay_hash": "d83a3dd28d6a9ecc55c0e758dcd2eb3a6df068cb856c21a163cd53146ab0c29c",
+  "Fs": null,
+  "P8_status": "UNDETERMINED",
+  "scope": "Regression of failed spatial evidence. Selected counts are not area fractions; diagnostic point thresholds do not alone certify or reject Fs."
+}

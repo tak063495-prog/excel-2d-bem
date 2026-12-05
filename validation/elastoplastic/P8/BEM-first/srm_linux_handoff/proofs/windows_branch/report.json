@@ -1,0 +1,83 @@
+{
+  "status": "PASS",
+  "independent_oracle_F": 2.0,
+  "rows": [
+    {
+      "converged": true,
+      "F": 2.0,
+      "maximum_original_return_residual": 5.421010862427522e-20,
+      "residual_history": [
+        4.4444444444444447e-05,
+        5.421010862427522e-20
+      ],
+      "accepted_directions": [
+        {
+          "kind": "newton",
+          "cut": 0,
+          "residual_norm": 5.750601384777343e-20
+        }
+      ],
+      "residual_evaluations": 4,
+      "max_cuts": 48,
+      "branch_probes": false,
+      "physical_checks": {
+        "boundary_residual": 1.2471833606956324e-16,
+        "constitutive_stress_residual": 4.121032177912141e-16,
+        "local_state_residual": 5.882105278698642e-17,
+        "relative_force_imbalance": 8.695901147789569e-13,
+        "force_imbalance_kN": [
+          1.7763568394002505e-15,
+          4.8697046395318466e-11
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 4,
+        "maximum_independent_displacement_difference_m": 1.9042317093813377e-15,
+        "maximum_independent_stress_difference_kPa": 9.381293573619915e-15
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM_ONLY",
+      "Fs": null
+    },
+    {
+      "converged": true,
+      "F": 2.0,
+      "maximum_original_return_residual": 5.421010862427522e-20,
+      "residual_history": [
+        4.4444444444444447e-05,
+        5.421010862427522e-20
+      ],
+      "accepted_directions": [
+        {
+          "kind": "newton",
+          "cut": 0,
+          "residual_norm": 5.750601384777343e-20
+        }
+      ],
+      "residual_evaluations": 4,
+      "max_cuts": 48,
+      "branch_probes": true,
+      "physical_checks": {
+        "boundary_residual": 1.2471833606956324e-16,
+        "constitutive_stress_residual": 4.121032177912141e-16,
+        "local_state_residual": 5.882105278698642e-17,
+        "relative_force_imbalance": 8.695901147789569e-13,
+        "force_imbalance_kN": [
+          1.7763568394002505e-15,
+          4.8697046395318466e-11
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 4,
+        "maximum_independent_displacement_difference_m": 1.9042317093813377e-15,
+        "maximum_independent_stress_difference_kPa": 9.381293573619915e-15
+      },
+      "parent_preserved": true,
+      "classification": "ACCEPTED_EQUILIBRIUM_ONLY",
+      "Fs": null
+    }
+  ],
+  "parent_preserved": true,
+  "stale_parent_rejected": true,
+  "invalid_controls_rejected": true
+}

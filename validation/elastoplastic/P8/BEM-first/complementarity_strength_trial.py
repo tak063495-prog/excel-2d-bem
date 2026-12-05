@@ -5,6 +5,7 @@ only an original exact-return root with original physical gates is accepted.
 """
 import numpy as np
 from scipy.optimize import least_squares
+from scipy.optimize import nnls
 from relocate_case3 import HERE,read,write,solver_provenance
 from elasticbem.strength_reduction import StrengthReduction,SRMState,SRMFrame,SRMTrial,_positive
 from elasticbem.elastoplastic import CoupledState,CoupledTrial,NonlinearError
@@ -14,6 +15,8 @@ from elasticbem.constitutive_mc import vector,tensor
 def equations(problem,parent):
     if problem.d!=2 or problem.state!='plane_strain' or problem.kp!=4 or len(problem.regions)!=1:
         raise ValueError('Initial complementarity reference requires one 2D plane-strain P0 region.')
+    if problem.method!='reduced_lu' or problem.model.get('solver',{}).get('backend','dense')!='dense' or any(s.get('degree',0)!=0 for r in problem.model['regions'] for s in r['plastic_support']):
+        raise ValueError('Initial complementarity reference requires Dense reduced LU and P0 supports.')
     old=problem.plastic_vector(parent.plastic_states);np_=problem.np;m=problem.m
     constants=[]
     for (_,_,par),state in zip(problem.bindings,parent.plastic_states):
@@ -60,13 +63,40 @@ def equations(problem,parent):
     return evaluate,np.r_[old,np.zeros(6*m)]
 
 
-def trial(solver,parent,F,max_evaluations=120):
+def local_seed(problem,parent,x):
+    """Represent the exact local-return flow in the unsorted principal basis."""
+    q=x[:problem.np];_,local,_=problem.reduced_residual(q,1.,parent)
+    epsilon=problem.epsilon_elastic+problem.S@q
+    for i,((_,_,par),old,t) in enumerate(zip(problem.bindings,parent.plastic_states,local)):
+        strain=np.zeros(6);strain[problem.eindices]=epsilon[3*i:3*(i+1)]
+        stress=par.elastic.stress(tensor(strain)-old.plastic_strain)
+        a,b,shear=stress[0,0],stress[1,1],stress[0,1]
+        if np.hypot((a-b)/2,shear)<1e-12*par.E:raise ValueError('Degenerate in-plane seed spectrum unsupported.')
+        angle=.5*np.arctan2(2*shear,a-b);c,s=np.cos(angle),np.sin(angle);V=np.array([[c,-s,0.],[s,c,0.],[0.,0.,1.]])
+        delta=V.T@(t.state.plastic_strain-old.plastic_strain)@V;diagonal=np.diag(delta)
+        tolerance=1e-10*max(float(np.linalg.norm(delta)),1e-8)
+        if np.linalg.norm(delta-np.diag(diagonal))>tolerance:raise ValueError('Local seed is not coaxial with its trial stress.')
+        returned=np.diag(V.T@t.state.stress@V);faces=par.yield_normals@returned-par.intercept
+        active=np.flatnonzero(abs(faces)<=1e-10*max(1.,abs(par.intercept),float(np.linalg.norm(returned))))
+        multipliers=np.zeros(6)
+        if np.linalg.norm(diagonal)>tolerance:
+            if not len(active):raise ValueError('Nonzero local flow has no active seed face.')
+            multipliers[active],error=nnls(par.flow_normals[active].T,diagonal)
+            if error>tolerance:raise ValueError('Nonnegative seed multipliers do not reconstruct the local flow.')
+        x[problem.np+6*i:problem.np+6*(i+1)]=multipliers
+    return x
+
+
+def trial(solver,parent,F,max_evaluations=120,warm_start=False):
     if type(max_evaluations) is not int or not 1<=max_evaluations<=1000:
         raise ValueError('A bounded positive integer evaluation budget is required.')
+    if type(warm_start) is not bool:raise ValueError('Warm-start flag must be boolean.')
     solver._check(parent);F=_positive(F);p=solver.problem;fixed=parent.current.coupled;before=parent.fingerprint()
     if fixed.factor!=1. or F<=parent.current.strength_factor:raise ValueError('Full gravity and increasing strength factor required.')
     with solver._strength(F):
         evaluate,x0=equations(p,fixed);history=[]
+        if warm_start:x0=local_seed(p,fixed,x0)
+        initial_residual=float(max(abs(evaluate(x0))))
         def fun(x):
             r=evaluate(x);history.append(float(max(abs(r))));return r
         result=least_squares(fun,x0,jac=lambda x:evaluate(x,True)[1],method='trf',tr_solver='lsmr',x_scale='jac',
@@ -74,7 +104,8 @@ def trial(solver,parent,F,max_evaluations=120):
         residual=evaluate(result.x);q=result.x[:p.np];original,local,z=p.reduced_residual(q,1.,fixed)
         detail=dict(F=F,maximum_complementarity_residual=float(max(abs(residual))),maximum_original_return_residual=float(max(abs(original))),
             nfev=result.nfev,residual_history=history,source_unknowns=p.np,multiplier_unknowns=6*p.m,
-            minimum_multiplier=float(min(result.x[p.np:])),temporary_negative_multipliers_allowed=True,Fs=None,parent_preserved=parent.fingerprint()==before)
+            minimum_multiplier=float(min(result.x[p.np:])),temporary_negative_multipliers_allowed=True,warm_start=warm_start,
+            initial_complementarity_residual=initial_residual,Fs=None,parent_preserved=parent.fingerprint()==before)
         if not np.isfinite(residual).all() or not np.isfinite(original).all() or max(abs(residual))>p.tolerance or max(abs(original))>p.tolerance:
             raise NonlinearError('COMPLEMENTARITY_ROOT_UNMET','Global complementarity trial fails original exact-return root certification.',detail)
         candidate=CoupledState(p.signature,z,tuple(t.state for t in local),fixed.factors+(1.,));checks=p.certify(candidate)

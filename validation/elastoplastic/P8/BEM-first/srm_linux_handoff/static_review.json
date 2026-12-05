@@ -1,0 +1,29 @@
+{
+  "status": "REVIEWED_AFTER_REGRESSION",
+  "scope": "Portable SRM handoff, saved-parent continuation and completed directional experiments; no P8 or Linux release certification.",
+  "checks": [
+    "Coherent immutable accepted prefixes and all archived source hashes checked before stopping only the user-selected SRM process families.",
+    "Incomplete inner iterations explicitly restart from a freshly restored committed parent; interrupted trials are not recorded as failed equilibria.",
+    "Restore/continuation smoke test matches an independent constrained-column solution and preserves parent fingerprint.",
+    "Checkpoint and code paths confined to repository; bounded positive budgets; all result directories are new.",
+    "Cold/warm and branch-direction oracle regressions pass; real warm-start failure and incomplete branch-probe preserved.",
+    "Original 24-candidate non-descent window reproduced; extra candidate decreases residual, but longer search alone does not complete the root.",
+    "Full Case3 independent point failure retained; point diagnostics and local acoustic indicators are not promoted to Fs.",
+    "Native strict tolerances, material contract, protected gate/specification/policies unchanged; cylinder execution untouched."
+  ],
+  "source_LF_sha256": {
+    "validation/elastoplastic/P8/BEM-first/srm_linux_handoff/runner.py": "6aff4885f9569bf2ac5b4aeea2a218b073b48f6d5b9ed11f2799106bc2b6eb2f",
+    "validation/elastoplastic/P8/BEM-first/srm_linux_handoff/verify_handoff.py": "b507aff29310780469bb5544e591b9a5f41bef3f58d493363b84647f7b06299f",
+    "validation/elastoplastic/P8/BEM-first/srm_linux_handoff/verify_resume.py": "faafde30a5d690a055c0dcc68306a6fc18ffed997b252a09b11808b074f889f6"
+  },
+  "manifest_sha256": "2b2c047605216871b272a91e125dfe83eccf0fd28694fdcc1054a69e4dd3826e",
+  "regressions": {
+    "proofs/windows_resume_final/resume_regression.json": "6ed82b4a19f9cdecac684f1681d8659342e581fb47eba95a2cc81804ea8390f5",
+    "proofs/windows_warm/report.json": "79ed79af6dd2c9765858efc64028353e8c31db03b3ead6a2a0fc572cdb682012",
+    "proofs/windows_branch/report.json": "88fdc2513be45f15ff40932b4f97d3da88f35fed6e43a00936546c6be9558b17"
+  },
+  "Linux_execution_status": "NOT_RUN_ON_THIS_WINDOWS_HOST",
+  "Fs": null,
+  "P8_status": "UNDETERMINED",
+  "release_authorized": false
+}
