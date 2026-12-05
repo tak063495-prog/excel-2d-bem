@@ -403,6 +403,7 @@ class OpeningInterface:
         for it in range(max_iter):
             key = st.tobytes()
             if key in seen:
+                self.pivot_info = dict(result="cycle", iterations=it)
                 return None
             seen.add(key)
             A = np.zeros((2 * n, 2 * n))
@@ -410,7 +411,7 @@ class OpeningInterface:
             op_ = st == 3
             A[np.flatnonzero(op_), :n] = S[op_]
             A[np.flatnonzero(op_), n:] = Sg[op_]
-            b[op_] = -s_now[op_]
+            b[:n][op_] = -s_now[op_]
             A[n + np.flatnonzero(op_), :n] = P[op_]
             A[n + np.flatnonzero(op_), n:] = Pg[op_]
             b[n:][op_] = -(p_now[op_] - pressure)
@@ -429,6 +430,7 @@ class OpeningInterface:
             try:
                 x = np.linalg.solve(A, b)
             except np.linalg.LinAlgError:
+                self.pivot_info = dict(result="singular", iterations=it)
                 return None
             dj, dg = x[:n], x[n:]
             sh = s_now + S @ dj + Sg @ dg
@@ -437,7 +439,7 @@ class OpeningInterface:
             lim = lam * (law.cohesion * cf + tf * np.maximum(pr, 0))
             v = np.zeros(n)
             new = st.copy()
-            tolp, tolg = 1e-9 * E, 1e-11 * L
+            tolp, tolg = 1e-8 * E, 1e-8 * L  # same thresholds as the contact report (finish)
             m = (st == 3) & (g < -tolg); v[m] = -g[m] / L * E; new[m] = 0
             m = (st != 3) & (pr < -tolp) & ~self.force_open; v[m] = np.maximum(v[m], -pr[m]); new[m] = 3
             m = (st == 0) & (np.abs(sh) > lim + tolp); v[m] = np.maximum(v[m], np.abs(sh[m]) - lim[m])
@@ -445,7 +447,10 @@ class OpeningInterface:
             m = (st == 1) & (dj > 1e-13 * L); v[m] = np.maximum(v[m], dj[m] / L * E); new[m] = 0
             m = (st == 2) & (dj < -1e-13 * L); v[m] = np.maximum(v[m], -dj[m] / L * E); new[m] = 0
             if not (v > 0).any():
+                self.pivot_info = dict(result="ok", iterations=it)
                 return x / L, (st == 1) | (st == 2), st == 3
+            self.pivot_info = dict(result="running", iterations=it, violations=int((v > 0).sum()),
+                                   worst=int(np.argmax(v)), worst_kind=int(st[int(np.argmax(v))]))
             if it < 10:
                 st = new
             else:
@@ -560,10 +565,18 @@ class OpeningInterface:
                     raise PathFailure("state failed the contact report")
             except PathFailure as error:
                 self.failures.append(dict(after_step=len(steps), ds=float(ds * L), reason=str(error)))
-                if pivot_fallback and ctl[1].any() == False and str(error).startswith(("no convergence", "line search")):
-                    # fixed-lambda step (load control / release): try active-set pivoting at the prescribed lambda
-                    lam_t = lam + (ctl[3] / ctl[2] if ctl[2] else 0.)
-                    pv = self.pivot_solve(law, pt, pg, lam_t, pressure=pressure)
+                if pivot_fallback and str(error).startswith(("no convergence", "line search")):
+                    # active-set pivoting at a prescribed lambda: the step's own lambda for fixed-lambda steps
+                    # (load control / release); for arc-length steps a small load step F*(1+1e-4), else F*(1-1e-4)
+                    if not ctl[1].any():
+                        cands = [lam + (ctl[3] / ctl[2] if ctl[2] else 0.)]
+                    else:
+                        cands = [lam * (1 - 1e-4), lam * (1 + 1e-4)]
+                    pv = None
+                    for lam_t in cands:
+                        pv = self.pivot_solve(law, pt, pg, lam_t, pressure=pressure)
+                        if pv is not None:
+                            break
                     if pv is not None:
                         x, slide, opened = pv
                         result, gap = self.finish(law, pt, pg, x, lam_t, -1, pressure)

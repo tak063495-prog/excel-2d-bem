@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/workspace/excel-2d-bem-dd-v2-20261205/source/elastic_bem_unified/elasticbem/slip_surface_dd/opening.py", line 544, in follow2
+    x, ln, its, slide, opened = self.step(law, pt, pg, lam, ctl, guess, tol=step_tol, pressure=pressure,
+                                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                          floor=min(1e-8, 1e-3 * ds) if floor_accept else None)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/excel-2d-bem-dd-v2-20261205/source/elastic_bem_unified/elasticbem/slip_surface_dd/opening.py", line 251, in step
+    raise PathFailure(f"no convergence in {max_iter} iterations, residual {norm:.3e}")
+elasticbem.slip_surface_dd.path.PathFailure: no convergence in 100 iterations, residual 1.117e-05
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/excel-2d-bem-dd-v2-20261205/validation/slip_surface_dd/2026-12-06/diag_c4c_slope.py", line 26, in <module>
+    steps, status = op.follow2(law, control="arclength", crack_on_cycle=True, first_load=bool(E_.get("FIRST_LOAD")), branch_guard=bool(E_.get("GUARD")), ds_max=float(E_.get("DS_MAX", "0")) or None, restart_after_crack=bool(E_.get("RESTART")), release_steps=int(E_.get("RELEASE", "0")), open_mouth=bool(E_.get("MOUTH")), pivot_fallback=bool(E_.get("PIVOT")), callback=recs.append, max_steps=int(sys.argv[3]) if len(sys.argv) > 3 else 200)
+                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/excel-2d-bem-dd-v2-20261205/source/elastic_bem_unified/elasticbem/slip_surface_dd/opening.py", line 566, in follow2
+    pv = self.pivot_solve(law, pt, pg, lam_t, pressure=pressure)
+  File "/workspace/excel-2d-bem-dd-v2-20261205/source/elastic_bem_unified/elasticbem/slip_surface_dd/opening.py", line 413, in pivot_solve
+    b[op_] = -s_now[op_]
+    ~^^^^^
+IndexError: boolean index did not match indexed array along axis 0; size of axis is 240 but size of corresponding boolean axis is 120
