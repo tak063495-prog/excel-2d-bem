@@ -11,18 +11,19 @@ def _side_parameters(start, end, spacing, refine):
     ``refine=(points, end_spacing, grading)`` the local panel length is
     min(spacing, end_spacing + grading * distance to the nearest refine
     point). The division is built in a direction-independent order so that
-    the two faces of an interface get identical break points.
+    the two faces of an interface get identical break points. ``refine`` may
+    also be a list of such tuples; the smallest local length applies.
     """
     length = np.linalg.norm(end - start)
     if refine is None:
         count = max(1, int(np.ceil(length / spacing - 1e-12)))
         return np.linspace(0, 1, count + 1)
-    targets, end_spacing, grading = refine
-    targets = np.asarray(targets, dtype=float).reshape(-1, 2)
+    rules = [refine] if not isinstance(refine, list) else refine
+    rules = [(np.asarray(t, dtype=float).reshape(-1, 2), h, g) for t, h, g in rules]
     flip = tuple(end) < tuple(start)
     a, b = (end, start) if flip else (start, end)
-    size = lambda s: min(spacing, end_spacing + grading * np.min(
-        np.linalg.norm(targets - (a + (b - a) * s / length), axis=1)))
+    size = lambda s: min([spacing] + [h + g * np.min(np.linalg.norm(t - (a + (b - a) * s / length), axis=1))
+                                      for t, h, g in rules])
     marks = [0.]
     while marks[-1] < length * (1 - 1e-12):
         step = size(marks[-1])
@@ -77,7 +78,7 @@ def polygon_region(name, vertices, conditions, material, spacing, refine=None):
 
 
 def surface_graph(surface, spacing, starts, exits, *, floor=0, max_slope=2, reach=1, order=3,
-                  band=None):
+                  band=None, sample_spacing=None, singular_points=None):
     """Sample x-monotone candidates below a piecewise-linear ground profile.
 
     Entry and exit ranges are inclusive. All vertices between them lie below
@@ -95,6 +96,10 @@ def surface_graph(surface, spacing, starts, exits, *, floor=0, max_slope=2, reac
     distance ``halfwidth`` of an x-monotone polyline ``line`` and ground
     endpoints within ``halfwidth`` (in x) of the line ends. It is used for
     local refinement around a previous path; ``None`` keeps the full grid.
+    ``sample_spacing`` switches each edge to a composite Gauss rule with
+    sub-segments of at most that length, shortened near ``singular_points``
+    (default: the interior ground breakpoints, i.e. crest and toe corners).
+    ``None`` keeps one ``order``-point rule per edge (unchanged).
     """
     surface = np.asarray(surface, dtype=float)
     if (surface.ndim != 2 or surface.shape[1] != 2 or len(surface) < 2
@@ -140,15 +145,21 @@ def surface_graph(surface, spacing, starts, exits, *, floor=0, max_slope=2, reac
                     if np.all(b + (y - b) * (test - a) / (x - a) < ground(test) - 1e-9):
                         edges.append((left, right))
         history.append(current)
-    return SlipGraph(points, edges, first, last, order=order)
+    if singular_points is None:
+        singular_points = surface[1:-1]
+    return SlipGraph(points, edges, first, last, order=order, sample_spacing=sample_spacing,
+                     singular_points=singular_points if sample_spacing is not None else ())
 
 
-def cut_model(vertices, conditions, line, material, spacing, *, end_spacing=None, grading=.5):
+def cut_model(vertices, conditions, line, material, spacing, *, end_spacing=None, grading=.5,
+              interface_spacing=None):
     """Split a simple slope polygon along a left-to-right ground-to-ground cut.
 
     ``end_spacing`` optionally grades panels of both regions toward the two
     cut endpoints (local length end_spacing + grading * distance, capped by
-    ``spacing``). The default keeps uniform panels.
+    ``spacing``). ``interface_spacing`` likewise grades toward the whole cut
+    (panels of about that length along the interface). The defaults keep
+    uniform panels.
 
     The exterior arc from the right endpoint to the left endpoint bounds the
     upper body. Each interface segment is meshed in both directions, paired
@@ -208,7 +219,14 @@ def cut_model(vertices, conditions, line, material, spacing, *, end_spacing=None
         exterior = arc(begin, end)
         vertices = [*path, *(boundary[i] for i in exterior[1:])]
         bc = [None] * count + [tags[i] for i in exterior]
-        refine = None if end_spacing is None else (line[[0, -1]], end_spacing, grading)
+        refine = []
+        if end_spacing is not None:
+            refine.append((line[[0, -1]], end_spacing, grading))
+        if interface_spacing is not None:
+            dense = np.concatenate([np.linspace(p, q, max(2, int(np.ceil(np.linalg.norm(q - p) / (interface_spacing / 4)))) + 1)
+                                    for p, q in zip(line[:-1], line[1:])])
+            refine.append((dense, interface_spacing, grading))
+        refine = refine or None
         spec, sides = polygon_region(name, vertices, bc, material, spacing, refine)
         return spec, [panel for panels in sides[:count] for panel in panels]
 

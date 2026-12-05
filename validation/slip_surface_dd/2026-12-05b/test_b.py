@@ -67,6 +67,25 @@ class ReachTests(unittest.TestCase):
             surface_graph(GROUND, 1., [2, 10], [12, 19], reach=0)
 
 
+class CompositeTests(unittest.TestCase):
+    def test_composite_rule_matches_single_rule_for_uniform_stress(self):
+        plain = surface_graph(GROUND, 1., [2, 10], [12, 19], reach=2)
+        comp = surface_graph(GROUND, 1., [2, 10], [12, 19], reach=2, sample_spacing=.3)
+        self.assertEqual(comp.samples.shape[1], 1)
+        np.testing.assert_allclose(np.bincount(comp.sample_edge, comp.weights[:, 0]), plain.lengths)
+        stress = np.array([[-30., 12.], [12., -50.]])
+        r1 = plain.minimize(np.broadcast_to(stress, plain.samples.shape[:2] + (2, 2)), 5, .3)
+        r2 = comp.minimize(np.broadcast_to(stress, comp.samples.shape[:2] + (2, 2)), 5, .3)
+        self.assertAlmostEqual(r1.ratio, r2.ratio, places=12)
+
+    def test_composite_refines_near_corner(self):
+        graph = surface_graph(GROUND, 1., [2, 10], [12, 19], reach=2, sample_spacing=1.)
+        counts = np.bincount(graph.sample_edge) // 3
+        near = np.array([np.min(np.linalg.norm(graph.samples[graph.sample_edge == e, 0] - [16, 4], axis=1))
+                         for e in range(len(graph.edges))])
+        self.assertGreater(counts[near < .5].mean(), counts[near > 3].mean())
+
+
 class PanelTests(unittest.TestCase):
     def test_grading_is_direction_independent(self):
         a, b = np.array([0., 0.]), np.array([3., 1.])

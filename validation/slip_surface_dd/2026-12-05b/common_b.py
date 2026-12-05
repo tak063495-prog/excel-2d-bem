@@ -47,7 +47,7 @@ def parallel_stress(points, mesh, mat, u, t, **options):
     if len(points) < 400 or WORKERS <= 1:
         return interior_stress(points, mesh, mat, u, t, **options)
     _STATE["field"] = (mesh, mat, np.asarray(u), np.asarray(t))
-    pieces = np.array_split(points, max(WORKERS * 4, 1))
+    pieces = np.array_split(points, max(WORKERS * 4, int(np.ceil(len(points) / 2000))))
     pieces = [p for p in pieces if len(p)]
     with ProcessPoolExecutor(WORKERS, mp_context=get_context("fork")) as pool:
         out = list(pool.map(_worker, [(p, options) for p in pieces]))
@@ -122,16 +122,16 @@ def cached_graph_stress(graph, cache):
     return cache(graph.samples.reshape(-1, 2)).reshape(*graph.samples.shape[:2], 2, 2)
 
 
+CORNERS = {"points": [[10., 10.], [16., 4.]]}  # slope crest and toe; footing scripts override
+
+
 def dense_ratio(line, cache, cohesion, friction, step=0.05):
-    """Re-integrate one polyline with sub-segments <= step (3 Gauss points each)."""
+    """Re-integrate one polyline: composite 3-point Gauss, sub-segments <= step,
+    shortened to half the distance to CORNERS["points"] (down to step/64)."""
     from elasticbem.slip_surface_dd.search import SlipGraph
     line = np.asarray(line, float)
-    dense = [line[0]]
-    for a, b in zip(line[:-1], line[1:]):
-        k = max(1, int(np.ceil(np.linalg.norm(b - a) / step)))
-        dense += [a + (b - a) * j / k for j in range(1, k + 1)]
-    dense = np.asarray(dense)
-    graph = SlipGraph(dense, [(i, i + 1) for i in range(len(dense) - 1)], [0], [len(dense) - 1])
+    graph = SlipGraph(line, [(i, i + 1) for i in range(len(line) - 1)], [0], [len(line) - 1],
+                      sample_spacing=step, singular_points=CORNERS["points"])
     return graph.minimize(cached_graph_stress(graph, cache), cohesion, friction).ratio
 
 
