@@ -74,3 +74,74 @@ def surface_graph(surface, spacing, starts, exits, *, floor=0, max_slope=2):
                     edges.append((left, right))
         previous = current
     return SlipGraph(points, edges, first, last)
+
+
+def cut_model(vertices, conditions, line, material, spacing):
+    """Split a simple slope polygon along a left-to-right ground-to-ground cut.
+
+    The exterior arc from the right endpoint to the left endpoint bounds the
+    upper body. Each interface segment is meshed in both directions, paired
+    according to its physical positions.
+    """
+    polygon, line = np.asarray(vertices, float), np.asarray(line, float)
+    if (line.ndim != 2 or line.shape[1] != 2 or len(line) < 2
+            or not np.isfinite(line).all() or np.any(np.diff(line[:, 0]) <= 0)
+            or len(polygon) != len(conditions)):
+        raise ValueError("An increasing x cut with two exterior endpoints is required.")
+    scale = np.ptp(polygon, axis=0).max()
+    tolerance = 1e-9 * scale
+    boundary, tags, indices = [], [], {}
+    for i, vertex in enumerate(polygon):
+        end = polygon[(i + 1) % len(polygon)]
+        side = end - vertex
+        intersections = [(0., vertex, None)]
+        for k, point in enumerate(line[[0, -1]]):
+            param = (point - vertex) @ side / (side @ side)
+            if (-tolerance / np.linalg.norm(side) <= param < 1 - tolerance / np.linalg.norm(side)
+                    and np.linalg.norm(vertex + param * side - point) <= tolerance):
+                if np.linalg.norm(vertex - point) <= tolerance:
+                    intersections[0] = (0., point, k)
+                else:
+                    intersections.append((param, point, k))
+        for _, point, endpoint in sorted(intersections, key=lambda item: item[0]):
+            if endpoint is not None:
+                indices[endpoint] = len(boundary)
+            boundary.append(point)
+            tags.append(conditions[i])
+    if len(indices) != 2:
+        raise ValueError("Both cut endpoints must be on the exterior.")
+    # Check every cut/boundary segment intersection, including intermediate
+    # contact with exterior vertices. Only the two ends may touch.
+    for a, b in zip(line[:-1], line[1:]):
+        tangent = b - a
+        for i, c in enumerate(polygon):
+            d = polygon[(i + 1) % len(polygon)]
+            side = d - c
+            system = np.column_stack([tangent, -side])
+            if abs(np.linalg.det(system)) <= 1e-12 * np.linalg.norm(tangent) * np.linalg.norm(side):
+                if abs(np.linalg.det(np.stack([tangent, c-a]))) <= tolerance * np.linalg.norm(tangent):
+                    coord = (np.stack([c, d]) - a) @ tangent / (tangent @ tangent)
+                    if min(1, coord.max()) - max(0, coord.min()) > 1e-9:
+                        raise ValueError("An internal cut cannot overlap the exterior.")
+                continue
+            s, t = np.linalg.solve(system, c - a)
+            if -1e-9 <= s <= 1 + 1e-9 and -1e-9 <= t <= 1 + 1e-9:
+                point = a + s * tangent
+                if np.min(np.linalg.norm(line[[0, -1]] - point, axis=1)) > tolerance:
+                    raise ValueError("An internal cut cannot cross or touch the exterior.")
+    def arc(begin, end):
+        return [(begin + k) % len(boundary) for k in range((end - begin) % len(boundary))]
+
+    count = len(line) - 1
+    def region(name, path, begin, end):
+        exterior = arc(begin, end)
+        vertices = [*path, *(boundary[i] for i in exterior[1:])]
+        bc = [None] * count + [tags[i] for i in exterior]
+        spec, sides = polygon_region(name, vertices, bc, material, spacing)
+        return spec, [panel for panels in sides[:count] for panel in panels]
+
+    upper, a = region("upper", line, indices[1], indices[0])
+    lower, b = region("lower", line[::-1], indices[0], indices[1])
+    return dict(dimension=2, state="plane_strain", solver=dict(backend="dense"),
+                regions=[upper, lower], interfaces=[dict(region_a="upper", region_b="lower",
+                                                         elements_a=a, elements_b=b[::-1])])
