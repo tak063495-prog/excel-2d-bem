@@ -4,6 +4,10 @@
 入力、オートメッシュ、dense/FMM演算、GMRES、内部変位・応力、結果出力をWindows版Excel内で実行します。
 通常の解析にPythonや外部の数値計算DLLは不要です。
 
+## P10〜P14 の Linux / Python 実装
+
+このブランチでは、定常・非定常浸透、片連成、固定応力法による線形圧密をPythonで実行できます。[実行方法とAPI](docs/elastoplastic_bem/P10_P14_PYTHON.md)、[最新基準による工程判定・適用範囲・計算履歴](validation/elastoplastic/P10_P14/transient/RESULTS.md)を参照してください。
+
 ## ダウンロードと実行
 
 - [VBA組込済みExcelブック](outputs/bem_vba_stage3/Elastic_BEM_VBA_Full.xlsm)
