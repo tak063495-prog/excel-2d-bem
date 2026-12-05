@@ -18,7 +18,7 @@ from elasticbem.poroelastic import (
     FluidHistoryCell, LinearBiotStep, LoadControlledPlate, OneWayElasticity, PressureCell,
     backward_euler_seepage,
 )
-from elasticbem.seepage import HydraulicInterface, HydraulicRegion, _RegionOperator, solve_seepage
+from elasticbem.seepage import AffineFluidField, HydraulicInterface, HydraulicRegion, _RegionOperator, solve_seepage
 from generate_examples import box_mesh, region, two_material_model
 
 
@@ -352,6 +352,75 @@ def temporal_order():
     return {"head_errors": errors, "observed_orders": orders.tolist(),
             "order_defect": float(np.max(abs(orders - 1))),
             "relative_mass": float(max_ledger)}
+
+
+def axial_convolution():
+    from scipy.integrate import quad
+    from scipy.interpolate import CubicSpline
+    from elasticbem.axial_diffusion import AxialHeadHistory, AxialParticular
+    knots = np.array([0., .15, .47, 1.])
+    spline = CubicSpline(knots, [1., -.2, .4, .9])
+    axis = np.array([.6, .8])
+    origin = np.array([2., -3.])
+    history = AxialHeadHistory(axis, origin, spline)
+    sample = np.array([-.2, 0., .04, .15, .81, 1., 1.2])
+    points = origin + sample[:, None] * axis
+    largest_value, largest_gradient = 0., 0.
+    def extended(y):
+        if y < 0 or y > 1:
+            endpoint = float(y > 1)
+            return spline(endpoint) + (y-endpoint) * spline(endpoint, 1)
+        return spline(y)
+    for lam in (.2, 2., 15.):
+        value, grad = AxialParticular(history, 1., lam**2)(points)
+        for j, x in enumerate(sample):
+            bounds = [-np.inf, *sorted(set([*knots, x])), np.inf]
+            def kernel(y):
+                return .5 * lam * np.exp(-lam * abs(x-y)) * extended(y)
+            head = sum(quad(kernel, a, b, epsabs=1e-12)[0] for a,b in zip(bounds,bounds[1:]))
+            derivative = sum(quad(lambda y: -lam*np.sign(x-y)*kernel(y), a, b,
+                                  epsabs=1e-12)[0] for a,b in zip(bounds,bounds[1:]))
+            largest_value = max(largest_value, abs(head-value[j]))
+            largest_gradient = max(largest_gradient, np.max(abs(grad[j]-derivative*axis)))
+    return dict(value_absolute=float(largest_value), gradient_absolute=float(largest_gradient))
+
+
+def affine_particular_step(dimension):
+    mesh = box(dimension, 1)
+    vertical = np.eye(dimension)[0]
+    p = AffineFluidField(np.full(dimension, .5), .8, np.linspace(.2, .5, dimension))
+    strain = AffineFluidField(p.center, 0., np.zeros(dimension))
+    k, storage, dt = .02, .001, .1
+    exact_flux = -k * (p.gradient / 9.81 + vertical)
+    bc = {}
+    for e in range(mesh.ne):
+        normal = mesh.normal[e * mesh.nfield]
+        bc[e] = ("pressure", p) if normal[0] < -.5 else ("flux", normal @ exact_flux)
+    region = HydraulicRegion(mesh, k, bc)
+    cell = support(dimension)
+    fast = backward_euler_seepage([region], (), [[FluidHistoryCell(cell, p, strain, 0.)]],
+                                  [storage], [.8], dt, vertical=vertical)
+    check = backward_euler_seepage([region], (), [[FluidHistoryCell(cell, lambda x: p(x), strain, constant(0.))]],
+                                   [storage], [.8], dt, vertical=vertical)
+    points = np.array([[.23, .61, .42][:dimension], [.58, .4, .68][:dimension]])
+    _, actual, flux = fast.evaluate(0, points)
+    reference = check.evaluate(0, points)[1]
+    return dict(pressure_absolute=float(max(abs(actual - p(points)))),
+                flux_absolute=float(np.max(abs(flux - exact_flux))),
+                radial_pressure_difference=float(max(abs(reference - actual))),
+                net_flux=float(abs(fast.net_boundary_flux[0])))
+
+
+def affine_radial_response(storage_rate):
+    field = AffineFluidField(np.full(3, .5), .7, [.2, -.4, .3])
+    op = _RegionOperator(HydraulicRegion(box(3, 1), 1., {}, storage_rate))
+    sample = np.array([[.21, .36, .47], [.7, .63, .52], [1.1, .5, .5]])
+    errors = []
+    for gradient in (False, True):
+        direct = op.source_action(sample, [(support(3), lambda x: field(x))], gradient)
+        analytic = op.source_action(sample, [(support(3), field)], gradient)
+        errors.append(float(np.linalg.norm(analytic - direct) / np.linalg.norm(direct)))
+    return dict(value_relative=errors[0], gradient_relative=errors[1])
 
 
 def transient_volume_oracle(dimension, shift):
@@ -689,6 +758,14 @@ def main():
             for step in (.025, .05, .1):
                 run(f"P12-drained-mode-n{divisions}-dt{step}", drained_diffusion,
                     dict(pressure_relative=.02, drainage_relative=.02), divisions, step)
+        for dim in (2, 3):
+            run(f"P12-affine-particular-{dim}D", affine_particular_step,
+                dict(pressure_absolute=1e-8, flux_absolute=1e-8,
+                     radial_pressure_difference=1e-6, net_flux=1e-9), dim)
+        run("P12-axial-convolution", axial_convolution, dict(value_absolute=1e-8, gradient_absolute=1e-6))
+        for rate in (0., 1., 30.):
+            run(f"P12-affine-radial-rate{rate}", affine_radial_response,
+                dict(value_relative=1e-8, gradient_relative=1e-6), rate)
         run("P12-1D-time-order", temporal_order, dict(order_defect=.1, relative_mass=1e-7))
         for coupling in (0., .7):
             for dt in (.01, .1, 1.):

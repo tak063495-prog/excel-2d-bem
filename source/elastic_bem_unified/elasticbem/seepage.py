@@ -4,10 +4,14 @@ The unknown is total head in metres. Flux is positive out of each region.
 The optional shifted operator solves (-div(k grad) + storage_rate) head = source.
 """
 from dataclasses import dataclass
+from collections import OrderedDict
+from hashlib import sha256
 
 import numpy as np
 from scipy.linalg import LinAlgWarning, solve
+from scipy.linalg.lapack import dgglse
 from scipy.special import k0, k1
+from math import factorial
 import warnings
 
 from .meshes import Mesh
@@ -23,21 +27,28 @@ def _solve(matrix, rhs):
             raise ValueError("Singular or ill-conditioned hydraulic system") from error
 
 
-def _cell_integral(cell, function, degree=12):
-    """Independent regular volume quadrature in cones around the cell center."""
+def _volume_rule(cell, degree):
     local = cell.mesh.recentered()
     center = cell.center - cell.vertices[0]
     t, w = gauss01(degree)
-    result = 0.
     for e in range(local.ne):
         params, weights = local.regular_rule(degree)
         y, jac, normal = local.geometry(e, params)
         ray = y - center
         angular = weights * jac * np.einsum("ij,ij->i", ray, normal)
         points = cell.center + ray[:, None, :] * t[None, :, None]
-        values = _finite_vector(function(points.reshape(-1, local.dimension)), points.shape[0] * len(t))
-        result += angular @ (values.reshape(len(y), len(t)) @ (w * t**(local.dimension - 1)))
-    return float(result)
+        volume_weights = angular[:, None] * (w * t**(local.dimension - 1))
+        yield points.reshape(-1, local.dimension), volume_weights.ravel()
+
+
+def _cell_integral(cell, function, degree=12):
+    """Independent regular volume quadrature in cones around the cell center."""
+    if isinstance(function, (float, int, np.floating)):
+        if not np.isfinite(function):
+            raise ValueError("Finite constant fluid source required")
+        return float(function * cell.measure)
+    return sum(float(weights @ _finite_vector(function(points), len(points)))
+               for points, weights in _volume_rule(cell, degree))
 
 
 def _finite_vector(values, count):
@@ -96,11 +107,90 @@ def _kernel(dimension, distance, length, shift):
     return value, -(1 + scaled) * value / distance
 
 
+_RADIAL_SERIES = tuple(tuple((-1)**j / (factorial(j) * (j + n + 1)) for j in range(11))
+                       for n in range(3))
+
+
+def _radial_moments(a):
+    """Integrals of t**n exp(-a*t) on [0,1] for n=0,1,2."""
+    small = a < .1
+    out = [np.empty_like(a) for _ in range(3)]
+    if np.any(small):
+        for values, coefficients in zip(out, _RADIAL_SERIES):
+            values[small] = np.polynomial.polynomial.polyval(a[small], coefficients)
+    large = ~small
+    if np.any(large):
+        x = a[large]
+        decay = np.exp(-x)
+        out[0][large] = -np.expm1(-x) / x
+        out[1][large] = (out[0][large] - decay) / x
+        out[2][large] = (2 * out[1][large] - decay) / x
+    return out
+
+
+@dataclass(frozen=True)
+class AffineFluidField:
+    center: np.ndarray
+    value: float
+    gradient: np.ndarray
+
+    def __post_init__(self):
+        center = np.array(self.center, dtype=float, copy=True)
+        if center.shape not in ((2,), (3,)) or not np.isfinite(center).all():
+            raise ValueError("Finite 2D or 3D affine field center required")
+        gradient = _finite_vector(self.gradient, len(center)).copy()
+        if not np.isscalar(self.value) or not np.isrealobj(self.value) or not np.isfinite(self.value):
+            raise ValueError("Finite real affine field value required")
+        center.setflags(write=False)
+        gradient.setflags(write=False)
+        object.__setattr__(self, "center", center)
+        object.__setattr__(self, "gradient", gradient)
+
+    def __call__(self, points):
+        return self.value + (points - self.center) @ self.gradient
+
+
+class HydraulicQuadratureCache:
+    """Size-limited cache for geometry-only influence matrices during a time history."""
+
+    def __init__(self, max_bytes=128 * 1024**2):
+        if not isinstance(max_bytes, int) or max_bytes <= 0:
+            raise ValueError("Positive kernel-cache capacity in bytes required")
+        self.max_bytes = max_bytes
+        self.used = 0
+        self.entries = OrderedDict()
+
+    def rows(self, op, points, collocate, gradient):
+        key = (op.geometry_key, op.shift, points.shape, points.tobytes(), collocate, gradient)
+        if key in self.entries:
+            size, matrices = self.entries.pop(key)
+            self.entries[key] = size, matrices
+            return matrices
+        matrices = op._assemble_rows(points, collocate, gradient)
+        size = sum(v.nbytes for v in matrices) + len(key[3])
+        if size <= self.max_bytes:
+            while self.entries and self.used + size > self.max_bytes:
+                _, (removed, _) = self.entries.popitem(last=False)
+                self.used -= removed
+            for matrix in matrices:
+                matrix.setflags(write=False)
+            self.entries[key] = size, matrices
+            self.used += size
+        return matrices
+
+
 class _RegionOperator:
-    def __init__(self, region):
+    def __init__(self, region, kernel_cache=None):
+        self.kernel_cache = kernel_cache
         self.region = region
+        self.particular = None
         self.mesh = region.mesh.recentered()
         self.origin = region.mesh.vertices[0]
+        if kernel_cache is not None:
+            m = self.mesh
+            self.geometry_key = (m.dimension, m.order, m.boundary_order, m.self_order, m.boundary_de_level,
+                                 m.vertices.shape, m.elements.shape, sha256(m.vertices.tobytes()).digest(),
+                                 sha256(m.elements.tobytes()).digest(), m.elements.dtype.str)
         self.k = region.conductivity
         rate = region.storage_rate
         if not np.isscalar(self.k) or not np.isfinite(self.k) or self.k <= 0:
@@ -121,10 +211,26 @@ class _RegionOperator:
             self.area[self.panel(e)] = (weights * jac) @ self.mesh.shape(params)
             self.volume += (weights * jac) @ np.einsum("ij,ij->i", points, normals) / self.d
 
+    def reference_traces(self, reference, gradient):
+        head, grad = self.reference_at(self.mesh.x, reference, gradient)
+        return head, -self.k * np.sum(grad * self.mesh.normal, axis=1)
+
+    def reference_at(self, local, reference, gradient):
+        head = reference + local @ gradient
+        if self.particular is None:
+            return head, np.broadcast_to(gradient, local.shape)
+        add_head, add_gradient = self.particular(local + self.origin)
+        return head + add_head, gradient + add_gradient
+
     def panel(self, e):
         return slice(e * self.mesh.nfield, (e + 1) * self.mesh.nfield)
 
     def boundary_rows(self, points, collocate=False, gradient=False):
+        if self.kernel_cache is not None:
+            return self.kernel_cache.rows(self, np.asarray(points, float), collocate, gradient)
+        return self._assemble_rows(points, collocate, gradient)
+
+    def _assemble_rows(self, points, collocate, gradient):
         mesh = self.mesh
         shape = (len(points), len(mesh.x), self.d) if gradient else (len(points), len(mesh.x))
         double = np.zeros(shape)
@@ -195,13 +301,72 @@ class _RegionOperator:
                 double[i, i] -= laplace_row_sum
         return double, single
 
+    def _affine_source_surface(self, points, support, source):
+        """Green's identity with the affine particular solution F/storage_rate.
+
+        Subtract the constant Laplace double layer to include the correct
+        interior, exterior, and on-face free term with one expression.
+        """
+        mesh = support.mesh.recentered()
+        offset = support.vertices[0] - self.origin
+        rate = self.region.storage_rate
+        grad = source.gradient / rate
+        result = np.zeros(len(points))
+        at_target = source(points + self.origin) / rate
+        for e in range(mesh.ne):
+            params, weights = mesh.regular_rule(24)
+            y, jac, normal = mesh.geometry(e, params)
+            lower, upper = mesh.v[e * mesh.nfield]
+            local = points - offset
+            gap = np.maximum(np.maximum(lower - local, local - upper), 0.)
+            far = np.linalg.norm(gap, axis=1) > .25 * mesh.element_length[e]
+            ids = np.flatnonzero(far)
+            for start in range(0, len(ids), 32):
+                idx = ids[start:start + 32]
+                delta = y[None] - local[idx, None]
+                radius = np.linalg.norm(delta, axis=2)
+                cosine = np.einsum("bqd,qd->bq", delta, normal) / radius
+                val, dk = _kernel(self.d, radius, self.length, self.shift)
+                _, dl = _laplace(self.d, radius, self.length)
+                integrand = cosine * (dk * (delta @ grad) + (dk - dl) * at_target[idx, None])
+                integrand -= val * (normal @ grad)
+                result[idx] += integrand @ (weights * jac)
+            for idx in np.flatnonzero(~far):
+                point = local[idx]
+                param, distance = mesh.closest(e, point)
+                on_face = distance <= 1e-13 * mesh.scale
+                s, w = mesh.integration_rule(e, point, order=32, level=max(2, mesh.boundary_de_level),
+                                             self_param=param if on_face else None)
+                keep = w != 0
+                s, w = s[keep], w[keep]
+                _, j, normals = mesh.geometry(e, s)
+                delta = mesh.separation(e, s, point, self_param=param if on_face else None)
+                radius = np.linalg.norm(delta, axis=1)
+                val, dk = _kernel(self.d, radius, self.length, self.shift)
+                if on_face and mesh.planar[e]:
+                    integrand = -val * (normals @ grad)
+                else:
+                    _, dl = _laplace(self.d, radius, self.length)
+                    cosine = np.einsum("qd,qd->q", delta, normals) / radius
+                    integrand = cosine * (dk * (delta @ grad) + (dk - dl) * at_target[idx])
+                    integrand -= val * (normals @ grad)
+                result[idx] += (w * j) @ integrand
+        return result
+
     def source_action(self, points, sources, gradient=False):
         """Integrate a source over closed supports by the radial divergence identity."""
         result = np.zeros((len(points), self.d) if gradient else len(points))
         radius, rw = gauss01(96)
         for support, source in sources:
+            if isinstance(source, AffineFluidField) and source.value == 0 and not np.any(source.gradient):
+                continue
             if support.dimension != self.d:
                 raise ValueError("Source support dimension mismatch")
+            if (not gradient and isinstance(source, AffineFluidField) and self.d == 3
+                    and .5 <= self.shift * support.scale <= 30
+                    and np.all(np.linalg.norm(points + self.origin - support.center, axis=1) <= 4 * support.scale)):
+                result += self.k * self._affine_source_surface(points, support, source)
+                continue
             mesh = support.mesh.recentered()
             offset = support.mesh.vertices[0] - self.origin
             for i, x in enumerate(points):
@@ -214,13 +379,28 @@ class _RegionOperator:
                     _, distance = mesh.closest(e, pole)
                     if distance < 1e-13 * mesh.scale and mesh.planar[e]:
                         continue  # r·n vanishes on this radial face
-                    s, w = mesh.integration_rule(e, pole, order=24,
+                    s, w = mesh.integration_rule(e, target if outside else pole, order=24,
                                                  level=max(2, mesh.boundary_de_level))
                     for start in range(0, len(s), 128):
                         end = start + 128
                         params = s[start:end]
                         _, jac, normal = mesh.geometry(e, params)
                         delta = mesh.separation(e, params, pole)
+                        if self.d == 3 and not outside and isinstance(source, AffineFluidField):
+                            # The radial integral of t^n exp(-a*t) is
+                            # 1F1(n+1;n+2;-a)/(n+1), including at a=0.
+                            length = np.linalg.norm(delta, axis=1)
+                            a = self.shift * length
+                            i0, i1, i2 = _radial_moments(a)
+                            f0 = source((self.origin + x)[None])[0]
+                            slope = delta @ source.gradient
+                            angular = w[start:end] * jac * np.einsum("ij,ij->i", delta, normal)
+                            if gradient:
+                                factor = (i0 + a * i1) * f0 + (i1 + a * i2) * slope
+                                result[i] += (angular * factor / (4 * np.pi * length**3)) @ delta
+                            else:
+                                result[i] += angular @ ((f0 * i1 + slope * i2) / (4 * np.pi * length))
+                            continue
                         ray = delta[:, None, :] * radius[None, :, None]
                         separation = ray + (pole - target)
                         radii = np.linalg.norm(separation, axis=2)
@@ -249,11 +429,22 @@ class SeepageResult:
     _vertical: np.ndarray
     _gamma_w: float
     _reference_head: tuple
+    _reference_gradient: tuple
 
     @property
     def pressure(self):
         return tuple(self._gamma_w * (h - op.region.mesh.x @ self._vertical)
                      for h, op in zip(self.head, self._operators))
+
+    def _head_at(self, region, local):
+        op = self._operators[region]
+        ref = self._reference_head[region]
+        gradient = self._reference_gradient[region]
+        head_ref, flux_ref = op.reference_traces(ref, gradient)
+        double, single = op.boundary_rows(local)
+        return (op.reference_at(local, ref, gradient)[0] - double @ (self.head[region] - head_ref)
+                - single @ (self.flux[region] - flux_ref) / op.k
+                + op.source_action(local, self._sources[region]))
 
     def evaluate(self, region, points):
         """Return interior total head, pressure and vector Darcy flux."""
@@ -266,18 +457,19 @@ class SeepageResult:
                 <= 1e-12 * op.mesh.scale or not op.mesh.inside(x) for x in local):
             raise ValueError("Evaluation requires strictly interior points of the selected region")
         reference = self._reference_head[region]
-        h, j = self.head[region] - reference, self.flux[region]
+        gradient = self._reference_gradient[region]
+        head_ref, flux_ref = op.reference_traces(reference, gradient)
+        h, j = self.head[region] - head_ref, self.flux[region] - flux_ref
         sources = self._sources[region]
-        double, single = op.boundary_rows(local)
-        head = reference - double @ h - single @ j / op.k + op.source_action(local, sources)
+        head = self._head_at(region, local)
         double, single = op.boundary_rows(local, gradient=True)
-        flux = np.einsum("ijk,j->ik", op.k * double, h)
+        flux = np.einsum("ijk,j->ik", op.k * double, h) - op.k * op.reference_at(local, reference, gradient)[1]
         flux += np.einsum("ijk,j->ik", single, j) - op.k * op.source_action(local, sources, gradient=True)
         return head, self._gamma_w * (head - world @ self._vertical), flux
 
 
 def solve_seepage(regions, interfaces=(), *, gamma_w=9.81, vertical=None,
-                  gauge_head=0.0, sources=None, _reference_head=None):
+                  gauge_head=0.0, sources=None, _reference_head=None, _conserve_mass=False, _reference_gradient=None, _particular=None, kernel_cache=None):
     """Solve head/pressure/outward-flux BCs; gauge each pure-Neumann component.
 
     Sources are per-region sequences of (SupportCell, vectorized source function).
@@ -285,7 +477,12 @@ def solve_seepage(regions, interfaces=(), *, gamma_w=9.81, vertical=None,
     component. Compatibility is checked against independently integrated volume
     sources before imposing the gauge.
     """
-    ops = tuple(_RegionOperator(region) for region in regions)
+    ops = tuple(_RegionOperator(region, kernel_cache) for region in regions)
+    if _particular is not None:
+        if len(_particular) != len(ops):
+            raise ValueError("Specify a particular field per region")
+        for op, fn in zip(ops, _particular):
+            op.particular = fn
     if not ops or len({op.d for op in ops}) != 1:
         raise ValueError("At least one region of a common dimension is required")
     axis = _unit_vertical(ops[0].d, vertical)
@@ -293,7 +490,9 @@ def solve_seepage(regions, interfaces=(), *, gamma_w=9.81, vertical=None,
         raise ValueError("Positive finite water unit weight and finite gauge required")
     sources = tuple(tuple(items) for items in sources) if sources is not None else ((),) * len(ops)
     references = (0.,) * len(ops) if _reference_head is None else tuple(_reference_head)
-    if len(sources) != len(ops) or len(references) != len(ops):
+    gradients = (tuple(np.zeros(op.d) for op in ops) if _reference_gradient is None
+                 else tuple(_reference_gradient))
+    if len(sources) != len(ops) or len(references) != len(ops) or len(gradients) != len(ops):
         raise ValueError("Sources must be supplied per region")
     offsets = np.r_[0, np.cumsum([len(op.mesh.x) for op in ops])]
     count = offsets[-1]
@@ -324,7 +523,8 @@ def solve_seepage(regions, interfaces=(), *, gamma_w=9.81, vertical=None,
         double, single = op.boundary_rows(op.mesh.x, collocate=True)
         matrix[rows, rows] = double
         matrix[rows, count + offsets[r]:count + offsets[r + 1]] = single / op.k
-        source_rhs[rows] = op.source_action(op.mesh.x, sources[r]) + double.sum(axis=1) * references[r]
+        head_ref, flux_ref = op.reference_traces(references[r], gradients[r])
+        source_rhs[rows] = op.source_action(op.mesh.x, sources[r]) + double @ head_ref + single @ flux_ref / op.k
         for panel, (kind, value) in op.region.boundary.items():
             ids = indices(r, panel)
             xyz = op.region.mesh.x[op.panel(panel)]
@@ -403,7 +603,46 @@ def solve_seepage(regions, interfaces=(), *, gamma_w=9.81, vertical=None,
     row_scale = np.max(np.abs(system), axis=1)
     scaled = system / row_scale[:, None]
     scaled_rhs = rhs / row_scale
-    if scaled.shape[0] == scaled.shape[1]:
+    if _conserve_mass:
+        constraints, targets = [], []
+        for i, op in enumerate(ops):
+            rate = op.region.storage_rate
+            if rate == 0:
+                continue
+            row = np.zeros(2 * count)
+            heads = slice(offsets[i], offsets[i + 1])
+            fluxes = slice(count + offsets[i], count + offsets[i + 1])
+            row[fluxes] = op.area
+            target = 0.
+            head_ref, flux_ref = op.reference_traces(references[i], gradients[i])
+            if op.particular is not None:
+                target = op.area @ flux_ref
+            # Insert the interior BEM head representation into the integrated
+            # physical equation. Keep *all* pointwise BIEs in the least squares
+            # objective, with physical BCs and the mass equation as constraints.
+            for cell, source in sources[i]:
+                for world, weights in _volume_rule(cell, 8):
+                    local = world - op.origin
+                    double, single = op.boundary_rows(local)
+                    row[heads] -= rate * (weights @ double)
+                    row[fluxes] -= rate * (weights @ single) / op.k
+                    particular = op.source_action(local, sources[i])
+                    target += weights @ (source(world) - rate *
+                                         (particular + double @ head_ref + single @ flux_ref / op.k))
+            row /= scale
+            norm = np.linalg.norm(row)
+            if not np.isfinite(norm) or norm == 0:
+                raise ValueError("Degenerate integrated hydraulic equation")
+            constraints.append(row / norm)
+            targets.append(target / norm)
+        if not constraints:
+            raise ValueError("Integrated transient mass constraint requires positive storage")
+        exact = np.vstack((scaled[count:], constraints))
+        exact_rhs = np.r_[scaled_rhs[count:], targets]
+        _, _, _, x, info = dgglse(scaled[:count], exact, scaled_rhs[:count], exact_rhs)
+        if info or not np.isfinite(x).all():
+            raise ValueError("Singular mass-constrained hydraulic boundary system")
+    elif scaled.shape[0] == scaled.shape[1]:
         x = _solve(scaled, scaled_rhs)
     else:
         x, _, rank, _ = np.linalg.lstsq(scaled, scaled_rhs, rcond=None)
@@ -417,4 +656,4 @@ def solve_seepage(regions, interfaces=(), *, gamma_w=9.81, vertical=None,
     flux = tuple(np.split(data[count:], offsets[1:-1]))
     return SeepageResult(head, flux, residual, tuple(float(op.area @ j) for op, j in zip(ops, flux)),
                          tuple(float(area[i] @ data[count + i] + area[j] @ data[count + j])
-                               for i, j in pairs), ops, sources, axis, gamma_w, references)
+                               for i, j in pairs), ops, sources, axis, gamma_w, references, gradients)

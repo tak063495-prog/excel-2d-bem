@@ -27,3 +27,11 @@ Terzaghi は一次元の保存形離散化と Fourier 解を比較します。Ma
 
 - [GEOS の Mandel 検証例](https://geosx-geosx.readthedocs-hosted.com/en/develop/docs/sphinx/advancedExamples/validationStudies/poromechanics/mandel/Example.html)
 - [PyLith の多孔質弾性実装と Mandel・Cryer 検証](https://academic.oup.com/gji/article/235/3/2442/7283140)
+
+### 片面排水の時刻歴と連成回帰
+
+`verify_axial_drainage.py 64 32` は単位正方形の一面を排水し、初期過剰圧を 1 kPa として時刻 0.2 まで進めます。旧全水頭の軸方向スプラインから修正 Helmholtz 方程式の特解を積分し、境界条件は二次元 BEM で解きます。断面平均を次のステップに引き渡す際、独立した面積積分と平均値を一致させます。Fourier 解は誤差の評価にのみ使用します。
+
+境界各辺 8、16、32、64 分割、時間 32 分割の最大増分質量誤差はそれぞれ 4.17e-5、4.22e-6、4.15e-7、3.63e-8 でした。64 分割で累積質量誤差は 4.78e-9、最終圧力の相対誤差は 1.56%、累積排水量の相対誤差は 0.661% でした。
+
+Terzaghi の二次元連成計算（境界32分割、支持4分割、時間刻み0.01）では、最大増分質量誤差1.53e-5、圧力誤差4.00%、初回を含む最大累積排水誤差11.39%を記録しました。Mandel（境界32分割、支持2分割、時間刻み0.01）の圧力誤差は6.31%、中心圧ピーク時刻は0.10（参照0.09）でした。P13、P14の工程判定にはこれらの誤差改善とCryerの実BEM時刻歴が必要です。

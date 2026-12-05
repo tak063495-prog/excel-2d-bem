@@ -4,12 +4,13 @@ from dataclasses import dataclass, replace
 import numpy as np
 from scipy.linalg import lu_factor, lu_solve
 
+from .axial_diffusion import AxialHeadHistory, AxialParticular
 from .gravity import boundary_rhs, measure
 from .model import BoundaryActions
 from .plastic_integrals import source_displacement, source_fields
 from .plastic_support import PolynomialStress, validate_supports
 from .precision import fields
-from .seepage import _finite_vector, _solve, _unit_vertical, solve_seepage
+from .seepage import AffineFluidField, _finite_vector, _solve, _unit_vertical, solve_seepage
 
 
 @dataclass(frozen=True)
@@ -59,12 +60,12 @@ class OneWayResult:
             if np.any(on_face):
                 raise ValueError("Request an interior offset from pressure support faces")
             pressure[on_cell] += polynomial.evaluate(points[on_cell])[:, 0, 0]
-            if self._alpha[region] != 0:
+            if self._alpha[region] != 0 and any(np.any(v) for v in polynomial.coefficients.values()):
                 stress = PolynomialStress(polynomial.center, {
                     exponents: self._alpha[region] * value
                     for exponents, value in polynomial.coefficients.items()
                 })
-                addition = source_fields(points, cell, stress, mat)
+                addition = source_fields(points, cell, stress, mat, extended_gauss_3d=True)
                 displacement += addition.displacement
                 total += addition.stress
         effective = total + self._alpha[region] * pressure[:, None, None] * np.eye(3)
@@ -112,8 +113,9 @@ class OneWayElasticity:
                     if (min(local.closest(e, vertex)[1] for e in range(local.ne)) > 1e-10 * mesh.scale
                         and not local.inside(vertex)):
                         raise ValueError("Pressure cell vertex outside its mechanical host")
-                polynomials.append((cell, item.isotropic()))
-                if alpha[i]:
+                polynomial = item.isotropic()
+                polynomials.append((cell, polynomial))
+                if alpha[i] and any(np.any(v) for v in polynomial.coefficients.values()):
                     action, reports = source_displacement(mesh.x, cell, item.isotropic(alpha[i]), region["mat"])
                     if not all(report["converged"] for report in reports):
                         raise RuntimeError("Pressure boundary action did not converge")
@@ -156,7 +158,7 @@ class FluidHistoryCell:
 
 
 def backward_euler_seepage(regions, interfaces, history, storage, alpha, dt, *,
-                           gamma_w=9.81, vertical=None, gauge_head=0.0):
+                           gamma_w=9.81, vertical=None, gauge_head=0.0, conserve_mass=False, kernel_cache=None):
     """One BE fluid step for prescribed strain increment, using head as unknown."""
     regions = tuple(regions)
     count = len(regions)
@@ -169,7 +171,7 @@ def backward_euler_seepage(regions, interfaces, history, storage, alpha, dt, *,
     if any(r.storage_rate != 0 for r in regions):
         raise ValueError("History determines the BE storage rate")
     axis = _unit_vertical(regions[0].mesh.dimension, vertical)
-    shifted, sources, references = [], [], []
+    shifted, sources, references, gradients, particular = [], [], [], [], []
     for region, cells, s, a in zip(regions, history, storage, alpha):
         cells = tuple(cells)
         if s > 0 and not cells:
@@ -197,8 +199,10 @@ def backward_euler_seepage(regions, interfaces, history, storage, alpha, dt, *,
 
         def rhs(points, item, rate, a):
             old = _finite_vector(item.old_pressure(points), len(points))
-            strain = _finite_vector(item.strain_increment(points), len(points))
-            source = _finite_vector(item.fluid_source(points), len(points))
+            strain = _finite_vector(item.strain_increment(points) if callable(item.strain_increment)
+                                    else np.full(len(points), item.strain_increment), len(points))
+            source = _finite_vector(item.fluid_source(points) if callable(item.fluid_source)
+                                    else np.full(len(points), item.fluid_source), len(points))
             return rate * (old + gamma_w * (points @ axis)) - (a / dt) * strain + source
 
         # Use the exact BIE for a constant reference head. Only the source
@@ -207,10 +211,46 @@ def backward_euler_seepage(regions, interfaces, history, storage, alpha, dt, *,
                           / shifted[-1].storage_rate) if rate else 0.
         references.append(reference)
         constant_source = shifted[-1].storage_rate * reference
-        sources.append(tuple((item.cell, lambda points, item=item, rate=rate, a=a, c=constant_source:
-                              rhs(points, item, rate, a) - c) for item in cells))
+        terms = []
+        for item in cells:
+            if (isinstance(item.old_pressure, AffineFluidField)
+                    and isinstance(item.strain_increment, AffineFluidField)
+                    and isinstance(item.fluid_source, (float, int, np.floating))):
+                center = item.cell.center
+                gradient = (rate * (item.old_pressure.gradient + gamma_w * axis)
+                            - a / dt * item.strain_increment.gradient)
+                value = rhs(center[None], item, rate, a)[0] - constant_source
+                field = AffineFluidField(center, value, gradient)
+            else:
+                def field(points, item=item, rate=rate, a=a, c=constant_source):
+                    return rhs(points, item, rate, a) - c
+            terms.append((item.cell, field))
+        grad_head = np.zeros(mesh.dimension)
+        if rate > 0 and len(terms) == 1 and isinstance(terms[0][1], AffineFluidField):
+            # A full-region affine particular head has zero Laplacian. Its
+            # prescribed normal flux must accompany its boundary head.
+            cell, remainder = terms[0]
+            grad_head = remainder.gradient / shifted[-1].storage_rate
+            references[-1] += remainder.value / shifted[-1].storage_rate + grad_head @ (origin - cell.center)
+            terms = [(cell, AffineFluidField(cell.center, 0., np.zeros(mesh.dimension)))]
+        axial = None
+        if (rate > 0 and len(cells) == 1 and isinstance(cells[0].old_pressure, AxialHeadHistory)
+                and np.isscalar(cells[0].strain_increment) and np.isscalar(cells[0].fluid_source)):
+            old = cells[0].old_pressure
+            limits = (region.mesh.vertices - old.origin) @ old.axis
+            if (old.gamma_w != gamma_w or not np.array_equal(old.vertical, axis)
+                    or min(limits) < old.spline.x[0] - 1e-12 * mesh.scale
+                    or max(limits) > old.spline.x[-1] + 1e-12 * mesh.scale):
+                raise ValueError("History spline must cover the region and use the model head datum")
+            axial = AxialParticular(old, region.conductivity, shifted[-1].storage_rate)
+            references[-1] = (cells[0].fluid_source - a / dt * cells[0].strain_increment) / shifted[-1].storage_rate
+            terms = [(cells[0].cell, AffineFluidField(cells[0].cell.center, 0., np.zeros(mesh.dimension)))]
+        particular.append(axial)
+        gradients.append(grad_head)
+        sources.append(tuple(terms))
     return solve_seepage(shifted, interfaces, gamma_w=gamma_w, vertical=axis,
-                         gauge_head=gauge_head, sources=sources, _reference_head=references)
+                         gauge_head=gauge_head, sources=sources, _reference_head=references,
+                         _conserve_mass=conserve_mass, _reference_gradient=gradients, _particular=particular, kernel_cache=kernel_cache)
 
 
 @dataclass(frozen=True)

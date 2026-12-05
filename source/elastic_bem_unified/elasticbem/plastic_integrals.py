@@ -98,7 +98,7 @@ def source_displacement(points,cell,polynomial,mat,rtol=1e-10,atol=1e-13,max_poi
 
 
 def source_fields(points,cell,polynomial,mat,rtol=1e-10,u_atol=1e-13,stress_atol=1e-8,
-                  max_level=6,max_points=5000000):
+                  max_level=6,max_points=5000000,extended_gauss_3d=False):
     points=np.asarray(points,float); d=mat.dimension
     if points.ndim!=2 or points.shape[1]!=d or not np.isfinite(points).all() or cell.dimension!=d:
         raise ValueError('Finite source evaluation points must match support/material dimension.')
@@ -116,11 +116,21 @@ def source_fields(points,cell,polynomial,mat,rtol=1e-10,u_atol=1e-13,stress_atol
         q0=p.divergence(x[None],origin)[0]
         qjac=np.column_stack([p.divergence(x[None],origin,j)[0] for j in range(d)])
         previous=None; consecutive=0; count=0
-        for level in range(max_level+1):
+        orders = ([12,20,32,48,72,112,128] if d==2 else [6,8,12,16,24,32,48])[:max_level+1]
+        rules = [('auto', level, order) for level, order in enumerate(orders)]
+        if extended_gauss_3d and d == 3:
+            if nearest > .03 * cell.scale:
+                rules = [('gauss', 0, order) for order in (12, 20, 32, 48, 64, 80)] + rules
+            rules.extend(('gauss', 0, order) for order in (64, 80, 96, 128))
+        last_method = None
+        for method, level, order in rules:
+            if method != last_method:
+                previous = None
+                consecutive = 0
+                last_method = method
             uv=np.zeros(d); grad=np.zeros((d,d))
-            order=([12,20,32,48,72,112,128] if d==2 else [6,8,12,16,24,32,48])[level]
             for e in range(mesh.ne):
-                s,w=mesh.integration_rule(e,x,level=level,order=order)
+                s,w=mesh.integration_rule(e,x,method=method,level=level,order=order)
                 count+=len(w)
                 if count>max_points: raise RuntimeError('Plastic source quadrature point budget exceeded; no certified result.')
                 # Keep kernel tensors bounded even when near-face DE needs

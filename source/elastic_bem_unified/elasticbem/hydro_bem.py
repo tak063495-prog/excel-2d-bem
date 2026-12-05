@@ -6,7 +6,7 @@ from scipy.linalg import qr
 
 from .poroelastic import FluidHistoryCell, PressureCell, backward_euler_seepage
 from .plastic_support import validate_supports
-from .seepage import _cell_integral, _finite_vector, _solve
+from .seepage import HydraulicQuadratureCache, AffineFluidField, _cell_integral, _finite_vector, _solve
 
 
 class _AffineCell:
@@ -26,7 +26,7 @@ class _AffineCell:
 
     def interpolate(self, values):
         coefficients = self.coefficients @ values
-        return lambda points: self.basis(points) @ coefficients
+        return AffineFluidField(self.cell.center, coefficients[0], coefficients[1:] / self.cell.scale)
 
     def pressure(self, values):
         coeffs = self.coefficients @ values
@@ -71,12 +71,14 @@ class FixedStressBEM:
     """
 
     def __init__(self, mechanics, regions, interfaces, supports, storage, alpha, *,
-                 stabilization=None, gamma_w=9.81, vertical=None):
+                 stabilization=None, gamma_w=9.81, vertical=None, conserve_mass=False):
         self.mechanics = mechanics
         self.regions = tuple(regions)
         self.interfaces = tuple(interfaces)
         self.gamma_w = gamma_w
         self.vertical = vertical
+        self.conserve_mass = conserve_mass
+        self.kernel_cache = HydraulicQuadratureCache()
         count = len(self.regions)
         if count == 0 or len(mechanics.actions.regions) != count or len(supports) != count:
             raise ValueError("Same nonempty mechanical and hydraulic regions required")
@@ -169,18 +171,12 @@ class FixedStressBEM:
             history.append(data)
         solution = backward_euler_seepage(
             self.regions, self.interfaces, history, self.storage + stabilization, self.alpha,
-            dt, gamma_w=self.gamma_w, vertical=self.vertical)
+            dt, gamma_w=self.gamma_w, vertical=self.vertical, conserve_mass=self.conserve_mass, kernel_cache=self.kernel_cache)
         projected = []
         for i, partition in enumerate(self.cells):
             op = solution._operators[i]
-            reference = solution._reference_head[i]
-
             def pressure_field(points):
-                local = points - op.origin
-                double, single = op.boundary_rows(local)
-                head = reference - double @ (solution.head[i] - reference)
-                head -= single @ solution.flux[i] / op.k
-                head += op.source_action(local, solution._sources[i])
+                head = solution._head_at(i, points - op.origin)
                 return self.gamma_w * (head - points @ solution._vertical)
 
             projected.extend(cell.project(pressure_field) for cell in partition)
