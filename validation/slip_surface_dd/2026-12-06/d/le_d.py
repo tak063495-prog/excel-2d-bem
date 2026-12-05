@@ -73,8 +73,8 @@ def spencer(line, c, tp, F0=1., th0=-.2):
         N, Z = _march(col, c, tp, F, th)
         return [Z / scale, _moment(col, c, tp, F, N, about=col["base"].mean(axis=0)) / (scale * 10)]
     best = None
-    for th in (th0, 0., -.4, .2, -.6):
-        for F in (F0, .5 * F0, 2 * F0):
+    for th in (th0, 0., -.4, .2, -.6, .4, -.8, .6, .8):
+        for F in (F0, .5 * F0, 2 * F0, 1.2, .7, 2.3):
             sol, info, ier, _ = fsolve(eqs, [F, th], full_output=True)
             if ier == 1 and sol[0] > 0 and max(abs(np.array(eqs(sol)))) < 1e-10:
                 best = sol

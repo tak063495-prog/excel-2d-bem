@@ -1,0 +1,485 @@
+{
+ "note": "D3: rigid-body limit analyses on every candidate (d1-fit-lines.json): Spencer (force+moment, any shape) on the\noriginal line, the fitted circle and the fitted log-spiral; Bishop simplified on the circle (reference); overall\nmoment balance about the circle centre with Spencer's base forces (check); log-spiral kinematic upper bound with the\nconsistent reduced angle phi_F through the same entry/exit, at the fitted sweep and minimised over the sweep.\nUsage: run_d3_le.py [OUT.json]",
+ "rows": [
+  {
+   "case": "Case1",
+   "source": "b1-refined",
+   "espfem": 0.68,
+   "fem": 0.69,
+   "spencer_original": {
+    "F": 0.6684962792507162,
+    "theta_deg": -8.470920366289032,
+    "min_normal_stress_kPa": -17.766751519656346,
+    "tensile_base_fraction": 0.07,
+    "weight_kN": 532.1863054550574
+   },
+   "spencer_circle": {
+    "F": 0.6797439553347813,
+    "theta_deg": -8.093811165386278,
+    "min_normal_stress_kPa": -20.354417989451722,
+    "tensile_base_fraction": 0.058333333333333334,
+    "weight_kN": 530.5700620415187
+   },
+   "moment_balance_circle_centre_rel": 1.2924947225596103e-13,
+   "bishop_circle_reference": {
+    "F": 0.679385016159864
+   },
+   "spencer_logspiral": {
+    "F": 0.68242924611331,
+    "theta_deg": -7.685136780068511,
+    "min_normal_stress_kPa": -21.044452137559162,
+    "tensile_base_fraction": 0.058333333333333334,
+    "weight_kN": 530.2300072469266
+   },
+   "ub_logspiral_phiF_fitted_sweep": {
+    "F": 0.6836112607227062,
+    "dtheta_deg": 74.03863167427524
+   },
+   "ub_logspiral_phiF_min_over_sweep": {
+    "F": 0.6832148819233286,
+    "dtheta_deg": 77.11114185220046
+   },
+   "seconds": 3.153226375579834
+  },
+  {
+   "case": "Case1",
+   "source": "k0-A-local-full",
+   "espfem": 0.68,
+   "fem": 0.69,
+   "spencer_original": {
+    "F": 0.8300275742146083,
+    "theta_deg": -11.286739544878898,
+    "min_normal_stress_kPa": -13.414062580513123,
+    "tensile_base_fraction": 0.04833333333333333,
+    "weight_kN": 745.7404360555659
+   },
+   "spencer_circle": {
+    "F": 0.7083504083529415,
+    "theta_deg": -10.256293095199124,
+    "min_normal_stress_kPa": -19.94931077316182,
+    "tensile_base_fraction": 0.04666666666666667,
+    "weight_kN": 764.8724602599796
+   },
+   "moment_balance_circle_centre_rel": 5.350860922077208e-16,
+   "bishop_circle_reference": {
+    "F": 0.7080473353292989
+   },
+   "spencer_logspiral": {
+    "F": 0.7125848204256381,
+    "theta_deg": -9.938250346430616,
+    "min_normal_stress_kPa": -20.831570152977495,
+    "tensile_base_fraction": 0.04666666666666667,
+    "weight_kN": 766.0302242022797
+   },
+   "ub_logspiral_phiF_fitted_sweep": {
+    "F": 0.7140773354183101,
+    "dtheta_deg": 86.67675440225551
+   },
+   "ub_logspiral_phiF_min_over_sweep": {
+    "F": 0.7024303072570669,
+    "dtheta_deg": 69.93773781660447
+   },
+   "seconds": 3.36224627494812
+  },
+  {
+   "case": "Case1",
+   "source": "k0-A-local-shear",
+   "espfem": 0.68,
+   "fem": 0.69,
+   "spencer_original": {
+    "F": 0.7708424668095794,
+    "theta_deg": -7.760507572354954,
+    "min_normal_stress_kPa": -16.07087455214633,
+    "tensile_base_fraction": 0.06166666666666667,
+    "weight_kN": 525.272326490162
+   },
+   "spencer_circle": {
+    "F": 0.6788702244997968,
+    "theta_deg": -6.82970728173841,
+    "min_normal_stress_kPa": -22.64591699162846,
+    "tensile_base_fraction": 0.058333333333333334,
+    "weight_kN": 548.2313566179971
+   },
+   "moment_balance_circle_centre_rel": 7.659425144869143e-13,
+   "bishop_circle_reference": {
+    "F": 0.6784517844703734
+   },
+   "spencer_logspiral": {
+    "F": 0.6818828886888626,
+    "theta_deg": -6.137272060982004,
+    "min_normal_stress_kPa": -23.7734841097803,
+    "tensile_base_fraction": 0.056666666666666664,
+    "weight_kN": 548.1285190937778
+   },
+   "ub_logspiral_phiF_fitted_sweep": {
+    "F": 0.6832431803189283,
+    "dtheta_deg": 77.93596390188583
+   },
+   "ub_logspiral_phiF_min_over_sweep": {
+    "F": 0.6832148819233286,
+    "dtheta_deg": 77.11114185220046
+   },
+   "seconds": 3.496373414993286
+  },
+  {
+   "case": "Case2",
+   "source": "b1-refined",
+   "espfem": 1.3,
+   "fem": 1.36,
+   "spencer_original": {
+    "F": 1.3169330791757394,
+    "theta_deg": -27.693127908115542,
+    "min_normal_stress_kPa": -4.2505439386562776,
+    "tensile_base_fraction": 0.035,
+    "weight_kN": 293.39752771344865
+   },
+   "spencer_circle": {
+    "F": 1.3115399596746338,
+    "theta_deg": -27.94101557194249,
+    "min_normal_stress_kPa": -4.288394343794781,
+    "tensile_base_fraction": 0.03166666666666667,
+    "weight_kN": 292.8012490367098
+   },
+   "moment_balance_circle_centre_rel": 2.659670479395509e-12,
+   "bishop_circle_reference": {
+    "F": 1.3141223611573358
+   },
+   "spencer_logspiral": {
+    "F": 1.3193793459241694,
+    "theta_deg": -27.62534399150051,
+    "min_normal_stress_kPa": -4.623060584480201,
+    "tensile_base_fraction": 0.03166666666666667,
+    "weight_kN": 293.3470574308547
+   },
+   "ub_logspiral_phiF_fitted_sweep": {
+    "F": 1.3169457680521273,
+    "dtheta_deg": 56.319993312287096
+   },
+   "ub_logspiral_phiF_min_over_sweep": {
+    "F": 1.3148191321345584,
+    "dtheta_deg": 61.00964151210644
+   },
+   "seconds": 3.547023057937622
+  },
+  {
+   "case": "Case2",
+   "source": "k0-A-local-full",
+   "espfem": 1.3,
+   "fem": 1.36,
+   "spencer_original": {
+    "F": 2.0607122142470065,
+    "theta_deg": -20.368033742005924,
+    "min_normal_stress_kPa": -3.5663057663168583,
+    "tensile_base_fraction": 0.018333333333333333,
+    "weight_kN": 684.5300976562501
+   },
+   "spencer_circle": {
+    "F": 1.6033922153275104,
+    "theta_deg": -20.808623672894136,
+    "min_normal_stress_kPa": -4.5974387352246735,
+    "tensile_base_fraction": 0.02,
+    "weight_kN": 696.2980565946639
+   },
+   "moment_balance_circle_centre_rel": 6.2043830117082604e-15,
+   "bishop_circle_reference": {
+    "F": 1.6062190447806388
+   },
+   "spencer_logspiral": {
+    "F": 1.6381083224931647,
+    "theta_deg": -20.41631885070787,
+    "min_normal_stress_kPa": -5.264640360817586,
+    "tensile_base_fraction": 0.02,
+    "weight_kN": 701.8977928212292
+   },
+   "ub_logspiral_phiF_fitted_sweep": {
+    "F": 1.631080616995258,
+    "dtheta_deg": 77.9821428206353
+   },
+   "ub_logspiral_phiF_min_over_sweep": {
+    "F": 1.506857673801369,
+    "dtheta_deg": 41.165912979785844
+   },
+   "seconds": 3.4002065658569336
+  },
+  {
+   "case": "Case2",
+   "source": "k0-A-local-shear",
+   "espfem": 1.3,
+   "fem": 1.36,
+   "spencer_original": {
+    "F": 1.4094074025364902,
+    "theta_deg": -25.5950235095809,
+    "min_normal_stress_kPa": -4.274593909323706,
+    "tensile_base_fraction": 0.03333333333333333,
+    "weight_kN": 294.452625041336
+   },
+   "spencer_circle": {
+    "F": 1.3115410115329384,
+    "theta_deg": -27.731133710420863,
+    "min_normal_stress_kPa": -4.322353063824545,
+    "tensile_base_fraction": 0.03166666666666667,
+    "weight_kN": 299.98949480059184
+   },
+   "moment_balance_circle_centre_rel": 2.5062762050648054e-12,
+   "bishop_circle_reference": {
+    "F": 1.3140905082214351
+   },
+   "spencer_logspiral": {
+    "F": 1.3196544480246477,
+    "theta_deg": -27.399182395310294,
+    "min_normal_stress_kPa": -4.673410176007466,
+    "tensile_base_fraction": 0.03166666666666667,
+    "weight_kN": 300.87441349304163
+   },
+   "ub_logspiral_phiF_fitted_sweep": {
+    "F": 1.3171862480958234,
+    "dtheta_deg": 56.968406664487524
+   },
+   "ub_logspiral_phiF_min_over_sweep": {
+    "F": 1.316042439792652,
+    "dtheta_deg": 60.421438285007554
+   },
+   "seconds": 3.6702747344970703
+  },
+  {
+   "case": "Case3",
+   "source": "b1-refined",
+   "espfem": 1.18,
+   "fem": 1.2,
+   "spencer_original": {
+    "F": 1.834021173245618,
+    "theta_deg": -9.925834185286869,
+    "min_normal_stress_kPa": -13.454730501506381,
+    "tensile_base_fraction": 0.03,
+    "weight_kN": 1696.24282010582
+   },
+   "spencer_circle": {
+    "F": 1.3237844992900258,
+    "theta_deg": 10.96154590901269,
+    "min_normal_stress_kPa": -1207.8569598677304,
+    "tensile_base_fraction": 0.028333333333333332,
+    "weight_kN": 1781.4371808523294
+   },
+   "moment_balance_circle_centre_rel": 4.18642691120312e-13,
+   "bishop_circle_reference": {
+    "F": 1.3328901869573446
+   },
+   "spencer_logspiral": {
+    "F": 1.3678741680457258,
+    "theta_deg": 9.409339530018187,
+    "min_normal_stress_kPa": -1070.5894508977067,
+    "tensile_base_fraction": 0.025,
+    "weight_kN": 1774.2307770886532
+   },
+   "ub_logspiral_phiF_fitted_sweep": {
+    "F": 1.355093647492081,
+    "dtheta_deg": 129.43907115916673
+   },
+   "ub_logspiral_phiF_min_over_sweep": {
+    "F": 1.2814508244278053,
+    "dtheta_deg": 99.45027436413173
+   },
+   "seconds": 15.143852949142456
+  },
+  {
+   "case": "Case3",
+   "source": "k0-A-local-full",
+   "espfem": 1.18,
+   "fem": 1.2,
+   "spencer_original": {
+    "F": 1.3855659678676528,
+    "theta_deg": -5.92544192898756,
+    "min_normal_stress_kPa": -20.334120121963103,
+    "tensile_base_fraction": 0.06,
+    "weight_kN": 776.2873174967448
+   },
+   "spencer_circle": {
+    "F": 1.1960746042484027,
+    "theta_deg": 23.882962496843035,
+    "min_normal_stress_kPa": -1657.3245833363385,
+    "tensile_base_fraction": 0.075,
+    "weight_kN": 790.116524381333
+   },
+   "moment_balance_circle_centre_rel": 3.441757100866049e-14,
+   "bishop_circle_reference": {
+    "F": 1.199483037816601
+   },
+   "spencer_logspiral": {
+    "F": 1.2090120851478905,
+    "theta_deg": 27.774857215714146,
+    "min_normal_stress_kPa": -1761.6004189255452,
+    "tensile_base_fraction": 0.058333333333333334,
+    "weight_kN": 791.6174242058886
+   },
+   "ub_logspiral_phiF_fitted_sweep": {
+    "F": 1.2077706408686009,
+    "dtheta_deg": 88.35709194322723
+   },
+   "ub_logspiral_phiF_min_over_sweep": {
+    "F": 1.1998549779406305,
+    "dtheta_deg": 77.68393403564997
+   },
+   "seconds": 19.10559582710266
+  },
+  {
+   "case": "Case3",
+   "source": "k0-A-local-shear",
+   "espfem": 1.18,
+   "fem": 1.2,
+   "spencer_original": {
+    "F": 1.356508520494846,
+    "theta_deg": 0.6834520591526221,
+    "min_normal_stress_kPa": -26.5100403248096,
+    "tensile_base_fraction": 0.08333333333333333,
+    "weight_kN": 611.4831528036127
+   },
+   "spencer_circle": {
+    "F": 1.1754868054571932,
+    "theta_deg": 24.547851669785857,
+    "min_normal_stress_kPa": -1180.0515848990087,
+    "tensile_base_fraction": 0.09,
+    "weight_kN": 632.9361127763643
+   },
+   "moment_balance_circle_centre_rel": 1.485859129282405e-11,
+   "bishop_circle_reference": {
+    "F": 1.1771329146836194
+   },
+   "spencer_logspiral": {
+    "F": 1.18624750396071,
+    "theta_deg": 23.372073625204983,
+    "min_normal_stress_kPa": -1746.3627757010713,
+    "tensile_base_fraction": 0.08833333333333333,
+    "weight_kN": 633.089639467183
+   },
+   "ub_logspiral_phiF_fitted_sweep": {
+    "F": 1.1843016935136224,
+    "dtheta_deg": 82.60512868905913
+   },
+   "ub_logspiral_phiF_min_over_sweep": {
+    "F": 1.1842788437131158,
+    "dtheta_deg": 82.03464385100956
+   },
+   "seconds": 24.44892144203186
+  },
+  {
+   "case": "Case4",
+   "source": "b1-refined",
+   "espfem": 2.27,
+   "fem": 2.28,
+   "spencer_original": {
+    "F": 2.269302307110092,
+    "theta_deg": 36.45708622699513,
+    "min_normal_stress_kPa": -64.93260209435647,
+    "tensile_base_fraction": 0.12833333333333333,
+    "weight_kN": 327.88989272280094
+   },
+   "spencer_circle": {
+    "F": 2.2656692324411054,
+    "theta_deg": -25.35034132850131,
+    "min_normal_stress_kPa": -5.689442521495065,
+    "tensile_base_fraction": 0.03666666666666667,
+    "weight_kN": 327.44382363638385
+   },
+   "moment_balance_circle_centre_rel": 3.912886940098163e-13,
+   "bishop_circle_reference": {
+    "F": 2.2689406752132686
+   },
+   "spencer_logspiral": {
+    "F": 2.292785598580492,
+    "theta_deg": -24.734790260715513,
+    "min_normal_stress_kPa": -6.489247212941506,
+    "tensile_base_fraction": 0.035,
+    "weight_kN": 328.2183727790814
+   },
+   "ub_logspiral_phiF_fitted_sweep": {
+    "F": 2.274972615640438,
+    "dtheta_deg": 60.88457529692346
+   },
+   "ub_logspiral_phiF_min_over_sweep": {
+    "F": 2.273007028132712,
+    "dtheta_deg": 64.39406545076224
+   },
+   "seconds": 4.218847274780273
+  },
+  {
+   "case": "Case4",
+   "source": "k0-A-local-full",
+   "espfem": 2.27,
+   "fem": 2.28,
+   "spencer_original": {
+    "F": 3.3892770078807515,
+    "theta_deg": -19.137466430328363,
+    "min_normal_stress_kPa": -4.605712406084296,
+    "tensile_base_fraction": 0.021666666666666667,
+    "weight_kN": 722.224682667824
+   },
+   "spencer_circle": {
+    "F": 2.711348468996833,
+    "theta_deg": -19.38493764602887,
+    "min_normal_stress_kPa": -6.137982260909415,
+    "tensile_base_fraction": 0.025,
+    "weight_kN": 734.9775032481177
+   },
+   "moment_balance_circle_centre_rel": 7.424673798206551e-16,
+   "bishop_circle_reference": {
+    "F": 2.7158332615410026
+   },
+   "spencer_logspiral": {
+    "F": 2.812678989968467,
+    "theta_deg": -18.56064960127815,
+    "min_normal_stress_kPa": -7.956350792966618,
+    "tensile_base_fraction": 0.021666666666666667,
+    "weight_kN": 743.5539326503595
+   },
+   "ub_logspiral_phiF_fitted_sweep": {
+    "F": 2.786400097431956,
+    "dtheta_deg": 84.63501611942742
+   },
+   "ub_logspiral_phiF_min_over_sweep": {
+    "F": 2.5545469532035923,
+    "dtheta_deg": 45.90598432459553
+   },
+   "seconds": 4.37446928024292
+  },
+  {
+   "case": "Case4",
+   "source": "k0-A-local-shear",
+   "espfem": 2.27,
+   "fem": 2.28,
+   "spencer_original": {
+    "F": 2.473194538979984,
+    "theta_deg": -22.73069305433875,
+    "min_normal_stress_kPa": -5.471144838862856,
+    "tensile_base_fraction": 0.03833333333333333,
+    "weight_kN": 331.4832474190848
+   },
+   "spencer_circle": {
+    "F": 2.2671907796421316,
+    "theta_deg": -25.056063112938492,
+    "min_normal_stress_kPa": -5.697566178419401,
+    "tensile_base_fraction": 0.03666666666666667,
+    "weight_kN": 339.9518168695336
+   },
+   "moment_balance_circle_centre_rel": 3.3950363530275944e-13,
+   "bishop_circle_reference": {
+    "F": 2.270391208320966
+   },
+   "spencer_logspiral": {
+    "F": 2.2956904835362466,
+    "theta_deg": -24.467528004910537,
+    "min_normal_stress_kPa": -6.485623982910264,
+    "tensile_base_fraction": 0.035,
+    "weight_kN": 340.29298197504335
+   },
+   "ub_logspiral_phiF_fitted_sweep": {
+    "F": 2.2776648674609823,
+    "dtheta_deg": 61.12654195012468
+   },
+   "ub_logspiral_phiF_min_over_sweep": {
+    "F": 2.2769146453349154,
+    "dtheta_deg": 63.30123080335239
+   },
+   "seconds": 4.246400833129883
+  }
+ ]
+}

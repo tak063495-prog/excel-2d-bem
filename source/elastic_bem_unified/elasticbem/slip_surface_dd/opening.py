@@ -590,7 +590,19 @@ class OpeningInterface:
                     raise PathFailure("state failed the contact report")
             except PathFailure as error:
                 self.failures.append(dict(after_step=len(steps), ds=float(ds * L), reason=str(error)))
-                if pivot_fallback and str(error).startswith(("no convergence", "line search")):
+                if (mech_switch and control == "arclength" and steps
+                        and steps[-1]["sliding_nodes"] + steps[-1]["open_nodes"] == n
+                        and str(error).startswith(("arc-length root unloads", "no convergence", "line search"))):
+                    # mech_switch: the whole surface already slides and the arc-length step fails or its root turns
+                    # back (limit point): continue under mean-slip displacement control (F free), well posed on a
+                    # plateau or a softening branch. Checked before the pivot fallback, whose fixed-F candidates
+                    # would give an elastic unloading (all-stick) state here.
+                    control = "mean"
+                    self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=None,
+                                            reason=f"mechanism formed, arc-length step failed ({str(error)[:30]}): switch to mean-slip control"))
+                    guess = None
+                    continue
+                if pivot_fallback and not (mech_switch and control == "mean") and str(error).startswith(("no convergence", "line search")):
                     # active-set pivoting at a prescribed lambda: the step's own lambda for fixed-lambda steps
                     # (load control / release); for arc-length steps a small load step F*(1+1e-4), else F*(1-1e-4)
                     if not ctl[1].any():
@@ -628,16 +640,6 @@ class OpeningInterface:
                     pivot_ok = False
                 if pivot_ok:
                     pass
-                elif (mech_switch and control == "arclength" and str(error).startswith("arc-length root unloads")
-                      and steps and steps[-1]["sliding_nodes"] + steps[-1]["open_nodes"] == n):
-                    # mech_switch: the whole surface already slides and the arc-length root turns back (limit
-                    # point): continue under mean-slip displacement control (F free), which is well posed on a
-                    # plateau or a softening branch
-                    control = "mean"
-                    self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=None,
-                                            reason="mechanism formed, arc-length root unloads: switch to mean-slip control"))
-                    guess = None
-                    continue
                 elif crack_on_cycle and law.cohesion > 0 and str(error).startswith("no convergence") and self.trace:
                     # crack front: a still-bonded node toggling closed <-> open while Newton cycles sits at
                     # p = 0 where the tension cut-off strength jumps (c -> 0). It cracks: cohesion lost
