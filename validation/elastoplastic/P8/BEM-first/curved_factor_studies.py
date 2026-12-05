@@ -10,7 +10,7 @@ from elasticbem.meshes import Mesh,geom_line
 
 
 DEST=OUT/'C3/frozen_factors'
-LABELS=('angular32','angular48','geometry32','geometry64')
+LABELS=('angular32','angular48','geometry32','geometry64','angular32arc8','angular48arc8')
 
 
 def sector(a,b,segments):
@@ -19,8 +19,8 @@ def sector(a,b,segments):
     return dict(vertices=cell.vertices[:4].tolist(),curved_sector=[a,b,lo,hi],direction_segments=segments)
 
 
-def angular_model(count):
-    model=copy.deepcopy(read(OUT/'C3/nonlinear_a16_r24_band20_fixed_boundary_arc4/input.json'))
+def angular_model(count,boundary_arc=4):
+    model=copy.deepcopy(read(OUT/f'C3/nonlinear_a16_r24_band20_fixed_boundary_arc{boundary_arc}/input.json'))
     base=model['regions'][0];supports=[];pieces=count//16
     assert count in (32,48)
     for spec in base['plastic_support']:
@@ -31,7 +31,7 @@ def angular_model(count):
             supports.append(sector(parent.a,parent.b,[[lo,hi,g.tolist()]]))
     base['plastic_support']=supports;model['curved_cell_scheme']=2
     model['nonlinear']['max_unknowns']=8000
-    model['factor_study']=dict(factor='angular',level=count,geometry_angular=16,boundary_arc_pieces=4,
+    model['factor_study']=dict(factor='angular',level=count,geometry_angular=16,boundary_arc_pieces=boundary_arc,
         exact_restriction=True,scope='Only source angular partition changes; radial grid, quadratic domain and boundary are fixed.')
     return model
 
@@ -73,7 +73,7 @@ def geometry_model(count):
 def prepare():
     DEST.mkdir(parents=True,exist_ok=True);rows=[]
     for label in LABELS:
-        model=angular_model(int(label[7:])) if label.startswith('angular') else geometry_model(int(label[8:]))
+        model=angular_model(int(label[7:].split('arc')[0]),8 if label.endswith('arc8') else 4) if label.startswith('angular') else geometry_model(int(label[8:]))
         cells=[load_sector(s) for s in model['regions'][0]['plastic_support']]
         mesh=Mesh(model['regions'][0]['vertices'],model['regions'][0]['elements'],2,2);s,w=mesh.regular_rule(48)
         area=sum(.5*float((w*mesh.geometry(e,s)[1])@np.sum(mesh.geometry(e,s)[0]*mesh.geometry(e,s)[2],axis=1)) for e in range(mesh.ne))
@@ -85,6 +85,7 @@ def prepare():
             total_unknowns=mesh.x.size+4*len(cells),area=area,area_error=abs(area-3*np.pi/4)/(3*np.pi/4)))
     write(DEST/'manifest.json',dict(status='FROZEN_BEFORE_TRIALS',rows=rows,
         baseline_angular='nonlinear_a16_r24_band20_fixed_boundary_arc4',
+        baseline_angular_arc8='nonlinear_a16_r24_band20_fixed_boundary_arc8',
         baseline_geometry='nonlinear_a16_r24_band20_fixed_boundary_arc16',
         physical_tolerances_unchanged=True,resource_limit_unknowns=8000))
     print(rows,flush=True)
@@ -93,7 +94,7 @@ def prepare():
 def execute(label):
     frozen=read(DEST/'manifest.json');entry=next(r for r in frozen['rows'] if r['label']==label);path=DEST/(label+'.json')
     assert digest(path)==entry['input_hash']
-    angular=int(label[7:]) if label.startswith('angular') else 16
+    angular=int(label[7:].split('arc')[0]) if label.startswith('angular') else 16
     tag='factor_'+label
     folder=OUT/f'C3/nonlinear_a{angular}_r24_band20_{tag}'
     if folder.exists():raise FileExistsError(folder)
