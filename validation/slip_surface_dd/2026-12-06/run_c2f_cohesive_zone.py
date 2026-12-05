@@ -33,11 +33,13 @@ with threadpool_limits(limits=4):
         tp = math.tan(math.radians(phi))
         ref = (c * L + tp * W * math.cos(theta)) / (W * math.sin(theta))
         runs = []
-        CZ = bool(os.environ.get("C2F_CZ"))  # run2+: continuous cz form + CHKS smoothing continuation
+        CZ = bool(os.environ.get("C2F_CZ"))
+        GUARD = bool(os.environ.get("C2F_GUARD"))  # run3: + loading-branch guard  # run2+: continuous cz form + CHKS smoothing continuation
         for gc in ((1e-3, 1e-2) if CZ else (1e-3, 1e-4)):
             t0 = time.time()
             steps, status = op.follow2(Coulomb(c, tp), control="arclength", gc=gc, max_steps=500, cz=CZ,
-                                       mu_path=(1e-6, 1e-8) if CZ else ())
+                                       mu_path=(1e-6, 1e-8) if CZ else (), branch_guard=GUARD,
+                                       gap_weight=float(os.environ.get("C2F_GAPW", "1")))
             recs = [record(closed, s) for s in steps]
             s = summary(recs, status)
             if recs:

@@ -375,7 +375,7 @@ class OpeningInterface:
 
     def follow2(self, law, *, control="arclength", ds0=None, max_steps=400, grow=1.2, plateau_tol=1e-5,
                 plateau_steps=4, m_max=None, m_min=None, pressure=0., callback=None, debond=False,
-                psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False, gc=None, cz=False, mu_path=()):
+                psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False, gc=None, cz=False, mu_path=(), branch_guard=False, gap_weight=1.):
         """Path following v2 (2026-12-06).
 
         control:
@@ -428,9 +428,10 @@ class OpeningInterface:
                 xs, dl = sec
                 rms = np.sqrt(np.mean(xs[:n] ** 2))
                 psi = float(np.clip(rms / max(abs(dl), 1e-300), *psi_bounds))
-                nrm = np.sqrt(np.mean(xs[:n] ** 2) + np.mean(xs[n:] ** 2) + (psi * dl) ** 2)
+                wv = np.r_[np.ones(n), np.full(n, gap_weight ** 2)]
+                nrm = np.sqrt(np.mean(xs[:n] ** 2) + gap_weight ** 2 * np.mean(xs[n:] ** 2) + (psi * dl) ** 2)
                 tx, tl = xs / nrm, dl / nrm
-                ctl = ("linear", tx / n, psi ** 2 * tl, ds)
+                ctl = ("linear", wv * tx / n, psi ** 2 * tl, ds)
                 if guess is None:
                     guess = (tx * ds, lam + tl * ds)
             if ds >= 1e-8:
@@ -439,6 +440,11 @@ class OpeningInterface:
             try:
                 x, ln, its, slide, opened = self.step(law, pt, pg, lam, ctl, guess, tol=step_tol, pressure=pressure,
                                                       floor=min(1e-8, 1e-3 * ds) if floor_accept else None)
+                if branch_guard and sec is not None:
+                    # loading-branch guard: the arc-length root must keep slipping forward (mean slip not
+                    # decreasing) with at least one sliding node; otherwise it is an elastic unloading root
+                    if sigma * np.mean(x[:n]) < 0 or not np.any(slide & ~opened):
+                        raise PathFailure("arc-length root unloads (branch guard)")
                 if self.event_mode:
                     _, _, _, ptry = self._state(pt, pg, x[:n], x[n:])
                     bonded = np.flatnonzero(~self.debonded)
