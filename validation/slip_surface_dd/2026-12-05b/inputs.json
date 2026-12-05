@@ -140,24 +140,26 @@
   "refine_slope": {
     "grid0_m": 0.5,
     "reach0": 6,
+    "sample_spacing0_m": 0.5,
+    "sample_spacing_m": 0.25,
     "levels": [
       [
         0.25,
-        1.0,
-        2.0
-      ],
-      [
-        0.125,
-        0.5,
+        0.75,
         1.5
       ],
       [
-        0.0625,
-        0.25,
+        0.125,
+        0.375,
         1.0
+      ],
+      [
+        0.0625,
+        0.1875,
+        0.5
       ]
     ],
-    "note": "each level: [grid m, band half-width m, edge span m]; reach=round(span/grid); repeated (max 3) until the path stops moving"
+    "note": "each level: [grid m, band half-width m, edge span m]; reach=round(span/grid); repeated (max 3) until the path stops moving; composite edge rule with sub-segments <= sample_spacing (graded at crest/toe)"
   },
   "refine_footing": {
     "domain_half_width_m": 4,
@@ -168,6 +170,8 @@
     ],
     "grid0_m": 0.25,
     "reach0": 4,
+    "sample_spacing0_m": 0.25,
+    "sample_spacing_m": 0.125,
     "levels": [
       [
         0.125,

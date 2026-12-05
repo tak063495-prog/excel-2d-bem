@@ -80,11 +80,12 @@ def footing_model(half_width, spacing, half_footing=.5):
     return dict(dimension=2, state="plane_strain", solver=dict(backend="dense"), regions=[region])
 
 
-def sampling(grid, footing=False):
+def sampling(grid, footing=False, spacing=None):
+    """Composite rule options; sub-segment length = spacing (refinement config) or the grid."""
     if not COMPOSITE["on"]:
         return {}
     extra = dict(singular_points=FOOTING_CORNERS) if footing else {}
-    return dict(sample_spacing=grid, **extra)
+    return dict(sample_spacing=spacing or grid, **extra)
 
 
 def suffix():
@@ -107,10 +108,10 @@ def slope_sweep():
         for reach in CONFIG_B["slope_reach_columns"][str(grid)]:
             start = time.time()
             t0 = time.time()
-            if COMPOSITE["on"] and grid * reach > 3.01 or (COMPOSITE["on"] and grid < .3 and reach > 6):
+            if COMPOSITE["on"] and (grid * reach > 3.01 or (grid < .3 and reach > 4)):
                 continue  # composite sweep: representative subset
             graph = surface_graph(CONFIG["slope_ground_m"], grid, CONFIG["entry_x_m"], CONFIG["exit_x_m"],
-                                  max_slope=CONFIG_B["max_path_slope"], reach=reach, **sampling(grid))
+                                  max_slope=CONFIG_B["max_path_slope"], reach=reach, **sampling(grid, spacing=.5))
             t1 = time.time()
             stress = cached_graph_stress(graph, cache)
             t2 = time.time()
@@ -128,7 +129,7 @@ def slope_sweep():
                 rows.append(rec)
             print(f"grid={grid} reach={reach} edges={len(graph.edges)} t={time.time()-start:.0f}s ratios="
                   f"{[round(r['ratio'], 5) for r in rows[-4:]]}", flush=True)
-            write_json(f"b1-slope-sweep{suffix()}.json", dict(sampling=sampling(1.0) and "composite, sub-segment <= grid",
+            write_json(f"b1-slope-sweep{suffix()}.json", dict(sampling=sampling(1.0) and "composite, sub-segment <= 0.5 m, graded at crest/toe",
                                                    stress=cache.report(), elastic_solve_s=SOLVE_SECONDS,
                                                    rows=rows))
 
@@ -153,10 +154,13 @@ def footing_sweep():
                     reach = max(1, int(round(span / grid)))
                     if grid < .1 and span > .5:
                         continue
+                    if COMPOSITE["on"] and (mesh == .25 and domain == 4 or (grid < .1 and span > .25)
+                                            or (domain == 8 and (grid != .125 or span != .5))):
+                        continue  # composite sweep: representative subset (README)
                     start = time.time()
                     graph, result, timing = timed_search(lambda: surface_graph(
                         ground, grid, f["entry_x_m"], f["exit_x_m"], floor=f["floor_m"],
-                        max_slope=f["max_path_slope"], reach=reach, **sampling(grid, True)), cache, 1., 0.)
+                        max_slope=f["max_path_slope"], reach=reach, **sampling(grid, True, .125)), cache, 1., 0.)
                     rec = path_record(graph, result, cache, 1., 0., dict(
                         domain_half_width_m=domain, mesh_spacing_m=mesh, grid_m=grid,
                         reach_columns=reach, span_m=grid * reach, timing=timing))
@@ -172,7 +176,7 @@ def footing_sweep():
 
 
 def refine(graph0, ground, starts, exits, floor, levels, cache, c, tanphi, max_slope, label, extra_fn=None,
-           repeats=3, footing=False):
+           repeats=3, footing=False, sample_spacing=None):
     """Global path, then banded searches on halved grids; repeat each level until the path stops moving."""
     _, result, timing = timed_search(lambda: graph0, cache, c, tanphi)
     line = graph0.points[list(result.nodes)]
@@ -186,7 +190,7 @@ def refine(graph0, ground, starts, exits, floor, levels, cache, c, tanphi, max_s
             start = time.time()
             graph, result, timing = timed_search(lambda: surface_graph(
                 ground, grid, starts, exits, floor=floor, max_slope=max_slope,
-                reach=reach, band=(line, halfwidth), **sampling(grid, footing)), cache, c, tanphi)
+                reach=reach, band=(line, halfwidth), **sampling(grid, footing, sample_spacing)), cache, c, tanphi)
             new = graph.points[list(result.nodes)]
             moved = (len(new) != len(line)) or not np.allclose(new, line)
             rec = path_record(graph, result, cache, c, tanphi, dict(
@@ -208,7 +212,8 @@ def slope_refine(cases):
     cfg = CONFIG_B["refine_slope"]
     cache = FieldCache(*solve(slope_model(CONFIG_B["slope_mesh_spacing_m"])))
     g0 = surface_graph(CONFIG["slope_ground_m"], cfg["grid0_m"], CONFIG["entry_x_m"], CONFIG["exit_x_m"],
-                       max_slope=CONFIG_B["max_path_slope"], reach=cfg["reach0"], **sampling(cfg["grid0_m"]))
+                       max_slope=CONFIG_B["max_path_slope"], reach=cfg["reach0"],
+                       **sampling(cfg["grid0_m"], spacing=cfg["sample_spacing0_m"]))
     path = HERE / f"b1-slope-refine{suffix()}.json"
     results = json.loads(path.read_text()) if path.exists() else {}
     for index, case in enumerate(MANIFEST["cases"]):
@@ -220,7 +225,8 @@ def slope_refine(cases):
             in_5pct_band=bool(_band(i)[0] <= ratio <= _band(i)[1]),
             rpfem_weighted_distance_m=rpfem_distance(i, line))
         results[case["id"]] = refine(g0, CONFIG["slope_ground_m"], CONFIG["entry_x_m"], CONFIG["exit_x_m"], 0,
-                                     cfg["levels"], cache, c, tanphi, CONFIG_B["max_path_slope"], case["id"], extra)
+                                     cfg["levels"], cache, c, tanphi, CONFIG_B["max_path_slope"], case["id"], extra,
+                                     sample_spacing=cfg["sample_spacing_m"])
         results["stress_mesh_0.5"] = cache.report()
         results["elastic_solve_s"] = SOLVE_SECONDS
         write_json(f"b1-slope-refine{suffix()}.json", results)
@@ -235,11 +241,13 @@ def footing_refine():
         cache = FieldCache(*solve(footing_model(domain, mesh)))
         ground = [[-domain, 0], [domain, 0]]
         g0 = surface_graph(ground, cfg["grid0_m"], f["entry_x_m"], f["exit_x_m"], floor=f["floor_m"],
-                           max_slope=f["max_path_slope"], reach=cfg["reach0"], **sampling(cfg["grid0_m"], True))
+                           max_slope=f["max_path_slope"], reach=cfg["reach0"],
+                           **sampling(cfg["grid0_m"], True, cfg["sample_spacing0_m"]))
         extra = lambda line, ratio: dict(rel_prandtl=ratio / PRANDTL - 1)
         results[f"mesh_{mesh}"] = dict(stress=None, levels=refine(
             g0, ground, f["entry_x_m"], f["exit_x_m"], f["floor_m"], cfg["levels"], cache, 1., 0.,
-            f["max_path_slope"], f"footing mesh={mesh}", extra, footing=True))
+            f["max_path_slope"], f"footing mesh={mesh}", extra, footing=True,
+            sample_spacing=cfg["sample_spacing_m"]))
         results[f"mesh_{mesh}"]["stress"] = cache.report()
         results[f"mesh_{mesh}"]["elastic_solve_s"] = SOLVE_SECONDS[-1]
         write_json(f"b4-footing-refine{suffix()}.json", dict(prandtl=PRANDTL, domain_half_width_m=domain, results=results))
