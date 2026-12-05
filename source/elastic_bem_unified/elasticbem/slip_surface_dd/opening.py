@@ -61,6 +61,9 @@ class OpeningInterface:
         self.cfac = np.ones(n)
         # nodes treated as an always-open crack mouth (traction-free); penetration is still reported
         self.force_open = np.zeros(n, bool)
+        # no tension cut-off, variant 'closed': the interface never opens (carries any tension); strength
+        # c + tan(phi) <p> (tension does not reduce it). Set by follow2(tension="closed").
+        self.always_closed = False
         # optional cohesive-zone softening (2026-12-06): an OPEN node keeps shear strength
         # c * max(0, 1 - gap/gc) (normal traction zero), so the strength is continuous at opening
         # instead of jumping c -> 0. None = plain tension cut-off.
@@ -116,7 +119,7 @@ class OpeningInterface:
         c, n = self.c, self.n
         E, L = c.stress_scale, c.length_scale
         jt, g, s, p = self._state(prev_t, prev_g, ut, ug)
-        closed = ((g / L <= (p - pressure) / E) | (self.event_mode & ~self.debonded)) & ~self.force_open
+        closed = ((g / L <= (p - pressure) / E) | (self.event_mode & ~self.debonded) | self.always_closed) & ~self.force_open
         strength = law.cohesion * ~self.debonded * self.cfac + law.friction * np.maximum(p - pressure, 0)
         if self.gc:
             soft = np.clip(1 - g / self.gc, 0., 1.)
@@ -265,7 +268,7 @@ class OpeningInterface:
         shear = np.sum(it_ * c.tangent, axis=1)
         comp = -np.sum(it_ * c.normal, axis=1)
         gap = self.orient * np.sum(dj * c.normal, axis=1)
-        closed = ((gap / L <= (comp - pressure) / E) | (self.event_mode & ~self.debonded)) & ~self.force_open
+        closed = ((gap / L <= (comp - pressure) / E) | (self.event_mode & ~self.debonded) | self.always_closed) & ~self.force_open
         red = law.reduced(1 / lam)
         ocap = red.cohesion * ~self.debonded * np.clip(1 - gap / self.gc, 0., 1.) if self.gc else 0.
         cap = np.where(closed, red.cohesion * ~self.debonded * self.cfac + red.friction * np.maximum(comp - pressure, 0), ocap)
@@ -276,7 +279,8 @@ class OpeningInterface:
         values = dict(boundary_relative=float(berr / bscale), constitutive_relative=float(np.max(abs(R))),
                       normal_jump_relative=float(np.max(np.abs(gap[closed]), initial=0) / L),
                       penetration_relative=float(max(0, -np.min(gap)) / L),
-                      tension_relative=float(max(0, np.max(pressure - comp[closed], initial=0)) / E),
+                      tension_relative=0. if self.always_closed else float(max(0, np.max(pressure - comp[closed], initial=0)) / E),
+                      max_tension_kPa=float(max(0., -np.min(comp))),
                       open_traction_relative=float(np.max((np.hypot(shear, comp) if not self.gc else
                                                             np.hypot(np.maximum(abs(shear) - cap, 0), comp))[~closed], initial=0) / E),
                       open_nodes=int(np.count_nonzero(~closed)), iterations=iterations, message="semi-smooth Newton")
@@ -304,6 +308,7 @@ class OpeningInterface:
         self.events = []
         self.failures = []
         self.cz, self.gc = False, None
+        self.always_closed = False
         tension_node = None
         last_p = self.p0.copy()
         dm_ok = dm
@@ -463,7 +468,8 @@ class OpeningInterface:
                 plateau_steps=4, m_max=None, m_min=None, pressure=0., callback=None, debond=False,
                 psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False, gc=None, cz=False, mu_path=(), branch_guard=False, gap_weight=1., crack_on_cycle=False,
                 first_load=False, ds_max=None, restart_after_crack=False, release_steps=0,
-                open_mouth=False, rel_control=False, pivot_fallback=False):
+                open_mouth=False, rel_control=False, pivot_fallback=False,
+                tension="cutoff"):
         """Path following v2 (2026-12-06).
 
         control:
@@ -484,6 +490,16 @@ class OpeningInterface:
         1e-8 report thresholds.
         """
         n, L = self.n, self.c.length_scale
+        # tension handling (2026-12-06): "cutoff" (default, no tensile strength, opening at p = 0);
+        # "closed" (never opens, strength c + tan(phi)<p>); "mc_cap" (Mohr-Coulomb with the tension cut at the
+        # apex: closed while p >= -c cot(phi), strength c + tan(phi) p = tan(phi)(p + c cot(phi)), opening at the
+        # apex with normal traction -c cot(phi) and zero shear; implemented exactly as law (0, tan phi) with
+        # the reference pressure shifted by -c cot(phi); the apex is invariant under strength reduction).
+        self.always_closed = tension == "closed"
+        self.tension_mode = tension
+        if tension == "mc_cap" and law.cohesion > 0 and law.friction > 0:
+            pressure = pressure - law.cohesion / law.friction
+            law = type(law)(0., law.friction)
         sigma = -np.sign(np.sum(self.s0)) or 1.
         lam = self.first_slip_lambda(law, pressure)
         pt, pg = np.zeros(n), np.zeros(n)
