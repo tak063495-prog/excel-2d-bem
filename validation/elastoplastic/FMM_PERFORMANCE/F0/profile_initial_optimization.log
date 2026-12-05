@@ -1,0 +1,99 @@
+{"progress": "plane_strain", "factor": 0.2, "errors": {"boundary": 6.337757360579312e-12, "stress": 3.0155195298753837e-12, "plastic_strain": 1.8156938435191655e-11}}
+{"progress": "plane_strain", "factor": 0.5, "errors": {"boundary": 7.96493099210409e-12, "stress": 3.812814159933636e-12, "plastic_strain": 1.8188961949831353e-11}}
+{"progress": "plane_strain", "factor": 1.0, "errors": {"boundary": 8.500903701033599e-12, "stress": 4.068782070437333e-12, "plastic_strain": 1.8188961949831353e-11}}
+{"progress": "plane_strain", "factor": 0.7, "errors": {"boundary": 1.1797253791025868e-11, "stress": 5.483471508577314e-12, "plastic_strain": 1.8188961949831353e-11}}
+{"progress": "plane_strain", "factor": 1.1, "errors": {"boundary": 1.1797253791025868e-11, "stress": 5.483471508577314e-12, "plastic_strain": 1.8188961949831353e-11}}
+         2407801 function calls (2386343 primitive calls) in 2.583 seconds
+
+   Ordered by: cumulative time
+   List reduced from 717 to 40 due to restriction <40>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    2.584    2.584 verify_fmm_coupling.py:25(compare)
+        5    0.000    0.000    1.236    0.247 fmm_elastoplastic.py:137(trial)
+        5    0.001    0.000    1.236    0.247 elastic_elimination.py:107(trial)
+       11    0.002    0.000    0.945    0.086 elastoplastic.py:301(certify)
+       15    0.047    0.003    0.785    0.052 plastic_integrals.py:59(source_displacement)
+        2    0.000    0.000    0.767    0.383 elastoplastic.py:64(__init__)
+   106/62    0.279    0.003    0.680    0.011 iterative.py:592(gmres)
+       94    0.002    0.000    0.677    0.007 elastic_elimination.py:65(elastic_inverse)
+5869/1923    0.003    0.000    0.606    0.000 _interface.py:363(matvec)
+5869/1923    0.019    0.000    0.605    0.000 _interface.py:312(_shared_matvec)
+       11    0.000    0.000    0.602    0.055 elastoplastic.py:292(_certify_source_displacement)
+        6    0.000    0.000    0.589    0.098 fmm_elastoplastic.py:146(certify)
+5813/1867    0.002    0.000    0.584    0.000 _interface.py:890(_matvec)
+        1    0.000    0.000    0.573    0.573 elastoplastic.py:158(_assemble)
+       57    0.001    0.000    0.487    0.009 elastic_elimination.py:100(jv)
+     6431    0.101    0.000    0.461    0.000 meshes.py:70(geometry)
+       60    0.009    0.000    0.454    0.008 precision.py:29(fields)
+     3468    0.101    0.000    0.400    0.000 plastic_integrals.py:43(_integrands)
+        5    0.000    0.000    0.388    0.078 elastoplastic.py:240(trial)
+       49    0.001    0.000    0.362    0.007 elastoplastic.py:145(_point_strains)
+      817    0.028    0.000    0.334    0.000 precision.py:47(evaluate)
+       37    0.001    0.000    0.289    0.008 elastic_elimination.py:83(reduced_residual)
+       58    0.018    0.000    0.276    0.005 operators.py:9(blocks)
+    18459    0.189    0.000    0.259    0.000 _index_tricks_impl.py:343(__getitem__)
+     7183    0.059    0.000    0.252    0.000 meshes.py:14(geom_line)
+     2784    0.004    0.000    0.241    0.000 model.py:165(matvec)
+     4777    0.125    0.000    0.232    0.000 material.py:38(kernels)
+     4340    0.054    0.000    0.226    0.000 meshes.py:152(closest)
+     2834    0.037    0.000    0.211    0.000 model.py:157(apply)
+     4743    0.044    0.000    0.209    0.000 meshes.py:169(integration_rule)
+        1    0.000    0.000    0.207    0.207 elastoplastic.py:170(_assemble_sources)
+    27337    0.079    0.000    0.183    0.000 _linalg.py:2615(norm)
+       12    0.000    0.000    0.155    0.013 fmm_elastoplastic.py:143(_certify_boundary_actions)
+       12    0.001    0.000    0.155    0.013 fmm_elastoplastic.py:24(apply_split)
+     5570    0.015    0.000    0.155    0.000 operators.py:124(apply)
+        2    0.001    0.000    0.154    0.077 model.py:15(build)
+        4    0.001    0.000    0.143    0.036 operators.py:146(choose_operator)
+    39277    0.012    0.000    0.140    0.000 einsumfunc.py:1242(einsum)
+  295/256    0.000    0.000    0.136    0.001 _interface.py:647(__matmul__)
+  295/256    0.000    0.000    0.135    0.001 _interface.py:541(__mul__)
+
+
+         2407801 function calls (2386343 primitive calls) in 2.583 seconds
+
+   Ordered by: internal time
+   List reduced from 717 to 40 due to restriction <40>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+   106/62    0.279    0.003    0.680    0.011 iterative.py:592(gmres)
+    18459    0.189    0.000    0.259    0.000 _index_tricks_impl.py:343(__getitem__)
+    39277    0.128    0.000    0.128    0.000 {built-in method numpy._core._multiarray_umath.c_einsum}
+     4777    0.125    0.000    0.232    0.000 material.py:38(kernels)
+     6431    0.101    0.000    0.461    0.000 meshes.py:70(geometry)
+     3468    0.101    0.000    0.400    0.000 plastic_integrals.py:43(_integrands)
+     1077    0.099    0.000    0.129    0.000 material.py:49(gradients)
+    54477    0.087    0.000    0.087    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+    27337    0.079    0.000    0.183    0.000 _linalg.py:2615(norm)
+     4653    0.069    0.000    0.097    0.000 plastic_support.py:70(evaluate)
+     7183    0.059    0.000    0.252    0.000 meshes.py:14(geom_line)
+     4340    0.054    0.000    0.226    0.000 meshes.py:152(closest)
+       14    0.051    0.004    0.063    0.005 {built-in method _io.open}
+       15    0.047    0.003    0.785    0.052 plastic_integrals.py:59(source_displacement)
+     4743    0.044    0.000    0.209    0.000 meshes.py:169(integration_rule)
+     2834    0.037    0.000    0.211    0.000 model.py:157(apply)
+    98554    0.030    0.000    0.030    0.000 {built-in method numpy.array}
+     2784    0.029    0.000    0.045    0.000 model.py:167(pre)
+   205110    0.028    0.000    0.034    0.000 {built-in method builtins.isinstance}
+      817    0.028    0.000    0.334    0.000 precision.py:47(evaluate)
+     1482    0.025    0.000    0.062    0.000 meshes.py:65(shape)
+     8834    0.021    0.000    0.028    0.000 _twodim_base_impl.py:178(eye)
+    11180    0.019    0.000    0.019    0.000 {built-in method scipy.sparse._sparsetools.bsr_matvec}
+5869/1923    0.019    0.000    0.605    0.000 _interface.py:312(_shared_matvec)
+    11180    0.019    0.000    0.057    0.000 _bsr.py:273(_matmul_vector)
+   198726    0.018    0.000    0.018    0.000 einsumfunc.py:1234(_einsum_dispatcher)
+       58    0.018    0.000    0.276    0.005 operators.py:9(blocks)
+     1908    0.018    0.000    0.037    0.000 material.py:32(stress)
+     4136    0.018    0.000    0.034    0.000 _shape_base_impl.py:1157(tile)
+    38738    0.018    0.000    0.018    0.000 {built-in method numpy.zeros}
+    33318    0.017    0.000    0.017    0.000 {method 'conj' of 'numpy.generic' objects}
+     5675    0.015    0.000    0.033    0.000 model.py:144(_vector)
+    28023    0.015    0.000    0.015    0.000 {method 'reshape' of 'numpy.ndarray' objects}
+     5570    0.015    0.000    0.155    0.000 operators.py:124(apply)
+    43138    0.014    0.000    0.014    0.000 {method 'transpose' of 'numpy.ndarray' objects}
+     9817    0.014    0.000    0.032    0.000 fromnumeric.py:86(_wrapreduction_any_all)
+    13291    0.013    0.000    0.013    0.000 {method 'dot' of 'numpy.ndarray' objects}
+116717/116715    0.013    0.000    0.013    0.000 {built-in method builtins.len}
+     5590    0.012    0.000    0.119    0.000 operators.py:108(raw)
+   103530    0.012    0.000    0.012    0.000 {method 'append' of 'list' objects}

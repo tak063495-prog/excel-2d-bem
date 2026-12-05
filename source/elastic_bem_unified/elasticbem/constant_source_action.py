@@ -25,11 +25,12 @@ class ConstantSourceAction:
         self.shape=(len(base.targets)*self.out,len(cells)*self.k)
         basis=np.array([PolynomialStress(cells[0].center,{(0,)*d:mat.E*tensor(np.eye(6)[j])}).effective(mat).coefficients[(0,)*d] for j in self.components])[:,:d,:d]
         self.templates={};q=base.engine.cheb.q;cheb=base.engine.cheb
-        template_bytes=8*q*len(cells)*self.k*d
+        self.moment_nodes=base.plan.source_leaves if base.plan.far else ()
+        template_bytes=8*q*len(cells)*self.k*d if self.moment_nodes else 0
         if template_bytes+base.engine.base_bytes+3*base.engine.matrix_bytes>base.engine.memory_budget:
             raise MemoryError('Constant-source moment templates exceed the FMM memory budget.')
         self.moment_change=0.;self.quadrature_reports=[];self.moment_points=0
-        for node in base.plan.source_leaves:
+        for node in self.moment_nodes:
             template=np.zeros((q,len(node.ids),self.k,d))
             for c,index in enumerate(node.ids):
                 cell=cells[index];mesh=cell.mesh.recentered();previous=None;passed=0
@@ -79,8 +80,8 @@ class ConstantSourceAction:
         v=np.asarray(v,float)
         if v.shape not in ((self.shape[1],),(self.shape[1],1)) or not np.isfinite(v).all():raise ValueError('Finite constant-source vector matching supports required.')
         v=v.reshape(self.shape[1])
-        start=time.perf_counter();base=self.base;plan=base.plan;weights=v.reshape(len(base.cells),self.k)
-        moments={node.number:np.einsum('qnkj,nk->qj',self.templates[node.number],weights[node.ids])[:,None,:] for node in plan.source_leaves}
+        start=time.perf_counter();base=self.base;weights=v.reshape(len(base.cells),self.k)
+        moments={node.number:np.einsum('qnkj,nk->qj',self.templates[node.number],weights[node.ids])[:,None,:] for node in self.moment_nodes}
         far=base.engine.far(moments)[:,0]
         if self.strain:
             grad=far[:,self.d:].reshape(-1,self.d,self.d);strain=(grad+grad.transpose(0,2,1))/2

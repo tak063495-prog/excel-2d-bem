@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "scope": "Four increments, full dense history comparison; single numerical reproduction, no timing claim",
+  "variants": {
+    "dense": {
+      "boundary_dof": 96,
+      "plastic_points": 16,
+      "actual_yielded_volume_fraction": 1.0,
+      "u_far_pairs": 0,
+      "strain_far_pairs": 0,
+      "relative_errors": {
+        "boundary": 0.0,
+        "stress": 0.0,
+        "plastic": 0.0
+      }
+    },
+    "baseline_fmm": {
+      "boundary_dof": 96,
+      "plastic_points": 16,
+      "actual_yielded_volume_fraction": 1.0,
+      "u_far_pairs": 64,
+      "strain_far_pairs": 4,
+      "relative_errors": {
+        "boundary": 8.560559897256513e-11,
+        "stress": 1.619026066656014e-11,
+        "plastic": 2.0558720618903348e-11
+      }
+    },
+    "candidate_fmm": {
+      "boundary_dof": 96,
+      "plastic_points": 16,
+      "actual_yielded_volume_fraction": 1.0,
+      "u_far_pairs": 64,
+      "strain_far_pairs": 4,
+      "relative_errors": {
+        "boundary": 8.560559897256513e-11,
+        "stress": 1.619026066656014e-11,
+        "plastic": 2.0558720618903348e-11
+      }
+    }
+  }
+}
