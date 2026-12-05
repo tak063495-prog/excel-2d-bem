@@ -297,7 +297,14 @@ def solve_boundary(
                 raise ValueError("Incompatible pure-Neumann boundary flux")
             gauges.append((ids, areas[ids] / sum(areas[ids])))
     slices = [slice(offsets[r], offsets[r + 1]) for r in range(len(ops))]
-    layers = [HydraulicCollocation(op) for op in ops]
+    from .darcy_laplace3d import make_layer, LaplacePanels
+
+    layers = [make_layer(op) or HydraulicCollocation(op) for op in ops]
+
+    for op, layer in zip(ops, layers):
+        op.fmm_engine = (
+            "fmm3d_laplace" if isinstance(layer, LaplacePanels) else "chebyshev"
+        )
 
     def apply(h, j):
         return np.concatenate(
@@ -338,7 +345,7 @@ def solve_boundary(
         and ops[0].d == 3
         and not pairs
         and not gauges
-        and layers[0].plan.far
+        and (isinstance(layers[0], LaplacePanels) or layers[0].plan.far)
     ):
         from scipy.sparse import diags
         from scipy.sparse.linalg import spilu
@@ -371,14 +378,24 @@ def solve_boundary(
     )
     if info:
         raise RuntimeError(f"Hydraulic FMM GMRES failed ({info})")
-    regular_data = [op.regular_data() for op in ops]
+    regular_data = [
+        None if isinstance(layer, LaplacePanels) else op.regular_data()
+        for op, layer in zip(ops, layers)
+    ]
     for attempt in range(3):
         h, j = traces(unknown)
         h += h0
         j += j0
         defect_vector = np.empty(count)
         residual = 0.0
-        for op, sl, regular in zip(ops, slices, regular_data):
+        for op, sl, regular, layer in zip(ops, slices, regular_data, layers):
+            if isinstance(layer, LaplacePanels):
+                dh, dj = layer.audit(h[sl] - hr[sl], j[sl] - jr[sl])
+                src = source[sl]
+                defect_vector[sl] = src - dh - dj
+                scale = max(1.0, np.max(abs(dh)), np.max(abs(dj)), np.max(abs(src)))
+                residual = max(residual, np.max(abs(defect_vector[sl])) / scale)
+                continue
             scale = 1.0
             for first in range(0, len(op.mesh.x), 32):
                 batch = slice(first, first + 32)

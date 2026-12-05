@@ -9,8 +9,7 @@ from elasticbem import Mesh
 from elasticbem.seepage import HydraulicRegion, solve_seepage
 
 
-def run(n, backend):
-    start = time.perf_counter()
+def cube_region(n):
     spec, faces = region("cube", 3, n=n, order=0)
     mesh = Mesh(spec["vertices"], spec["elements"], 3, 0)
     bc = {i: ("flux", 0.0) for i in range(mesh.ne)}
@@ -18,11 +17,19 @@ def run(n, backend):
         bc[e] = ("head", 1.0)
     for e in faces[1]:
         bc[e] = ("head", 2.0)
-    result = solve_seepage([HydraulicRegion(mesh, 0.25, bc)], backend=backend)
+    return HydraulicRegion(mesh, 0.25, bc)
+
+
+def run(n, backend):
+    start = time.perf_counter()
+    region_spec = cube_region(n)
+    mesh = region_spec.mesh
+    result = solve_seepage([region_spec], backend=backend)
     x = np.array([[0.3, 0.4, 0.6], [0.5, 0.5, 0.5], [0.7, 0.65, 0.35]])
     h, _, j = result.evaluate(0, x, backend=backend)
     metrics = dict(
         backend=backend,
+        engine=getattr(result._operators[0], "fmm_engine", backend),
         n=n,
         panels=mesh.ne,
         seconds=time.perf_counter() - start,

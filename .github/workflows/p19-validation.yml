@@ -21,11 +21,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r source/elastic_bem_unified/requirements.txt psutil
+      - run: python -m pip install -r source/elastic_bem_unified/requirements-fmm3d.txt psutil
       - run: python validation/elastoplastic/P19/run.py results-p19
       - run: python validation/elastoplastic/P19/performance/check.py results-p19/cube.json
         env:
           OPENBLAS_NUM_THREADS: "1"
+      - run: python validation/elastoplastic/P19/performance/check_large_darcy.py results-p19/large-darcy.json
+        env:
+          PYTHONPATH: source/elastic_bem_unified
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
