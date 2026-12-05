@@ -14,6 +14,8 @@ Crisfield arc-length control. Acceptance report fields extend ClosedInterface.so
 normal_jump_relative on CLOSED nodes, penetration_relative (negative gap), tension_relative on
 closed nodes, open_traction_relative (traction on open nodes).
 """
+import collections
+
 import numpy as np
 from scipy.linalg import lu_solve
 
@@ -230,6 +232,8 @@ class OpeningInterface:
                 if nonmono > 30 or not np.isfinite(nn):
                     raise PathFailure(f"line search failed at iteration {it}, residual {norm:.3e}")
             x, lam, F, Jf, slide, opened, norm, merit = xn, ln, Fn, Jn, sn, on, nn, mn
+            if getattr(self, "trace", None) is not None:
+                self.trace.append((np.flatnonzero(slide).tolist(), np.flatnonzero(opened).tolist(), float(norm), float(lam)))
             if norm < best[0]:
                 best = (norm, x, lam, slide, opened)
         if norm <= tol:
@@ -375,7 +379,7 @@ class OpeningInterface:
 
     def follow2(self, law, *, control="arclength", ds0=None, max_steps=400, grow=1.2, plateau_tol=1e-5,
                 plateau_steps=4, m_max=None, m_min=None, pressure=0., callback=None, debond=False,
-                psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False, gc=None, cz=False, mu_path=(), branch_guard=False, gap_weight=1.):
+                psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False, gc=None, cz=False, mu_path=(), branch_guard=False, gap_weight=1., crack_on_cycle=False):
         """Path following v2 (2026-12-06).
 
         control:
@@ -437,6 +441,8 @@ class OpeningInterface:
             if ds >= 1e-8:
                 tension_node = None
             step_tol = min(tol, 1e-3 * ds) if unknown_scale else tol
+            if crack_on_cycle:
+                self.trace = []
             try:
                 x, ln, its, slide, opened = self.step(law, pt, pg, lam, ctl, guess, tol=step_tol, pressure=pressure,
                                                       floor=min(1e-8, 1e-3 * ds) if floor_accept else None)
@@ -457,6 +463,23 @@ class OpeningInterface:
                     raise PathFailure("state failed the contact report")
             except PathFailure as error:
                 self.failures.append(dict(after_step=len(steps), ds=float(ds * L), reason=str(error)))
+                if crack_on_cycle and law.cohesion > 0 and str(error).startswith("no convergence") and self.trace:
+                    # crack front: a still-bonded node toggling closed <-> open while Newton cycles sits at
+                    # p = 0 where the tension cut-off strength jumps (c -> 0). It cracks: cohesion lost
+                    # (irreversible), friction kept; then the same step is retried (no step reduction).
+                    tog = collections.Counter()
+                    for a, b in zip(self.trace[-60:], self.trace[-59:]):
+                        for i in set(a[1]) ^ set(b[1]):
+                            tog[i] += 1
+                    cand = [i for i, c_ in tog.most_common() if c_ >= 4 and not self.debonded[i]]
+                    if cand:
+                        i = int(cand[0])
+                        self.debonded[i] = True
+                        self.events.append(dict(after_step=len(steps), F=1 / lam, mean_slip_m=m, node=i,
+                                                toggles=int(tog[i]), compression_kPa_last=float(last_p[i]),
+                                                reason="crack at cycling opening front"))
+                        guess = None
+                        continue
                 if debond and law.cohesion > 0 and ds < 1e-8 and tension_node is not None:
                     k = tension_node
                     self.debonded[k] = True
