@@ -8,7 +8,7 @@ from threadpoolctl import ThreadpoolController
 
 
 def make_layer(op):
-    if op.d != 3 or op.shift or op.mesh.order != 0 or op.mesh.ne <= 588:
+    if op.d != 3 or op.shift or op.mesh.order != 0:
         return None
     try:
         from fmm3dpy import lfmm3d
