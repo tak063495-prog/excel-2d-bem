@@ -14,7 +14,9 @@ class BiotDomainStep:
     histories. Each plastic support carries a constant symmetric eigenstress.
     """
 
-    def __init__(self, model, old, sources, dt, *, eigenstress=None, order=20):
+    def __init__(
+        self, model, old, sources, dt, *, eigenstress=None, order=20, backend="dense"
+    ):
         if (
             len(model.regions) != 1
             or model.interfaces
@@ -97,6 +99,18 @@ class BiotDomainStep:
                 )
             else:
                 raise ValueError("Unknown hydraulic boundary condition")
+        if backend == "fmm":
+            from .hydraulic_fmm import solve_biot
+
+            plate = (
+                model.mechanics
+                if isinstance(model.mechanics, LoadControlledPlate)
+                else None
+            )
+            self.state, self.loads, self.residual = solve_biot(self, mask, data, plate)
+            return
+        if backend not in ("dense", "auto"):
+            raise ValueError("Unknown Biot boundary backend")
         rows = [self._representation(x, i) for i, x in enumerate(mesh.x)]
         H = np.vstack([r[0] for r in rows])
         G = np.vstack([r[1] for r in rows])
@@ -206,9 +220,12 @@ class BiotDomainStep:
             H[:, index, 2] += constant
         return H.reshape(3, -1), G.reshape(3, -1), rhs
 
-    def evaluate(self, points):
+    def evaluate(self, points, *, backend="dense"):
+        points = np.asarray(points, float).reshape(-1, 2)
+        if backend not in ("dense", "fmm", "auto"):
+            raise ValueError("Expected dense, fmm or auto Biot backend")
         values = []
-        for x in np.asarray(points, float).reshape(-1, 2):
+        for x in points:
             local = self.mesh.recentered()
             pos = x - self.mesh.vertices[0]
             if (
@@ -217,11 +234,19 @@ class BiotDomainStep:
                 < 1e-12 * local.scale
             ):
                 raise ValueError("Interior observation point required")
+            if backend == "fmm":
+                values.append(self._volume(x)[0])
+                continue
             H, G, rhs = self._representation(x)
             values.append(rhs + G @ self.loads.ravel() - H @ self.state.ravel())
+        if backend == "fmm" and len(points):
+            from .hydraulic_fmm import biot_boundary_action
+
+            layer, _ = biot_boundary_action(self, points)
+            return np.asarray(values) + layer
         return np.asarray(values)
 
-    def hydro_state(self):
+    def hydro_state(self, *, backend="dense"):
         """Sample pressure and displacement divergence on the affine history DOFs."""
         from .hydro_bem import HydroState
 
@@ -237,10 +262,12 @@ class BiotDomainStep:
                 raise ValueError(
                     "Insufficient coordinate precision for the history gradient"
                 )
-            pressures.extend(self.evaluate(nodes)[:, 2])
+            pressures.extend(self.evaluate(nodes, backend=backend)[:, 2])
             divergence = np.zeros(len(nodes))
             for axis, delta in enumerate(h * np.eye(2)):
-                pair = self.evaluate(np.vstack([nodes + delta, nodes - delta]))
+                pair = self.evaluate(
+                    np.vstack([nodes + delta, nodes - delta]), backend=backend
+                )
                 plus, minus = np.split(pair[:, axis], 2)
                 divergence += (plus - minus) / (2 * h)
             strains.extend(divergence)

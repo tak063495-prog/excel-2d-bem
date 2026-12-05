@@ -142,3 +142,109 @@ class BiotKernel:
                          + (self.lame*divergence + self.alpha/self.dt*single[:, d])[:, None]*n)
         double[:, d] = self.mobility*(source_gradient[:, d, :] @ n)
         return single, double
+
+
+def biot_batch(kernel, offsets):
+    """Batched 2D/3D P17 Green values and receiver derivatives for M2L and P2P."""
+    d = kernel.dimension
+    x = np.asarray(offsets, float)
+    if x.shape[-1:] != (d,):
+        raise ValueError("Kernel dimension and offsets must agree")
+    shape = x.shape[:-1]
+    x = x.reshape(-1, d)
+    r = np.linalg.norm(x, axis=1)
+    if not np.all(np.isfinite(r) & (r > 0)):
+        raise ValueError("Finite noncoincident Biot offsets required")
+    n = x / r[:, None]
+    I = np.eye(d)
+    nn = n[:, :, None] * n[:, None, :]
+    T = I - nn
+    angular = (np.einsum("nik,nj->nijk", T, n) + np.einsum("ni,njk->nijk", n, T)) / r[
+        :, None, None, None
+    ]
+    H = kernel.constrained_modulus
+    scale = 4 * np.pi if d == 2 else 8 * np.pi
+    a = (1 / kernel.shear + 1 / H) / scale
+    b = (1 / kernel.shear - 1 / H) / scale
+    G = np.zeros((len(r), d + 1, d + 1))
+    grad = np.zeros((len(r), d + 1, d + 1, d))
+    if d == 2:
+        G[:, :d, :d] = -a * np.log(r)[:, None, None] * I + b * nn
+        grad[:, :d, :d, :] = (
+            -a * np.einsum("ij,nk->nijk", I, n / r[:, None]) + b * angular
+        )
+    else:
+        elastic = (a * I + b * nn) / r[:, None, None]
+        G[:, :d, :d] = elastic
+        grad[:, :d, :d, :] = (-np.einsum("nij,nk->nijk", elastic, n) + b * angular) / r[
+            :, None, None, None
+        ]
+    c = (kernel.storage + kernel.alpha**2 / H) / kernel.dt
+    D = kernel.mobility
+    freq = np.sqrt(c / D)
+    z = freq * r
+    if d == 3:
+        Y = np.exp(-z) / (4 * np.pi * D * r)
+        Y1 = -(1 + z) * Y / r
+    elif c:
+        Y = k0(z) / (2 * np.pi * D)
+        Y1 = -freq * k1(z) / (2 * np.pi * D)
+    else:
+        Y = -np.log(r) / (2 * np.pi * D)
+        Y1 = -1 / (2 * np.pi * D * r)
+    G[:, d, d] = Y
+    grad[:, d, d] = Y1[:, None] * n
+    if kernel.alpha:
+        if d == 2:
+            log = np.log(z / 2) + np.euler_gamma
+            F1 = np.where(
+                z < 0.01,
+                r / (2 * np.pi * D) * ((log - 0.5) / 2 + z * z * (log - 1.25) / 16),
+                (z * k1(z) - 1) / (2 * np.pi * c * r),
+            )
+            F2 = -Y - F1 / r
+            jr = np.where(
+                z < 0.01,
+                (-np.log(freq / 2) - np.euler_gamma - z * z * (log - 1.25) / 8)
+                / (4 * np.pi * c),
+                (r * (np.log(r) - 0.5) / (4 * np.pi) - D * F1) / (c * r),
+            )
+            jd = np.where(
+                z < 0.01,
+                -z * z * (2 * log - 1.5) / (32 * np.pi * c),
+                (1 / (4 * np.pi) - D * (F2 - F1 / r)) / c,
+            )
+        else:
+            F1 = np.where(
+                z < 0.01,
+                (-0.5 + z / 3 - z * z / 8 + z**3 / 30 - z**4 / 144) / (4 * np.pi * D),
+                (np.expm1(-z) + z * np.exp(-z)) / (4 * np.pi * c * r * r),
+            )
+            F2 = -Y - 2 * F1 / r
+            jr = np.where(
+                z < 0.01,
+                -(z / 3 - z * z / 8 + z**3 / 30 - z**4 / 144) / (4 * np.pi * c * r),
+                (-1 / (8 * np.pi) - D * F1) / (c * r),
+            )
+            jd = np.where(
+                z < 0.01,
+                (z * z / 8 - z**3 / 15 + z**4 / 48) / (4 * np.pi * c * r),
+                (1 / (8 * np.pi * r) - D * (F2 - F1 / r)) / c,
+            )
+        coeff = kernel.alpha / H
+        G[:, :d, :d] += (coeff**2 / kernel.dt) * (
+            jr[:, None, None] * I + jd[:, None, None] * nn
+        )
+        third = (
+            np.einsum("nij,nk->nijk", T, n * (jd / r)[:, None])
+            + np.einsum("nij,nk->nijk", nn, n * (-F1 - (d - 1) * jd / r)[:, None])
+            + jd[:, None, None, None] * angular
+        )
+        grad[:, :d, :d, :] += coeff**2 / kernel.dt * third
+        G[:, :d, d] = -coeff * F1[:, None] * n
+        G[:, d, :d] = G[:, :d, d] / kernel.dt
+        grad[:, :d, d, :] = -coeff * (
+            (F1 / r)[:, None, None] * T + F2[:, None, None] * nn
+        )
+        grad[:, d, :d, :] = grad[:, :d, d, :] / kernel.dt
+    return G.reshape(*shape, d + 1, d + 1), grad.reshape(*shape, d + 1, d + 1, d)

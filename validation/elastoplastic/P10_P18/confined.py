@@ -15,7 +15,7 @@ from elasticbem.hydro_bem import FixedStressBEM
 from elasticbem.hydroplastic import HydroplasticBEM, HydroplasticState
 
 
-def confined(observations=None):
+def confined(observations=None, *, hydraulic_backend="dense"):
     alpha, storage, dt = 0.7, 0.003, 0.2
     mat = MCParameters(E=10000.0, nu=0.15, c=2.0, phi_deg=25.0, psi_deg=5.0)
     parent = None
@@ -46,6 +46,7 @@ def confined(observations=None):
             [storage],
             [alpha],
             vertical=[1.0, 0.0],
+            hydraulic_backend=hydraulic_backend,
         )
         hydro = lambda x: 9.81 * (1 - x[:, 0])
         baseline = model.state_from_fields([hydro], [constant(0.0)])

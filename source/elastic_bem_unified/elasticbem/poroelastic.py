@@ -177,7 +177,7 @@ class FluidHistoryCell:
 
 
 def backward_euler_seepage(regions, interfaces, history, storage, alpha, dt, *,
-                           gamma_w=9.81, vertical=None, gauge_head=0.0, conserve_mass=False, kernel_cache=None):
+                           gamma_w=9.81, vertical=None, gauge_head=0.0, conserve_mass=False, kernel_cache=None, backend="dense"):
     """One BE fluid step for prescribed strain increment, using head as unknown."""
     regions = tuple(regions)
     count = len(regions)
@@ -275,7 +275,7 @@ def backward_euler_seepage(regions, interfaces, history, storage, alpha, dt, *,
         sources.append(tuple(terms))
     return solve_seepage(shifted, interfaces, gamma_w=gamma_w, vertical=axis,
                          gauge_head=gauge_head, sources=sources, _reference_head=references,
-                         _conserve_mass=conserve_mass, _reference_gradient=gradients, _particular=particular, kernel_cache=kernel_cache)
+                         _conserve_mass=conserve_mass, _reference_gradient=gradients, _particular=particular, kernel_cache=kernel_cache, backend=backend)
 
 
 @dataclass(frozen=True)

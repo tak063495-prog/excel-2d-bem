@@ -75,12 +75,15 @@ class FixedStressBEM:
     """
 
     def __init__(self, mechanics, regions, interfaces, supports, storage, alpha, *,
-                 stabilization=None, gamma_w=9.81, vertical=None, conserve_mass=False):
+                 stabilization=None, gamma_w=9.81, vertical=None, conserve_mass=False, hydraulic_backend="dense"):
         self.mechanics = mechanics
         self.regions = tuple(regions)
         self.interfaces = tuple(interfaces)
         self.gamma_w = gamma_w
         self.vertical = vertical
+        if hydraulic_backend not in ("dense","auto","fmm"):
+            raise ValueError("Unknown hydraulic backend")
+        self.hydraulic_backend = hydraulic_backend
         self.conserve_mass = conserve_mass
         self.kernel_cache = HydraulicQuadratureCache()
         count = len(self.regions)
@@ -187,7 +190,7 @@ class FixedStressBEM:
             history.append(data)
         solution = backward_euler_seepage(
             self.regions, self.interfaces, history, self.storage + stabilization, self.alpha,
-            dt, gamma_w=self.gamma_w, vertical=self.vertical, conserve_mass=self.conserve_mass, kernel_cache=self.kernel_cache)
+            dt, gamma_w=self.gamma_w, vertical=self.vertical, conserve_mass=self.conserve_mass, kernel_cache=self.kernel_cache, backend=self.hydraulic_backend)
         # Store the same discrete pressure integral used in the conservative
         # BEM constraint. A second rule would change fluid content on commit.
         degree = MASS_QUADRATURE_ORDER if self.conserve_mass else 6
@@ -195,7 +198,7 @@ class FixedStressBEM:
         for i, partition in enumerate(self.cells):
             op = solution._operators[i]
             def pressure_field(points):
-                head = solution._head_at(i, points - op.origin)
+                head = solution._head_at(i, points - op.origin, backend=self.hydraulic_backend)
                 return self.gamma_w * (head - points @ solution._vertical)
 
             projected.extend(cell.project(pressure_field, degree) for cell in partition)
@@ -207,7 +210,7 @@ class FixedStressBEM:
         # only the intercept; changes of type or conservative projection do not.
         boundary_types = tuple(tuple(sorted((index, bc[0]) for index, bc in region.boundary.items()))
                                for region in self.regions)
-        return (dt, boundary_types, self.conserve_mass, tuple(map(callable, sources)))
+        return (dt, boundary_types, self.hydraulic_backend, self.conserve_mass, tuple(map(callable, sources)))
 
     def _linear_blocks(self, modes, fluid_columns):
         if not np.any(self.alpha):

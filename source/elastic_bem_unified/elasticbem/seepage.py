@@ -233,7 +233,7 @@ class _RegionOperator:
             return self.kernel_cache.rows(self, np.asarray(points, float), collocate, gradient)
         return self._assemble_rows(points, collocate, gradient)
 
-    def _assemble_rows(self, points, collocate, gradient):
+    def _assemble_rows(self, points, collocate, gradient, first_index=0):
         mesh = self.mesh
         shape = (len(points), len(mesh.x), self.d) if gradient else (len(points), len(mesh.x))
         double = np.zeros(shape)
@@ -247,10 +247,11 @@ class _RegionOperator:
             regular.append((y, normal, (weights * jac)[:, None] * basis))
         positions, normals, weights = map(np.asarray, zip(*regular))
         for i, point in enumerate(points):
+            index = first_index + i
             gap = np.maximum(np.maximum(bounds[:, 0] - point, point - bounds[:, 1]), 0.)
             far = np.linalg.norm(gap, axis=1) > .2 * mesh.element_length
             if collocate:
-                far[i // mesh.nfield] = False
+                far[index // mesh.nfield] = False
             distances = positions[far] - point
             distance = np.linalg.norm(distances, axis=2)
             unit = distances / distance[..., None]
@@ -274,8 +275,8 @@ class _RegionOperator:
                 _, dl = _laplace(self.d, distance, self.length)
                 laplace_row_sum = np.einsum("eq,eqk->", cosine * dl, weights[far])
             for e in np.flatnonzero(~far):
-                own = collocate and i // mesh.nfield == e
-                param = mesh.param_nodes[i % mesh.nfield] if own else None
+                own = collocate and index // mesh.nfield == e
+                param = mesh.param_nodes[index % mesh.nfield] if own else None
                 s, w = mesh.integration_rule(e, point, self_param=param,
                                              level=max(2, mesh.boundary_de_level))
                 _, jac, normal = mesh.geometry(e, s)
@@ -301,7 +302,7 @@ class _RegionOperator:
                         _, dl = _laplace(self.d, distance, self.length)
                         laplace_row_sum += (cosine * dl) @ (w * jac)
             if collocate:
-                double[i, i] -= laplace_row_sum
+                double[i, index] -= laplace_row_sum
         return double, single
 
     def _affine_source_surface(self, points, support, source):
@@ -439,17 +440,23 @@ class SeepageResult:
         return tuple(self._gamma_w * (h - op.region.mesh.x @ self._vertical)
                      for h, op in zip(self.head, self._operators))
 
-    def _head_at(self, region, local):
+    def _head_at(self, region, local, *, backend="dense"):
         op = self._operators[region]
         ref = self._reference_head[region]
         gradient = self._reference_gradient[region]
         head_ref, flux_ref = op.reference_traces(ref, gradient)
-        double, single = op.boundary_rows(local)
-        return (op.reference_at(local, ref, gradient)[0] - double @ (self.head[region] - head_ref)
-                - single @ (self.flux[region] - flux_ref) / op.k
-                + op.source_action(local, self._sources[region]))
+        h, j = self.head[region] - head_ref, self.flux[region] - flux_ref
+        if backend == "fmm":
+            from .hydraulic_fmm import boundary_action
+            layer = boundary_action(op,local,h,j/op.k,gradient=False)[0][:,0]
+        elif backend in ("dense","auto"):
+            double, single = op.boundary_rows(local)
+            layer = double @ h + single @ j / op.k
+        else:
+            raise ValueError("Expected dense, fmm or auto hydraulic backend")
+        return op.reference_at(local, ref, gradient)[0] - layer + op.source_action(local, self._sources[region])
 
-    def evaluate(self, region, points):
+    def evaluate(self, region, points, *, backend="dense"):
         """Return interior total head, pressure and vector Darcy flux."""
         op = self._operators[region]
         world = np.asarray(points, dtype=float)
@@ -464,15 +471,41 @@ class SeepageResult:
         head_ref, flux_ref = op.reference_traces(reference, gradient)
         h, j = self.head[region] - head_ref, self.flux[region] - flux_ref
         sources = self._sources[region]
-        head = self._head_at(region, local)
+        if backend == "fmm":
+            from .hydraulic_fmm import boundary_action
+            layer,_ = boundary_action(op,local,h,j/op.k)
+            ref, grad = op.reference_at(local,reference,gradient)
+            head = ref - layer[:,0] + op.source_action(local,sources)
+            flux = op.k*(layer[:,1:]-grad-op.source_action(local,sources,gradient=True))
+            return head,self._gamma_w*(head-world@self._vertical),flux
+        head = self._head_at(region, local, backend=backend)
         double, single = op.boundary_rows(local, gradient=True)
         flux = np.einsum("ijk,j->ik", op.k * double, h) - op.k * op.reference_at(local, reference, gradient)[1]
         flux += np.einsum("ijk,j->ik", single, j) - op.k * op.source_action(local, sources, gradient=True)
         return head, self._gamma_w * (head - world @ self._vertical), flux
 
 
+def _match_interface(ops,a,e,b,f,ia,ib):
+    ma, mb = ops[a].region.mesh, ops[b].region.mesh
+    if len(ia) != len(ib):
+        raise ValueError("Matched interfaces require equal element order")
+    scale = max(ma.element_length[e], mb.element_length[f])
+    corners_a, corners_b = ma.curves[e], mb.curves[f]
+    distances = np.linalg.norm(corners_a[:, None] - corners_b, axis=2)
+    if np.max(distances.min(axis=1)) > 1e-9 * scale or len(set(distances.argmin(axis=1))) != len(corners_a):
+        raise ValueError("Hydraulic interface geometry does not match")
+    xa, xb = ma.x[ops[a].panel(e)], mb.x[ops[b].panel(f)]
+    distances = np.linalg.norm(xa[:, None] - xb, axis=2)
+    order = distances.argmin(axis=1)
+    ib = ib[order]
+    if (len(set(order)) != len(order) or np.max(distances.min(axis=1)) > 1e-9 * scale
+            or np.max(np.abs(ma.normal[ops[a].panel(e)] + mb.normal[ops[b].panel(f)][order])) > 1e-8):
+        raise ValueError("Hydraulic interface collocation or opposing normals do not match")
+    return ib
+
+
 def solve_seepage(regions, interfaces=(), *, gamma_w=9.81, vertical=None,
-                  gauge_head=0.0, sources=None, _reference_head=None, _conserve_mass=False, _reference_gradient=None, _particular=None, kernel_cache=None):
+                  gauge_head=0.0, sources=None, _reference_head=None, _conserve_mass=False, _reference_gradient=None, _particular=None, kernel_cache=None, backend="dense"):
     """Solve head/pressure/outward-flux BCs; gauge each pure-Neumann component.
 
     Sources are per-region sequences of (SupportCell, vectorized source function).
@@ -497,6 +530,13 @@ def solve_seepage(regions, interfaces=(), *, gamma_w=9.81, vertical=None,
                  else tuple(_reference_gradient))
     if len(sources) != len(ops) or len(references) != len(ops) or len(gradients) != len(ops):
         raise ValueError("Sources must be supplied per region")
+    if backend == "fmm":
+        if _conserve_mass:
+            raise ValueError("The constrained transient least-squares solve requires the dense backend")
+        from .hydraulic_fmm import solve_boundary
+        return solve_boundary(ops,interfaces,axis,gamma_w,sources,references,gradients,gauge_head)
+    if backend not in ("dense","auto"):
+        raise ValueError("Unknown hydraulic boundary backend")
     offsets = np.r_[0, np.cumsum([len(op.mesh.x) for op in ops])]
     count = offsets[-1]
     matrix = np.zeros((count, 2 * count))
@@ -551,21 +591,7 @@ def solve_seepage(regions, interfaces=(), *, gamma_w=9.81, vertical=None,
         if a == b:
             raise ValueError("Interface requires distinct regions")
         ia, ib = indices(a, e), indices(b, f)
-        ma, mb = ops[a].region.mesh, ops[b].region.mesh
-        if len(ia) != len(ib):
-            raise ValueError("Matched interfaces require equal element order")
-        scale = max(ma.element_length[e], mb.element_length[f])
-        corners_a, corners_b = ma.curves[e], mb.curves[f]
-        distances = np.linalg.norm(corners_a[:, None] - corners_b, axis=2)
-        if np.max(distances.min(axis=1)) > 1e-9 * scale or len(set(distances.argmin(axis=1))) != len(corners_a):
-            raise ValueError("Hydraulic interface geometry does not match")
-        xa, xb = ma.x[ops[a].panel(e)], mb.x[ops[b].panel(f)]
-        distances = np.linalg.norm(xa[:, None] - xb, axis=2)
-        order = distances.argmin(axis=1)
-        ib = ib[order]
-        if (len(set(order)) != len(order) or np.max(distances.min(axis=1)) > 1e-9 * scale
-                or np.max(np.abs(ma.normal[ops[a].panel(e)] + mb.normal[ops[b].panel(f)][order])) > 1e-8):
-            raise ValueError("Hydraulic interface collocation or opposing normals do not match")
+        ib = _match_interface(ops,a,e,b,f,ia,ib)
         connected[a].add(b)
         connected[b].add(a)
         pairs.append((ia, ib))

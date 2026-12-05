@@ -11,7 +11,7 @@ import mandel_history
 import terzaghi_history
 
 
-def drainage_step(plate, panels=2):
+def drainage_step(plate, panels=2, *, backend="dense"):
     build = mandel_history.build_problem if plate else terzaghi_history.build_problem
     model, _, load = build(panels, 1)
     alpha, storage = model.alpha[0], model.storage[0]
@@ -63,9 +63,9 @@ def drainage_step(plate, panels=2):
         [lambda pts: hydro(pts) + initial],
         [lambda pts: np.full(len(pts), -storage * initial / alpha)],
     )
-    direct = BiotDomainStep(model, old, [0.0], dt, order=14)
+    direct = BiotDomainStep(model, old, [0.0], dt, order=14, backend=backend)
     probes = np.column_stack((x, np.full_like(x, 0.5)))
-    excess = direct.evaluate(probes)[:, 2] - hydro(probes)
+    excess = direct.evaluate(probes, backend=backend)[:, 2] - hydro(probes)
     metrics = dict(
         relative_pressure=float(max(abs(excess - exact)) / initial),
         boundary_residual=float(direct.residual),

@@ -53,7 +53,7 @@ def hydraulic_errors(result, region_id, points, exact_head, exact_flux):
     }
 
 
-def steady(dimension, resolution, case):
+def steady(dimension, resolution, case, *, backend="dense"):
     a = box(dimension, resolution)
     scale = 0.02
     conditions = insulated(a)
@@ -73,7 +73,7 @@ def steady(dimension, resolution, case):
             pair.append(HydraulicInterface((0, e), (1, f)))
             del conditions[e], conditions_b[f]
         result = solve_seepage([HydraulicRegion(a, scale, conditions),
-                                HydraulicRegion(b, 2 * scale, conditions_b)], pair)
+                                HydraulicRegion(b, 2 * scale, conditions_b)], pair, backend=backend)
         err1 = hydraulic_errors(result, 0, points, 3 - 2 * points[:, 0], 2 * scale * direction)
         points += direction
         err2 = hydraulic_errors(result, 1, points, 2 - points[:, 0], 2 * scale * direction)
@@ -89,13 +89,13 @@ def steady(dimension, resolution, case):
         bad = conditions.copy()
         bad[wall(a, 0.)[0]] = ("flux", scale)
         try:
-            solve_seepage([HydraulicRegion(a, scale, bad)])
+            solve_seepage([HydraulicRegion(a, scale, bad)], backend=backend)
         except ValueError as exc:
             if "Incompatible pure-Neumann" not in str(exc):
                 raise
         else:
             raise AssertionError("Unbalanced Neumann accepted")
-    result = solve_seepage([HydraulicRegion(a, scale, conditions)], gauge_head=1.5)
+    result = solve_seepage([HydraulicRegion(a, scale, conditions)], gauge_head=1.5, backend=backend)
     if case == "zero":
         return hydraulic_errors(result, 0, points, 1.5, np.zeros(dimension))
     return hydraulic_errors(result, 0, points, 2 - points[:, 0], scale * direction)
