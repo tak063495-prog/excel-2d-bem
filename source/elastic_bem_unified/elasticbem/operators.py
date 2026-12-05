@@ -64,16 +64,17 @@ class FMM:
         mesh=mesh.recentered()
         d=mesh.dimension; p=p or (6 if d==2 else 4); self.mesh=mesh; self.mat=mat; self.cheb=Chebyshev(p,d); q=self.cheb.q; self.plan=plan or InteractionPlan(mesh,leaf,theta); plan=self.plan
         self.nodes=plan.nodes; self.leaves=plan.leaves; self.root=plan.root; self.far=plan.far; self.near_count=len(plan.near); self.cache=OrderedDict(); self.cache_size=0; self.cache_limit=int(cache_mb*1024**2); self.hits=0; self.misses=0
-        for node in self.nodes: node.knots=node.center+node.half*self.cheb.grid
-        z,w=mesh.regular_rule(max(24,2*p+4) if d==2 else max(12,2*p+4)); k=mesh.nfield
-        for node in self.nodes:
-            if node.children: node.transfer=[self.cheb.basis(c.knots,node.center,node.half) for c in node.children]
-            else:
-                node.source_t=np.zeros((q,len(node.ids))); node.source_un=np.zeros((q,len(node.ids),d))
-                for e in np.unique(node.ids//k):
-                    cols=np.flatnonzero(node.ids//k==e); local=node.ids[cols]%k; y,j,n=mesh.geometry(e,z); B=self.cheb.basis(y,node.center,node.half); N=mesh.shape(z)[:,local]
-                    node.source_t[:,cols]=np.einsum('q,qa,ql->al',w*j,B,N); node.source_un[:,cols]=np.einsum('q,qa,ql,qk->alk',w*j,B,N,n)
-                node.target=self.cheb.basis(mesh.x[node.ids],node.center,node.half)
+        if self.far:
+            for node in self.nodes: node.knots=node.center+node.half*self.cheb.grid
+            z,w=mesh.regular_rule(max(24,2*p+4) if d==2 else max(12,2*p+4)); k=mesh.nfield
+            for node in self.nodes:
+                if node.children: node.transfer=[self.cheb.basis(c.knots,node.center,node.half) for c in node.children]
+                else:
+                    node.source_t=np.zeros((q,len(node.ids))); node.source_un=np.zeros((q,len(node.ids),d))
+                    for e in np.unique(node.ids//k):
+                        cols=np.flatnonzero(node.ids//k==e); local=node.ids[cols]%k; y,j,n=mesh.geometry(e,z); B=self.cheb.basis(y,node.center,node.half); N=mesh.shape(z)[:,local]
+                        node.source_t[:,cols]=np.einsum('q,qa,ql->al',w*j,B,N); node.source_un[:,cols]=np.einsum('q,qa,ql,qk->alk',w*j,B,N,n)
+                    node.target=self.cheb.basis(mesh.x[node.ids],node.center,node.half)
         counts=np.zeros(len(mesh.x),int)
         for a,b in plan.near: counts[a.ids]+=len(b.ids)
         ptr=np.r_[0,np.cumsum(counts)]; cur=ptr[:-1].copy(); ids=np.empty(ptr[-1],int); gd=np.empty((ptr[-1],d,d)); td=np.empty_like(gd); self.diagG=np.zeros((len(mesh.x),d,d)); localT=np.zeros_like(self.diagG)
@@ -105,6 +106,9 @@ class FMM:
             self.cache[key]=K; self.cache_size+=K.nbytes
         return K
     def raw(self,t,u):
+        near=(self.Gnear@t.ravel()+self.Tnear@u.ravel()).reshape(self.mesh.x.shape)
+        if not self.groups:
+            return near
         q=self.cheb.q; d=self.mesh.dimension; nc=d+d*d; M=np.zeros((len(self.nodes),q,nc)); L=np.zeros((len(self.nodes),q,d))
         for node in self.leaves:
             M[node.number,:,:d]=node.source_t@t[node.ids]; M[node.number,:,d:]=np.einsum('ank,nj->ajk',node.source_un,u[node.ids]).reshape(q,d*d)
@@ -116,7 +120,7 @@ class FMM:
             for c,B in zip(node.children,getattr(node,'transfer',[])): L[c.number]+=B@L[node.number]
         out=np.zeros_like(self.mesh.x)
         for node in self.leaves: out[node.ids]+=node.target@L[node.number]
-        return out+(self.Gnear@t.ravel()+self.Tnear@u.ravel()).reshape(self.mesh.x.shape)
+        return out+near
     def apply(self,t,u): return self.raw(t,u)+np.einsum('nij,nj->ni',self.correction,u)
     def stats(self): return dict(backend='fmm',elements=self.mesh.ne,field_nodes=len(self.mesh.x),nodes=len(self.nodes),far_pairs=len(self.far),near_pairs=self.near_count,near_matrix_MB=(self.Gnear.data.nbytes+self.Tnear.data.nbytes+self.Gnear.indices.nbytes+self.Tnear.indices.nbytes+self.Gnear.indptr.nbytes+self.Tnear.indptr.nbytes)/1024**2,m2l_cache_MB=self.cache_size/1024**2,cache_hits=self.hits,cache_misses=self.misses)
 

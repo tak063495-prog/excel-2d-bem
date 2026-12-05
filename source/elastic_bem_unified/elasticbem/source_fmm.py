@@ -23,14 +23,16 @@ class SourceFMM:
         self.memory_budget=int(memory_mb*1024**2);self.requested_cache=int(cache_mb*1024**2);self.cache_limit=0;self.cache=OrderedDict();self.cache_size=0;self.hits=0;self.misses=0
         context=dict(plan=plan.signature,material=asdict(mat),p=self.cheb.p,mode=mode,degree=degree,source_kind=source_kind,target_kind=target_kind,accuracy=accuracy_tag)
         self.signature=hashlib.sha256(json.dumps(context,sort_keys=True,allow_nan=False).encode()).hexdigest()
-        self.matrix_bytes=8*q*q*self.out*d
-        self.base_bytes=8*q*q*(len(plan.source_nodes)+len(plan.target_nodes)-2)+8*len(plan.targets)*q
+        self.matrix_bytes=8*q*q*self.out*d if plan.far else 0
+        self.base_bytes=(8*q*q*(len(plan.source_nodes)+len(plan.target_nodes)-2)
+                         +8*len(plan.targets)*q) if plan.far else 0
         if self.base_bytes+3*self.matrix_bytes>self.memory_budget:raise MemoryError('Source FMM hierarchy exceeds the memory budget.')
         self.source_transfer={};self.target_transfer={};self.target_basis={}
-        for nodes,maps in [(plan.source_nodes,self.source_transfer),(plan.target_nodes,self.target_transfer)]:
-            for node in nodes:
-                maps[node.number]=[(child.number,self.cheb.basis((child.center-node.center)+child.half*self.cheb.grid,np.zeros(d),node.half)) for child in node.children]
-        for node in plan.target_leaves:self.target_basis[node.number]=self.cheb.basis(plan.targets[node.ids],node.center,node.half)
+        if plan.far:
+            for nodes,maps in [(plan.source_nodes,self.source_transfer),(plan.target_nodes,self.target_transfer)]:
+                for node in nodes:
+                    maps[node.number]=[(child.number,self.cheb.basis((child.center-node.center)+child.half*self.cheb.grid,np.zeros(d),node.half)) for child in node.children]
+            for node in plan.target_leaves:self.target_basis[node.number]=self.cheb.basis(plan.targets[node.ids],node.center,node.half)
         groups={}
         for a,b in plan.far:groups.setdefault(plan.key(a,b),[]).append((a,b))
         self.groups=[(items[0][0],items[0][1],np.array([a.number for a,b in items]),np.array([b.number for a,b in items])) for items in groups.values()]
@@ -62,6 +64,20 @@ class SourceFMM:
     def far(self,leaf_moments,channels=1):
         if not isinstance(channels,int) or isinstance(channels,bool) or channels<1 or not isinstance(leaf_moments,dict):raise ValueError('Positive channel count and leaf moment dictionary required.')
         start=time.perf_counter();q=self.q;d=self.d;plan=self.plan;C=channels
+        if not self.groups:
+            if 8*len(plan.targets)*C*self.out>self.memory_budget:
+                raise MemoryError('Source FMM channel workspace exceeds the memory budget.')
+            allowed={n.number for n in plan.source_leaves}
+            if not set(leaf_moments)<=allowed:raise ValueError('Moments must belong to source leaves only.')
+            for value in leaf_moments.values():
+                if np.iscomplexobj(value):raise ValueError('Real finite multipole moments required.')
+                value=np.asarray(value,float)
+                if value.shape!=(q,C,d) or not np.isfinite(value).all():
+                    raise ValueError('Multipole moment shape/values do not match the hierarchy.')
+            self.last_counts=dict(P2M=0,M2M=0,M2L=0,L2L=0,L2P=0,P2P=0)
+            output=np.zeros((len(plan.targets),C,self.out))
+            self.last_seconds=time.perf_counter()-start
+            return output
         largest=max([len(targets) for a,b,targets,sources in self.groups] or [1])
         workspace=8*q*C*(len(plan.source_nodes)*d+len(plan.target_nodes)*self.out+largest*self.out)+8*len(plan.targets)*C*self.out
         required=self.base_bytes+3*self.matrix_bytes+3*workspace
