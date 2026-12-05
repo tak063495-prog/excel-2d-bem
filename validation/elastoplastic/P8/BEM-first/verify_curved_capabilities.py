@@ -16,6 +16,9 @@ def main():
     try:CurvedProblem(base,actual_batch=1)
     except ValueError:rows.append(dict(route='non_boolean_batch',rejected=True))
     else:raise AssertionError('Nonboolean batch flag accepted.')
+    try:CurvedProblem(base,pressure_batch=1)
+    except ValueError:rows.append(dict(route='non_boolean_pressure_batch',rejected=True))
+    else:raise AssertionError('Nonboolean pressure batch flag accepted.')
     write(OUT/'C3/capability_regression.json',dict(status='PASS',rows=rows))
 
 
