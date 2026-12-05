@@ -25,6 +25,9 @@ cid, source, shape, mode = sys.argv[1:5]
 PM = tuple(float(v) for v in os.environ["PIVOT_MARCH"].split(",")) if os.environ.get("PIVOT_MARCH") else None
 SP, ESP = float(os.environ.get("SPACING", ".5")), float(os.environ.get("END_SPACING", ".0625"))
 TAG = "" if (SP, ESP) == (.5, .0625) else f"-h{SP:g}-e{ESP:g}"
+ISP = float(os.environ["INTERFACE_SPACING"]) if os.environ.get("INTERFACE_SPACING") else None  # extra panels along the cut
+GR = float(os.environ.get("GRADING", ".5"))
+TAG += ("" if ISP is None else f"-i{ISP:g}") + ("" if GR == .5 else f"-g{GR:g}")
 CH = float(os.environ.get("CHORD", "0.25"))  # chord of the circle/spiral polyline (fit JSON uses 0.25)
 TAG += ("" if CH == .25 else f"-ch{CH:g}") + ("" if os.environ.get("PLATEAU_TOL", "1e-5") == "1e-5" else "-pt" + os.environ["PLATEAU_TOL"])
 OUT = sys.argv[5] if len(sys.argv) > 5 else f"d2-{cid}-{source}-{shape}-{mode}{'-pm' if PM else ''}{TAG}.json"
@@ -43,7 +46,7 @@ tp = math.tan(math.radians(case["phi_deg"]))
 law = Coulomb(case["c"], tp)
 with threadpool_limits(limits=int(os.environ.get("THREADS", "1"))):
     t0 = time.time()
-    closed = ClosedInterface(cut_model(MANIFEST["vertices"], CONDITIONS, line, MATERIAL, SP, end_spacing=ESP))
+    closed = ClosedInterface(cut_model(MANIFEST["vertices"], CONDITIONS, line, MATERIAL, SP, end_spacing=ESP, grading=GR, interface_spacing=ISP))
     build = time.time() - t0
     op = OpeningInterface(closed)
     t1 = time.time()
@@ -54,8 +57,10 @@ with threadpool_limits(limits=int(os.environ.get("THREADS", "1"))):
                                max_steps=int(os.environ.get("MAX_STEPS", "600")))
     path_s = time.time() - t1
 recs = [record(closed, s) for s in steps]
+from elasticbem.slip_surface_dd.srm import force_balance  # noqa: E402
 for r, s_ in zip(recs, steps):
     r["max_tension_kPa"] = s_["result"].report.get("max_tension_kPa")
+    r["force_rel_regions"] = {f["region"]: f["relative_error"] for f in force_balance(closed, s_["result"])}
 s = summary(recs, status)
 if recs:
     kp = int(np.argmax([r["F"] for r in recs]))
@@ -81,7 +86,7 @@ s["rel"] = {k: (None if s.get("F_max") is None else s["F_max"] / case[k] - 1) fo
 fails = {}
 for f in op.failures:
     fails[f["reason"][:40]] = fails.get(f["reason"][:40], 0) + 1
-write_json(OUT, dict(case=cid, source=source, shape=shape, tension=mode, pivot_march=PM, spacing_m=SP, end_spacing_m=ESP, c=case["c"], phi_deg=case["phi_deg"],
+write_json(OUT, dict(case=cid, source=source, shape=shape, tension=mode, pivot_march=PM, spacing_m=SP, end_spacing_m=ESP, interface_spacing_m=ISP, grading=GR, chord_m=CH, c=case["c"], phi_deg=case["phi_deg"],
                      line_m=line, nodes=closed.n if hasattr(closed, "n") else None, summary=s, events=op.events,
                      failure_counts=fails, timing=dict(contact_build_s=build, path_s=path_s), steps=recs))
 print(f"{cid} {source} {shape} {mode}: {status} Fmax={s.get('F_max')} limit={s['limit_reached']} rel={s['rel']} "
