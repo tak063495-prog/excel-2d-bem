@@ -79,23 +79,16 @@ class FMMElastoplasticProblem(ReducedElastoplasticProblem):
         # L remains an explicit finite map. Its setup/memory and every final
         # direct certification are included in end-to-end timings, never hidden
         # in an FMM-only speed claim.
-        maps=[];self.known_strain=np.zeros(self.ne)
+        self.known_strain=np.zeros(self.ne)
+        self.L=np.zeros((self.ne,self.n))
         for k,r in enumerate(self.regions):
             ids=self.region_cells[k]
-            if not ids:maps.append(None);continue
+            if not ids:continue
             mapping=BoundaryStrainMap(self._cell_points(ids),r['mesh'],r['mat'],
                        u_scale=self.length,t_scale=r['mat'].E,stress_tol=1e-7)
-            maps.append(mapping)
-            known=mapping.apply(self.u0[k],self.t0[k],True).reshape(len(ids),self.ke)
-            for row,index in enumerate(ids):self.known_strain[index*self.ke:(index+1)*self.ke]=known[row]
-        self.L=np.empty((self.ne,self.n))
-        for j in range(self.n):
-            z=np.zeros(self.n);z[j]=self.length;uu,tt=self.decode(z);column=np.zeros(self.ne)
-            for k,mapping in enumerate(maps):
-                if mapping is None:continue
-                ids=self.region_cells[k];values=mapping.apply(uu[k],tt[k]).reshape(len(ids),self.ke)
-                for row,index in enumerate(ids):column[index*self.ke:(index+1)*self.ke]=values[row]
-            self.L[:,j]=column
+            rows=(np.asarray(ids)[:,None]*self.ke+np.arange(self.ke)).ravel()
+            self.known_strain[rows]=mapping.apply(self.u0[k],self.t0[k],True)
+            self.actions.scatter_regional_columns(self.L,rows,k,mapping.U,mapping.T,self.length)
         self.A=self.actions.operator();self._assemble_sources()
         if self.boundary_bundle is None:
             self.b.setflags(write=False)

@@ -39,7 +39,7 @@ def child(root, level, fraction, backend, directory):
         peak_mib = psutil.Process().memory_info().peak_wset/1024**2
     measurement.update(peak_rss_mib=peak_mib, numpy=np.__version__, scipy=scipy.__version__,
                        local_derivative_bytes=(problem.np*problem.ne*8
-                           if backend == "fmm" and not hasattr(problem.actions, "_traction_layout")
+                           if not hasattr(problem.actions, "_traction_layout")
                            else problem.m*problem.kp*problem.ke*8))
     (directory / "measurement.json").write_text(json.dumps(measurement, allow_nan=False)+"\n")
 
@@ -57,6 +57,7 @@ def git_sha(root):
 
 
 def benchmark(baseline, candidate, output, levels, fraction):
+    baseline_sha, candidate_sha = git_sha(baseline), git_sha(candidate)
     output.mkdir(parents=True, exist_ok=True)
     variants = {"baseline_fmm": (baseline, "fmm"), "candidate_fmm": (candidate, "fmm"),
                 "baseline_dense": (baseline, "dense")}
@@ -120,7 +121,9 @@ def benchmark(baseline, candidate, output, levels, fraction):
     if not cpu and Path("/proc/cpuinfo").exists():
         cpu = next((row.split(":", 1)[1].strip() for row in Path("/proc/cpuinfo").read_text().splitlines()
                     if row.startswith("model name")), "")
-    report = dict(baseline_sha=git_sha(baseline), candidate_sha=git_sha(candidate), source_hashes=hashes,
+    if (git_sha(baseline), git_sha(candidate)) != (baseline_sha, candidate_sha):
+        raise RuntimeError("Benchmark revisions changed during measurement")
+    report = dict(baseline_sha=baseline_sha, candidate_sha=candidate_sha, source_hashes=hashes,
                   platform=platform.platform(), cpu=cpu, python=platform.python_version(),
                   blas_threads=1, **versions, summaries=summaries)
     (output/"report.json").write_text(json.dumps(report, indent=2)+"\n")

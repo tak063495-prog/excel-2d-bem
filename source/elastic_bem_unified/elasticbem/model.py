@@ -154,6 +154,17 @@ class BoundaryActions:
         tt=[z[indices]*scales for indices,scales in self._traction_layout]
         return uu,tt
 
+    def scatter_regional_columns(self, output, rows, region, displacement, traction, scale):
+        """Add a regional linear field map in the global boundary coordinates."""
+        for matrix,layout in ((displacement,self._displacement_layout),
+                              (traction,self._traction_layout)):
+            indices,weights=layout[region]
+            indices=indices.ravel();weights=weights.ravel()
+            active=weights!=0
+            # A connected interface uses one occurrence per region, with
+            # separate displacement and signed traction coordinates.
+            output[np.ix_(rows,indices[active])]+=matrix[:,active]*(scale*weights[active])
+
     def apply(self,uu,tt):
         uu,tt=list(uu),list(tt)
         if len(uu)!=len(self.regions) or len(tt)!=len(self.regions):raise ValueError('Fields required for every fixed region.')
