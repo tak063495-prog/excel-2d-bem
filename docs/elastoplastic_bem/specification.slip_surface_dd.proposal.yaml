@@ -1,0 +1,22 @@
+status: proposed
+extends: specification.yaml
+baseline: e49a32306d899409480b856d5a5300cd76ad7593
+scope:
+  added:
+    dimensions: [2]
+    states: [plane_strain]
+    interfaces: [frictional_contact]
+    candidate_production_integration: internal_displacement_discontinuity
+  frictional_contact:
+    geometry: conforming_piecewise_linear_internal_cut
+    bulk_material: elastic
+    interface_law: coulomb
+    dilatancy_deg: 0
+    effective_pressure: "p_eff = -traction_normal - pore_pressure"
+    hydraulic_coupling: deferred
+    opening: outside_closed_interface_solver_scope
+  preserved_reference_integration: support_cell_boundary
+  preserved_interfaces: [conforming_perfect_bond]
+validation_addenda:
+  - P8_P19_VALIDATION_POLICY_V3_SLIP_SURFACE_DD_PROPOSAL.md
+  - P8_SRM_ACCEPTANCE_V2_SLIP_SURFACE_DD_PROPOSAL.md

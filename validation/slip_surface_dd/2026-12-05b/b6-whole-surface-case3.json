@@ -1,0 +1,75 @@
+{
+  "rows": [
+    {
+      "id": "Case3",
+      "cut_source": "b5-v5-v6.json elastic_line_m",
+      "elastic_ratio": 1.1538541368434618,
+      "whole_surface_limit_F": null,
+      "bracket": [
+        null,
+        0.9230833094747695
+      ],
+      "bracket_width": null,
+      "limit_bracketed": false,
+      "limit_over_elastic_ratio": null,
+      "in_5pct_band_candidate": null,
+      "allowable_range": [
+        1.121,
+        1.26
+      ],
+      "reference": null,
+      "history_all_accepted_force_1e_7": false,
+      "trials": [
+        {
+          "factor": 0.9230833094747695,
+          "contact_converged": false,
+          "accepted": false,
+          "max_force_rel": 3.3001786236285114e-06,
+          "sliding_nodes": 100,
+          "nodes": 171,
+          "peak_abs_jump_m": 0.01269219906877674,
+          "message": "The solution converged.",
+          "seconds": 0.1288285255432129
+        }
+      ],
+      "seconds": 0.12907886505126953,
+      "v6": {
+        "status": "UNDETERMINED",
+        "Fs": null,
+        "candidate_Fs": null,
+        "reasons": [
+          "FS_UNCONFIRMED",
+          "MODEL_VERIFIED_REQUIRED",
+          "HISTORY_CONNECTED_REQUIRED",
+          "LIMIT_CONFIRMED_REQUIRED",
+          "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+          "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+          "LIMIT_CLASSIFICATION_REQUIRED",
+          "MISSING_PHYSICAL_HISTORY",
+          "SEARCH_RESOLUTION_UNMET",
+          "FS_UNCERTAINTY_REQUIRED",
+          "DISCRETIZATION_EVIDENCE_REQUIRED",
+          "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+          "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+          "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+        ]
+      }
+    }
+  ],
+  "multipliers": [
+    0.8,
+    0.9,
+    0.95,
+    1.0,
+    1.05,
+    1.1,
+    1.2,
+    1.35,
+    1.5,
+    1.75,
+    2.0
+  ],
+  "bisections": 5,
+  "contact_spacing_m": 0.5,
+  "contact_end_spacing_m": 0.0625
+}

@@ -1,0 +1,558 @@
+{
+ "Case1": {
+  "selected": {
+   "source": "b1-refined",
+   "shape": "circle"
+  },
+  "levels": [
+   {
+    "chord_m": 0.25,
+    "file": "d2-Case1-b1-refined-circle-mc_cap-pt1e-9.json",
+    "step": 29,
+    "F_mech": 0.6858317077786072,
+    "m_mech_mm": 13.502817513404274,
+    "force_rel_mech": 2.1536013063805336e-05,
+    "F_max": 0.6958088709973582,
+    "dF_dm_per_m": 0.21907055287320068,
+    "nodes": 168,
+    "min_force_rel_after_mech": 2.1536013063805336e-05
+   },
+   {
+    "chord_m": 0.125,
+    "file": "d2-Case1-b1-refined-circle-mc_cap-ch0.125-pt1e-9.json",
+    "step": 30,
+    "F_mech": 0.6842349873717197,
+    "m_mech_mm": 13.608434084350844,
+    "force_rel_mech": 1.0939114260767473e-05,
+    "F_max": 0.6923023449514251,
+    "dF_dm_per_m": 0.10812356438242025,
+    "nodes": 303,
+    "min_force_rel_after_mech": 1.0939114260767473e-05
+   },
+   {
+    "chord_m": 0.0625,
+    "file": "d2-Case1-b1-refined-circle-mc_cap-h0.25-e0.0625-ch0.0625-pt1e-9.json",
+    "step": 30,
+    "F_mech": 0.6834795321989268,
+    "m_mech_mm": 13.689720785692376,
+    "force_rel_mech": 5.629090502877488e-06,
+    "F_max": 0.6894251202681931,
+    "dF_dm_per_m": 0.05380302174549861,
+    "nodes": 594,
+    "min_force_rel_after_mech": 5.629090502877488e-06
+   }
+  ],
+  "richardson_F": 0.6827240770261338,
+  "tolerance_rule": {
+   "F_at_1e5": 0.6834795321989268,
+   "F_at_1e6": null,
+   "F_best": 0.6834795321989268,
+   "best_force_rel": 5.629090502877488e-06,
+   "max_rel_diff": null,
+   "relax_to_1e5": false,
+   "reason": "1e-6 level not reached at the mechanism with any chord -> difference not verifiable -> not relaxed",
+   "estimated_F_at_1e5": 0.6840661325010046,
+   "estimated_F_at_1e6": 0.6828582825736209,
+   "estimated_rel_diff_1e5_vs_1e6": 0.0017688149330654657
+  },
+  "v6": {
+   "tol_1e-5 (F at the coarsest chord with residual <= 1e-5)": {
+    "F": 0.6834795321989268,
+    "comparison": {
+     "distance": 0.0,
+     "signed_espfem": 0.005116959116068824,
+     "signed_fem": -0.009449953334888695,
+     "above_reference_upper": false,
+     "tier": "excellent"
+    },
+    "in_5pct": true,
+    "gate_status": "UNDETERMINED",
+    "gate_reasons": [
+     "MODEL_VERIFIED_REQUIRED",
+     "HISTORY_CONNECTED_REQUIRED",
+     "LIMIT_CONFIRMED_REQUIRED",
+     "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+     "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+     "LIMIT_CLASSIFICATION_REQUIRED",
+     "MISSING_PHYSICAL_HISTORY",
+     "SEARCH_RESOLUTION_UNMET",
+     "FS_UNCERTAINTY_REQUIRED",
+     "DISCRETIZATION_EVIDENCE_REQUIRED",
+     "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+     "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+     "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ]
+   },
+   "strict 1e-7": {
+    "F": null,
+    "comparison": null,
+    "in_5pct": null,
+    "gate_status": "UNDETERMINED",
+    "gate_reasons": [
+     "FS_UNCONFIRMED",
+     "MODEL_VERIFIED_REQUIRED",
+     "HISTORY_CONNECTED_REQUIRED",
+     "LIMIT_CONFIRMED_REQUIRED",
+     "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+     "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+     "LIMIT_CLASSIFICATION_REQUIRED",
+     "MISSING_PHYSICAL_HISTORY",
+     "SEARCH_RESOLUTION_UNMET",
+     "FS_UNCERTAINTY_REQUIRED",
+     "DISCRETIZATION_EVIDENCE_REQUIRED",
+     "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+     "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+     "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ]
+   },
+   "chord->0 extrapolation (diagnostic)": {
+    "F": 0.6827240770261338,
+    "comparison": {
+     "distance": 0.0,
+     "signed_espfem": 0.004005995626667353,
+     "signed_fem": -0.010544815904153912,
+     "above_reference_upper": false,
+     "tier": "excellent"
+    },
+    "in_5pct": true,
+    "gate_status": "UNDETERMINED",
+    "gate_reasons": [
+     "MODEL_VERIFIED_REQUIRED",
+     "HISTORY_CONNECTED_REQUIRED",
+     "LIMIT_CONFIRMED_REQUIRED",
+     "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+     "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+     "LIMIT_CLASSIFICATION_REQUIRED",
+     "MISSING_PHYSICAL_HISTORY",
+     "SEARCH_RESOLUTION_UNMET",
+     "FS_UNCERTAINTY_REQUIRED",
+     "DISCRETIZATION_EVIDENCE_REQUIRED",
+     "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+     "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+     "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ]
+   }
+  },
+  "references": {
+   "espfem": 0.68,
+   "fem": 0.69
+  }
+ },
+ "Case2": {
+  "selected": {
+   "source": "b1-refined",
+   "shape": "circle"
+  },
+  "levels": [
+   {
+    "chord_m": 0.25,
+    "file": "d2-Case2-b1-refined-circle-mc_cap-pt1e-9.json",
+    "step": 104,
+    "F_mech": 1.3201087842483892,
+    "m_mech_mm": 9.391992772699183,
+    "force_rel_mech": 2.5709466070161168e-05,
+    "F_max": 1.3203508014271232,
+    "dF_dm_per_m": 0.44900220645259364,
+    "nodes": 144,
+    "min_force_rel_after_mech": 2.5709466070161168e-05
+   },
+   {
+    "chord_m": 0.125,
+    "file": "d2-Case2-b1-refined-circle-mc_cap-ch0.125-pt1e-9.json",
+    "step": 29,
+    "F_mech": 1.317942132505019,
+    "m_mech_mm": 10.568228291591534,
+    "force_rel_mech": 1.5042378922389818e-05,
+    "F_max": 1.32097768095831,
+    "dF_dm_per_m": 0.22087530461209415,
+    "nodes": 258,
+    "min_force_rel_after_mech": 1.5042378922389818e-05
+   },
+   {
+    "chord_m": 0.0625,
+    "file": "d2-Case2-b1-refined-circle-mc_cap-h0.25-e0.0625-ch0.0625-pt1e-9.json",
+    "step": 30,
+    "F_mech": 1.3167257764200513,
+    "m_mech_mm": 10.907741161416434,
+    "force_rel_mech": 7.998626855017147e-06,
+    "F_max": 1.3187043112146537,
+    "dF_dm_per_m": 0.11046478332626701,
+    "nodes": 504,
+    "min_force_rel_after_mech": 7.998626855017147e-06
+   }
+  ],
+  "richardson_F": 1.3155094203350837,
+  "tolerance_rule": {
+   "F_at_1e5": 1.3167257764200513,
+   "F_at_1e6": null,
+   "F_best": 1.3167257764200513,
+   "best_force_rel": 7.998626855017147e-06,
+   "max_rel_diff": null,
+   "relax_to_1e5": false,
+   "reason": "1e-6 level not reached at the mechanism with any chord -> difference not verifiable -> not relaxed",
+   "estimated_F_at_1e5": 1.3170301264600415,
+   "estimated_F_at_1e6": 1.3156614909475794,
+   "estimated_rel_diff_1e5_vs_1e6": 0.0010402641727214057
+  },
+  "v6": {
+   "tol_1e-5 (F at the coarsest chord with residual <= 1e-5)": {
+    "F": 1.3167257764200513,
+    "comparison": {
+     "distance": 0.0,
+     "signed_espfem": 0.012865981861577924,
+     "signed_fem": -0.031819282044079925,
+     "above_reference_upper": false,
+     "tier": "excellent"
+    },
+    "in_5pct": true,
+    "gate_status": "UNDETERMINED",
+    "gate_reasons": [
+     "MODEL_VERIFIED_REQUIRED",
+     "HISTORY_CONNECTED_REQUIRED",
+     "LIMIT_CONFIRMED_REQUIRED",
+     "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+     "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+     "LIMIT_CLASSIFICATION_REQUIRED",
+     "MISSING_PHYSICAL_HISTORY",
+     "SEARCH_RESOLUTION_UNMET",
+     "FS_UNCERTAINTY_REQUIRED",
+     "DISCRETIZATION_EVIDENCE_REQUIRED",
+     "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+     "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+     "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ]
+   },
+   "strict 1e-7": {
+    "F": null,
+    "comparison": null,
+    "in_5pct": null,
+    "gate_status": "UNDETERMINED",
+    "gate_reasons": [
+     "FS_UNCONFIRMED",
+     "MODEL_VERIFIED_REQUIRED",
+     "HISTORY_CONNECTED_REQUIRED",
+     "LIMIT_CONFIRMED_REQUIRED",
+     "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+     "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+     "LIMIT_CLASSIFICATION_REQUIRED",
+     "MISSING_PHYSICAL_HISTORY",
+     "SEARCH_RESOLUTION_UNMET",
+     "FS_UNCERTAINTY_REQUIRED",
+     "DISCRETIZATION_EVIDENCE_REQUIRED",
+     "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+     "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+     "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ]
+   },
+   "chord->0 extrapolation (diagnostic)": {
+    "F": 1.3155094203350837,
+    "comparison": {
+     "distance": 0.0,
+     "signed_espfem": 0.01193032333467977,
+     "signed_fem": -0.03271366151832081,
+     "above_reference_upper": false,
+     "tier": "excellent"
+    },
+    "in_5pct": true,
+    "gate_status": "UNDETERMINED",
+    "gate_reasons": [
+     "MODEL_VERIFIED_REQUIRED",
+     "HISTORY_CONNECTED_REQUIRED",
+     "LIMIT_CONFIRMED_REQUIRED",
+     "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+     "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+     "LIMIT_CLASSIFICATION_REQUIRED",
+     "MISSING_PHYSICAL_HISTORY",
+     "SEARCH_RESOLUTION_UNMET",
+     "FS_UNCERTAINTY_REQUIRED",
+     "DISCRETIZATION_EVIDENCE_REQUIRED",
+     "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+     "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+     "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ]
+   }
+  },
+  "references": {
+   "espfem": 1.3,
+   "fem": 1.36
+  }
+ },
+ "Case3": {
+  "selected": {
+   "source": "k0-A-local-shear",
+   "shape": "circle"
+  },
+  "levels": [
+   {
+    "chord_m": 0.25,
+    "file": "d2-Case3-k0-A-local-shear-circle-mc_cap-pt1e-9.json",
+    "step": 30,
+    "F_mech": 1.1895613642668517,
+    "m_mech_mm": 15.133292848030054,
+    "force_rel_mech": 2.150147011015068e-05,
+    "F_max": 1.2287138803957787,
+    "dF_dm_per_m": 0.4119860552232756,
+    "nodes": 177,
+    "min_force_rel_after_mech": 2.150147011015068e-05
+   },
+   {
+    "chord_m": 0.125,
+    "file": "d2-Case3-k0-A-local-shear-circle-mc_cap-ch0.125-pt1e-9.json",
+    "step": 31,
+    "F_mech": 1.186274929940483,
+    "m_mech_mm": 15.144429897717826,
+    "force_rel_mech": 1.0734187415538667e-05,
+    "F_max": 1.2160520259189982,
+    "dF_dm_per_m": 0.20193154199122879,
+    "nodes": 321,
+    "min_force_rel_after_mech": 1.0734187415538667e-05
+   },
+   {
+    "chord_m": 0.0625,
+    "file": "d2-Case3-k0-A-local-shear-circle-mc_cap-h0.25-e0.0625-ch0.0625-pt1e-9.json",
+    "step": 33,
+    "F_mech": 1.1847491561306258,
+    "m_mech_mm": 15.290833699409253,
+    "force_rel_mech": 5.550575387663134e-06,
+    "F_max": 1.2026070101078072,
+    "dF_dm_per_m": 0.09949992673423148,
+    "nodes": 630,
+    "min_force_rel_after_mech": 5.550575387663134e-06
+   }
+  ],
+  "richardson_F": 1.1832233823207687,
+  "tolerance_rule": {
+   "F_at_1e5": 1.1847491561306258,
+   "F_at_1e6": null,
+   "F_best": 1.1847491561306258,
+   "best_force_rel": 5.550575387663134e-06,
+   "max_rel_diff": null,
+   "relax_to_1e5": false,
+   "reason": "1e-6 level not reached at the mechanism with any chord -> difference not verifiable -> not relaxed",
+   "estimated_F_at_1e5": 1.1859722393370131,
+   "estimated_F_at_1e6": 1.183498268022393,
+   "estimated_rel_diff_1e5_vs_1e6": 0.002090388622835837
+  },
+  "v6": {
+   "tol_1e-5 (F at the coarsest chord with residual <= 1e-5)": {
+    "F": 1.1847491561306258,
+    "comparison": {
+     "distance": 0.0,
+     "signed_espfem": 0.004024708585276102,
+     "signed_fem": -0.012709036557811833,
+     "above_reference_upper": false,
+     "tier": "excellent"
+    },
+    "in_5pct": true,
+    "gate_status": "UNDETERMINED",
+    "gate_reasons": [
+     "MODEL_VERIFIED_REQUIRED",
+     "HISTORY_CONNECTED_REQUIRED",
+     "LIMIT_CONFIRMED_REQUIRED",
+     "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+     "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+     "LIMIT_CLASSIFICATION_REQUIRED",
+     "MISSING_PHYSICAL_HISTORY",
+     "SEARCH_RESOLUTION_UNMET",
+     "FS_UNCERTAINTY_REQUIRED",
+     "DISCRETIZATION_EVIDENCE_REQUIRED",
+     "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+     "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+     "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ]
+   },
+   "strict 1e-7": {
+    "F": null,
+    "comparison": null,
+    "in_5pct": null,
+    "gate_status": "UNDETERMINED",
+    "gate_reasons": [
+     "FS_UNCONFIRMED",
+     "MODEL_VERIFIED_REQUIRED",
+     "HISTORY_CONNECTED_REQUIRED",
+     "LIMIT_CONFIRMED_REQUIRED",
+     "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+     "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+     "LIMIT_CLASSIFICATION_REQUIRED",
+     "MISSING_PHYSICAL_HISTORY",
+     "SEARCH_RESOLUTION_UNMET",
+     "FS_UNCERTAINTY_REQUIRED",
+     "DISCRETIZATION_EVIDENCE_REQUIRED",
+     "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+     "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+     "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ]
+   },
+   "chord->0 extrapolation (diagnostic)": {
+    "F": 1.1832233823207687,
+    "comparison": {
+     "distance": 0.0,
+     "signed_espfem": 0.0027316799328548306,
+     "signed_fem": -0.01398051473269275,
+     "above_reference_upper": false,
+     "tier": "excellent"
+    },
+    "in_5pct": true,
+    "gate_status": "UNDETERMINED",
+    "gate_reasons": [
+     "MODEL_VERIFIED_REQUIRED",
+     "HISTORY_CONNECTED_REQUIRED",
+     "LIMIT_CONFIRMED_REQUIRED",
+     "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+     "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+     "LIMIT_CLASSIFICATION_REQUIRED",
+     "MISSING_PHYSICAL_HISTORY",
+     "SEARCH_RESOLUTION_UNMET",
+     "FS_UNCERTAINTY_REQUIRED",
+     "DISCRETIZATION_EVIDENCE_REQUIRED",
+     "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+     "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+     "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ]
+   }
+  },
+  "references": {
+   "espfem": 1.18,
+   "fem": 1.2
+  }
+ },
+ "Case4": {
+  "selected": {
+   "source": "b1-refined",
+   "shape": "circle"
+  },
+  "levels": [
+   {
+    "chord_m": 0.25,
+    "file": "d2-Case4-b1-refined-circle-mc_cap-pt1e-9.json",
+    "step": 28,
+    "F_mech": 2.2818932102878975,
+    "m_mech_mm": 9.925829588558145,
+    "force_rel_mech": 2.4831175098006363e-05,
+    "F_max": 2.285178614710391,
+    "dF_dm_per_m": 0.7774642635648996,
+    "nodes": 147,
+    "min_force_rel_after_mech": 2.4831175098006363e-05
+   },
+   {
+    "chord_m": 0.125,
+    "file": "d2-Case4-b1-refined-circle-mc_cap-ch0.125-pt1e-9.json",
+    "step": 29,
+    "F_mech": 2.277653521749734,
+    "m_mech_mm": 10.408784859007312,
+    "force_rel_mech": 1.3377874324818024e-05,
+    "F_max": 2.2848199721244007,
+    "dF_dm_per_m": 0.3821457576699672,
+    "nodes": 264,
+    "min_force_rel_after_mech": 1.3377874324818024e-05
+   },
+   {
+    "chord_m": 0.0625,
+    "file": "d2-Case4-b1-refined-circle-mc_cap-h0.25-e0.0625-ch0.0625-pt1e-9.json",
+    "step": 33,
+    "F_mech": 2.275638980900029,
+    "m_mech_mm": 11.038440460929841,
+    "force_rel_mech": 7.353048952417808e-06,
+    "F_max": 2.280362829634716,
+    "dF_dm_per_m": 0.1909592133245843,
+    "nodes": 516,
+    "min_force_rel_after_mech": 7.353048952417808e-06
+   }
+  ],
+  "richardson_F": 2.273624440050324,
+  "tolerance_rule": {
+   "F_at_1e5": 2.275638980900029,
+   "F_at_1e6": null,
+   "F_best": 2.275638980900029,
+   "best_force_rel": 7.353048952417808e-06,
+   "max_rel_diff": null,
+   "relax_to_1e5": false,
+   "reason": "1e-6 level not reached at the mechanism with any chord -> difference not verifiable -> not relaxed",
+   "estimated_F_at_1e5": 2.276364175448172,
+   "estimated_F_at_1e6": 2.273898413590109,
+   "estimated_rel_diff_1e5_vs_1e6": 0.0010843764362236108
+  },
+  "v6": {
+   "tol_1e-5 (F at the coarsest chord with residual <= 1e-5)": {
+    "F": 2.275638980900029,
+    "comparison": {
+     "distance": 0.0,
+     "signed_espfem": 0.0024841325550788544,
+     "signed_fem": -0.0019127276754258773,
+     "above_reference_upper": false,
+     "tier": "excellent"
+    },
+    "in_5pct": true,
+    "gate_status": "UNDETERMINED",
+    "gate_reasons": [
+     "MODEL_VERIFIED_REQUIRED",
+     "HISTORY_CONNECTED_REQUIRED",
+     "LIMIT_CONFIRMED_REQUIRED",
+     "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+     "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+     "LIMIT_CLASSIFICATION_REQUIRED",
+     "MISSING_PHYSICAL_HISTORY",
+     "SEARCH_RESOLUTION_UNMET",
+     "FS_UNCERTAINTY_REQUIRED",
+     "DISCRETIZATION_EVIDENCE_REQUIRED",
+     "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+     "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+     "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ]
+   },
+   "strict 1e-7": {
+    "F": null,
+    "comparison": null,
+    "in_5pct": null,
+    "gate_status": "UNDETERMINED",
+    "gate_reasons": [
+     "FS_UNCONFIRMED",
+     "MODEL_VERIFIED_REQUIRED",
+     "HISTORY_CONNECTED_REQUIRED",
+     "LIMIT_CONFIRMED_REQUIRED",
+     "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+     "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+     "LIMIT_CLASSIFICATION_REQUIRED",
+     "MISSING_PHYSICAL_HISTORY",
+     "SEARCH_RESOLUTION_UNMET",
+     "FS_UNCERTAINTY_REQUIRED",
+     "DISCRETIZATION_EVIDENCE_REQUIRED",
+     "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+     "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+     "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ]
+   },
+   "chord->0 extrapolation (diagnostic)": {
+    "F": 2.273624440050324,
+    "comparison": {
+     "distance": 0.0,
+     "signed_espfem": 0.001596669625693392,
+     "signed_fem": -0.0027962982235421054,
+     "above_reference_upper": false,
+     "tier": "excellent"
+    },
+    "in_5pct": true,
+    "gate_status": "UNDETERMINED",
+    "gate_reasons": [
+     "MODEL_VERIFIED_REQUIRED",
+     "HISTORY_CONNECTED_REQUIRED",
+     "LIMIT_CONFIRMED_REQUIRED",
+     "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+     "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+     "LIMIT_CLASSIFICATION_REQUIRED",
+     "MISSING_PHYSICAL_HISTORY",
+     "SEARCH_RESOLUTION_UNMET",
+     "FS_UNCERTAINTY_REQUIRED",
+     "DISCRETIZATION_EVIDENCE_REQUIRED",
+     "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+     "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+     "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ]
+   }
+  },
+  "references": {
+   "espfem": 2.27,
+   "fem": 2.28
+  }
+ }
+}

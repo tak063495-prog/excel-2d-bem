@@ -1,0 +1,1255 @@
+{
+ "t9": true,
+ "gid": "G121",
+ "id": "b:dp-Case4-w8-10-f0",
+ "source": "b-dp-window",
+ "kind": "circle",
+ "case": "Case1",
+ "c": 10,
+ "phi_deg": 5,
+ "chord_m": 0.25,
+ "spacing_m": 0.5,
+ "end_spacing_m": 0.0625,
+ "grading": 0.5,
+ "plateau_tol": 1e-09,
+ "mech_extra": 10,
+ "prune_F": 0.8915,
+ "wall_cap_s": 600.0,
+ "opening_sha256": "e33b0a66353b6e711bd8ff9173e7987a940d67e9e03c55e7beb646ee66ed5c1b",
+ "max_steps": 400,
+ "tension": "mc_cap",
+ "control": "arclength",
+ "line_m": [
+  [
+   8.0,
+   10.0
+  ],
+  [
+   8.103347661475341,
+   9.773704136069526
+  ],
+  [
+   8.212171331423807,
+   9.549990108741307
+  ],
+  [
+   8.32640656277815,
+   9.328990404936341
+  ],
+  [
+   8.44598570366043,
+   9.110835904111083
+  ],
+  [
+   8.570837937446495,
+   8.895655800748589
+  ],
+  [
+   8.70088932470469,
+   8.683577527847564
+  ],
+  [
+   8.83606284698394,
+   8.474726681454541
+  ],
+  [
+   8.976278452425278,
+   8.269226946283947
+  ],
+  [
+   9.12145310316977,
+   8.067200022470123
+  ],
+  [
+   9.271500824534867,
+   7.868765553494583
+  ],
+  [
+   9.426332755929911,
+   7.6740410553313
+  ],
+  [
+   9.585857203480781,
+   7.483141846851922
+  ],
+  [
+   9.749979694332414,
+   7.296180981532149
+  ],
+  [
+   9.9186030325971,
+   7.113269180499696
+  ],
+  [
+   10.091627356915408,
+   6.9345147669635345
+  ],
+  [
+   10.268950199595611,
+   6.760023602063205
+  ],
+  [
+   10.450466547296667,
+   6.589899022176196
+  ],
+  [
+   10.63606890321874,
+   6.424241777720542
+  ],
+  [
+   10.825647350764468,
+   6.263149973488874
+  ],
+  [
+   11.019089618633291,
+   6.106719010549215
+  ],
+  [
+   11.216281147310255,
+   5.955041529747003
+  ],
+  [
+   11.417105156909928,
+   5.808207356841738
+  ],
+  [
+   11.62144271633527,
+   5.666303449310773
+  ],
+  [
+   11.829172813710475,
+   5.5294138448517405
+  ],
+  [
+   12.040172428046082,
+   5.397619611614134
+  ],
+  [
+   12.254316602093906,
+   5.270998800189483
+  ],
+  [
+   12.471478516348684,
+   5.1496263973885785
+  ],
+  [
+   12.691529564152521,
+   5.033574281833129
+  ],
+  [
+   12.914339427857788,
+   4.922911181388116
+  ],
+  [
+   13.13977615600323,
+   4.817702632460087
+  ],
+  [
+   13.367706241457675,
+   4.718010941185478
+  ],
+  [
+   13.597994700485039,
+   4.623895146531954
+  ],
+  [
+   13.830505152683784,
+   4.5354109853346145
+  ],
+  [
+   14.065099901753516,
+   4.45261085928777
+  ],
+  [
+   14.301640017040857,
+   4.375543803911853
+  ],
+  [
+   14.53998541581635,
+   4.3042554595138185
+  ],
+  [
+   14.779994946233629,
+   4.238788044158236
+  ],
+  [
+   15.02152647092172,
+   4.1791803286651135
+  ],
+  [
+   15.26443695116101,
+   4.125467613649198
+  ],
+  [
+   15.508582531592992,
+   4.077681708614419
+  ],
+  [
+   15.75381862541365,
+   4.035850913115793
+  ],
+  [
+   16.0,
+   4.0
+  ]
+ ],
+ "min_y_m": 4.0,
+ "status": "MECH_STOP(+10)",
+ "summary": {
+  "status": "MECH_STOP(+10)",
+  "F_limit": 0.756106949150513,
+  "F_max": 0.756106949150513,
+  "F_last": 0.756106949150513,
+  "steps": 41,
+  "sliding": 144,
+  "open": 0,
+  "nodes": 144,
+  "mechanism": true,
+  "mean_slip_m": 0.029820239108350924,
+  "max_force_rel_end": 7.057905828810842e-05,
+  "accepted_steps": 0
+ },
+ "mech": {
+  "step": 30,
+  "F_mech": 0.7523242878552758,
+  "m_mech_mm": 15.032263007347442,
+  "force_rel_mech": 3.87871567167409e-05,
+  "F_max": 0.756106949150513,
+  "dF_dm_per_m": 0.25581310385312894,
+  "nodes": 144,
+  "min_force_rel_after_mech": 3.87871567167409e-05
+ },
+ "failure_counts": {},
+ "events": [],
+ "timing": {
+  "contact_build_s": 322.5574035644531,
+  "path_s": 0.9180543422698975
+ },
+ "steps": [
+  {
+   "F": 0.2165063848420692,
+   "mean_slip_m": 2.2040167415574595e-09,
+   "max_slip_m": 3.1737841078425214e-07,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 1,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 2,
+   "contact": {
+    "boundary_relative": 7.746263907666177e-16,
+    "constitutive_relative": 1.734723475976807e-18,
+    "normal_jump_relative": 1.053199443127017e-20,
+    "penetration_relative": 0.0,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 2,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 3.6941944204761738e-06,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.3621525048612079,
+   "mean_slip_m": 4.542112176088836e-06,
+   "max_slip_m": 0.00028009910810707626,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 5,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 6,
+   "contact": {
+    "boundary_relative": 7.672987766654878e-16,
+    "constitutive_relative": 3.8805764157601175e-15,
+    "normal_jump_relative": 4.77263841501115e-20,
+    "penetration_relative": 4.594988954146505e-20,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 6,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 6.578766041493027e-07,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.42633185397708684,
+   "mean_slip_m": 1.3590746100887939e-05,
+   "max_slip_m": 0.0005094514063458842,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 8,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 6,
+   "contact": {
+    "boundary_relative": 7.585971395147384e-16,
+    "constitutive_relative": 6.678685382510707e-17,
+    "normal_jump_relative": 7.158957622516725e-20,
+    "penetration_relative": 6.892483431219757e-20,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 6,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 5.111475826185604e-07,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.45870749960220997,
+   "mean_slip_m": 2.2286304819923652e-05,
+   "max_slip_m": 0.0006622139916563026,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 11,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.706531720819411e-16,
+    "constitutive_relative": 8.67078598591059e-11,
+    "normal_jump_relative": 8.663427713211317e-20,
+    "penetration_relative": 8.663427713211317e-20,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 4.444668201651252e-07,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.48408046387147036,
+   "mean_slip_m": 3.2593145209240565e-05,
+   "max_slip_m": 0.0008050706842696342,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 13,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.671659476919348e-16,
+    "constitutive_relative": 2.1467203015212988e-17,
+    "normal_jump_relative": 1.0576431635250922e-19,
+    "penetration_relative": 1.0576431635250922e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 4.201404738782109e-07,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.5066816001192525,
+   "mean_slip_m": 4.5798383463821776e-05,
+   "max_slip_m": 0.0009552889801352019,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 16,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 2,
+   "contact": {
+    "boundary_relative": 7.842629629069498e-16,
+    "constitutive_relative": 2.1707601211354288e-11,
+    "normal_jump_relative": 1.3220539544063652e-19,
+    "penetration_relative": 1.3220539544063652e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 2,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 3.7510631488309156e-07,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.5269449107963436,
+   "mean_slip_m": 6.280873126116552e-05,
+   "max_slip_m": 0.0011188365472504353,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 18,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 2,
+   "contact": {
+    "boundary_relative": 7.790520528503506e-16,
+    "constitutive_relative": 2.5210105487546985e-11,
+    "normal_jump_relative": 1.2798386280197578e-19,
+    "penetration_relative": 1.1862743098938095e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 2,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 4.977170403330402e-07,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.5454572008586732,
+   "mean_slip_m": 8.397576093120407e-05,
+   "max_slip_m": 0.00129654775656981,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 20,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 2,
+   "contact": {
+    "boundary_relative": 7.439577489051732e-16,
+    "constitutive_relative": 5.276334274009753e-11,
+    "normal_jump_relative": 1.2798386280197578e-19,
+    "penetration_relative": 1.2368653613232595e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 2,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 5.251037465657985e-07,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.5623931483620519,
+   "mean_slip_m": 0.00011185788347565228,
+   "max_slip_m": 0.0014973429673658216,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 24,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.722250438451876e-16,
+    "constitutive_relative": 1.3947893621329976e-11,
+    "normal_jump_relative": 1.322053954406365e-19,
+    "penetration_relative": 1.322053954406365e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 5.400618577312341e-07,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.577048311261939,
+   "mean_slip_m": 0.00014998888440258728,
+   "max_slip_m": 0.0017240454998446967,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 31,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 4,
+   "contact": {
+    "boundary_relative": 7.563414917841063e-16,
+    "constitutive_relative": 2.968868640512712e-13,
+    "normal_jump_relative": 1.431791524503345e-19,
+    "penetration_relative": 1.36348633991128e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 4,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 5.904491943364481e-07,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.5857704687335835,
+   "mean_slip_m": 0.0002426420595656446,
+   "max_slip_m": 0.0020129480513960477,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 70,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.742819536609086e-16,
+    "constitutive_relative": 3.8148303960205965e-14,
+    "normal_jump_relative": 1.3342495542527682e-19,
+    "penetration_relative": 1.264874930129464e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 7.432776215224354e-07,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.5896825289595079,
+   "mean_slip_m": 0.0003460615573683331,
+   "max_slip_m": 0.002254953203261001,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 75,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.598030369455843e-16,
+    "constitutive_relative": 7.763603128430052e-14,
+    "normal_jump_relative": 1.484001723589534e-19,
+    "penetration_relative": 1.1011428314305904e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 9.566263140858314e-07,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.5928230272436326,
+   "mean_slip_m": 0.00043967303344450836,
+   "max_slip_m": 0.0024635778889186602,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 78,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.686035379833144e-16,
+    "constitutive_relative": 7.224949805095804e-14,
+    "normal_jump_relative": 1.1947399721021907e-19,
+    "penetration_relative": 1.1947399721021907e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 1.1686089517285992e-06,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.5962985725134835,
+   "mean_slip_m": 0.0005523237315484516,
+   "max_slip_m": 0.002706104926341612,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 80,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 2,
+   "contact": {
+    "boundary_relative": 7.78029972865037e-16,
+    "constitutive_relative": 6.805437290091643e-13,
+    "normal_jump_relative": 1.2397400075173387e-19,
+    "penetration_relative": 1.2397400075173387e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 2,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 1.4426297934152477e-06,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.6002124679716538,
+   "mean_slip_m": 0.0006896760715741048,
+   "max_slip_m": 0.002992233893650052,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 83,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.54105931787275e-16,
+    "constitutive_relative": 3.8027090157322085e-13,
+    "normal_jump_relative": 1.4907779871675686e-19,
+    "penetration_relative": 1.4907779871675686e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 1.7745372703487027e-06,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.6046429254416453,
+   "mean_slip_m": 0.0008566639133382754,
+   "max_slip_m": 0.003329781633355287,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 86,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.7741194750037105e-16,
+    "constitutive_relative": 8.47427596845085e-14,
+    "normal_jump_relative": 1.1655173354219172e-19,
+    "penetration_relative": 1.0842021724855044e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 2.1859184949489633e-06,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.6096795120005838,
+   "mean_slip_m": 0.0010601446738162628,
+   "max_slip_m": 0.0037291378065229448,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 88,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 2,
+   "contact": {
+    "boundary_relative": 7.631874068941399e-16,
+    "constitutive_relative": 6.818870988689607e-12,
+    "normal_jump_relative": 1.4094628242311558e-19,
+    "penetration_relative": 1.1655173354219172e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 2,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 2.7017502563007823e-06,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.6154100780829315,
+   "mean_slip_m": 0.0013083755253502497,
+   "max_slip_m": 0.004202051015141587,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 91,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 2,
+   "contact": {
+    "boundary_relative": 7.717761234562465e-16,
+    "constitutive_relative": 4.077818378106501e-12,
+    "normal_jump_relative": 1.3010426069826053e-19,
+    "penetration_relative": 1.3010426069826053e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 2,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 3.358988373022857e-06,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.6219362259017264,
+   "mean_slip_m": 0.0016108489887041058,
+   "max_slip_m": 0.00476173787068878,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 94,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.688720630365612e-16,
+    "constitutive_relative": 2.433958633599187e-12,
+    "normal_jump_relative": 1.3552527156068805e-19,
+    "penetration_relative": 1.3552527156068805e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 4.163798888538723e-06,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.6293736763844348,
+   "mean_slip_m": 0.001979969298955542,
+   "max_slip_m": 0.005424841320032111,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 97,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.607925787904057e-16,
+    "constitutive_relative": 2.0446090567144415e-12,
+    "normal_jump_relative": 1.3010426069826053e-19,
+    "penetration_relative": 1.3010426069826053e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 5.145856597086234e-06,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.6378439420097464,
+   "mean_slip_m": 0.0024306881696186168,
+   "max_slip_m": 0.0062105133315793,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 100,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.537386866299327e-16,
+    "constitutive_relative": 3.438037615016709e-12,
+    "normal_jump_relative": 1.3552527156068805e-19,
+    "penetration_relative": 1.111307226797642e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 6.340847027950531e-06,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.6474806003297379,
+   "mean_slip_m": 0.002981326569877889,
+   "max_slip_m": 0.007141366532687234,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 103,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.70709140451209e-16,
+    "constitutive_relative": 9.63312437630981e-12,
+    "normal_jump_relative": 1.7347234759768072e-19,
+    "penetration_relative": 1.24683249835833e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.0,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 7.792093439395316e-06,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.6584267903781079,
+   "mean_slip_m": 0.0036546296544488796,
+   "max_slip_m": 0.008244378042007432,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 107,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.680498529617487e-16,
+    "constitutive_relative": 4.9381939509762773e-14,
+    "normal_jump_relative": 1.517883041479706e-19,
+    "penetration_relative": 1.517883041479706e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 0.15441766825538927,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 9.569717824239601e-06,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.6708197353158798,
+   "mean_slip_m": 0.004479505952123351,
+   "max_slip_m": 0.009552121314363702,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 110,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.619481428225406e-16,
+    "constitutive_relative": 3.2565577838539195e-12,
+    "normal_jump_relative": 1.517883041479706e-19,
+    "penetration_relative": 1.517883041479706e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 3.1041103878073297,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 1.1832759474379371e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.6847758854231506,
+   "mean_slip_m": 0.005491496646245105,
+   "max_slip_m": 0.011102554750254422,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 114,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.5023551428813385e-16,
+    "constitutive_relative": 5.791850289302292e-12,
+    "normal_jump_relative": 1.517883041479706e-19,
+    "penetration_relative": 1.517883041479706e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 6.570202325973372,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 1.4534352083400295e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.7003448660586424,
+   "mean_slip_m": 0.006738124485467372,
+   "max_slip_m": 0.012943355863905028,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 118,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.537926233075465e-16,
+    "constitutive_relative": 2.6218466417024522e-11,
+    "normal_jump_relative": 1.7347234759768072e-19,
+    "penetration_relative": 1.7347234759768072e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 10.646994351348635,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 1.7737289871262498e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.7152992322486778,
+   "mean_slip_m": 0.008077800720709202,
+   "max_slip_m": 0.014848202016637144,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 122,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.567834082463637e-16,
+    "constitutive_relative": 8.174918207648485e-12,
+    "normal_jump_relative": 1.7347234759768072e-19,
+    "penetration_relative": 1.7347234759768072e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 14.826196936756748,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 2.1379201178572465e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.728776825579619,
+   "mean_slip_m": 0.009448703579523378,
+   "max_slip_m": 0.0167261377376154,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 126,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 3,
+   "contact": {
+    "boundary_relative": 7.75403379344039e-16,
+    "constitutive_relative": 9.53607830721237e-12,
+    "normal_jump_relative": 1.3010426069826053e-19,
+    "penetration_relative": 1.3010426069826053e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 18.909148313027085,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 3,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 2.497929800283947e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.7406492824418985,
+   "mean_slip_m": 0.010858437028349068,
+   "max_slip_m": 0.018584611940327858,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 130,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 4,
+   "contact": {
+    "boundary_relative": 7.648876535193059e-16,
+    "constitutive_relative": 6.426699450390316e-12,
+    "normal_jump_relative": 2.168404344971009e-19,
+    "penetration_relative": 2.168404344971009e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 22.91288188498764,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 4,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 2.861597527336507e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.7505037651008428,
+   "mean_slip_m": 0.01235587785210553,
+   "max_slip_m": 0.0204586215732373,
+   "max_gap_m": 0.0,
+   "sliding_nodes": 139,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 7,
+   "contact": {
+    "boundary_relative": 7.515557433466803e-16,
+    "constitutive_relative": 2.5482014501948536e-13,
+    "normal_jump_relative": 2.168404344971009e-19,
+    "penetration_relative": 2.168404344971009e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 26.90498953098577,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 7,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 3.2496897203811817e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.7523242878552758,
+   "mean_slip_m": 0.015032263007347443,
+   "max_slip_m": 0.02317371147653087,
+   "max_gap_m": 1.2011726975915674e-21,
+   "sliding_nodes": 144,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 2,
+   "contact": {
+    "boundary_relative": 7.633580259022736e-16,
+    "constitutive_relative": 2.5783715440486077e-13,
+    "normal_jump_relative": 2.6020852139652105e-19,
+    "penetration_relative": 2.6020852139652105e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 32.46456682621975,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 2,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 3.87871567167409e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.7528489847967612,
+   "mean_slip_m": 0.01709217196320125,
+   "max_slip_m": 0.025227185792831612,
+   "max_gap_m": 2.8210404037237574e-24,
+   "sliding_nodes": 144,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 2,
+   "contact": {
+    "boundary_relative": 7.951127197679182e-16,
+    "constitutive_relative": 9.90960785651751e-17,
+    "normal_jump_relative": 2.6020852139652105e-19,
+    "penetration_relative": 2.6020852139652105e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 36.65432097956993,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 2,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 4.3507570605963746e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.7532096293853082,
+   "mean_slip_m": 0.01850640516676307,
+   "max_slip_m": 0.026637001058668983,
+   "max_gap_m": 9.67658823029007e-25,
+   "sliding_nodes": 144,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 1,
+   "contact": {
+    "boundary_relative": 7.582366177690899e-16,
+    "constitutive_relative": 1.8388068845354155e-16,
+    "normal_jump_relative": 2.6020852139652105e-19,
+    "penetration_relative": 1.7347234759768072e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 39.53080373833333,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 1,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 4.671214132665014e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.7535706099412224,
+   "mean_slip_m": 0.019920634452972097,
+   "max_slip_m": 0.028046812234240666,
+   "max_gap_m": 2.513196084730351e-24,
+   "sliding_nodes": 144,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 1,
+   "contact": {
+    "boundary_relative": 7.956345776710123e-16,
+    "constitutive_relative": 1.1427490897997217e-16,
+    "normal_jump_relative": 2.6020852139652105e-19,
+    "penetration_relative": 2.6020852139652105e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 42.40727977742753,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 1,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 4.9879777526021304e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.7539319279389701,
+   "mean_slip_m": 0.021334863726728576,
+   "max_slip_m": 0.02945662321228016,
+   "max_gap_m": 1.538736689407886e-24,
+   "sliding_nodes": 144,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 1,
+   "contact": {
+    "boundary_relative": 7.814535215588272e-16,
+    "constitutive_relative": 1.0809495659680479e-16,
+    "normal_jump_relative": 2.6020852139652105e-19,
+    "penetration_relative": 2.6020852139652105e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 45.28375703921647,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 1,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 5.300447191318869e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.7542935838585988,
+   "mean_slip_m": 0.022749092988081594,
+   "max_slip_m": 0.030866433992868335,
+   "max_gap_m": 2.4340502187319098e-24,
+   "sliding_nodes": 144,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 1,
+   "contact": {
+    "boundary_relative": 7.615924690702586e-16,
+    "constitutive_relative": 1.9038590148845458e-16,
+    "normal_jump_relative": 2.6020852139652105e-19,
+    "penetration_relative": 2.168404344971009e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 48.16023552378651,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 1,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 5.608060140491849e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.7546555781810695,
+   "mean_slip_m": 0.024163322236971506,
+   "max_slip_m": 0.032276244575977255,
+   "max_gap_m": 1.3843850137464772e-24,
+   "sliding_nodes": 144,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 1,
+   "contact": {
+    "boundary_relative": 7.796029218293848e-16,
+    "constitutive_relative": 2.0101108277881252e-16,
+    "normal_jump_relative": 2.6020852139652105e-19,
+    "penetration_relative": 2.6020852139652105e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 51.03671523100205,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 1,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 5.910305133569239e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.7550179113882548,
+   "mean_slip_m": 0.025577551473462093,
+   "max_slip_m": 0.03368605496170225,
+   "max_gap_m": 2.168076391520635e-24,
+   "sliding_nodes": 144,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 1,
+   "contact": {
+    "boundary_relative": 7.782547950163998e-16,
+    "constitutive_relative": 2.3288662664988635e-16,
+    "normal_jump_relative": 3.4694469519536144e-19,
+    "penetration_relative": 3.4694469519536144e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 53.9131961609788,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 1,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 6.206736472943647e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.755380583962934,
+   "mean_slip_m": 0.026991780697521544,
+   "max_slip_m": 0.03509586515004319,
+   "max_gap_m": 2.821575800043622e-24,
+   "sliding_nodes": 144,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 1,
+   "contact": {
+    "boundary_relative": 7.9568351247088995e-16,
+    "constitutive_relative": 2.0664893407573715e-16,
+    "normal_jump_relative": 4.336808689942018e-19,
+    "penetration_relative": 2.6020852139652105e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 56.78967831363793,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 1,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 6.496987101560199e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.7557435963888128,
+   "mean_slip_m": 0.02840600990914461,
+   "max_slip_m": 0.03650567514102642,
+   "max_gap_m": 6.273199944119243e-25,
+   "sliding_nodes": 144,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 1,
+   "contact": {
+    "boundary_relative": 7.756133521078565e-16,
+    "constitutive_relative": 3.7990444123892075e-16,
+    "normal_jump_relative": 3.4694469519536144e-19,
+    "penetration_relative": 3.4694469519536144e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 59.66616168895487,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 1,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 6.780775578734771e-05,
+   "accepted_force_1e_7": false
+  },
+  {
+   "F": 0.756106949150513,
+   "mean_slip_m": 0.029820239108350924,
+   "max_slip_m": 0.03791548493470345,
+   "max_gap_m": 2.7972180970052516e-24,
+   "sliding_nodes": 144,
+   "open_nodes": 0,
+   "nodes": 144,
+   "newton_iterations": 1,
+   "contact": {
+    "boundary_relative": 7.872830486408491e-16,
+    "constitutive_relative": 3.465110143263672e-16,
+    "normal_jump_relative": 3.4694469519536144e-19,
+    "penetration_relative": 3.4694469519536144e-19,
+    "tension_relative": 0.0,
+    "max_tension_kPa": 62.5426462869557,
+    "open_traction_relative": 0.0,
+    "open_nodes": 0,
+    "iterations": 1,
+    "message": "semi-smooth Newton",
+    "converged": true
+   },
+   "max_force_rel": 7.057905828810842e-05,
+   "accepted_force_1e_7": false
+  }
+ ]
+}

@@ -1,0 +1,406 @@
+[
+  {
+    "id": "Case1",
+    "schema_version": 2,
+    "case": "Case1",
+    "status": "UNDETERMINED",
+    "Fs": null,
+    "candidate_Fs": null,
+    "reference": null,
+    "reasons": [
+      "FS_UNCONFIRMED",
+      "MODEL_VERIFIED_REQUIRED",
+      "HISTORY_CONNECTED_REQUIRED",
+      "LIMIT_CONFIRMED_REQUIRED",
+      "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+      "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+      "LIMIT_CLASSIFICATION_REQUIRED",
+      "MISSING_PHYSICAL_HISTORY",
+      "SEARCH_RESOLUTION_UNMET",
+      "FS_UNCERTAINTY_REQUIRED",
+      "DISCRETIZATION_EVIDENCE_REQUIRED",
+      "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+      "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+      "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ],
+    "elastic_candidate": {
+      "ratio": 0.7567235073840856,
+      "allowable_range": [
+        0.646,
+        0.7245
+      ],
+      "in_5_percent_band": false,
+      "distance": 0.0967007353392545,
+      "signed_espfem": 0.11282868732953764,
+      "signed_fem": 0.0967007353392545,
+      "above_reference_upper": true,
+      "tier": "additional_validation",
+      "distance_from_allowable_range": 0.04447689079928989,
+      "last_primary_level_relative_difference": 0.01670422517506913,
+      "crossed_and_finer_ratios": [
+        0.7610954193262504,
+        0.7547615696058038,
+        0.7576860897873576
+      ]
+    },
+    "fixed_cut": {
+      "accepted_factors": [],
+      "first_rejected_force": 4.7978228892499315e-05
+    },
+    "re_search": "DIAGNOSTIC_FIXED_POINT",
+    "rpfem": {
+      "id": "P01N",
+      "status": "PASS_TARGET",
+      "analysis_policy": "DAVIS_EQUIVALENT",
+      "lower_fs": 0.664946400552612,
+      "upper_fs": 0.6771615939657146,
+      "status_source": "https://github.com/tak063495-prog/excel-vba-rpfem/blob/518e6f912e7aa2c5d100c440cbf23982952bcfad/validation/G1R20_Fix4_bench26_20261017/cases/P01N/status.json",
+      "witness_source": "https://github.com/tak063495-prog/excel-vba-rpfem/blob/518e6f912e7aa2c5d100c440cbf23982952bcfad/validation/G1R20_Fix4_bench26_20261017/cases/P01N/witness_upper.bin",
+      "witness_sha256": "321a488edef19994740bda37418ff3b0f1d71b2872b3cc2bace151d43dddd16d",
+      "catalog_input_source": "https://github.com/tak063495-prog/excel-vba-rpfem/blob/518e6f912e7aa2c5d100c440cbf23982952bcfad/docs/benchmarks/G1R17_native26_20261013/data/inputs/P01N.json",
+      "catalog_outline_m": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0
+        ],
+        [
+          20.0,
+          4.0
+        ],
+        [
+          16.0,
+          4.0
+        ],
+        [
+          10.0,
+          10.0
+        ],
+        [
+          0.0,
+          10.0
+        ]
+      ],
+      "catalog_material": {
+        "name": "soil",
+        "E": 14000.0,
+        "nu": 0.3,
+        "gamma": 20.0,
+        "c": 10.0,
+        "phi": 5.0,
+        "psi": 0.0
+      },
+      "witness_F": 0.6771615939657146,
+      "ratio_relative_to_stated_upper": 0.11749324552272111,
+      "strongest_edge_weighted_mean_distance_m": 0.26135415244833043,
+      "strongest_edge_jumps_within_1m_weight_fraction": 1.0,
+      "overlay": "v6-rpfem-case1.svg"
+    }
+  },
+  {
+    "id": "Case2",
+    "schema_version": 2,
+    "case": "Case2",
+    "status": "UNDETERMINED",
+    "Fs": null,
+    "candidate_Fs": null,
+    "reference": null,
+    "reasons": [
+      "FS_UNCONFIRMED",
+      "MODEL_VERIFIED_REQUIRED",
+      "HISTORY_CONNECTED_REQUIRED",
+      "LIMIT_CONFIRMED_REQUIRED",
+      "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+      "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+      "LIMIT_CLASSIFICATION_REQUIRED",
+      "MISSING_PHYSICAL_HISTORY",
+      "SEARCH_RESOLUTION_UNMET",
+      "FS_UNCERTAINTY_REQUIRED",
+      "DISCRETIZATION_EVIDENCE_REQUIRED",
+      "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+      "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+      "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ],
+    "elastic_candidate": {
+      "ratio": 1.529915198032805,
+      "allowable_range": [
+        1.235,
+        1.428
+      ],
+      "in_5_percent_band": false,
+      "distance": 0.12493764561235662,
+      "signed_espfem": 0.17685784464061924,
+      "signed_fem": 0.12493764561235662,
+      "above_reference_upper": true,
+      "tier": "unmet",
+      "distance_from_allowable_range": 0.07136918629748251,
+      "last_primary_level_relative_difference": 0.04699619083527871,
+      "crossed_and_finer_ratios": [
+        1.533924715857955,
+        1.5251583960979052,
+        1.5323864083080034
+      ]
+    },
+    "fixed_cut": {
+      "accepted_factors": [],
+      "first_rejected_force": 9.17092110740426e-05
+    },
+    "re_search": "DIAGNOSTIC_FIXED_POINT",
+    "rpfem": {
+      "id": "P02N",
+      "status": "PASS_TARGET",
+      "analysis_policy": "DAVIS_EQUIVALENT",
+      "lower_fs": 1.214935302734375,
+      "upper_fs": 1.2364318370819092,
+      "status_source": "https://github.com/tak063495-prog/excel-vba-rpfem/blob/518e6f912e7aa2c5d100c440cbf23982952bcfad/validation/G1R20_Fix4_bench26_20261017/cases/P02N/status.json",
+      "witness_source": "https://github.com/tak063495-prog/excel-vba-rpfem/blob/518e6f912e7aa2c5d100c440cbf23982952bcfad/validation/G1R20_Fix4_bench26_20261017/cases/P02N/witness_upper.bin",
+      "witness_sha256": "b3d7aebdd59e72a54e2e027396334b50999e2579d350987c96f5e026186cee6a",
+      "catalog_input_source": "https://github.com/tak063495-prog/excel-vba-rpfem/blob/518e6f912e7aa2c5d100c440cbf23982952bcfad/docs/benchmarks/G1R17_native26_20261013/data/inputs/P02N.json",
+      "catalog_outline_m": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0
+        ],
+        [
+          20.0,
+          4.0
+        ],
+        [
+          16.0,
+          4.0
+        ],
+        [
+          10.0,
+          10.0
+        ],
+        [
+          0.0,
+          10.0
+        ]
+      ],
+      "catalog_material": {
+        "name": "soil",
+        "E": 14000.0,
+        "nu": 0.3,
+        "gamma": 20.0,
+        "c": 10.0,
+        "phi": 25.0,
+        "psi": 0.0
+      },
+      "witness_F": 1.2364318370819092,
+      "ratio_relative_to_stated_upper": 0.23736315431956445,
+      "strongest_edge_weighted_mean_distance_m": 0.11250022199679817,
+      "strongest_edge_jumps_within_1m_weight_fraction": 1.0,
+      "overlay": "v6-rpfem-case2.svg"
+    }
+  },
+  {
+    "id": "Case3",
+    "schema_version": 2,
+    "case": "Case3",
+    "status": "UNDETERMINED",
+    "Fs": null,
+    "candidate_Fs": null,
+    "reference": null,
+    "reasons": [
+      "FS_UNCONFIRMED",
+      "MODEL_VERIFIED_REQUIRED",
+      "HISTORY_CONNECTED_REQUIRED",
+      "LIMIT_CONFIRMED_REQUIRED",
+      "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+      "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+      "LIMIT_CLASSIFICATION_REQUIRED",
+      "MISSING_PHYSICAL_HISTORY",
+      "SEARCH_RESOLUTION_UNMET",
+      "FS_UNCERTAINTY_REQUIRED",
+      "DISCRETIZATION_EVIDENCE_REQUIRED",
+      "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+      "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+      "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ],
+    "elastic_candidate": {
+      "ratio": 1.274882306012142,
+      "allowable_range": [
+        1.121,
+        1.26
+      ],
+      "in_5_percent_band": false,
+      "distance": 0.062401921676785,
+      "signed_espfem": 0.08040873390859492,
+      "signed_fem": 0.062401921676785,
+      "above_reference_upper": true,
+      "tier": "additional_validation",
+      "distance_from_allowable_range": 0.011811353977890404,
+      "last_primary_level_relative_difference": 0.02431710188025107,
+      "crossed_and_finer_ratios": [
+        1.2856587102319037,
+        1.2748532115201234,
+        1.2748981429409336
+      ]
+    },
+    "fixed_cut": {
+      "accepted_factors": [],
+      "first_rejected_force": 2.8181448321361717e-06
+    },
+    "re_search": "PATH_CYCLE",
+    "rpfem": {
+      "id": "P03N",
+      "status": "PASS_TARGET",
+      "analysis_policy": "DAVIS_EQUIVALENT",
+      "lower_fs": 1.1500266787506528,
+      "upper_fs": 1.1718042228294703,
+      "status_source": "https://github.com/tak063495-prog/excel-vba-rpfem/blob/518e6f912e7aa2c5d100c440cbf23982952bcfad/validation/G1R20_Fix4_bench26_20261017/cases/P03N/status.json",
+      "witness_source": "https://github.com/tak063495-prog/excel-vba-rpfem/blob/518e6f912e7aa2c5d100c440cbf23982952bcfad/validation/G1R20_Fix4_bench26_20261017/cases/P03N/witness_upper.bin",
+      "witness_sha256": "c334426781b0de3d4a50b4dd34cab4b05d9a4a083ecfef9fc78ad5a1515dc9ce",
+      "catalog_input_source": "https://github.com/tak063495-prog/excel-vba-rpfem/blob/518e6f912e7aa2c5d100c440cbf23982952bcfad/docs/benchmarks/G1R17_native26_20261013/data/inputs/P03N.json",
+      "catalog_outline_m": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0
+        ],
+        [
+          20.0,
+          4.0
+        ],
+        [
+          16.0,
+          4.0
+        ],
+        [
+          10.0,
+          10.0
+        ],
+        [
+          0.0,
+          10.0
+        ]
+      ],
+      "catalog_material": {
+        "name": "soil",
+        "E": 14000.0,
+        "nu": 0.3,
+        "gamma": 20.0,
+        "c": 20.0,
+        "phi": 5.0,
+        "psi": 0.0
+      },
+      "witness_F": 1.1718042228294703,
+      "ratio_relative_to_stated_upper": 0.08796527711239732,
+      "strongest_edge_weighted_mean_distance_m": 2.5545385214832064,
+      "strongest_edge_jumps_within_1m_weight_fraction": 0.0,
+      "overlay": "v6-rpfem-case3.svg"
+    }
+  },
+  {
+    "id": "Case4",
+    "schema_version": 2,
+    "case": "Case4",
+    "status": "UNDETERMINED",
+    "Fs": null,
+    "candidate_Fs": null,
+    "reference": null,
+    "reasons": [
+      "FS_UNCONFIRMED",
+      "MODEL_VERIFIED_REQUIRED",
+      "HISTORY_CONNECTED_REQUIRED",
+      "LIMIT_CONFIRMED_REQUIRED",
+      "INDEPENDENT_LIMIT_DIAGNOSTIC_REQUIRED",
+      "ORIGINAL_MATERIAL_AND_REDUCTION_CONTRACT_REQUIRED",
+      "LIMIT_CLASSIFICATION_REQUIRED",
+      "MISSING_PHYSICAL_HISTORY",
+      "SEARCH_RESOLUTION_UNMET",
+      "FS_UNCERTAINTY_REQUIRED",
+      "DISCRETIZATION_EVIDENCE_REQUIRED",
+      "INCREMENT_CONVERGENCE_EVIDENCE_REQUIRED",
+      "INDEPENDENT_DIAGNOSTICS_REQUIRED",
+      "MECHANISM_CONTROLLING_VIOLATION_UNRESOLVED"
+    ],
+    "elastic_candidate": {
+      "ratio": 2.611719171592039,
+      "allowable_range": [
+        2.1565,
+        2.394
+      ],
+      "in_5_percent_band": false,
+      "distance": 0.14549086473335043,
+      "signed_espfem": 0.15053707999649296,
+      "signed_fem": 0.14549086473335043,
+      "above_reference_upper": true,
+      "tier": "unmet",
+      "distance_from_allowable_range": 0.090943680698429,
+      "last_primary_level_relative_difference": 0.04283688132945705,
+      "crossed_and_finer_ratios": [
+        2.6239031779505857,
+        2.6042915086692546,
+        2.6155140165711823
+      ]
+    },
+    "fixed_cut": {
+      "accepted_factors": [],
+      "first_rejected_force": 9.17092110740426e-05
+    },
+    "re_search": "DIAGNOSTIC_FIXED_POINT",
+    "rpfem": {
+      "id": "P04N",
+      "status": "PASS_TARGET",
+      "analysis_policy": "DAVIS_EQUIVALENT",
+      "lower_fs": 2.137443780899048,
+      "upper_fs": 2.174524712562561,
+      "status_source": "https://github.com/tak063495-prog/excel-vba-rpfem/blob/518e6f912e7aa2c5d100c440cbf23982952bcfad/validation/G1R20_Fix4_bench26_20261017/cases/P04N/status.json",
+      "witness_source": "https://github.com/tak063495-prog/excel-vba-rpfem/blob/518e6f912e7aa2c5d100c440cbf23982952bcfad/validation/G1R20_Fix4_bench26_20261017/cases/P04N/witness_upper.bin",
+      "witness_sha256": "c3c3667e9e15b8a168c9fb53ebad7437bd877c39f9f56b5c2c896985523ae6c3",
+      "catalog_input_source": "https://github.com/tak063495-prog/excel-vba-rpfem/blob/518e6f912e7aa2c5d100c440cbf23982952bcfad/docs/benchmarks/G1R17_native26_20261013/data/inputs/P04N.json",
+      "catalog_outline_m": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0
+        ],
+        [
+          20.0,
+          4.0
+        ],
+        [
+          16.0,
+          4.0
+        ],
+        [
+          10.0,
+          10.0
+        ],
+        [
+          0.0,
+          10.0
+        ]
+      ],
+      "catalog_material": {
+        "name": "soil",
+        "E": 14000.0,
+        "nu": 0.3,
+        "gamma": 20.0,
+        "c": 20.0,
+        "phi": 35.0,
+        "psi": 0.0
+      },
+      "witness_F": 2.174524712562561,
+      "ratio_relative_to_stated_upper": 0.20105288135091737,
+      "strongest_edge_weighted_mean_distance_m": 0.09312498902310067,
+      "strongest_edge_jumps_within_1m_weight_fraction": 0.9941793186252569,
+      "overlay": "v6-rpfem-case4.svg"
+    }
+  }
+]

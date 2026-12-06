@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/workspace/excel-2d-bem-dd-v2-20261205/validation/slip_surface_dd/2026-12-06/run_c7_tension.py", line 43, in <module>
+    steps, status = op.follow2(law, control="arclength", tension=mode, first_load=True, branch_guard=True, ds_max=.002,
+                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                               crack_on_cycle=True, restart_after_crack=True, pivot_fallback=True,
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                               max_steps=int(os.environ.get("MAX_STEPS", "800")))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/excel-2d-bem-dd-v2-20261205/source/elastic_bem_unified/elasticbem/slip_surface_dd/opening.py", line 579, in follow2
+    result, gap = self.finish(law, pt, pg, x, ln, its, pressure)
+                  ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/excel-2d-bem-dd-v2-20261205/source/elastic_bem_unified/elasticbem/slip_surface_dd/opening.py", line 272, in finish
+    red = law.reduced(1 / lam)
+  File "/workspace/excel-2d-bem-dd-v2-20261205/source/elastic_bem_unified/elasticbem/slip_surface_dd/contact.py", line 28, in reduced
+    raise ValueError("Positive finite strength reduction factor required.")
+ValueError: Positive finite strength reduction factor required.

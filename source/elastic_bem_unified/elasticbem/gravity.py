@@ -3,6 +3,9 @@
 Coordinates passed to integrand are in one common local frame. In 2D the
 Kelvin logarithm needs its area correction. Gradients are target derivatives.
 """
+import multiprocessing
+import os
+
 import numpy as np
 from .material import kernels, gradients
 from .rules import triangle_self
@@ -22,6 +25,49 @@ def integrand(x,y,n,mat,gradient=False):
     return displacement,grad
 
 
+_POOL_ARGS=None
+
+
+def _node_chunk(chunk):
+    local,mat,rtol,atol,max_level=_POOL_ARGS
+    return [_node_rhs(local,mat,i,local.x[i],rtol,atol,max_level) for i in chunk]
+
+
+def _node_rhs(local,mat,i,x,rtol,atol,max_level):
+    """Adaptive boundary integral for one field node (unchanged algorithm of the former loop body)."""
+    evaluations=0
+    previous=None; consecutive=0
+    for level in range(max_level+1):
+        total=np.zeros(mat.dimension)
+        order=([12,20,32,48,72,112,128] if mat.dimension==2 else [6,8,12,16,24,32,48])[level]
+        for e in range(local.ne):
+            own=i//local.nfield==e
+            param=local.param_nodes[i%local.nfield] if own else None
+            # On an exactly flat own face r.n vanishes identically. Skip
+            # this zero contribution without evaluating a singular kernel.
+            source_normal=local.normal[e*local.nfield]
+            if np.all((local.curves[e]-x)@source_normal==0):
+                continue
+            if own and mat.dimension==3:
+                self_order=local.self_order+8*level
+                if self_order>128: raise RuntimeError('Gravity self quadrature cannot be refined beyond order 128.')
+                s,w=triangle_self(param,self_order)
+            else:
+                s,w=local.integration_rule(e,x,self_param=param,level=level,order=order)
+            y,j,n=local.geometry(e,s)
+            if own and np.any(np.all(y==x,axis=1)):
+                total+=(w*j)@integrand(np.zeros(mat.dimension),local.separation(e,s,x,param),n,mat)
+            else:total+=(w*j)@integrand(x,y,n,mat)
+            evaluations+=len(w)
+        if previous is not None:
+            error=float(np.linalg.norm(total-previous))
+            consecutive=consecutive+1 if error<=atol+rtol*np.linalg.norm(total) else 0
+            if consecutive>=2:
+                return total,error,evaluations
+        previous=total
+    raise RuntimeError(f'Gravity quadrature tolerance unmet at boundary field {i}; last change {error:g} m.')
+
+
 def boundary_rhs(mesh,mat,rtol=1e-10,atol=1e-13,max_level=6):
     """Volume displacement source at all boundary field nodes.
 
@@ -36,39 +82,22 @@ def boundary_rhs(mesh,mat,rtol=1e-10,atol=1e-13,max_level=6):
     result=np.zeros_like(local.x)
     if mat.gamma==0: return result,dict(converged=True,active=False)
     error_max=0.; evaluations=0
-    for i,x in enumerate(local.x):
-        previous=None; consecutive=0
-        for level in range(max_level+1):
-            total=np.zeros(mat.dimension)
-            order=([12,20,32,48,72,112,128] if mat.dimension==2 else [6,8,12,16,24,32,48])[level]
-            for e in range(local.ne):
-                own=i//local.nfield==e
-                param=local.param_nodes[i%local.nfield] if own else None
-                # On an exactly flat own face r.n vanishes identically. Skip
-                # this zero contribution without evaluating a singular kernel.
-                source_normal=local.normal[e*local.nfield]
-                if np.all((local.curves[e]-x)@source_normal==0):
-                    continue
-                if own and mat.dimension==3:
-                    self_order=local.self_order+8*level
-                    if self_order>128: raise RuntimeError('Gravity self quadrature cannot be refined beyond order 128.')
-                    s,w=triangle_self(param,self_order)
-                else:
-                    s,w=local.integration_rule(e,x,self_param=param,level=level,order=order)
-                y,j,n=local.geometry(e,s)
-                if own and np.any(np.all(y==x,axis=1)):
-                    total+=(w*j)@integrand(np.zeros(mat.dimension),local.separation(e,s,x,param),n,mat)
-                else:total+=(w*j)@integrand(x,y,n,mat)
-                evaluations+=len(w)
-            if previous is not None:
-                error=float(np.linalg.norm(total-previous))
-                consecutive=consecutive+1 if error<=atol+rtol*np.linalg.norm(total) else 0
-                if consecutive>=2:
-                    error_max=max(error_max,error); result[i]=total
-                    break
-            previous=total
-        else:
-            raise RuntimeError(f'Gravity quadrature tolerance unmet at boundary field {i}; last change {error:g} m.')
+    workers=int(os.environ.get('GRAVITY_WORKERS','1'))
+    if workers>1 and len(local.x)>1:
+        # Same per-node computation in forked worker processes (results identical to the serial loop).
+        global _POOL_ARGS
+        _POOL_ARGS=(local,mat,rtol,atol,max_level)
+        chunks=[list(range(k,len(local.x),workers)) for k in range(workers)]
+        with multiprocessing.get_context('fork').Pool(workers) as pool:
+            parts=pool.map(_node_chunk,chunks)
+        _POOL_ARGS=None
+        for chunk,part in zip(chunks,parts):
+            for i,(total,error,count) in zip(chunk,part):
+                result[i]=total; error_max=max(error_max,error); evaluations+=count
+    else:
+        for i,x in enumerate(local.x):
+            total,error,count=_node_rhs(local,mat,i,x,rtol,atol,max_level)
+            result[i]=total; error_max=max(error_max,error); evaluations+=count
     return result,dict(converged=True,active=True,evaluations=evaluations,
                        max_last_change_m=error_max,relative_tolerance=rtol,
                        absolute_tolerance_m=atol,integration='closed boundary; no volume quadrature')

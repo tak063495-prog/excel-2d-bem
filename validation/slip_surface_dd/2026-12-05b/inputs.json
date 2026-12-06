@@ -1,0 +1,198 @@
+{
+  "note": "2026-12-05b follow-up. Slope geometry, materials and BEM mesh rules are those of ../2026-12-05/inputs.json.",
+  "slope_mesh_spacing_m": 0.5,
+  "slope_search_grid_m": [
+    1.0,
+    0.5,
+    0.25
+  ],
+  "slope_reach_columns": {
+    "1.0": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "0.5": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      8
+    ],
+    "0.25": [
+      1,
+      2,
+      4,
+      6,
+      8,
+      12
+    ]
+  },
+  "default_reach_rule": "smallest reach whose maximum column span is >= 3 m (reach = ceil(3 m / grid)); 0.5 m grid -> 6",
+  "max_path_slope": 2.0,
+  "entry_x_m": [
+    2,
+    10
+  ],
+  "exit_x_m": [
+    12,
+    19
+  ],
+  "case3_range_variants": [
+    {
+      "label": "V1 ranges",
+      "entry_x_m": [
+        2,
+        10
+      ],
+      "exit_x_m": [
+        12,
+        19
+      ],
+      "floor_m": 0
+    },
+    {
+      "label": "wide ranges",
+      "entry_x_m": [
+        0.5,
+        10
+      ],
+      "exit_x_m": [
+        12,
+        19.5
+      ],
+      "floor_m": 0
+    },
+    {
+      "label": "wide ranges, floor 1 m",
+      "entry_x_m": [
+        0.5,
+        10
+      ],
+      "exit_x_m": [
+        12,
+        19.5
+      ],
+      "floor_m": 1
+    },
+    {
+      "label": "wide ranges, floor 2 m",
+      "entry_x_m": [
+        0.5,
+        10
+      ],
+      "exit_x_m": [
+        12,
+        19.5
+      ],
+      "floor_m": 2
+    },
+    {
+      "label": "wide ranges, floor 3 m",
+      "entry_x_m": [
+        0.5,
+        10
+      ],
+      "exit_x_m": [
+        12,
+        19.5
+      ],
+      "floor_m": 3
+    }
+  ],
+  "footing": {
+    "half_footing_m": 0.5,
+    "domains_m": [
+      4,
+      8
+    ],
+    "mesh_spacing_m": [
+      0.5,
+      0.25,
+      0.125
+    ],
+    "search_grid_m": [
+      0.25,
+      0.125,
+      0.0625
+    ],
+    "reach_span_m": [
+      0.25,
+      0.5,
+      1.0,
+      1.5
+    ],
+    "entry_x_m": [
+      -0.5,
+      0.25
+    ],
+    "exit_x_m": [
+      0.75,
+      3
+    ],
+    "floor_m": -1.5,
+    "max_path_slope": 2.0,
+    "note": "floor -1.5 m (V2 used -3 m); Prandtl depth for B=1 m is 0.707 m and every V2 line stayed above -0.75 m. Larger domain 8 m only with mesh 0.25 m (subset). Grids < 0.1 m use spans <= 0.5 m to bound edge counts."
+  },
+  "refine_slope": {
+    "grid0_m": 0.5,
+    "reach0": 6,
+    "sample_spacing0_m": 0.5,
+    "sample_spacing_m": 0.25,
+    "levels": [
+      [
+        0.25,
+        0.75,
+        1.5
+      ],
+      [
+        0.125,
+        0.375,
+        1.0
+      ],
+      [
+        0.0625,
+        0.1875,
+        0.5
+      ]
+    ],
+    "note": "each level: [grid m, band half-width m, edge span m]; reach=round(span/grid); repeated (max 3) until the path stops moving; composite edge rule with sub-segments <= sample_spacing (graded at crest/toe)"
+  },
+  "refine_footing": {
+    "domain_half_width_m": 4,
+    "mesh_spacing_m": [
+      0.5,
+      0.25,
+      0.125
+    ],
+    "grid0_m": 0.25,
+    "reach0": 4,
+    "sample_spacing0_m": 0.25,
+    "sample_spacing_m": 0.125,
+    "levels": [
+      [
+        0.125,
+        0.5,
+        0.75
+      ],
+      [
+        0.0625,
+        0.25,
+        0.5
+      ],
+      [
+        0.03125,
+        0.125,
+        0.25
+      ],
+      [
+        0.015625,
+        0.0625,
+        0.125
+      ]
+    ]
+  }
+}
