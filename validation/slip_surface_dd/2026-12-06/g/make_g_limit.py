@@ -45,7 +45,7 @@ for c in CASES:
             m = d["mech"]
             pts.append(None if m is None else dict(chord_m=h, F_mech=m["F_mech"], force_rel_mech=m["force_rel_mech"], nodes=m["nodes"],
                                                    status=d["status"], opening_sha256=d.get("opening_sha256")))
-        ok = all(p is not None for p in pts)
+        ok = pts[1] is not None and pts[2] is not None  # definition uses 0.125 and 0.0625 only; 0.25 is reference
         lim = 2 * pts[2]["F_mech"] - pts[1]["F_mech"] if ok else None
         line = d0["line_m"]
         rows.append(dict(gid=g, id=d0["id"], source=d0["source"], kind=d0["kind"], min_y_m=d0["min_y_m"],
