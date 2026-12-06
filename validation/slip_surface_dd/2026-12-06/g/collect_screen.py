@@ -1,6 +1,8 @@
 """T-9: collect chord-0.25 screening results (g-*-ch0.25-h0.5-*.json in screen-box/ and screen-pc/) into
 g-screen-table.json / .md, rank per case by F at mechanism formation (F_mech), add rpfem-upper-mechanism distance.
-Refinement selection rule (same for every case): top 3 by F_mech + best deep (min y < 2 m) + best non-deep, if not already in."""
+Refinement selection rule (same for every case): top 3 by F_mech + best deep (min y < 2 m) + best non-deep + best c1 below-toe circle
++ best c2 base-following composite (each only if it reached mechanism), if not already in.
+screen-x3000/ (re-runs with MAX_STEPS 3000 of STEP_CAP runs whose last F was below the prune threshold) override earlier files."""
 import glob
 import json
 import os
@@ -14,7 +16,9 @@ from run_b1_search import rpfem_distance  # noqa: E402
 
 CASES = ("Case1", "Case2", "Case3", "Case4")
 rows, seen = [], set()
-for f in sorted(glob.glob(os.path.join(HERE, "screen-*", "g-*-ch0.25-h0.5-*.json"))):
+files = sorted(glob.glob(os.path.join(HERE, "screen-x3000", "g-*-ch0.25-h0.5-*.json")))
+files += sorted(f for f in glob.glob(os.path.join(HERE, "screen-*", "g-*-ch0.25-h0.5-*.json")) if "screen-x3000" not in f)
+for f in files:
     d = json.load(open(f))
     if (d["gid"], d["case"]) in seen:  # same job run on both machines (bit-identical code); keep the first
         continue
@@ -32,7 +36,7 @@ for c in CASES:
     out[c] = dict(n_total=sum(x["case"] == c for x in rows), n_mech=len(r), ranked=r,
                   no_mech=[x for x in rows if x["case"] == c and x["F_mech"] is None])
     pick = [x["gid"] for x in r[:3]]
-    for cond in (lambda x: x["min_y_m"] < 2, lambda x: x["min_y_m"] >= 2):
+    for cond in (lambda x: x["min_y_m"] < 2, lambda x: x["min_y_m"] >= 2, lambda x: x["source"] == "c1-below-toe", lambda x: x["kind"] == "composite"):
         b = next((x for x in r if cond(x)), None)
         if b and b["gid"] not in pick:
             pick.append(b["gid"])

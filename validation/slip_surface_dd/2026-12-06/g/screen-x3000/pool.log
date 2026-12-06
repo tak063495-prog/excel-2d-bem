@@ -1,0 +1,21 @@
+start 2026-12-06 11:56:12 JST commit 8acc0a7 MAX_STEPS=3000 rule: STEP_CAP at 400 with last F < PRUNE threshold -> rerun
+G025 ch0.25 Case1: PRUNED(F>0.8915) F_mech=None build=50s path=1s
+G025 ch0.25 Case2: PRUNED(F>1.7161) F_mech=None build=50s path=1s
+G025 ch0.25 Case3: PRUNED(F>1.5551) F_mech=None build=50s path=1s
+G026 ch0.25 Case1: PRUNED(F>0.8915) F_mech=None build=51s path=1s
+G026 ch0.25 Case2: PRUNED(F>1.7161) F_mech=None build=51s path=1s
+G025 ch0.25 Case4: PRUNED(F>2.9665) F_mech=None build=50s path=1s
+OK G025 0.25
+G026 ch0.25 Case3: PRUNED(F>1.5551) F_mech=None build=51s path=0s
+G026 ch0.25 Case4: PRUNED(F>2.9665) F_mech=None build=51s path=1s
+OK G026 0.25
+G000 ch0.25 Case1: PRUNED(F>0.8915) F_mech=None build=53s path=1s
+G000 ch0.25 Case2: PRUNED(F>1.7161) F_mech=None build=53s path=1s
+G000 ch0.25 Case3: PRUNED(F>1.5551) F_mech=None build=53s path=1s
+G000 ch0.25 Case4: PRUNED(F>2.9665) F_mech=None build=53s path=1s
+OK G000 0.25
+G001 ch0.25 Case1: PRUNED(F>0.8915) F_mech=None build=56s path=1s
+G001 ch0.25 Case2: PRUNED(F>1.7161) F_mech=None build=56s path=1s
+G001 ch0.25 Case3: PRUNED(F>1.5551) F_mech=None build=56s path=0s
+G001 ch0.25 Case4: PRUNED(F>2.9665) F_mech=None build=56s path=1s
+OK G001 0.25
