@@ -1,0 +1,113 @@
+start 2026-12-06 12:12:01 JST commit d214ef2 refine 1b (PC run failed: old candidate file)
+FAIL G178 0.0625
+Traceback (most recent call last):
+  File "/workspace/excel-2d-bem-dd-v2-20261205/validation/slip_surface_dd/2026-12-06/g/run_g_pool.py", line 13, in work
+    run_g_screen.main(gid, chord, outdir, cases)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/excel-2d-bem-dd-v2-20261205/validation/slip_surface_dd/2026-12-06/g/run_g_screen.py", line 54, in main
+    closed = ClosedInterface(cut_model(MANIFEST["vertices"], CONDITIONS, line, MATERIAL, SP, end_spacing=ESP, grading=GR))
+  File "/workspace/excel-2d-bem-dd-v2-20261205/source/elastic_bem_unified/elasticbem/slip_surface_dd/contact.py", line 67, in __init__
+    gravity = [boundary_rhs(region["mesh"], region["mat"])[0] for region in self.regions]
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/excel-2d-bem-dd-v2-20261205/source/elastic_bem_unified/elasticbem/gravity.py", line 91, in boundary_rhs
+    with multiprocessing.get_context('fork').Pool(workers) as pool:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/multiprocessing/context.py", line 119, in Pool
+    return Pool(processes, initializer, initargs, maxtasksperchild,
+                context=self.get_context())
+  File "/usr/lib/python3.13/multiprocessing/pool.py", line 215, in __init__
+    self._repopulate_pool()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/multiprocessing/pool.py", line 306, in _repopulate_pool
+    return self._repopulate_pool_static(self._ctx, self.Process,
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+                                        self._processes,
+                                        ^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+                                        self._maxtasksperchild,
+                                        ^^^^^^^^^^^^^^^^^^^^^^^
+                                        self._wrap_exception)
+                                        ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/multiprocessing/pool.py", line 329, in _repopulate_pool_static
+    w.start()
+    ~~~~~~~^^
+  File "/usr/lib/python3.13/multiprocessing/process.py", line 118, in start
+    assert not _current_process._config.get('daemon'), \
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: daemonic processes are not allowed to have children
+
+FAIL G180 0.0625
+Traceback (most recent call last):
+  File "/workspace/excel-2d-bem-dd-v2-20261205/validation/slip_surface_dd/2026-12-06/g/run_g_pool.py", line 13, in work
+    run_g_screen.main(gid, chord, outdir, cases)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/excel-2d-bem-dd-v2-20261205/validation/slip_surface_dd/2026-12-06/g/run_g_screen.py", line 54, in main
+    closed = ClosedInterface(cut_model(MANIFEST["vertices"], CONDITIONS, line, MATERIAL, SP, end_spacing=ESP, grading=GR))
+  File "/workspace/excel-2d-bem-dd-v2-20261205/source/elastic_bem_unified/elasticbem/slip_surface_dd/contact.py", line 67, in __init__
+    gravity = [boundary_rhs(region["mesh"], region["mat"])[0] for region in self.regions]
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/excel-2d-bem-dd-v2-20261205/source/elastic_bem_unified/elasticbem/gravity.py", line 91, in boundary_rhs
+    with multiprocessing.get_context('fork').Pool(workers) as pool:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/multiprocessing/context.py", line 119, in Pool
+    return Pool(processes, initializer, initargs, maxtasksperchild,
+                context=self.get_context())
+  File "/usr/lib/python3.13/multiprocessing/pool.py", line 215, in __init__
+    self._repopulate_pool()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/multiprocessing/pool.py", line 306, in _repopulate_pool
+    return self._repopulate_pool_static(self._ctx, self.Process,
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+                                        self._processes,
+                                        ^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+                                        self._maxtasksperchild,
+                                        ^^^^^^^^^^^^^^^^^^^^^^^
+                                        self._wrap_exception)
+                                        ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/multiprocessing/pool.py", line 329, in _repopulate_pool_static
+    w.start()
+    ~~~~~~~^^
+  File "/usr/lib/python3.13/multiprocessing/process.py", line 118, in start
+    assert not _current_process._config.get('daemon'), \
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: daemonic processes are not allowed to have children
+
+FAIL G177 0.0625
+Traceback (most recent call last):
+  File "/workspace/excel-2d-bem-dd-v2-20261205/validation/slip_surface_dd/2026-12-06/g/run_g_pool.py", line 13, in work
+    run_g_screen.main(gid, chord, outdir, cases)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/excel-2d-bem-dd-v2-20261205/validation/slip_surface_dd/2026-12-06/g/run_g_screen.py", line 54, in main
+    closed = ClosedInterface(cut_model(MANIFEST["vertices"], CONDITIONS, line, MATERIAL, SP, end_spacing=ESP, grading=GR))
+  File "/workspace/excel-2d-bem-dd-v2-20261205/source/elastic_bem_unified/elasticbem/slip_surface_dd/contact.py", line 67, in __init__
+    gravity = [boundary_rhs(region["mesh"], region["mat"])[0] for region in self.regions]
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/excel-2d-bem-dd-v2-20261205/source/elastic_bem_unified/elasticbem/gravity.py", line 91, in boundary_rhs
+    with multiprocessing.get_context('fork').Pool(workers) as pool:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/multiprocessing/context.py", line 119, in Pool
+    return Pool(processes, initializer, initargs, maxtasksperchild,
+                context=self.get_context())
+  File "/usr/lib/python3.13/multiprocessing/pool.py", line 215, in __init__
+    self._repopulate_pool()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/multiprocessing/pool.py", line 306, in _repopulate_pool
+    return self._repopulate_pool_static(self._ctx, self.Process,
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+                                        self._processes,
+                                        ^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+                                        self._maxtasksperchild,
+                                        ^^^^^^^^^^^^^^^^^^^^^^^
+                                        self._wrap_exception)
+                                        ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/multiprocessing/pool.py", line 329, in _repopulate_pool_static
+    w.start()
+    ~~~~~~~^^
+  File "/usr/lib/python3.13/multiprocessing/process.py", line 118, in start
+    assert not _current_process._config.get('daemon'), \
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: daemonic processes are not allowed to have children
+
+ALL DONE
