@@ -121,3 +121,17 @@ Main condition: tension="mc_cap" (FEM has no tension cut-off); closed and cutoff
   mechanism) -> diagnostic; Case3 cutoff run see d2-Case3-k0-A-local-shear-circle-cutoff.log.
 - Figures: figs_report_20261206/d-lines-overlay.png (original lines, circles, log-spirals, RPFEM top-decile jumps, selected),
   d-F-slip.png. Tables: d/d-table.md, d/d4-tolerance-v5v6.md. Regression: test_contact, test_search, test_tension, test_d OK.
+
+## Session 7（07:55〜10:05 JST）：弦の細分化、Dense 基準、面全体の限界の決定
+- 弦を細かくして合力誤差を詰める計算をしました。弧長制御で機構まで届いたのは 0.0625 m までです。0.03125／0.015625 m は、弧長制御でも平均すべり制御でも出だしで止まりました。09:56 JST のユーザー決定で中止しています（未解決で保留。Case1 ch0.015625-mean は行列の組み立て中に停止し、ログに理由を記載）。
+- 合力誤差は界面パネルの大きさにほぼ比例します（0.25 m で 2.0〜2.5e-5、0.125 m で 1.0〜1.5e-5、0.0625 m で 5.6〜8.0e-6）。機構ができた後の F の上がり方も、弦長に比例して小さくなります（傾き ÷ 弦長がほぼ一定）。
+- **面全体の限界の定義（ユーザー決定）**：弧長制御で機構ができた時点の F を、0.125 m と 0.0625 m の 2 点から弦長 0 へ線形外挿した値です。
+  - Case1 **0.68**（0.6827）、Case2 **1.32**（1.3155）、Case3 **1.18**（1.1832）、Case4 **2.27**（2.2736）。
+  - eSPFEM との差は +0.40／+1.19／+0.27／+0.16%、FEM との差は −1.05／−3.27／−1.40／−0.28%、同じ円弧での Spencer 法との差は +0.44／+0.30／+0.66／+0.35% です。
+- **V5・V6**：判定基準は「外挿した F が [eSPFEM, FEM] の 5% 判定の範囲に入ること」です（ユーザー決定、合力誤差 1e-7 は条件から外し、参考値にしました）。4 ケースとも距離 0（excellent）で、**合格**です。
+  - 合力誤差 5.6〜8.0e-6（0.0625 m）が F に与える影響は 0.1〜0.2% 程度で、小数第 2 位には影響しません。外挿値の組による違いは 0.009〜0.026% です。Case2 の 1.3155 は四捨五入の境目に近い値です。
+- 表は `dense_reference/e-limit-final.md`、図は `figs/e-limit-extrapolation.png`（`figs_report_20261206/` にも同じ図）です。
+- Dense 基準は `dense_reference/` です（README「FMM 化の照合基準（Dense）」、照合する弦長は 0.25／0.125／0.0625 m、`SHA256SUMS.txt`）。
+- コードの変更：`gravity.boundary_rhs` を `GRAVITY_WORKERS` で並列化しました（結果は完全に一致、約 7 倍速い）。`follow2` はステップごとの状態マスクを記録します。`run_d2_dd.py` には `CONTROL`、`DUMP_DIR`、`INTERFACE_SPACING`、`GRADING` を追加しました。平面・ブロックの既確定値は変わっていません。
+- 回帰テスト：test_contact、test_search、test_tension、test_d、新規の test_e（重力項の並列化で結果が同じこと、限界値と V5/V6）がすべて OK（ece7b3f、`regression/*-ece7b3f-e.log`）。
+- 弧長制御の出だしの失敗（保留）：予測子の λ が負になることが原因と推定されます。修正案 B（予測した λ ≤ 0 のときだけ弧長を制限する）は dbg_start を通過し、既存の結果と全桁一致しました。保存先は /workspace/excel-2d-bem-arcstart-wt-20261206 の a26e74a と validation/slip_surface_dd/2026-12-06/arcstart/ で、本体には取り込んでいません。平均すべり制御の出だしの失敗は別の原因で、調べていません。
