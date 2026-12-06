@@ -28,12 +28,15 @@ class OpeningInterface:
         self.c = closed
         action = closed.boundary
         n = closed.count
-        rhs = np.zeros((action.n, n))
-        for col, (a, i, b, j) in enumerate(action.pairs):
-            op = closed.regions[a]["op"]
-            start, end = action.offsets[a:a + 2]
-            rhs[start:end, col] = op.Hmatrix[:, 2 * i:2 * i + 2] @ closed.normal[col]
-        resp = lu_solve(closed.factor, -rhs)
+        if getattr(closed, "backend", "dense") != "dense":
+            resp = closed.jump_response(closed.normal)  # opt-in fmm_contact backends
+        else:
+            rhs = np.zeros((action.n, n))
+            for col, (a, i, b, j) in enumerate(action.pairs):
+                op = closed.regions[a]["op"]
+                start, end = action.offsets[a:a + 2]
+                rhs[start:end, col] = op.Hmatrix[:, 2 * i:2 * i + 2] @ closed.normal[col]
+            resp = lu_solve(closed.factor, -rhs)
         groups = [g for g in action.groups if g[0] == "interface"]
         columns = np.array([c for _, _, c, _ in groups])
         scales = np.array([s for _, _, _, s in groups])

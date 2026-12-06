@@ -47,7 +47,14 @@ class ContactResult:
 class ClosedInterface:
     """Dense reference response for one internal cut with zero normal jump."""
 
-    def __init__(self, model):
+    def __init__(self, model, backend=None):
+        # backend: "dense" (default, original arithmetic) or the opt-in fast builds of fmm_contact.py
+        # ("gravity_fmm", "fmm"); also selectable by the environment variable DD_BEM_BACKEND.
+        from .fmm_contact import selected_backend
+        self.backend = selected_backend(backend)
+        if self.backend != "dense":
+            self._init_fast(model)
+            return
         interfaces = model.get("interfaces", [])
         if (model.get("dimension") != 2 or model.get("state", "plane_strain") != "plane_strain"
                 or len(interfaces) != 1 or len(model.get("regions", [])) != 2):
@@ -81,6 +88,67 @@ class ClosedInterface:
         influence = self.response[rows] * scales[:, None, None]
         self.shear_response = np.einsum("ni,nik->nk", self.tangent, influence)
         self.pressure_response = -np.einsum("ni,nik->nk", self.normal, influence)
+
+    def jump_response(self, directions):
+        """Response of the bonded solution to unit nodal jumps along ``directions`` (count x 2)."""
+        if self.backend != "dense":
+            return self.linear.jump_response(directions)
+        action = self.boundary
+        rhs = np.zeros((action.n, self.count))
+        for col, (a, i, b, j) in enumerate(action.pairs):
+            op = self.regions[a]["op"]
+            start, end = action.offsets[a:a+2]
+            rhs[start:end, col] = op.Hmatrix[:, 2*i:2*i+2] @ directions[col]
+        return lu_solve(self.factor, -rhs)
+
+    def _init_fast(self, model):
+        """Opt-in backends (fmm_contact.py); same quantities as the dense build, different linear algebra."""
+        import copy
+        import time
+        from . import fmm_contact as fc
+        timing = {}
+        t0 = time.perf_counter()
+        interfaces = model.get("interfaces", [])
+        if (model.get("dimension") != 2 or model.get("state", "plane_strain") != "plane_strain"
+                or len(interfaces) != 1 or len(model.get("regions", [])) != 2):
+            raise ValueError("Closed contact requires two plane-strain regions and one conforming interface.")
+        model = copy.deepcopy(model)
+        if self.backend == "fmm":
+            model["solver"] = fc.operator_settings()
+        else:
+            model["solver"] = dict(backend="dense")
+        self.boundary = action = BoundaryActions.from_model(model)
+        self.regions = action.regions
+        timing["operator_s"] = time.perf_counter() - t0
+        self.normal = np.array([self.regions[a]["mesh"].normal[i] for a, i, b, j in action.pairs])
+        self.tangent = self.normal[:, [1, 0]] * [-1, 1]
+        self.count = len(self.normal)
+        self.stress_scale = max(region["mat"].E for region in self.regions)
+        self.length_scale = max(region["mesh"].scale for region in self.regions)
+        self.stiffness = self.stress_scale / self.length_scale
+        t = time.perf_counter()
+        self.linear = fc.FastLinear(self, self.backend)
+        self.factor = None
+        timing["system_s"] = time.perf_counter() - t
+        t = time.perf_counter()
+        gravity = [fc.gravity_rhs(region) for region in self.regions]
+        self.gravity_reports = [g[1] for g in gravity]
+        timing["gravity_s"] = time.perf_counter() - t
+        self.rhs = np.concatenate([value[0].ravel() for value in gravity])
+        t = time.perf_counter()
+        self.bonded = self.linear.solve(self.rhs - action.apply(action.u0, action.t0))
+        self.response = self.jump_response(self.tangent)
+        timing["solve_s"] = time.perf_counter() - t
+        interface_groups = [group for group in action.groups if group[0] == "interface"]
+        columns = np.array([c for _, _, c, _ in interface_groups])
+        scales = np.array([scale for _, _, _, scale in interface_groups])
+        rows = columns[:, None] + [2, 3]
+        self.base_traction = self.bonded[rows] * scales[:, None]
+        influence = self.response[rows] * scales[:, None, None]
+        self.shear_response = np.einsum("ni,nik->nk", self.tangent, influence)
+        self.pressure_response = -np.einsum("ni,nik->nk", self.normal, influence)
+        timing["total_s"] = time.perf_counter() - t0
+        self.fast_report = dict(timing=timing, **self.linear.stats)
 
     def solve(self, law, *, previous_jump=None, pore_pressure=0, xtol=1e-10):
         """Return a trial without mutating the accepted slip history.
