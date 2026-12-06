@@ -84,8 +84,21 @@ if mech:
 s["limit_reached"] = bool((s["status"] in ("PLATEAU", "PEAK") or s["status"].startswith("PIVOT_LIMIT")) and s.get("mechanism"))
 s["F_kind"] = "whole-surface limit" if s["limit_reached"] else "DIAGNOSTIC (no plateau/peak with mechanism)"
 s["rel"] = {k: (None if s.get("F_max") is None else s["F_max"] / case[k] - 1) for k in ("espfem", "fem")}
-import resource  # noqa: E402
-peak_rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+try:
+    import resource  # noqa: E402
+    peak_rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+except ImportError:  # Windows (arcstart 2026-12-06): peak working set via psapi
+    import ctypes
+    from ctypes import wintypes
+
+    class _PMC(ctypes.Structure):
+        _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD), ("PeakWorkingSetSize", ctypes.c_size_t),
+                    ("WorkingSetSize", ctypes.c_size_t), ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t), ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t), ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
+    _pmc = _PMC(); _pmc.cb = ctypes.sizeof(_PMC)
+    ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.windll.kernel32.GetCurrentProcess(), ctypes.byref(_pmc), _pmc.cb)
+    peak_rss_mb = _pmc.PeakWorkingSetSize / 2 ** 20
 GAP_OPEN_M = 1e-12  # opening threshold for the reported node state (stored gaps of closed nodes are ~1e-19 or less)
 
 
@@ -171,7 +184,9 @@ for f in op.failures:
     fails[f["reason"][:40]] = fails.get(f["reason"][:40], 0) + 1
 write_json(OUT, dict(case=cid, source=source, shape=shape, tension=mode, pivot_march=PM, spacing_m=SP, end_spacing_m=ESP, interface_spacing_m=ISP, grading=GR, chord_m=CH, c=case["c"], phi_deg=case["phi_deg"],
                      line_m=line, nodes=closed.n if hasattr(closed, "n") else None, summary=s, events=op.events,
-                     failure_counts=fails, timing=dict(contact_build_s=build, path_s=path_s), peak_rss_MB=peak_rss_mb, steps=recs))
+                     failure_counts=fails, timing=dict(contact_build_s=build, path_s=path_s), peak_rss_MB=peak_rss_mb,
+                     arcstart=dict(arc_ratio_max=max(getattr(op, "arc_ratios", []) or [None], key=lambda v: -1 if v is None else v),
+                                   arc_steps=len(getattr(op, "arc_ratios", [])), ds_caps=getattr(op, "ds_caps", [])), steps=recs))
 print(f"{cid} {source} {shape} {mode}: {status} Fmax={s.get('F_max')} limit={s['limit_reached']} rel={s['rel']} "
       f"at_peak={s.get('at_peak')} end slide/open/n={s.get('sliding')}/{s.get('open')}/{s.get('nodes')} "
       f"slip_cv={s.get('last_slip_cv')} gap={s.get('last_max_gap_m')} t_build={build:.0f}s t_path={path_s:.0f}s fails={fails}", flush=True)

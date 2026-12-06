@@ -469,7 +469,7 @@ class OpeningInterface:
                 psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False, gc=None, cz=False, mu_path=(), branch_guard=False, gap_weight=1., crack_on_cycle=False,
                 first_load=False, ds_max=None, restart_after_crack=False, release_steps=0,
                 open_mouth=False, rel_control=False, pivot_fallback=False,
-                tension="cutoff", pivot_march=None, mech_switch=False):
+                tension="cutoff", pivot_march=None, mech_switch=False, sec_ratio_max=10.):
         """Path following v2 (2026-12-06).
 
         control:
@@ -510,6 +510,9 @@ class OpeningInterface:
         self.debonded[:] = False
         self.event_mode = bool(debond)
         self.events, self.failures = [], []
+        # arc-length step vs previous secant (2026-12-06 arcstart): ratio ds / |secant|_W of every arc-length step and
+        # the steps where ds was capped to sec_ratio_max * |secant|_W (kept out of self.events on purpose)
+        self.arc_ratios, self.ds_caps = [], []
         self.gc = gc
         self.cz, self.mu_path, self.mu = bool(cz and gc), tuple(mu_path), 0.
         tension_node = None
@@ -554,6 +557,18 @@ class OpeningInterface:
                 wv = np.r_[np.ones(n), np.full(n, gap_weight ** 2)]
                 nrm = np.sqrt(np.mean(xs[:n] ** 2) + gap_weight ** 2 * np.mean(xs[n:] ** 2) + (psi * dl) ** 2)
                 tx, tl = xs / nrm, dl / nrm
+                ratio = ds / max(nrm, 1e-300)
+                self.arc_ratios.append(float(ratio))
+                if sec_ratio_max and ratio > sec_ratio_max:
+                    # arcstart fix (2026-12-06): the predictor (tx, tl) * ds extrapolates the previous secant by the
+                    # factor ds / |secant|_W. After a step that was NOT arc-length controlled (first load step, active-set
+                    # pivot step, crack restart) the secant can be orders of magnitude shorter than ds (fine end panels:
+                    # one sliding node, rms over all nodes), and the predicted lambda change tl * ds then exceeds lambda
+                    # itself (negative lambda predictor -> "line search failed at iteration 0"). Cap ds to
+                    # sec_ratio_max * |secant|_W; ds then grows again by 'grow' per converged step.
+                    self.ds_caps.append(dict(after_step=len(steps), ds_before=float(ds * L), ds_after=float(sec_ratio_max * nrm * L),
+                                             secant_W=float(nrm * L), lam=float(lam), lam_pred_uncapped=float(lam + tl * ds)))
+                    ds = sec_ratio_max * nrm
                 ctl = ("linear", wv * tx / n, psi ** 2 * tl, ds)
                 if guess is None:
                     guess = (tx * ds, lam + tl * ds)
