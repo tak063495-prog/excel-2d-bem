@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "status": "partial_measurements_complete",
+  "evidence": {
+    "initial_profile_and_small_full_solves": "validation/elastoplastic/FMM_PERFORMANCE/F0/RESULTS.md",
+    "boundary_action_scaling": "validation/elastoplastic/FMM_PERFORMANCE/F1/RESULTS.md",
+    "adoption_gate": "not_met"
+  },
+  "baseline_sha": "d656b0cb3afb5d34336d0a66b82e238d2895ddd5",
+  "dependencies": {
+    "existing": "P7 + PR11/13",
+    "integration": "PR12 B2-B5 accepted implementations only"
+  },
+  "state_counts_target": [
+    128,
+    256,
+    384,
+    768,
+    1536,
+    3072
+  ],
+  "yielded_volume_fraction_target": [
+    0.01,
+    0.05,
+    0.2,
+    1
+  ],
+  "backends": [
+    "dense_full",
+    "dense_reduced",
+    "fmm_existing",
+    "fmm_improved",
+    "hp_fmm_after_p8"
+  ],
+  "fixtures": [
+    "cylinder_2d",
+    "distributed_3d",
+    "elongated_slope_band",
+    "all_near",
+    "mixed_material"
+  ],
+  "sweeps": {
+    "p2d": [
+      4,
+      6,
+      8
+    ],
+    "p3d": [
+      3,
+      4,
+      6
+    ],
+    "theta": [
+      0.08,
+      0.18,
+      0.35,
+      0.5,
+      0.7
+    ],
+    "leaf": [
+      1,
+      4,
+      16,
+      32
+    ]
+  },
+  "timing": {
+    "warmups": 1,
+    "repetitions_min": 3,
+    "blas_threads": 1,
+    "include": [
+      "setup",
+      "all_iterations",
+      "direct_certification",
+      "history_replay",
+      "output"
+    ]
+  },
+  "gates": {
+    "boundary_residual": 1e-8,
+    "constitutive_residual": 1e-8,
+    "local_residual": 1e-8,
+    "force_imbalance": 1e-7,
+    "fmm_action_relative": 0.00001,
+    "full_vs_reduced_relative": 0.000001,
+    "smooth_tangent_relative": 0.00001
+  },
+  "proposed_performance_gate": {
+    "minimum_speedup": 1.2,
+    "consecutive_scales": 2,
+    "metric": "total_wall_median_dense_over_improved_fmm",
+    "memory_improvement_required": true,
+    "default_fmm_if_unmet": false
+  },
+  "required_metrics": [
+    "boundary_dof",
+    "state_points",
+    "support_cells",
+    "actual_yielded_fraction",
+    "near_pairs",
+    "far_pairs",
+    "near_density",
+    "kernel_evals",
+    "cache_hits",
+    "cache_misses",
+    "fallback_count",
+    "L_bytes",
+    "J_bytes",
+    "near_csr_bytes",
+    "peak_RSS",
+    "setup_seconds",
+    "solve_seconds",
+    "certification_seconds",
+    "history_seconds",
+    "output_seconds",
+    "total_wall_seconds",
+    "physical_residuals",
+    "field_error",
+    "history_error",
+    "status"
+  ],
+  "statuses": [
+    "PASS",
+    "FAIL",
+    "UNDETERMINED",
+    "SKIPPED_BUDGET"
+  ],
+  "notes": "No performance claims before execution. Preserve P8 gates and existing direct acceptance checks.",
+  "research_extension": {
+    "status": "planned_not_executed",
+    "baseline_sha": "cd77c87b542a4f497d05fcc657046e266ab3b456",
+    "plan": "docs/elastoplastic_bem/FMM_LITERATURE_ACCELERATION_PLAN.md",
+    "steps": [
+      {
+        "id": "F5",
+        "method": "svd_randomized_svd",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "F6",
+        "method": "shared_basis_symmetry",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "F7",
+        "method": "batched_gemm",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "F8",
+        "method": "jit_compiled_execution",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "F9",
+        "method": "matrix_free_L",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "F10",
+        "method": "interface_near_preconditioner",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "F11",
+        "method": "H_ACA_LU",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "F12",
+        "method": "recursive_skeletonization",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "F13",
+        "method": "equivalent_surface_KIFMM",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "F14",
+        "method": "strong_skeletonization_FMM",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "F15",
+        "method": "external_hydraulic_kernel_reference",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "F16",
+        "method": "plastic_multiplier_complementarity",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "F17",
+        "method": "coupled_Biot_elimination",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "F18",
+        "method": "GPU_optional",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "F19",
+        "method": "total_cost_auto",
+        "status": "NOT_RUN"
+      }
+    ],
+    "boundary_dof_targets": [
+      192,
+      384,
+      768,
+      1536,
+      3072,
+      6144,
+      8192,
+      16384
+    ],
+    "state_count_targets": [
+      128,
+      256,
+      384,
+      768,
+      1536,
+      3072,
+      4096,
+      8192,
+      16384
+    ],
+    "p2d": [
+      4,
+      6,
+      8,
+      10
+    ],
+    "p3d": [
+      3,
+      4,
+      6,
+      8
+    ],
+    "compare": [
+      "dense_reused_lu",
+      "existing_fmm",
+      "improved_fmm",
+      "compressed_m2l",
+      "H_ACA_LU",
+      "recursive_skeletonization",
+      "equivalent_surface_KIFMM"
+    ],
+    "mass_residual": 1e-7,
+    "require_same_history": true,
+    "require_independent_true_residual": true,
+    "require_memory_budget": true,
+    "require_setup_amortization": true,
+    "auto_adoption": "existing F4 gate unchanged",
+    "dependencies": [
+      "PR15 verified commits",
+      "P10-P18 verified scope",
+      "PR17 approved profiles only"
+    ]
+  }
+}

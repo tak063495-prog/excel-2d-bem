@@ -29,7 +29,7 @@ def relative(a,b,floor=1e-15):return float(np.linalg.norm(np.asarray(a)-b)/max(n
 def field_evidence(name,**arrays):
     folder=OUT/'action_arrays';folder.mkdir(parents=True,exist_ok=True)
     path=folder/(name+'.npz');np.savez_compressed(path,**arrays)
-    return dict(file=str(path.relative_to(REPO)),sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    return dict(file=str(path.relative_to(REPO) if path.is_relative_to(REPO) else path),sha256=hashlib.sha256(path.read_bytes()).hexdigest())
 
 
 def partitions():

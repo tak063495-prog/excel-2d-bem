@@ -293,6 +293,11 @@ class DenseElastoplasticProblem:
 
     def _certify_source_stress(self,points,cell,P,mat):return source_fields(points,cell,P,mat).stress
 
+    def _certify_boundary_actions(self, region, traction, displacement):
+        operator=region['op']
+        return (operator.apply(np.zeros_like(traction),displacement),
+                operator.apply(-traction,np.zeros_like(displacement)))
+
     def certify(self,state):
         uu,tt=self.boundary_fields(state);boundary=0.;constitutive=0.;local_residual=0.;total_force=np.zeros(self.d);force_scale=0.
         for accepted,(_,cell,p) in zip(state.plastic_states,self.bindings):
@@ -305,7 +310,7 @@ class DenseElastoplasticProblem:
             mesh=r['mesh'];mat=replace(r['mat'],gamma=r['mat'].gamma*state.factor);sources=self.sources(state,k)
             source=np.zeros_like(mesh.x)
             for cell,P in sources:source+=self._certify_source_displacement(mesh.x,cell,P,mat)
-            Hu=r['op'].apply(np.zeros_like(tt[k]),uu[k]);minusGt=r['op'].apply(-tt[k],np.zeros_like(uu[k]))
+            Hu,minusGt=self._certify_boundary_actions(r,tt[k],uu[k])
             left=Hu+minusGt;body=state.factor*self.gravity[k]
             scale=max(np.linalg.norm(Hu)+np.linalg.norm(minusGt)+np.linalg.norm(body)+np.linalg.norm(source),self.length*1e-12)
             boundary=max(boundary,float(np.linalg.norm(left-body-source)/scale))
