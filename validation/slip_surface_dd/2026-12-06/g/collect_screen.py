@@ -13,9 +13,12 @@ from common_d import write_json  # noqa: E402
 from run_b1_search import rpfem_distance  # noqa: E402
 
 CASES = ("Case1", "Case2", "Case3", "Case4")
-rows = []
+rows, seen = [], set()
 for f in sorted(glob.glob(os.path.join(HERE, "screen-*", "g-*-ch0.25-h0.5-*.json"))):
     d = json.load(open(f))
+    if (d["gid"], d["case"]) in seen:  # same job run on both machines (bit-identical code); keep the first
+        continue
+    seen.add((d["gid"], d["case"]))
     m = d.get("mech")
     rows.append(dict(gid=d["gid"], id=d["id"], source=d["source"], kind=d["kind"], case=d["case"], min_y_m=d["min_y_m"],
                      entry_x=d["line_m"][0][0], exit_x=d["line_m"][-1][0], status=d["status"],

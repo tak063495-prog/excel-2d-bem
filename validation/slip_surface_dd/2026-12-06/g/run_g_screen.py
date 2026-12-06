@@ -3,7 +3,10 @@
 (arc-length control, first load step, branch guard, ds_max 2 mm, crack_on_cycle, restart_after_crack, pivot fallback,
 mech_switch, tension mc_cap, elastic gravity initial state; no K0).
 Usage: run_g_screen.py GID CHORD OUTDIR [CASES=Case1,Case2,Case3,Case4]
-Env SPACING (.5), END_SPACING (.0625), GRADING (.5), PLATEAU_TOL (1e-9), MAX_STEPS (400), THREADS (1).
+Env SPACING (.5), END_SPACING (.0625), GRADING (.5), PLATEAU_TOL (1e-9), MAX_STEPS (400), THREADS (1),
+MECH_EXTRA (10): stop the path MECH_EXTRA accepted steps after mechanism formation (first step with all nodes sliding or
+open) through follow2's callback (status MECH_STOP); the path up to that step is unchanged, so F_mech is identical to a
+full run (checked on G144 Case1/Case3 and G177 Case1-4). MECH_EXTRA<0 = full run.
 Writes OUTDIR/g-GID-chCHORD-hSP-CASE.json per case; skips existing outputs (never overwrites)."""
 import json
 import math
@@ -48,11 +51,27 @@ def main(gid, chord, outdir, cases=("Case1", "Case2", "Case3", "Case4")):
             law = Coulomb(case["c"], math.tan(math.radians(case["phi_deg"])))
             t1 = time.time()
             status, recs, fails, events = "ERROR", [], {}, []
+            extra = int(os.environ.get("MECH_EXTRA", "10"))
+            got, k_m = [], [None]
+
+            class _Stop(Exception):
+                pass
+
+            def cb(rec):
+                got.append(rec)
+                if extra >= 0:
+                    if k_m[0] is None and rec["sliding_nodes"] + rec["open_nodes"] == rec["nodes"]:
+                        k_m[0] = len(got) - 1
+                    if k_m[0] is not None and len(got) - 1 - k_m[0] >= extra:
+                        raise _Stop
             try:
                 op = OpeningInterface(closed)
-                steps, status = op.follow2(law, control="arclength", tension="mc_cap", first_load=True, branch_guard=True,
+                try:
+                    steps, status = op.follow2(law, control="arclength", tension="mc_cap", first_load=True, branch_guard=True,
                                            ds_max=.002, crack_on_cycle=True, restart_after_crack=True, pivot_fallback=True,
-                                           pivot_march=None, mech_switch=True, plateau_tol=PT, max_steps=MS)
+                                           pivot_march=None, mech_switch=True, plateau_tol=PT, max_steps=MS, callback=cb)
+                except _Stop:
+                    steps, status = got, f"MECH_STOP(+{extra})"
                 recs = [record(closed, s) for s in steps]
                 for f in op.failures:
                     fails[f["reason"][:40]] = fails.get(f["reason"][:40], 0) + 1
@@ -64,7 +83,7 @@ def main(gid, chord, outdir, cases=("Case1", "Case2", "Case3", "Case4")):
             m = mech(dict(steps=recs)) if recs else None
             write_json(outs[cid], dict(t9=True, gid=gid, id=geo["id"], source=geo["source"], kind=geo["kind"], case=cid,
                                        c=case["c"], phi_deg=case["phi_deg"], chord_m=chord, spacing_m=SP, end_spacing_m=ESP,
-                                       grading=GR, plateau_tol=PT, max_steps=MS, tension="mc_cap", control="arclength",
+                                       grading=GR, plateau_tol=PT, mech_extra=extra, max_steps=MS, tension="mc_cap", control="arclength",
                                        line_m=line, min_y_m=float(line[:, 1].min()), status=status, summary=s, mech=m,
                                        failure_counts=fails, events=events,
                                        timing=dict(contact_build_s=build, path_s=path_s), steps=recs))
