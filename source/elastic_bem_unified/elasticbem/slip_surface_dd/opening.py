@@ -469,7 +469,7 @@ class OpeningInterface:
                 psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False, gc=None, cz=False, mu_path=(), branch_guard=False, gap_weight=1., crack_on_cycle=False,
                 first_load=False, ds_max=None, restart_after_crack=False, release_steps=0,
                 open_mouth=False, rel_control=False, pivot_fallback=False,
-                tension="cutoff", pivot_march=None, mech_switch=False, sec_ratio_max=10., sec_cap_neg_only=False):
+                tension="cutoff", pivot_march=None, mech_switch=False, sec_ratio_max=10., sec_cap_neg_only=True):
         """Path following v2 (2026-12-06).
 
         control:

@@ -54,10 +54,10 @@ with threadpool_limits(limits=int(os.environ.get("THREADS", "1"))):
     steps, status = op.follow2(law, control=CONTROL, tension=mode, first_load=True, branch_guard=True, ds_max=.002,
                                crack_on_cycle=True, restart_after_crack=True, pivot_fallback=True, pivot_march=PM,
                                mech_switch=os.environ.get("MECH", "1") == "1",
-                               # arcstart (2026-12-06): SEC_CAP=ratio (default, cap ds at 10x the previous secant) | neg (cap only
-                               # when the uncapped predictor lambda would be <= 0) | off (no cap, behaviour before the fix)
-                               sec_ratio_max=0. if os.environ.get("SEC_CAP", "ratio") == "off" else 10.,
-                               sec_cap_neg_only=os.environ.get("SEC_CAP", "ratio") == "neg",
+                               # arcstart (2026-12-06): SEC_CAP=neg (default, fix B: cap ds at 10x the previous secant only when the
+                               # uncapped predictor lambda would be <= 0) | ratio (variant A: cap whenever ds > 10x secant) | off (no cap)
+                               sec_ratio_max=0. if os.environ.get("SEC_CAP", "neg") == "off" else 10.,
+                               sec_cap_neg_only=os.environ.get("SEC_CAP", "neg") == "neg",
                                plateau_tol=float(os.environ.get("PLATEAU_TOL", "1e-5")),
                                max_steps=int(os.environ.get("MAX_STEPS", "600")))
     path_s = time.time() - t1
