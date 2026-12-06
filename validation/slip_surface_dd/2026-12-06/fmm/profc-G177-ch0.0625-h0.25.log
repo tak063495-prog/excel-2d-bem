@@ -1,0 +1,44 @@
+contact build s 594.7 n 3780 count 594
+         711766777 function calls (711732726 primitive calls) in 594.682 seconds
+
+   Ordered by: cumulative time
+   List reduced from 456 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.047    0.047  594.623  594.623 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/slip_surface_dd/contact.py:50(__init__)
+        2    0.007    0.004  549.017  274.509 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/gravity.py:71(boundary_rhs)
+     1890   17.003    0.009  549.009    0.290 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/gravity.py:36(_node_rhs)
+  1781597    4.295    0.000  327.377    0.000 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/meshes.py:169(integration_rule)
+  1777035   38.395    0.000  321.715    0.000 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/meshes.py:152(closest)
+  3616364   33.168    0.000  229.088    0.000 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/meshes.py:70(geometry)
+ 10856969  102.252    0.000  144.904    0.000 /usr/local/lib/python3.13/dist-packages/numpy/lib/_index_tricks_impl.py:343(__getitem__)
+  3620302   31.785    0.000  139.373    0.000 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/meshes.py:14(geom_line)
+  1777035   20.071    0.000   97.342    0.000 /usr/local/lib/python3.13/dist-packages/numpy/lib/_polynomial_impl.py:168(roots)
+  1778314   21.995    0.000   92.327    0.000 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/gravity.py:14(integrand)
+  1781775   31.666    0.000   58.911    0.000 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/material.py:38(kernels)
+  1777035   11.324    0.000   41.725    0.000 /usr/local/lib/python3.13/dist-packages/numpy/lib/_function_base_impl.py:1952(trim_zeros)
+  7826857   21.748    0.000   37.659    0.000 /usr/local/lib/python3.13/dist-packages/numpy/linalg/_linalg.py:2615(norm)
+  1776939   13.972    0.000   32.857    0.000 /usr/local/lib/python3.13/dist-packages/numpy/linalg/_linalg.py:1181(eigvals)
+  1777035    3.560    0.000   27.421    0.000 /usr/local/lib/python3.13/dist-packages/numpy/lib/_function_base_impl.py:1909(_arg_trim_zeros)
+     3780    0.013    0.000   26.532    0.007 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/model.py:142(matvec)
+ 19763593   23.659    0.000   23.659    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+  7212759    8.915    0.000   19.267    0.000 /usr/local/lib/python3.13/dist-packages/numpy/_core/fromnumeric.py:86(_wrapreduction_any_all)
+        1    0.000    0.000   17.973   17.973 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/model.py:86(from_model)
+        1    0.007    0.007   17.886   17.886 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/model.py:15(build)
+        2    0.016    0.008   17.687    8.844 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/operators.py:142(choose_operator)
+      166    1.930    0.012   17.273    0.104 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/operators.py:9(blocks)
+        2    0.099    0.049   17.135    8.568 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/operators.py:53(__init__)
+  3581441    1.709    0.000   15.826    0.000 /usr/local/lib/python3.13/dist-packages/numpy/_core/einsumfunc.py:1242(einsum)
+  1777037    3.254    0.000   15.787    0.000 /usr/local/lib/python3.13/dist-packages/numpy/_core/numeric.py:620(argwhere)
+  7115045    5.239    0.000   15.536    0.000 /usr/local/lib/python3.13/dist-packages/numpy/_core/fromnumeric.py:48(_wrapfunc)
+  3564876    2.416    0.000   14.672    0.000 /usr/local/lib/python3.13/dist-packages/numpy/_core/fromnumeric.py:2474(any)
+     3781    0.263    0.000   14.504    0.004 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/model.py:134(apply)
+     7562   14.182    0.002   14.205    0.002 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/operators.py:59(apply)
+  3581441   14.117    0.000   14.117    0.000 {built-in method numpy._core._multiarray_umath.c_einsum}
+  1776939    5.597    0.000   12.375    0.000 /usr/local/lib/python3.13/dist-packages/numpy/linalg/_linalg.py:189(_to_real_if_imag_zero)
+     3780   11.549    0.003   12.062    0.003 /workspace/excel-2d-bem-fmm-wt-20261206/source/elastic_bem_unified/elasticbem/model.py:123(decode)
+ 59698575   11.883    0.000   11.883    0.000 {built-in method numpy.array}
+ 90380364    9.717    0.000    9.717    0.000 {built-in method builtins.isinstance}
+  3647883    2.419    0.000    9.429    0.000 /usr/local/lib/python3.13/dist-packages/numpy/_core/fromnumeric.py:2586(all)
+
+
