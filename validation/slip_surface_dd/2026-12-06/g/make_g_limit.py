@@ -114,6 +114,8 @@ for ax, c in zip(axs, CASES):
     for r in res[c]["rows"]:
         if r["limit"] is None:
             continue
-        ax.plot([0] + list(CH), [r["limit"]] + [p["F_mech"] for p in r["points"]], "o-", ms=3, label=r["gid"], lw=2 if r["gid"] == res[c]["selected"] else .8)
-    ax.axhspan(ESP[c], FEM[c], color="0.9"); ax.set_title(c); ax.set_xlabel("chord m"); ax.legend(fontsize=6)
+        xs = [0] + [h for h, p in zip(CH, r["points"]) if p is not None]
+        ys = [r["limit"]] + [p["F_mech"] for p in r["points"] if p is not None]
+        ax.plot(xs, ys, "o-", ms=3, label=f"{r['gid']} {r['limit']:.4f}", lw=2 if r["gid"] == res[c]["selected"] else .8)
+    ax.axhspan(ESP[c], FEM[c], color="0.9"); ax.set_title(c + " (grey: [eSPFEM, FEM])"); ax.set_xlabel("chord m"); ax.legend(fontsize=6)
 fig.tight_layout(); fig.savefig(os.path.join(HERE, "..", "figs", "g-extrapolation.png"), dpi=130)
