@@ -1,0 +1,48 @@
+{
+ "backend": "gravity_fmm",
+ "gid": "G177",
+ "chord": 0.25,
+ "spacing": 0.5,
+ "env": {},
+ "load1_start": 1.220703125,
+ "cases": {
+  "Case1": {
+   "status": "MECH_STOP(+10)",
+   "F_mech": 0.6858317099574966,
+   "steps": 40,
+   "path_s": 0.9091998000003514,
+   "F_last": 0.6891246806442134
+  }
+ },
+ "build_s": 13.080608004998794,
+ "n": 1422,
+ "count": 168,
+ "elements": [
+  87,
+  150
+ ],
+ "field_nodes": [
+  261,
+  450
+ ],
+ "fast_report": {
+  "timing": {
+   "operator_s": 2.7461692209981265,
+   "system_s": 0.07163079699967057,
+   "gravity_s": 10.231149350998749,
+   "solve_s": 0.022198368998942897,
+   "total_s": 13.07163152299836
+  },
+  "backend": "gravity_fmm",
+  "n": 1422,
+  "gmres_columns": 0,
+  "gmres_iterations_max": 0,
+  "gmres_matvec_blocks": 0,
+  "gmres_true_residual_max": 0.0,
+  "factor_s": 0.07026553600007901
+ },
+ "opening_init_s": 0.01851699200051371,
+ "total_s": 14.10998318899874,
+ "peak_rss_MB": 281.9453125,
+ "load1_end": 1.1708984375
+}
