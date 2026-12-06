@@ -115,6 +115,8 @@ class ClosedInterface:
         model = copy.deepcopy(model)
         if self.backend == "fmm":
             model["solver"] = fc.operator_settings()
+        elif self.backend == "auto":
+            model["solver"] = fc.auto_settings()
         else:
             model["solver"] = dict(backend="dense")
         self.boundary = action = BoundaryActions.from_model(model)

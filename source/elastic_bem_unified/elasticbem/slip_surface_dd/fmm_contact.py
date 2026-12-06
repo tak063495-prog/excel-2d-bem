@@ -12,7 +12,19 @@ reuse the repository's existing P7 FMM components unchanged:
   use a batched right-preconditioned GMRES whose preconditioner is a sparse LU of the near-field system.
 
 Selected by ClosedInterface(model, backend=...) or the environment variable DD_BEM_BACKEND
-(dense | gravity_fmm | fmm). Controls (environment): DD_BEM_FMM_P (8), DD_BEM_FMM_THETA (.35),
+(dense | gravity_fmm | fmm | auto). ``auto`` asks choose_operator per region at setup:
+regions whose cost model prefers dense keep dense operators and run the direct LU build
+(all-dense), while any region preferring fmm switches the whole build to the batched
+GMRES + near-factorization solve, with per-region operators exactly as selected (dense
+regions contribute their full matrices as the ``near`` system block in GMRES builds, or
+keep the direct LU assembly when every region selected dense).
+Expected GMRES iterations feed the model via DD_BEM_AUTO_ITERS (default 120); auto uses
+the never-thrash warm cache (cache_mb=None), explicit backends keep the legacy default.
+On the all-dense selection the solve equals the gravity_fmm backend bit for bit: the gravity
+load vector is FMM-evaluated in every opt-in backend (gravity_rhs), so auto agrees with the
+dense reference inside the gravity-FMM band (1.0e-6 on the coarse validation mesh; ~1e-9 on
+production meshes) instead of the dense's machine-precision band.
+Other controls (environment): DD_BEM_FMM_P (8), DD_BEM_FMM_THETA (.35),
 DD_BEM_FMM_LEAF (24), DD_BEM_GRAV_P (8), DD_BEM_GRAV_THETA (.5), DD_BEM_GRAV_LEAF (4),
 DD_BEM_GMRES_RTOL (1e-12), DD_BEM_GMRES_RESTART (60), DD_BEM_BLOCK (32).
 FMM is a linear approximation of fixed operators; the Coulomb law and the path algorithm are unchanged.
@@ -22,13 +34,13 @@ import os
 import time
 
 import numpy as np
-from scipy.sparse import coo_matrix, csc_matrix, block_diag, bsr_matrix
+from scipy.sparse import coo_matrix, csc_matrix, csr_matrix, block_diag, bsr_matrix
 from scipy.sparse.linalg import splu
 
 from ..gravity_fmm import GravityFMM
 from ..material import kernels
 
-BACKENDS = ("dense", "gravity_fmm", "fmm")
+BACKENDS = ("dense", "gravity_fmm", "fmm", "auto")
 
 
 def env(name, default, kind=float):
@@ -46,6 +58,15 @@ def selected_backend(backend=None):
 def operator_settings():
     return dict(backend="fmm", p=env("DD_BEM_FMM_P", 8, int), theta=env("DD_BEM_FMM_THETA", .35),
                 leaf=env("DD_BEM_FMM_LEAF", 24, int))
+
+
+def auto_settings():
+    """Solver settings for model['solver'] under backend 'auto': build() feeds these to
+    choose_operator(backend='auto') per region (p/theta/leaf from the DD env controls,
+    expected_iterations from DD_BEM_AUTO_ITERS, warm never-thrash cache via cache_mb=None)."""
+    return dict(backend="auto", p=env("DD_BEM_FMM_P", 8, int), theta=env("DD_BEM_FMM_THETA", .35),
+                leaf=env("DD_BEM_FMM_LEAF", 24, int), cache_mb=None,
+                expected_iterations=env("DD_BEM_AUTO_ITERS", 120, int))
 
 
 class DisplacementGravityFMM(GravityFMM):
@@ -174,8 +195,23 @@ class FastLinear:
         self.Cu, self.Ct = unknown_maps(action)
         self.stats = dict(backend=backend, n=self.n, gmres_columns=0, gmres_iterations_max=0,
                           gmres_matvec_blocks=0, gmres_true_residual_max=0.)
+        # ``auto`` resolves per-region at setup: the cost model may have ended every region on dense
+        # (then the direct LU assembly runs, like gravity_fmm) or left fmm ops (then GMRES runs, exactly
+        # like backend fmm). A dense-picked region in a GMRES build contributes its full matrices as its
+        # exact ``near`` system block. backend "dense" never reaches FastLinear.
+        direct = {"gravity_fmm": True, "fmm": False}.get(backend)
+        if backend == "auto":
+            direct = all(hasattr(r["op"], "Gmatrix") for r in action.regions)
+            self.stats["auto_direct"] = bool(direct)
+            # report the ACTUAL per-region operator types (they equal the cost-model selections
+            # whenever ops were built by build()/choose_operator per selection, as in real runs)
+            self.stats["auto_backends"] = ["dense" if hasattr(r["op"], "Gmatrix") else "fmm"
+                                           for r in action.regions]
+        if direct is None:
+            raise ValueError(f"FastLinear backend must be 'gravity_fmm', 'fmm' or 'auto', got {backend!r}.")
+        self.direct = direct
         t0 = time.perf_counter()
-        if backend == "gravity_fmm":
+        if direct:
             rows = []
             for k, r in enumerate(action.regions):
                 s = slice(action.offsets[k], action.offsets[k + 1]); op = r["op"]
@@ -185,9 +221,13 @@ class FastLinear:
         else:
             blocks = []
             for r in action.regions:
-                op = r["op"]; nf = op.Gnear.shape[0]; d = self.d
-                corr = bsr_matrix((op.correction, np.arange(len(op.mesh.x)), np.arange(len(op.mesh.x) + 1)), shape=(nf, nf))
-                blocks.append(((op.Tnear + corr).tocsr(), op.Gnear.tocsr()))
+                op = r["op"]; nf = len(r["mesh"].x) * self.d; d = self.d
+                if hasattr(op, "Gmatrix"):
+                    # A dense-picked region has no far field: its full matrices ARE its exact near block.
+                    blocks.append((csr_matrix(op.Hmatrix), csr_matrix(op.Gmatrix)))
+                else:
+                    corr = bsr_matrix((op.correction, np.arange(len(op.mesh.x)), np.arange(len(op.mesh.x) + 1)), shape=(nf, nf))
+                    blocks.append(((op.Tnear + corr).tocsr(), op.Gnear.tocsr()))
             H = block_diag([h for h, g in blocks], format="csr"); G = block_diag([g for h, g in blocks], format="csr")
             self.near = csc_matrix(H @ self.Cu - G @ self.Ct)
             self.lu = splu(self.near, permc_spec="COLAMD")
@@ -196,7 +236,7 @@ class FastLinear:
 
     # --- operator on many unknown vectors -------------------------------------------------------
     def matvec_many(self, Z):
-        if self.backend == "gravity_fmm":
+        if self.direct:
             return self.matrix @ Z
         U = self.Cu @ Z; T = self.Ct @ Z; out = np.empty_like(Z); a = self.action
         for k, r in enumerate(a.regions):
@@ -207,7 +247,7 @@ class FastLinear:
 
     def solve(self, B):
         B = np.asarray(B, float)
-        if self.backend == "gravity_fmm":
+        if self.direct:
             from scipy.linalg import lu_solve
             return lu_solve(self.factor, B)
         vec = B.ndim == 1
