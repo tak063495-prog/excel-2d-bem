@@ -131,6 +131,7 @@ Main condition: tension="mc_cap" (FEM has no tension cut-off); closed and cutoff
 - **V5・V6**：判定基準は「外挿した F が [eSPFEM, FEM] の 5% 判定の範囲に入ること」です（ユーザー決定、合力誤差 1e-7 は条件から外し、参考値にしました）。4 ケースとも距離 0（excellent）で、**合格**です。
   - 合力誤差 5.6〜8.0e-6（0.0625 m）が F に与える影響は 0.1〜0.2% 程度で、小数第 2 位には影響しません。外挿値の組による違いは 0.009〜0.026% です。Case2 の 1.3155 は四捨五入の境目に近い値です。
 - 表は `dense_reference/e-limit-final.md`、図は `figs/e-limit-extrapolation.png`（`figs_report_20261206/` にも同じ図）です。
+- **11 時台更新（ユーザー承認 10:59 JST）**：弧長制御の出だしの修正 B（`arcstart/HANDOFF_arcstart.md`）後のコードの値に差し替えました。Case1 **0.68**（0.6827）、Case2 **1.32**（1.3153）、Case3 **1.18**（1.1831）、Case4 **2.27**（2.2732）。eSPFEM との差 +0.40／+1.17／+0.26／+0.14%、FEM との差 −1.05／−3.29／−1.41／−0.30%、Spencer との差 +0.44／+0.28／+0.65／+0.33%。V5・V6 は 4 ケースとも合格（距離 0）。上の行の値は修正 B 前として残します（`dense_reference/*-preB.*`）。Case1 弦 0.03125 m は参考（F_mech 0.683133、0.0625／0.03125 m からの外挿 0.682786）。Case3 のすべり面は 4 ケース共通の手順で選び直している最中で、値は変わる可能性があります。
 - Dense 基準は `dense_reference/` です（README「FMM 化の照合基準（Dense）」、照合する弦長は 0.25／0.125／0.0625 m、`SHA256SUMS.txt`）。
 - コードの変更：`gravity.boundary_rhs` を `GRAVITY_WORKERS` で並列化しました（結果は完全に一致、約 7 倍速い）。`follow2` はステップごとの状態マスクを記録します。`run_d2_dd.py` には `CONTROL`、`DUMP_DIR`、`INTERFACE_SPACING`、`GRADING` を追加しました。平面・ブロックの既確定値は変わっていません。
 - 回帰テスト：test_contact、test_search、test_tension、test_d、新規の test_e（重力項の並列化で結果が同じこと、限界値と V5/V6）がすべて OK（ece7b3f、`regression/*-ece7b3f-e.log`）。

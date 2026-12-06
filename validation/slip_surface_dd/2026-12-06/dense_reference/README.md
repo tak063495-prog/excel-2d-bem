@@ -44,7 +44,9 @@ sh run_case.sh Case1 0.03125      # 3 番目の引数でスレッド数（既定
 
 ## 面全体の限界（2026-12-06 09:57 JST に定義と判定基準を決定）
 - 定義：弧長制御で機構ができた時点の F（全節点がすべりになった最初のステップ）を、弦 0.125 m と 0.0625 m の 2 点から弦長 0 へ線形外挿した値です。
-- 値：Case1 0.68（0.6827）、Case2 1.32（1.3155）、Case3 1.18（1.1832）、Case4 2.27（2.2736）。V5・V6 は 4 ケースとも合格です（外挿した F が [eSPFEM, FEM] の 5% 判定の範囲に入ること。合力誤差は参考値）。表は `e-limit-final.md`、図は `../figs/e-limit-extrapolation.png` です。
+- 値（弧長制御の出だしの修正 B 後のコード、2026-12-06 11 時台更新、ユーザー承認 10:59 JST）：Case1 0.68（0.6827）、Case2 1.32（1.3153）、Case3 1.18（1.1831）、Case4 2.27（2.2732）。使った計算は `Case*/ch<弦長>-arclength-fixB/` です（12 本中 9 本は修正前と全段同一、弦 0.0625 m の Case2／3／4 だけが変わった）。Case1 弦 0.03125 m（`Case1/ch0.03125-arclength-fixB/`、F_mech 0.683133）は参考で、確定値の定義には使いません。Case3 のすべり面は 4 ケース共通の手順で選び直している最中で、値は変わる可能性があります。
+- 修正 B 前の値：Case1 0.68（0.6827）、Case2 1.32（1.3155）、Case3 1.18（1.1832）、Case4 2.27（2.2736）（`e-limit-final-preB.md`、`e-chord-table-arclength-preB.md`、`../figs/e-limit-extrapolation-preB.png`、計算は `Case*/ch<弦長>-arclength/`）。
+- 判定：V5・V6 は 4 ケースとも合格です（外挿した F が [eSPFEM, FEM] の 5% 判定の範囲に入ること。合力誤差は参考値）。表は `e-limit-final.md`、図は `../figs/e-limit-extrapolation.png` です。
 - 制御による違い（同じ弦長、`e-control-compare.md`）：F と平均すべりの経路は 0.010〜0.040% 以内で一致しました。機構ができた時点の F の差は 0.004〜0.048% です。
 - 弦長ごとの表：`e-chord-table-arclength.md`（主）、`e-chord-table-mean.md`（参考）。
 

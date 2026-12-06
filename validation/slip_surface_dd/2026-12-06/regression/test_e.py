@@ -26,7 +26,8 @@ class E(unittest.TestCase):
 
     def test_limits_and_v5v6(self):
         d = json.load(open(os.path.join(HERE, "..", "dense_reference", "e-limit-final.json")))
-        want = {"Case1": 0.682727, "Case2": 1.315508, "Case3": 1.183223, "Case4": 2.273622}
+        # fix B (2026-12-06 11h, user approval 10:59 JST); before fix B: Case2 1.315508, Case3 1.183223, Case4 2.273622
+        want = {"Case1": 0.682727, "Case2": 1.315265, "Case3": 1.183091, "Case4": 2.273188}
         for c, v in want.items():
             self.assertAlmostEqual(d[c]["limit"], v, places=5)
             self.assertEqual(d[c]["V5_V6"], "合格")

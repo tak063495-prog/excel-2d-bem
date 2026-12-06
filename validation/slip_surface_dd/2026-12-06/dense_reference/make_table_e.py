@@ -15,6 +15,7 @@ def dist(F, L, U):
 
 
 CTL = sys.argv[1] if len(sys.argv) > 1 else "mean"
+OUT = sys.argv[2] if len(sys.argv) > 2 else CTL  # 2026-12-06: "arclength-fixB arclength" writes the fix-B runs to e-chord-table-arclength.*
 rows = []
 for case in ("Case1", "Case2", "Case3", "Case4"):
     for p in sorted(glob.glob(os.path.join(HERE, case, f"ch*-{CTL}", "d2.json")), key=lambda q: -float(q.split("/ch")[-1].split("-")[0])):
@@ -29,7 +30,9 @@ for case in ("Case1", "Case2", "Case3", "Case4"):
                          build_s=d["timing"]["contact_build_s"], path_s=d["timing"]["path_s"], peak_rss_MB=d.get("peak_rss_MB")))
 out = dict(rows=rows, cases={})
 lines = [f"# 弦長の細分化（Dense 基準、mc_cap、選んだ円弧、制御 {CTL}）", "",
-         "F_mech は全節点がすべり（または開口）になった最初のステップの F です。面全体の限界の定義はまだ決まっていません（診断値）。", "",
+         "F_mech は全節点がすべり（または開口）になった最初のステップの F です。" + (
+             "面全体の限界の定義と確定値は e-limit-final.md（弦 0.125／0.0625 m から外挿）を見てください。この表は全弦長の一覧（診断）で、Case1 0.03125 m は参考です。"
+             "弧長制御の出だしの修正（修正 B）後のコードの値で、修正 B 前の表は e-chord-table-arclength-preB.md に残しています。" if CTL == "arclength-fixB" else "面全体の限界の定義はまだ決まっていません（診断値）。"), "",
          "| ケース | 弦長 m | 節点 | 未知数 | F_mech | 機構後の傾き dF/dm (1/m) | 傾き/弦長 | 合力誤差（機構時） | 上側/下側/全体 | 構築 s | 経路 s | 最大メモリ MB | 状態 |",
          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
 f = lambda v, fmt: "—" if v is None else format(v, fmt)
@@ -61,6 +64,6 @@ for case in REF:
                  f"{f(c['diff_vs_prev_extrapolation'] and 100 * c['diff_vs_prev_extrapolation'], '+.3f')}% | {f(c['rel_espfem'] and 100 * c['rel_espfem'], '+.2f')}% | "
                  f"{f(c['rel_fem'] and 100 * c['rel_fem'], '+.2f')}% | {f(c['rel_spencer'] and 100 * c['rel_spencer'], '+.2f')}% | "
                  f"最細 {c['distance_finest']:.4f}／外挿 {f(c['distance_extrapolated'], '.4f')} |")
-open(os.path.join(HERE, f"e-chord-table-{CTL}.md"), "w").write("\n".join(lines) + "\n")
-json.dump(out, open(os.path.join(HERE, f"e-chord-table-{CTL}.json"), "w"), indent=1)
+open(os.path.join(HERE, f"e-chord-table-{OUT}.md"), "w").write("\n".join(lines) + "\n")
+json.dump(out, open(os.path.join(HERE, f"e-chord-table-{OUT}.json"), "w"), indent=1)
 print("\n".join(lines))
