@@ -7,6 +7,10 @@ Env SPACING (.5), END_SPACING (.0625), GRADING (.5), PLATEAU_TOL (1e-9), MAX_STE
 MECH_EXTRA (10): stop the path MECH_EXTRA accepted steps after mechanism formation (first step with all nodes sliding or
 open) through follow2's callback (status MECH_STOP); the path up to that step is unchanged, so F_mech is identical to a
 full run (checked on G144 Case1/Case3 and G177 Case1-4). MECH_EXTRA<0 = full run.
+PRUNE_F ("Case1:0.89,Case2:1.72,...", optional): before mechanism formation, stop when F exceeds the case threshold
+(status PRUNED; the last F is kept as a lower indicator of F_mech; the threshold is 1.3 x the lowest F_mech already found
+in the screening for that case, so the same rule for all cases). WALL_CAP (s, optional): stop a case path after this wall
+time (status TIME_CAP, last F kept). Neither changes F_mech of a path that reaches mechanism before the stop.
 Writes OUTDIR/g-GID-chCHORD-hSP-CASE.json per case; skips existing outputs (never overwrites)."""
 import json
 import math
@@ -57,8 +61,19 @@ def main(gid, chord, outdir, cases=("Case1", "Case2", "Case3", "Case4")):
             class _Stop(Exception):
                 pass
 
+            thr = dict((kv.split(":")[0], float(kv.split(":")[1])) for kv in os.environ.get("PRUNE_F", "").split(",") if kv).get(cid)
+            wall = float(os.environ["WALL_CAP"]) if os.environ.get("WALL_CAP") else None
+            why = [None]
+
             def cb(rec):
                 got.append(rec)
+                if k_m[0] is None and rec["sliding_nodes"] + rec["open_nodes"] < rec["nodes"]:
+                    if thr is not None and rec["F"] > thr:
+                        why[0] = f"PRUNED(F>{thr:g})"
+                        raise _Stop
+                    if wall is not None and time.time() - t1 > wall:
+                        why[0] = f"TIME_CAP({wall:g}s)"
+                        raise _Stop
                 if extra >= 0:
                     if k_m[0] is None and rec["sliding_nodes"] + rec["open_nodes"] == rec["nodes"]:
                         k_m[0] = len(got) - 1
@@ -71,7 +86,7 @@ def main(gid, chord, outdir, cases=("Case1", "Case2", "Case3", "Case4")):
                                            ds_max=.002, crack_on_cycle=True, restart_after_crack=True, pivot_fallback=True,
                                            pivot_march=None, mech_switch=True, plateau_tol=PT, max_steps=MS, callback=cb)
                 except _Stop:
-                    steps, status = got, f"MECH_STOP(+{extra})"
+                    steps, status = got, (why[0] or f"MECH_STOP(+{extra})")
                 recs = [record(closed, s) for s in steps]
                 for f in op.failures:
                     fails[f["reason"][:40]] = fails.get(f["reason"][:40], 0) + 1
@@ -83,7 +98,7 @@ def main(gid, chord, outdir, cases=("Case1", "Case2", "Case3", "Case4")):
             m = mech(dict(steps=recs)) if recs else None
             write_json(outs[cid], dict(t9=True, gid=gid, id=geo["id"], source=geo["source"], kind=geo["kind"], case=cid,
                                        c=case["c"], phi_deg=case["phi_deg"], chord_m=chord, spacing_m=SP, end_spacing_m=ESP,
-                                       grading=GR, plateau_tol=PT, mech_extra=extra, max_steps=MS, tension="mc_cap", control="arclength",
+                                       grading=GR, plateau_tol=PT, mech_extra=extra, prune_F=thr, wall_cap_s=wall, max_steps=MS, tension="mc_cap", control="arclength",
                                        line_m=line, min_y_m=float(line[:, 1].min()), status=status, summary=s, mech=m,
                                        failure_counts=fails, events=events,
                                        timing=dict(contact_build_s=build, path_s=path_s), steps=recs))
