@@ -46,6 +46,9 @@ def main(gid, chord, outdir, cases=("Case1", "Case2", "Case3", "Case4")):
     cand = json.load(open(os.path.join(HERE, "..", "f", "f-candidates-all.json")))
     geo = next(g for g in cand["geometries"] if g["gid"] == gid)
     line = line_of(geo, chord)
+    import hashlib
+    import elasticbem.slip_surface_dd.opening as _opm
+    code_sha = hashlib.sha256(open(_opm.__file__, "rb").read()).hexdigest()
     with threadpool_limits(limits=int(os.environ.get("THREADS", "1"))):
         t0 = time.time()
         closed = ClosedInterface(cut_model(MANIFEST["vertices"], CONDITIONS, line, MATERIAL, SP, end_spacing=ESP, grading=GR))
@@ -98,7 +101,7 @@ def main(gid, chord, outdir, cases=("Case1", "Case2", "Case3", "Case4")):
             m = mech(dict(steps=recs)) if recs else None
             write_json(outs[cid], dict(t9=True, gid=gid, id=geo["id"], source=geo["source"], kind=geo["kind"], case=cid,
                                        c=case["c"], phi_deg=case["phi_deg"], chord_m=chord, spacing_m=SP, end_spacing_m=ESP,
-                                       grading=GR, plateau_tol=PT, mech_extra=extra, prune_F=thr, wall_cap_s=wall, max_steps=MS, tension="mc_cap", control="arclength",
+                                       grading=GR, plateau_tol=PT, mech_extra=extra, prune_F=thr, wall_cap_s=wall, opening_sha256=code_sha, max_steps=MS, tension="mc_cap", control="arclength",
                                        line_m=line, min_y_m=float(line[:, 1].min()), status=status, summary=s, mech=m,
                                        failure_counts=fails, events=events,
                                        timing=dict(contact_build_s=build, path_s=path_s), steps=recs))
