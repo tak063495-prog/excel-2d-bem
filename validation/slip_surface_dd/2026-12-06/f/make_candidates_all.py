@@ -3,6 +3,8 @@ Union of
  (a) f-candidates-a.json grid circles (entry x E_X, exit x X_X, sweeps DTH, deep arcs with lowest point 0.1 / 1.0 m);
  (b) f-candidates-b.json DP-window circle fits (found per case with the same windows/floors; every distinct circle is evaluated for ALL cases);
  (c1) below-toe circles: lowest point below the toe level (y = 3.5 / 3.0 / 2.5 m) and exit beyond the toe (x = 17 / 18 / 19 m), entry x in E_X;
+ (d) appended after the first 177 (gids unchanged): the circle fits of the b1 refined DP lines of d/d1-fit-lines.json
+     (source b1-refined, the previous selection for Case1/2/4 and the old Case3 floor line), evaluated for ALL cases;
  (c2) base-following composite surfaces: entry arc tangent to the line y = yb (0.1 / 0.5 m), a flat run along y = yb, exit arc tangent to it;
       entry arc / exit arc are circles through the entry / exit point with horizontal tangent at (xa, yb) / (xb, yb),
       xa = Ex + k (Ey - yb), xb = X - k' (Xy - yb) with k = k' in {1.0, 1.25}; entry x in {1, 2, 4}, exit x in {18, 19.5}.
@@ -80,6 +82,11 @@ if __name__ == "__main__":
                     xa, xb = ex + k * (E[1] - yb), xx - k * (X[1] - yb)
                     if xa < xb - 0.25:
                         add(dict(id=f"c2:E{ex:g}-X{xx:g}-yb{yb:g}-k{k:g}", kind="composite", entry=list(E), exit=list(X), yb=yb, xa=xa, xb=xb), "c2-base-composite")
+    d1 = json.load(open(os.path.join(HERE, "..", "d", "d1-fit-lines.json")))
+    for r in d1["rows"]:
+        if r["source"] == "b1-refined":
+            c = r["fits"]["circle"]; L = np.asarray(c["line_m"])
+            add(dict(id=f"d:b1-refined-{r['case']}", kind="circle", entry=list(L[0]), exit=list(L[-1]), dtheta_deg=c["dtheta_deg"]), "d-b1-refined")
     for i, g in enumerate(geos):
         g["gid"] = f"G{i:03d}"
     write_json(os.path.join(HERE, "f-candidates-all.json"), dict(rule=__doc__, geometries=geos))

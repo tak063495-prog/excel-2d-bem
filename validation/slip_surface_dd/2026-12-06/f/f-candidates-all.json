@@ -1,5 +1,5 @@
 {
- "rule": "T-9 (2026-12-06 10:5x JST, user approval 10:43): one candidate set shared by Case1-4 (no K0, no case-specific treatment).\nUnion of\n (a) f-candidates-a.json grid circles (entry x E_X, exit x X_X, sweeps DTH, deep arcs with lowest point 0.1 / 1.0 m);\n (b) f-candidates-b.json DP-window circle fits (found per case with the same windows/floors; every distinct circle is evaluated for ALL cases);\n (c1) below-toe circles: lowest point below the toe level (y = 3.5 / 3.0 / 2.5 m) and exit beyond the toe (x = 17 / 18 / 19 m), entry x in E_X;\n (c2) base-following composite surfaces: entry arc tangent to the line y = yb (0.1 / 0.5 m), a flat run along y = yb, exit arc tangent to it;\n      entry arc / exit arc are circles through the entry / exit point with horizontal tangent at (xa, yb) / (xb, yb),\n      xa = Ex + k (Ey - yb), xb = X - k' (Xy - yb) with k = k' in {1.0, 1.25}; entry x in {1, 2, 4}, exit x in {18, 19.5}.\nEach geometry is stored by its parameters so the polyline can be regenerated for any chord (0.25 / 0.125 / 0.0625 m).\nWrites f-candidates-all.json.",
+ "rule": "T-9 (2026-12-06 10:5x JST, user approval 10:43): one candidate set shared by Case1-4 (no K0, no case-specific treatment).\nUnion of\n (a) f-candidates-a.json grid circles (entry x E_X, exit x X_X, sweeps DTH, deep arcs with lowest point 0.1 / 1.0 m);\n (b) f-candidates-b.json DP-window circle fits (found per case with the same windows/floors; every distinct circle is evaluated for ALL cases);\n (c1) below-toe circles: lowest point below the toe level (y = 3.5 / 3.0 / 2.5 m) and exit beyond the toe (x = 17 / 18 / 19 m), entry x in E_X;\n (d) appended after the first 177 (gids unchanged): the circle fits of the b1 refined DP lines of d/d1-fit-lines.json\n     (source b1-refined, the previous selection for Case1/2/4 and the old Case3 floor line), evaluated for ALL cases;\n (c2) base-following composite surfaces: entry arc tangent to the line y = yb (0.1 / 0.5 m), a flat run along y = yb, exit arc tangent to it;\n      entry arc / exit arc are circles through the entry / exit point with horizontal tangent at (xa, yb) / (xb, yb),\n      xa = Ex + k (Ey - yb), xb = X - k' (Xy - yb) with k = k' in {1.0, 1.25}; entry x in {1, 2, 4}, exit x in {18, 19.5}.\nEach geometry is stored by its parameters so the polyline can be regenerated for any chord (0.25 / 0.125 / 0.0625 m).\nWrites f-candidates-all.json.",
  "geometries": [
   {
    "id": "a:g-E1-X13-t30",
@@ -3216,6 +3216,78 @@
    "exit_x_m": 19.5,
    "entry_x_m": 4.0,
    "gid": "G176"
+  },
+  {
+   "id": "d:b1-refined-Case1",
+   "kind": "circle",
+   "entry": [
+    6.1875,
+    10.0
+   ],
+   "exit": [
+    16.0,
+    4.0
+   ],
+   "dtheta_deg": 74.08062369555445,
+   "source": "d-b1-refined",
+   "min_y_m": 3.9546610119335455,
+   "exit_x_m": 16.0,
+   "entry_x_m": 6.1875,
+   "gid": "G177"
+  },
+  {
+   "id": "d:b1-refined-Case2",
+   "kind": "circle",
+   "entry": [
+    7.9375,
+    10.0
+   ],
+   "exit": [
+    16.0,
+    4.0
+   ],
+   "dtheta_deg": 55.75148773182115,
+   "source": "d-b1-refined",
+   "min_y_m": 4.0,
+   "exit_x_m": 16.0,
+   "entry_x_m": 7.9375,
+   "gid": "G178"
+  },
+  {
+   "id": "d:b1-refined-Case3",
+   "kind": "circle",
+   "entry": [
+    2.0,
+    10.0
+   ],
+   "exit": [
+    19.0,
+    4.0
+   ],
+   "dtheta_deg": 129.69644774080794,
+   "source": "d-b1-refined",
+   "min_y_m": 1.0330720976214849,
+   "exit_x_m": 19.0,
+   "entry_x_m": 2.0,
+   "gid": "G179"
+  },
+  {
+   "id": "d:b1-refined-Case4",
+   "kind": "circle",
+   "entry": [
+    7.6875,
+    10.0
+   ],
+   "exit": [
+    16.0,
+    4.0
+   ],
+   "dtheta_deg": 59.52959685225163,
+   "source": "d-b1-refined",
+   "min_y_m": 4.0,
+   "exit_x_m": 16.0,
+   "entry_x_m": 7.6875,
+   "gid": "G180"
   }
  ]
 }
