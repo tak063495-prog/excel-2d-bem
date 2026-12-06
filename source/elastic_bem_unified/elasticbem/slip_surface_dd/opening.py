@@ -469,7 +469,7 @@ class OpeningInterface:
                 psi_bounds=(1e-8, 1e8), tol=1e-9, node=None, unknown_scale=False, floor_accept=False, gc=None, cz=False, mu_path=(), branch_guard=False, gap_weight=1., crack_on_cycle=False,
                 first_load=False, ds_max=None, restart_after_crack=False, release_steps=0,
                 open_mouth=False, rel_control=False, pivot_fallback=False,
-                tension="cutoff", pivot_march=None, mech_switch=False, sec_ratio_max=10.):
+                tension="cutoff", pivot_march=None, mech_switch=False, sec_ratio_max=10., sec_cap_neg_only=False):
         """Path following v2 (2026-12-06).
 
         control:
@@ -559,13 +559,15 @@ class OpeningInterface:
                 tx, tl = xs / nrm, dl / nrm
                 ratio = ds / max(nrm, 1e-300)
                 self.arc_ratios.append(float(ratio))
-                if sec_ratio_max and ratio > sec_ratio_max:
+                if sec_ratio_max and ratio > sec_ratio_max and (not sec_cap_neg_only or not lam + tl * ds > 0):
                     # arcstart fix (2026-12-06): the predictor (tx, tl) * ds extrapolates the previous secant by the
                     # factor ds / |secant|_W. After a step that was NOT arc-length controlled (first load step, active-set
                     # pivot step, crack restart) the secant can be orders of magnitude shorter than ds (fine end panels:
                     # one sliding node, rms over all nodes), and the predicted lambda change tl * ds then exceeds lambda
                     # itself (negative lambda predictor -> "line search failed at iteration 0"). Cap ds to
                     # sec_ratio_max * |secant|_W; ds then grows again by 'grow' per converged step.
+                    # sec_cap_neg_only (variant B): cap only when the uncapped predictor lambda would be <= 0
+                    # (previously successful paths stay bit-identical).
                     self.ds_caps.append(dict(after_step=len(steps), ds_before=float(ds * L), ds_after=float(sec_ratio_max * nrm * L),
                                              secant_W=float(nrm * L), lam=float(lam), lam_pred_uncapped=float(lam + tl * ds)))
                     ds = sec_ratio_max * nrm
