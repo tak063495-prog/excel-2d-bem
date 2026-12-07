@@ -138,8 +138,8 @@ class ClosedInterface:
         timing["gravity_s"] = time.perf_counter() - t
         self.rhs = np.concatenate([value[0].ravel() for value in gravity])
         t = time.perf_counter()
-        self.bonded = self.linear.solve(self.rhs - action.apply(action.u0, action.t0))
-        self.response = self.jump_response(self.tangent)
+        self.bonded, self.response = self.linear.solve_bonded_and_jump(
+            self.rhs - action.apply(action.u0, action.t0), self.tangent)
         timing["solve_s"] = time.perf_counter() - t
         interface_groups = [group for group in action.groups if group[0] == "interface"]
         columns = np.array([c for _, _, c, _ in interface_groups])
