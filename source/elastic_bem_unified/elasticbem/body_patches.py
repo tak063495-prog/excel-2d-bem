@@ -64,6 +64,7 @@ def prepare(region):
         if max(values)-min(values)>1e-5:raise ValueError('Ambiguous boundary pressure trace.')
         pressure.append(max(0.,float(np.mean(values))))
     region['body_patches']=patches
+    region['body_patch_domain']=domain
     region['patch_pressure']=np.array(pressure)
     mesh.requires_body_patch_sources=True
 
@@ -87,3 +88,145 @@ def boundary_rhs(region):
         op=DisplacementGravityFMM(p['mesh'],p['mat'],region['mesh'].x,p=8,theta=.35,leaf=4,max_points=200_000_000)
         u,_=op.evaluate();value+=u;reports.append(op.report)
     return value,dict(active=True,integration='polygonal body partitions; no extra elastic unknowns',patches=reports)
+
+
+def _patch_sources(patch, points, policy):
+    """Known volume-force displacement/stress, also outside this one patch.
+
+    The closed-polygon identity is the same as gravity.integrand; this is
+    an independent direct quadrature path, not the boundary FMM. A target
+    on a straight source face has an identically zero r.n contribution.
+    """
+    from .gravity import integrand
+    mesh = patch['mesh'].recentered()
+    mat = patch['mat']
+    points = np.asarray(points, dtype=float)
+    origin = patch['mesh'].vertices[0]
+    displacement = np.zeros((len(points), 2))
+    stress = np.zeros((len(points), 3, 3))
+    reports = []
+    for index, world in enumerate(points):
+        x = world-origin
+        total = np.zeros(11)
+        errors = np.zeros(11)
+        details = []
+        for e in range(mesh.ne):
+            normal = mesh.normal[e*mesh.nfield]
+            distance_to_line = np.max(abs((mesh.curves[e]-x)@normal))
+            if distance_to_line <= 64*np.finfo(float).eps*max(1., mesh.scale, np.linalg.norm(x)):
+                details.append(dict(element=e, converged=True, method='flat_collinear_zero', evaluations=0))
+                continue
+            _, distance = mesh.closest(e, x)
+            first = 'de' if distance/mesh.element_length[e] < policy.near_ratio else 'gauss'
+            count = 0
+            converged = False
+            target = np.r_[np.full(2, policy.displacement_tol), np.full(9, policy.stress_tol)]/mesh.ne
+            for method in ([first, 'de'] if first == 'gauss' else [first]):
+                previous = None
+                consecutive = 0
+                for level in range(min(6, policy.max_de_level if method == 'de' else policy.max_gauss_level)+1):
+                    order = [8, 12, 20, 32, 48, 72, 112][level]
+                    s, w = mesh.integration_rule(e, x, method=method, level=level, order=order)
+                    count += len(w)
+                    if count > policy.max_points:
+                        raise RuntimeError('Body-patch interior quadrature point budget exceeded.')
+                    y, jacobian, normals = mesh.geometry(e, s)
+                    u, gradient = integrand(x, y, normals, mat, gradient=True)
+                    sigma = mat.stress((gradient+gradient.transpose(0, 2, 1))/2)
+                    values = np.c_[u, sigma.reshape(-1, 9)]
+                    weights = w*jacobian
+                    value = weights@values
+                    floor = 64*np.finfo(float).eps*(abs(weights)@abs(values))
+                    if not np.isfinite(value).all():
+                        raise RuntimeError('Nonfinite body-patch interior quadrature.')
+                    if previous is not None:
+                        error = np.maximum(abs(value-previous), floor)
+                        consecutive = consecutive+1 if np.all(error <= target) else 0
+                        if consecutive >= 2:
+                            converged = True
+                            break
+                    previous = value.copy()
+                if converged:
+                    break
+            if not converged:
+                raise RuntimeError('Body-patch interior quadrature tolerance unmet.')
+            total += value
+            errors += error
+            details.append(dict(element=e, converged=True, method=method, evaluations=count))
+        displacement[index] = total[:2]
+        stress[index] = total[2:].reshape(3, 3)
+        reports.append(dict(converged=True, point=world.tolist(), error_estimate=errors.tolist(), elements=details))
+    return displacement, stress, reports
+
+
+def interior_sources(region, points, policy=None):
+    """Explicit known-force contribution only; not the complete interior field.
+
+    Existing unsupported bulk/interior entry points remain guarded. Callers
+    must add their certified boundary and plastic-source contributions.
+    """
+    from .precision import QuadraturePolicy
+    from shapely.geometry import Point
+    if 'body_patches' not in region:
+        raise ValueError('A prepared body-patch region is required.')
+    points = np.asarray(points, dtype=float)
+    if points.ndim != 2 or points.shape[1] != 2 or not np.isfinite(points).all():
+        raise ValueError('Finite 2D interior points required.')
+    if any(not any(p['polygon'].covers(Point(x)) for p in region['body_patches']) for x in points):
+        raise ValueError('Body-patch target outside the host region.')
+    policy = policy or QuadraturePolicy()
+    local_policy = replace(policy, displacement_tol=policy.displacement_tol/len(region['body_patches']),
+                          stress_tol=policy.stress_tol/len(region['body_patches']))
+    u = np.zeros((len(points), 2))
+    stress = np.zeros((len(points), 3, 3))
+    reports = []
+    for patch in region['body_patches']:
+        pu, ps, detail = _patch_sources(patch, points, local_policy)
+        u += pu
+        stress += ps
+        reports.append(detail)
+    return u, stress, dict(converged=True, contribution='known body force only', patches=reports)
+
+
+def interior_fields(region, points, displacement, effective_traction, policy=None, *, factor=1.):
+    """Explicit complete field for prescribed patches and supplied BIE fields.
+
+    Tractions must include the prescribed pressure offset, as returned by
+    BoundaryActions/ClosedInterface. This does not solve bulk plasticity or
+    certify the boundary discretization. Generic unsupported paths stay closed.
+    """
+    import copy
+    from .precision import fields, QuadraturePolicy
+    if isinstance(factor, bool) or not isinstance(factor, (int, float, np.number)) or not np.isfinite(factor) or factor < 0:
+        raise ValueError('Finite nonnegative known-body load factor required.')
+    if 'body_patches' not in region or region['mat'].gamma != 0:
+        raise ValueError('A prepared body-patch region with no competing constant force is required.')
+    from shapely.geometry import Point
+    points = np.asarray(points, dtype=float)
+    if points.ndim != 2 or points.shape[1] != 2 or not np.isfinite(points).all():
+        raise ValueError('Finite 2D interior points required.')
+    if any(not region['body_patch_domain'].contains(Point(x)) for x in points):
+        raise ValueError('Complete body-patch field points must be strictly inside the host.')
+    policy = policy or QuadraturePolicy()
+    mesh = copy.copy(region['mesh'])
+    mesh.requires_body_patch_sources = False
+    boundary_policy = replace(policy, displacement_tol=policy.displacement_tol/2,
+                              stress_tol=policy.stress_tol/2)
+    source_policy = replace(boundary_policy,
+                            displacement_tol=boundary_policy.displacement_tol/max(1., factor),
+                            stress_tol=boundary_policy.stress_tol/max(1., factor))
+    u, stress, reports = fields(points, mesh, region['mat'], displacement, effective_traction, boundary_policy)
+    bu, bs, known = interior_sources(region, points, source_policy)
+    u += factor*bu
+    stress += factor*bs
+    target = np.r_[np.full(2, policy.displacement_tol), np.full(5, policy.stress_tol)]
+    for index, report in enumerate(reports):
+        body_error = sum((np.asarray(p[index]['error_estimate']) for p in known['patches']), start=np.zeros(11))
+        error = np.asarray(report['error_estimate'])+factor*body_error[[0, 1, 2, 3, 5, 6, 10]]
+        report.update(error_estimate=error.tolist(), tolerance=target.tolist(),
+                      converged=bool(report['converged'] and np.all(error <= target)),
+                      prescribed_body_factor=float(factor), stress_convention='effective',
+                      body_partition_quadrature=[p[index] for p in known['patches']])
+        if not report['converged']:
+            report['error_code'] = 'QUADRATURE_TOLERANCE_UNMET'
+    return u, stress, reports
