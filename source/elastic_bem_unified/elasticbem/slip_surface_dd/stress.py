@@ -56,6 +56,7 @@ def interior_stress(points, mesh, material, u, t, *, backend="direct", p=8, thet
     as in the existing interior evaluator. Far approximation has a separate
     error budget and requires verification against the direct backend.
     """
+    if getattr(mesh,'requires_body_patch_sources',False):raise ValueError('Interior evaluation of body patches is not implemented; boundary results only.')
     points, u, t = map(lambda value: np.asarray(value, dtype=float), (points, u, t))
     if (mesh.dimension != 2 or material.dimension != 2 or material.state != "plane_strain"
             or points.ndim != 2 or points.shape[1] != 2 or not len(points)

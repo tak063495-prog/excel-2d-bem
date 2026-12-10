@@ -12,20 +12,29 @@ def rigid_matrix(x,d):
     skew=np.array([[0.,-x[2],x[1]],[x[2],0.,-x[0]],[-x[1],x[0],0.]])
     return np.c_[np.eye(3),-skew]
 
-def build(model):
+def build(model,*,body_patches_allowed=False):
     d=model.get('dimension')
     if d not in (2,3): raise ValueError('Specify dimension: 2 or 3.')
     if d==3 and 'state' in model and model['state']!='three_dimensional': raise ValueError('3D state is three_dimensional; plane states apply only to 2D.')
     if not isinstance(model.get('regions'),list) or not model['regions']: raise ValueError('At least one finite region required.')
     names={}; regions=[]; settings=dict(model.get('solver',{}))
+    if model.get('equilibrium_compatibility',False):
+        if settings.get('backend','auto')=='auto':settings['backend']='dense'
+        if settings['backend']!='dense':raise ValueError('Equilibrium compatibility requires dense boundary operators.')
     for spec in model['regions']:
+        if 'body_patches' in spec and not body_patches_allowed:
+            raise ValueError('Body patches are supported only by the boundary elastic/contact solvers.')
         if spec.get('kind','finite')!='finite' or 'reference_x' in spec: raise ValueError('Only closed finite regions are supported; infinite-boundary input has been removed.')
         name=spec['name']
         if not isinstance(name,str) or not re.fullmatch(r'[A-Za-z0-9_-]+',name) or name in names: raise ValueError('Unique ASCII region name required.')
         order=spec.get('element_order',model.get('element_order',2)); mesh=Mesh(spec['vertices'],spec['elements'],d,order,model.get('integration')); k=mesh.nfield
         material=spec['material']
         if material.get('model','elastic')!='elastic': raise ValueError('Only the elastic material model is implemented at P1.')
-        mat=Material(material['E'],material['nu'],d,model.get('state','plane_strain'),material.get('log_reference',mesh.scale),material.get('gamma',0.),model.get('gravity_direction'))
+        mat=Material(material['E'],material['nu'],d,model.get('state','plane_strain'),material.get('log_reference',mesh.scale),material.get('gamma',0.),material.get('gravity_direction',model.get('gravity_direction')))
+        if 'gamma_total' in material:
+            gamma=material['gamma_total'];coeff=np.asarray(material.get('pore_pressure_affine'),float)
+            if d!=2 or not np.isfinite(gamma) or gamma<0 or coeff.shape!=(3,) or not np.isfinite(coeff).all():raise ValueError('Finite gamma_total and 2D affine pressure required.')
+            if not np.allclose(mat.body_force,np.array([0.,-gamma])-coeff[1:],atol=1e-9,rtol=1e-12):raise ValueError('Effective body force must equal total gravity minus pressure gradient.')
         mask=np.zeros_like(mesh.x,bool); values=np.zeros_like(mesh.x); assigned=np.zeros(mesh.ne,bool)
         for bc in spec.get('boundary_conditions',[]):
             ee=np.asarray(bc['elements'])
@@ -33,7 +42,10 @@ def build(model):
             assigned[ee]=True; kinds=bc['type']; vv=np.asarray(bc['values'],float)
             if len(kinds)!=d or any(v not in ('u','t') for v in kinds) or vv.shape not in ((d,),(k,d)) or not np.isfinite(vv).all(): raise ValueError('BC type/values must match dimension and field node count.')
             for e in ee: mask[k*e:k*(e+1)]=np.array(kinds)=='u'; values[k*e:k*(e+1)]=vv
-        names[name]=len(regions); regions.append(dict(name=name,mesh=mesh,mat=mat,mask=mask,values=values,spec=spec,assigned=assigned))
+        names[name]=len(regions); regions.append(dict(name=name,mesh=mesh,mat=mat,mask=mask,values=values,spec=spec,assigned=assigned,contact_nodes=set()))
+        if 'body_patches' in spec:
+            from .body_patches import prepare
+            prepare(regions[-1])
     pairs=[]; paired=set(); graph=[set() for _ in regions]
     for interface in model.get('interfaces',[]):
         aidx=names[interface['region_a']]; bidx=names[interface['region_b']]
@@ -56,6 +68,7 @@ def build(model):
                 if np.linalg.norm(ma.x[i]-mb.x[j])>tol or np.linalg.norm(ma.normal[i]+mb.normal[j])>1e-8: raise ValueError('Interface field points and opposite normals must match.')
                 if (aidx,i) in paired or (bidx,j) in paired: raise ValueError('Multiply assigned interface field node.')
                 paired.update([(aidx,i),(bidx,j)]); pairs.append((aidx,i,bidx,j))
+                if interface.get('contact',False): a['contact_nodes'].add(i); b['contact_nodes'].add(j)
     seen=set()
     for root in range(len(regions)):
         if root in seen: continue
@@ -74,6 +87,12 @@ def build(model):
     total_budget=min(.6*available_memory()/1024**2,configured_budget if configured_budget is not None else float('inf')); remaining=total_budget
     for r in regions:
         r['op'],r['selection']=choose_operator(r['mesh'],r['mat'],memory_mb=remaining,**settings); remaining-=r['selection'][r['selection']['selected']+'_estimated_MB']; r['selection']['model_memory_budget_MB']=total_budget; r['selection']['remaining_model_memory_budget_MB']=remaining
+        if model.get('equilibrium_compatibility',False):
+            from .equilibrium import balance_operator
+            extra_mb=6*r['op'].Hmatrix.nbytes/1024**2 if hasattr(r['op'],'Hmatrix') else float('inf')
+            if extra_mb>remaining:raise MemoryError('Equilibrium compatibility exceeds the model memory budget.')
+            remaining-=extra_mb;r['selection']['equilibrium_extra_estimated_MB']=extra_mb
+            balance_operator(r)
     return regions,pairs,paired
 
 class BoundaryActions:
@@ -86,7 +105,7 @@ class BoundaryActions:
     @classmethod
     def from_model(cls,model):
         import copy
-        return cls(*build(copy.deepcopy(model)))
+        return cls(*build(copy.deepcopy(model),body_patches_allowed=True))
 
     def __init__(self,regions,pairs,paired):
         self.regions=regions;self.pairs=pairs;self.paired=paired
@@ -103,6 +122,30 @@ class BoundaryActions:
         self.u0=[np.where(r['mask'],r['values'],0.) for r in regions]
         self.t0=[np.where(r['mask'],0.,r['values']) for r in regions]
         for a,i,b,j in pairs:self.u0[a][i]=self.u0[b][j]=0.;self.t0[a][i]=self.t0[b][j]=0.
+        # Optional affine prescribed pressure. Unknown interface tractions are
+        # TOTAL tractions; the BIE receives effective tractions t'=t+u*n.
+        # External input tractions are already effective (external water AUTO).
+        for k,r in enumerate(regions):
+            if 'patch_pressure' in r:
+                for i,p in enumerate(r['patch_pressure']):
+                    if (k,i) in paired:self.t0[k][i]=p*r['mesh'].normal[i]
+                continue
+            coeff=r['spec']['material'].get('pore_pressure_affine')
+            if coeff is not None:
+                coeff=np.asarray(coeff,float)
+                if d!=2 or coeff.shape!=(3,) or not np.isfinite(coeff).all():raise ValueError('Finite 2D affine pore pressure [constant,dx,dy] required.')
+                p=coeff[0]+r['mesh'].x@coeff[1:]
+                boundary_p=coeff[0]+r['mesh'].curves@coeff[1:]
+                if not np.isfinite(p).all() or not np.isfinite(boundary_p).all():raise ValueError('Finite prescribed boundary pressure required.')
+                minimum=float(np.min(boundary_p))
+                if r['mesh'].order==2:
+                    a=(boundary_p[:,0]+boundary_p[:,2])/2-boundary_p[:,1]
+                    b=(boundary_p[:,2]-boundary_p[:,0])/2
+                    interior=(a>0)&(abs(b)<2*a)
+                    if np.any(interior):minimum=min(minimum,float(np.min(boundary_p[interior,1]-b[interior]**2/(4*a[interior]))))
+                if minimum<-1e-6:raise ValueError('Pressure partition crosses the phreatic surface.')
+                for i in range(len(p)):
+                    if (k,i) in paired:self.t0[k][i]=p[i]*r['mesh'].normal[i]
         self.local_preconditioners=[]
         for kind,nodes,c,scale in self.groups:
             rows=np.concatenate([np.arange(self.offsets[k]+d*i,self.offsets[k]+d*(i+1)) for k,i in nodes])
@@ -157,10 +200,12 @@ def solve_model(model):
     if isinstance(specifications,list) and any(spec.get('material',{}).get('model','elastic')=='mohr_coulomb' for spec in specifications if isinstance(spec,dict)):
         from .elastoplastic import solve_elastoplastic
         return solve_elastoplastic(model)
-    start=time.perf_counter(); regions,pairs,paired=build(model);d=model['dimension']
+    start=time.perf_counter(); regions,pairs,paired=build(model,body_patches_allowed=True);d=model['dimension']
     actions=BoundaryActions(regions,pairs,paired);n=actions.n
     u0,t0=actions.u0,actions.t0;decode,apply,pre=actions.decode,actions.apply,actions.pre
-    gravity=[boundary_rhs(r['mesh'],r['mat']) for r in regions]
+    from .equilibrium import balance_rhs
+    from .body_patches import boundary_rhs as patch_rhs
+    gravity=[(balance_rhs(r,value),check) for r in regions for value,check in [(patch_rhs(r) if 'body_patches' in r else boundary_rhs(r['mesh'],r['mat']))]]
     rhs=np.concatenate([value.ravel() for value,check in gravity])-apply(u0,t0);A=actions.operator()
     config=model.get('linear_solver',{}); rtol=config.get('rtol',1e-9); restart=config.get('restart',100); maxiter=config.get('maxiter',200)
     if not 0<rtol<1 or restart<1 or maxiter<1: raise ValueError('Invalid GMRES controls.')
@@ -168,4 +213,14 @@ def solve_model(model):
     uu,tt=decode(z); uu=[u+v for u,v in zip(uu,u0)]; tt=[t+v for t,v in zip(tt,t0)]
     report=dict(dimension=d,converged=bool(good),error_code='OK' if good else 'LINEAR_SOLVE_TOLERANCE_UNMET',gmres_info=int(info),true_relative_residual=float(residual),iterations=len(history),seconds=time.perf_counter()-start,interface_field_nodes=len(pairs),interface_displacement_jump_max=float(max([np.max(abs(uu[a][i]-uu[b][j])) for a,i,b,j in pairs] or [0.])),interface_traction_imbalance_max=float(max([np.max(abs(tt[a][i]+tt[b][j])) for a,i,b,j in pairs] or [0.])))
     report['gravity']=[dict(region=r['name'],body_force_kN_m3=r['mat'].body_force.tolist(),**check) for r,(value,check) in zip(regions,gravity)]
+    for entry,r in zip(report['gravity'],regions):
+        if 'body_patches' in r:
+            from .body_patches import resultant
+            entry.pop('body_force_kN_m3')
+            entry['body_field']='piecewise constant on explicit polygons'
+            entry['effective_body_force_and_moment_about_origin']=resultant(r).tolist()
+    if any('pore_pressure_affine' in r['spec']['material'] or 'body_patches' in r for r in regions):
+        report['traction_measure']='effective; interface unknown tractions are total'
+        report['interface_effective_traction_jump_max']=report['interface_traction_imbalance_max']
+        report['interface_traction_imbalance_max']=float(max([np.max(abs(tt[a][i]-t0[a][i]+tt[b][j]-t0[b][j])) for a,i,b,j in pairs] or [0.]))
     return regions,uu,tt,report

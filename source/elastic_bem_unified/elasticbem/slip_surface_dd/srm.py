@@ -23,6 +23,9 @@ def force_balance(problem, result, order=32):
             boundary += (weight * jac) @ evaluated
             boundary_scale += (weight * jac) @ np.linalg.norm(evaluated, axis=1)
         body = measure(mesh) * region["mat"].body_force
+        if 'body_patches' in region:
+            from ..body_patches import resultant
+            body=resultant(region)[:2]
         scale = np.linalg.norm(body) + boundary_scale
         net_force += boundary + body
         net_scale += scale

@@ -16,6 +16,7 @@ def _accurate_sum(values):
 
 class BoundaryStrainMap:
     def __init__(self,points,mesh,mat,u_scale=1.,t_scale=1.,stress_tol=1e-5,max_points=2000000):
+        if getattr(mesh,'requires_body_patch_sources',False):raise ValueError('Interior strain maps for body patches are not implemented.')
         points=np.asarray(points,float);d=mat.dimension;k=mesh.nfield;n=mesh.x.size
         if points.ndim!=2 or points.shape[1]!=d or not np.isfinite(points).all():raise ValueError('Finite strain-map points required.')
         if not np.isfinite([u_scale,t_scale,stress_tol]).all() or min(u_scale,t_scale,stress_tol)<=0:raise ValueError('Positive strain-map scales/tolerance required.')
