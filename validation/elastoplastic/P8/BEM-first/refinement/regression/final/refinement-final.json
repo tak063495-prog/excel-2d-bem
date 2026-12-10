@@ -1,0 +1,145 @@
+{
+  "geometry": {
+    "radii": [
+      1.0,
+      1.1015315495445295,
+      1.3186401568298156,
+      1.622086940961441,
+      2.0
+    ],
+    "corner_counts": [
+      41,
+      65,
+      116,
+      164
+    ],
+    "fan": {
+      "area": 158.0,
+      "cells": 471,
+      "contained": true,
+      "nonoverlapping": true
+    }
+  },
+  "integration": [
+    {
+      "mode": "auto",
+      "budget": 200000,
+      "status": [
+        "OK",
+        "OK",
+        "INVALID_INTERIOR_POINT"
+      ],
+      "maximum_stress_difference": 0.0
+    },
+    {
+      "mode": "gauss",
+      "budget": 40,
+      "status": [
+        "QUADRATURE_TOLERANCE_UNMET",
+        "OK",
+        "INVALID_INTERIOR_POINT"
+      ],
+      "maximum_stress_difference": 0.0
+    },
+    {
+      "mode": "auto",
+      "budget": 39,
+      "status": [
+        "QUADRATURE_TOLERANCE_UNMET",
+        "QUADRATURE_TOLERANCE_UNMET",
+        "INVALID_INTERIOR_POINT"
+      ],
+      "maximum_stress_difference": 0.0
+    },
+    {
+      "mode": "de",
+      "budget": 200000,
+      "status": [
+        "OK",
+        "OK",
+        "INVALID_INTERIOR_POINT"
+      ],
+      "maximum_stress_difference": 0.0
+    }
+  ],
+  "source_fallback": {
+    "methods": [
+      "analytic constant 2D matrix",
+      "analytic constant 2D matrix",
+      "analytic constant 2D matrix",
+      "batched regular 2D matrix"
+    ],
+    "stress_difference_kPa": 4.772603751926788e-11,
+    "resumed_evaluations": [
+      1184,
+      736
+    ]
+  },
+  "straight_geometry": [
+    {
+      "order": 0,
+      "point": [
+        0.31,
+        2.81
+      ],
+      "inside": true
+    },
+    {
+      "order": 0,
+      "point": [
+        1.03,
+        1.21
+      ],
+      "inside": false
+    },
+    {
+      "order": 0,
+      "point": [
+        -0.1,
+        0.4
+      ],
+      "inside": false
+    },
+    {
+      "order": 0,
+      "point": [
+        1.4,
+        0.99991
+      ],
+      "inside": true
+    },
+    {
+      "order": 2,
+      "point": [
+        0.31,
+        2.81
+      ],
+      "inside": true
+    },
+    {
+      "order": 2,
+      "point": [
+        1.03,
+        1.21
+      ],
+      "inside": false
+    },
+    {
+      "order": 2,
+      "point": [
+        -0.1,
+        0.4
+      ],
+      "inside": false
+    },
+    {
+      "order": 2,
+      "point": [
+        1.4,
+        0.99991
+      ],
+      "inside": true
+    }
+  ],
+  "status": "PASS"
+}

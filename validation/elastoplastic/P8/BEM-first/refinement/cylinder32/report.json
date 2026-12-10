@@ -1,0 +1,25 @@
+{
+  "status": "UNDETERMINED",
+  "error_code": "RuntimeError",
+  "detail": {
+    "point": [
+      0.9788872869438767,
+      0.21981649105831902
+    ],
+    "element": 1038,
+    "distance": 0.0035656580403817363,
+    "element_length": 0.015822634179246082,
+    "tolerance_kPa": 2.0691082143596114e-09,
+    "maximum_column_stress_change_kPa": 6.712834929739356e-10,
+    "worst_column": 0,
+    "evaluations": 3944,
+    "method": "de_relative",
+    "u_scale": 2.0,
+    "t_scale": 30000.0
+  },
+  "traceback": "concurrent.futures.process._RemoteTraceback: \n\"\"\"\nTraceback (most recent call last):\n  File \"C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\concurrent\\futures\\process.py\", line 254, in _process_worker\n    r = call_item.fn(*call_item.args, **call_item.kwargs)\n  File \"C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\concurrent\\futures\\process.py\", line 203, in _process_chunk\n    return [fn(*args) for args in chunk]\n            ~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\parallel_benchmark.py\", line 27, in _evaluate\n    if kind=='strain':return BoundaryStrainMap(points,*args)\n                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\interior_maps.py\", line 79, in __init__\n    raise exc\nRuntimeError: Boundary strain-map quadrature tolerance unmet.\n\"\"\"\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\validation\\elastoplastic\\P8\\probe_scripts\\p8_radial_refinement.py\", line 48, in main\n    p=benchmark_problem(model);state=p.initial_state();frames=[state];work_history=[];work=0.;cells=[cell for _,cell,_ in p.bindings];print(json.dumps(dict(stage='assembled',seconds=time.perf_counter()-start,DOF=p.n,cells=p.m)),flush=True)\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\parallel_benchmark.py\", line 86, in benchmark_problem\n    from .polynomial_problem import PolynomialBenchmarkProblem\n                                                  ^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\parallel_benchmark.py\", line 48, in __init__\n    self.point_workers=workers;super().__init__(model,boundary_bundle)\n                               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\adaptive_problem.py\", line 43, in __init__\n    super().__init__(model)\n    ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py\", line 32, in __init__\n    super().__init__(model)\n    ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\elastoplastic.py\", line 104, in __init__\n    self._groups();self._assemble()\n                   ~~~~~~~~~~~~~~^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\benchmark_problem.py\", line 47, in _assemble\n    self.L=np.zeros((self.ne,self.n))\n                      ^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\parallel_benchmark.py\", line 58, in _point_strains\n    points=self._cell_points(ids);pieces=point_jobs(points,self.point_workers,'strain',(r['mesh'],r['mat'],self.length,scale*self.length))\n                                         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\parallel_benchmark.py\", line 36, in point_jobs\n    return list(pool.map(_evaluate,chunks))\n  File \"C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\concurrent\\futures\\process.py\", line 617, in _chain_from_iterable_of_lists\n    for element in iterable:\n                   ^^^^^^^^\n  File \"C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\concurrent\\futures\\_base.py\", line 625, in result_iterator\n    yield _result_or_cancel(fs.pop())\n          ~~~~~~~~~~~~~~~~~^^^^^^^^^^\n  File \"C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\concurrent\\futures\\_base.py\", line 318, in _result_or_cancel\n    return fut.result(timeout)\n           ~~~~~~~~~~^^^^^^^^^\n  File \"C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\concurrent\\futures\\_base.py\", line 460, in result\n    return self.__get_result()\n           ~~~~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\link_\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\concurrent\\futures\\_base.py\", line 402, in __get_result\n    raise self._exception\nRuntimeError: Boundary strain-map quadrature tolerance unmet.\n",
+  "benchmark_schema": 2,
+  "seconds": 392.68031010008417,
+  "steps": [],
+  "phase_gate": "UNMET; cylinder metrics alone do not certify all P8 benchmarks"
+}

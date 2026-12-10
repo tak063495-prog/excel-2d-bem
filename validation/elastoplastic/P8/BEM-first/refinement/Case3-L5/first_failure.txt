@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "D:\Work\excel-2d-bem\validation\elastoplastic\P8\BEM-first\refine_corner.py", line 83, in <module>
+  File "D:\Work\excel-2d-bem\validation\elastoplastic\P8\BEM-first\refine_corner.py", line 66, in run
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\strength_reduction.py", line 103, in trial_gravity
+    return self._trial('gravity',parent.current.strength_factor,float(load_factor),parent)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\strength_reduction.py", line 114, in _trial
+    fixed=p.trial(load_factor,parent.current.coupled)
+  File "D:\Work\excel-2d-bem\source\elastic_bem_unified\elasticbem\elastic_elimination.py", line 144, in trial
+    raise NonlinearError('PHYSICAL_RESIDUAL_UNMET','Reduced iterate fails independent physical checks.',checks)
+elasticbem.elastoplastic.NonlinearError: Reduced iterate fails independent physical checks.

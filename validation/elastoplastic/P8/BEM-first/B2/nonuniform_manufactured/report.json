@@ -1,0 +1,84 @@
+{
+  "cases": [
+    {
+      "degree": 0,
+      "status": "UNDETERMINED",
+      "code": "PHYSICAL_RESIDUAL_UNMET",
+      "detail": {
+        "boundary_residual": 3.1918605203739353e-13,
+        "constitutive_stress_residual": 2.2565996283368273e-12,
+        "local_state_residual": 1.2968568350017323e-15,
+        "relative_force_imbalance": 0.0018629308025962252,
+        "force_imbalance_kN": [
+          -0.07320814510580753,
+          -0.023761977862100103
+        ],
+        "source_evaluation": "exact constant 2D primitives with P2 fallback; fresh all-point residual plus independent P2 samples",
+        "P2_full_source_fallbacks": 0,
+        "independent_P2_sample_checks": 10,
+        "maximum_independent_displacement_difference_m": 1.87130177135311e-14,
+        "maximum_independent_stress_difference_kPa": 8.270300995993233e-14
+      },
+      "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\.venv\\p8_b2_nonuniform.py\", line 14, in <module>\n    p=benchmark_problem(model);parent=p.initial_state();trial=p.trial(1.,parent);s=p.commit(parent,trial);expected=np.diag([10.,-10.,0.]);err=max(np.linalg.norm(t.stress-expected)/np.linalg.norm(expected) for t in s.plastic_states);ep=max(np.linalg.norm(t.plastic_strain-np.diag([.001+.001*cell.center[0],-.001-.001*cell.center[0],0.])) for t,(_,cell,_) in zip(s.plastic_states,p.bindings));row=dict(degree=degree,status='CERTIFIED_ROOT',stress_error=float(err),plastic_strain_maximum_error=float(ep),checks=trial.report)\n                                                              ~~~~~~~^^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source/elastic_bem_unified\\elasticbem\\elastic_elimination.py\", line 144, in trial\n    raise NonlinearError('PHYSICAL_RESIDUAL_UNMET','Reduced iterate fails independent physical checks.',checks)\nelasticbem.elastoplastic.NonlinearError: Reduced iterate fails independent physical checks.\n",
+      "seconds": 0.1900700000114739
+    },
+    {
+      "degree": 1,
+      "status": "CERTIFIED_ROOT",
+      "stress_error": 6.283552368380407e-10,
+      "plastic_strain_maximum_error": 2.4240000407460805e-13,
+      "checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 2,
+        "residual_history": [
+          0.0013684636788540764,
+          3.121281528573659e-07,
+          3.015506604151574e-13
+        ],
+        "seconds": 0.35922859981656075,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 2.737256110436765e-11,
+        "constitutive_stress_residual": 5.504866991634577e-10,
+        "local_state_residual": 8.881784197001252e-16,
+        "relative_force_imbalance": 7.493767747934634e-12,
+        "force_imbalance_kN": [
+          2.987423641798159e-10,
+          2.4565991766483668e-11
+        ]
+      },
+      "seconds": 2.9876252999529243
+    },
+    {
+      "degree": 2,
+      "status": "CERTIFIED_ROOT",
+      "stress_error": 1.1014428487839488e-11,
+      "plastic_strain_maximum_error": 8.949005781096652e-14,
+      "checks": {
+        "converged": true,
+        "factor": 1.0,
+        "iterations": 3,
+        "residual_history": [
+          0.0014400621509694988,
+          4.948033386963178e-07,
+          2.1562386174399237e-11,
+          4.336808689942018e-19
+        ],
+        "seconds": 0.6917220000177622,
+        "parent_preserved": true,
+        "elastic_inverse_calls": 0,
+        "boundary_residual": 3.3131190560558763e-12,
+        "constitutive_stress_residual": 3.0474151725507195e-14,
+        "local_state_residual": 8.79251776862914e-16,
+        "relative_force_imbalance": 6.206000177687642e-12,
+        "force_imbalance_kN": [
+          2.482298810946304e-10,
+          2.2421563973713276e-12
+        ]
+      },
+      "seconds": 8.625267599942163
+    }
+  ],
+  "scope": "Exact compatible quadratic boundary displacement and linear plastic eigenstress; constant yield stress. Same triangular topology and boundary for p0/p1/p2; not Fs."
+}

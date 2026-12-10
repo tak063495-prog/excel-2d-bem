@@ -1,0 +1,20 @@
+{
+  "status": "UNDETERMINED",
+  "classification": "not collapse; Fs unavailable",
+  "error_code": "PHYSICAL_RESIDUAL_UNMET",
+  "detail": {
+    "boundary_residual": 1.1679453452726268e-15,
+    "constitutive_stress_residual": 3.3921446959551156e-15,
+    "local_state_residual": 2.9462775574175203e-16,
+    "relative_force_imbalance": 1.6994507220040636e-06,
+    "force_imbalance_kN": [
+      -2.1394530708031875e-05,
+      -2.1394530699954135e-05
+    ]
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\run_benchmark.py\", line 126, in main\n    parent=accepted;trial=p.trial(f,parent);accepted=p.commit(parent,trial)\n                          ~~~~~~~^^^^^^^^^^\n  File \"D:\\Work\\excel-2d-bem\\source\\elastic_bem_unified\\elasticbem\\elastic_elimination.py\", line 144, in trial\n    raise NonlinearError('PHYSICAL_RESIDUAL_UNMET','Reduced iterate fails independent physical checks.',checks)\nelasticbem.elastoplastic.NonlinearError: Reduced iterate fails independent physical checks.\n",
+  "case": "cylinder",
+  "seconds": 984.5144353001378,
+  "steps": [],
+  "phase_gate": "PENDING; this runner does not certify P8 completion"
+}

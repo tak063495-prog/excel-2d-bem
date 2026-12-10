@@ -60,6 +60,7 @@ class AdaptiveProblem(ReducedElastoplasticProblem):
         return cells
 
     def _cell_points(self,ids):
+        if self.relocated:return super()._cell_points(ids)
         if not hasattr(self,'point_locations'):
             locations=[]
             for i,(k,cell,parameters) in enumerate(self.bindings):
