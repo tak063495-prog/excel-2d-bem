@@ -99,6 +99,48 @@ def test_compressed_far_many_matches_uncompressed(dense):
     assert np.linalg.norm(got - ref) / np.linalg.norm(ref) <= 1e-12
 
 
+@pytest.mark.parametrize("compress_first", [False, True])
+@pytest.mark.parametrize("traction", [False, True])
+def test_compression_choice_is_independent_of_call_history(dense, compress_first, traction):
+    """Issue #25: cached compression must not change False or default evaluations."""
+    r = dense.regions[1]; mesh, mat = r["mesh"], r["mat"]
+    reference = FMM(mesh, mat, p=8, leaf=8, theta=.5)
+    F = FMM(mesh, mat, p=8, leaf=8, theta=.5)
+    rng = np.random.default_rng(3); n = len(mesh.x)
+    T = rng.normal(size=(n, 2, 5)); U = rng.normal(size=(n, 2, 5))
+    if not traction:
+        T = None
+    far_ref = fc._far_many(reference, T, U, compress=False)
+    raw_ref = fc.raw_many(reference, T, U)
+    apply_ref = fc.apply_many(reference, T, U)
+    if not compress_first:
+        np.testing.assert_array_equal(fc._far_many(F, T, U, compress=False), far_ref)
+    compressed = fc._far_many(F, T, U, compress=True)
+    plan = F._many_plan_cache
+    assert plan["univ"] is not None
+    assert np.linalg.norm(compressed - far_ref) / np.linalg.norm(far_ref) <= 1e-12
+
+    class TrackedBasis(dict):
+        reads = 0
+
+        def __getitem__(self, key):
+            self.reads += 1
+            return super().__getitem__(key)
+
+    basis = TrackedBasis(plan["univ"])
+    plan["univ"] = basis
+    # Observe the selected branch, since the numerical difference can be only a few ULPs.
+    far_after = fc._far_many(F, T, U, compress=False)
+    raw_after = fc.raw_many(F, T, U)
+    apply_after = fc.apply_many(F, T, U)
+    assert basis.reads == 0, "uncompressed calls accessed the cached compressed basis"
+    np.testing.assert_array_equal(far_after, far_ref)
+    np.testing.assert_array_equal(raw_after, raw_ref)
+    np.testing.assert_array_equal(apply_after, apply_ref)
+    np.testing.assert_array_equal(fc._far_many(F, T, U, compress=True), compressed)
+    assert basis.reads > 0  # Explicit compression still selects and reuses the basis.
+
+
 def test_displacement_gravity_fmm_matches_full_gravity_fmm(dense):
     for r in dense.regions:
         mesh, mat = r["mesh"], r["mat"]

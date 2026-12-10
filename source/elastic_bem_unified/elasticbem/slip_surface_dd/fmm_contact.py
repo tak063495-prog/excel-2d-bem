@@ -436,6 +436,7 @@ def _far_many(op, t, u, compress=False):
     """Far-field part of ``operators.FMM.raw`` for ``m`` right-hand sides at once.
 
     ``u`` has shape ``(nodes, d, m)``; ``t`` has shape ``(nodes, d, m)`` or ``None`` (treated as zero).
+    ``compress=False`` always uses full M2L kernels, even when a compressed basis is cached.
     """
     q = op.cheb.q; d = op.mesh.dimension; nc = d + d * d; m = u.shape[2]; nn = len(op.nodes)
     plan = _many_plan(op, compress=compress)
@@ -455,7 +456,7 @@ def _far_many(op, t, u, compress=False):
         for cnum, B in children:
             acc += M[cnum].reshape(m * nc, q) @ B
     L = np.zeros((nn, m, d, q))
-    univ = plan["univ"]
+    univ = plan["univ"] if compress else None
     if univ is not None:
         Ps, PtT, rs, rt = univ["Ps"], univ["PtT"], univ["rs"], univ["rt"]
         src_nodes, tgt_nodes = univ["src_nodes"], univ["tgt_nodes"]
