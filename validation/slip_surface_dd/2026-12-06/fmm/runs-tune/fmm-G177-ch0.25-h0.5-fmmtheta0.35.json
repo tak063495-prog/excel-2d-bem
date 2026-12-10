@@ -1,0 +1,46 @@
+{
+ "backend": "fmm",
+ "gid": "G177",
+ "chord": 0.25,
+ "spacing": 0.5,
+ "env": {
+  "DD_BEM_FMM_LEAF": "24",
+  "DD_BEM_FMM_THETA": "0.35",
+  "DD_BEM_GMRES_RTOL": "1e-10",
+  "DD_BEM_BLOCK": "96"
+ },
+ "load1_start": 1.685546875,
+ "cases": {},
+ "build_s": 28.937880236000638,
+ "n": 1422,
+ "count": 168,
+ "elements": [
+  87,
+  150
+ ],
+ "field_nodes": [
+  261,
+  450
+ ],
+ "fast_report": {
+  "timing": {
+   "operator_s": 2.389561607997166,
+   "system_s": 0.1349763639991579,
+   "gravity_s": 10.530990907001978,
+   "solve_s": 15.872648300999572,
+   "total_s": 28.928845171998546
+  },
+  "backend": "fmm",
+  "n": 1422,
+  "gmres_columns": 169,
+  "gmres_iterations_max": 33,
+  "gmres_matvec_blocks": 106,
+  "gmres_true_residual_max": 4.76137453732373e-12,
+  "near_nnz": 1081994,
+  "factor_s": 0.1337430880012107
+ },
+ "opening_init_s": 15.375297112001135,
+ "total_s": 44.45069166200119,
+ "peak_rss_MB": 345.015625,
+ "load1_end": 1.4306640625
+}
