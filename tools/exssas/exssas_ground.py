@@ -259,11 +259,18 @@ def partition(ground):
     return pieces
 
 
-def mesh_ground(ground, max_area, *, split_water=True, layer_area=None, surface_band=None):
+def mesh_ground(ground, max_area, *, split_water=True, layer_area=None, surface_band=None,
+                max_steiner=20000, quality_angle=None):
     import numpy as np
     import triangle
     if not math.isfinite(max_area) or max_area <= 0:
         raise ValueError('Positive finite mesh area required')
+    if isinstance(max_steiner, bool) or not isinstance(max_steiner, int) or not 1 <= max_steiner <= 100000:
+        raise ValueError('Steiner point limit must be an integer from 1 to 100000')
+    if quality_angle is None:
+        quality_angle = 0 if split_water else 15
+    if isinstance(quality_angle, bool) or not isinstance(quality_angle, (int, float)) or not math.isfinite(quality_angle) or not 0 <= quality_angle <= 30:
+        raise ValueError('Mesh minimum angle must be finite and between 0 and 30 degrees')
     parts = partition(ground) if split_water else [dict(id=s['id'], layer=s['id'], polygon=s['polygon']) for s in ground['layers']]
     if surface_band:
         depth=surface_band['depth']; area=surface_band['area']; selected=set(surface_band['layers'])
@@ -310,8 +317,19 @@ def mesh_ground(ground, max_area, *, split_water=True, layer_area=None, surface_
         if not math.isfinite(local_area) or local_area <= 0:
             raise ValueError('Positive finite local mesh area required')
         regions.append([point.x, point.y, p['id'], local_area])
+    # Acute intersections can cause unbounded quality refinement. Triangle's
+    # S switch bounds added vertices; reaching the cap is a failed mesh, not
+    # permission to publish a mesh that missed its area/angle request.
+    options = 'pAaS' + str(max_steiner)
+    if quality_angle:
+        options += 'q' + format(quality_angle, '.12g')
     mesh = triangle.triangulate(dict(vertices=np.array(vertices), segments=np.array(segments),
-                                     regions=np.array(regions)), 'pAa' if split_water else 'pq15Aa')
+                                     regions=np.array(regions)), options)
+    if 'triangles' not in mesh or 'triangle_attributes' not in mesh:
+        raise ValueError('Triangulation did not produce an attributed mesh')
+    added_vertices = len(mesh['vertices']) - len(vertices)
+    if added_vertices >= max_steiner:
+        raise ValueError('Steiner point limit reached; area/angle refinement is unresolved. Adjust the mesh request explicitly.')
     xy = mesh['vertices'].tolist()
     tris = mesh['triangles'].tolist()
     attrs = [int(round(float(a[0]))) for a in mesh['triangle_attributes']]
@@ -321,11 +339,15 @@ def mesh_ground(ground, max_area, *, split_water=True, layer_area=None, surface_
         poly = Polygon([xy[k] for k in tri])
         if not 0 < attr <= len(parts) or poly.difference(Polygon(partmap[attr]['polygon']).buffer(1e-8)).area > 1e-6:
             raise ValueError('Mesh crossed a material/water interface')
+        requested_area = partmap[attr].get('local_area') or (layer_area or {}).get(partmap[attr]['layer'], max_area)
+        if poly.area > requested_area * (1 + 1e-8):
+            raise ValueError('Triangulation did not meet the requested local maximum area')
         area += poly.area
     if abs(area - ground['audit']['area']) > 1e-5:
         raise ValueError('Mesh does not conserve area')
     return dict(vertices=xy, triangles=tris, attributes=attrs, parts=parts, area=area, max_area=max_area,
-                water_conforming=split_water, layer_area=layer_area or {},surface_band=surface_band)
+                water_conforming=split_water, layer_area=layer_area or {},surface_band=surface_band,
+                added_vertices=added_vertices, max_steiner=max_steiner, requested_minimum_angle=quality_angle)
 
 
 def write_json(path, value):

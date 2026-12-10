@@ -25,6 +25,23 @@ def test_one_material_boundary_does_not_require_multiline_geometry():
         assert set(mesh['attributes'])=={1}
 
 
+def test_refinement_budget_rejects_an_incomplete_mesh():
+    from exssas_ground import audit_geometry
+    g=dict(kh=0,gamma_water=10,ground=[[0,2],[4,2]],water=[[0,-1],[4,-1]],loads=[],
+           layers=[dict(id=1,polygon=[[0,0],[4,0],[4,2],[0,2],[0,0]],cohesion=100,phi=30,gamma_t=18,gamma_sat=20)])
+    g['audit']=audit_geometry(g)
+    # This request needs thousands of elements. Stop inside the native
+    # mesher, then reject instead of silently accepting its coarse output.
+    with pytest.raises(ValueError,match='Steiner point limit reached|requested local maximum area'):
+        mesh_ground(g,.0001,split_water=False,max_steiner=10)
+    for bad in [True,0,-1,1.5,100001]:
+        with pytest.raises(ValueError,match='Steiner point limit'):
+            mesh_ground(g,1,max_steiner=bad)
+    for bad in [True,-1,31,float('nan')]:
+        with pytest.raises(ValueError,match='minimum angle'):
+            mesh_ground(g,1,quality_angle=bad)
+
+
 class Sheet:
     def __init__(self,data):self.data=data
     def __getitem__(self,key):return SimpleNamespace(value=self.data.get(key))
