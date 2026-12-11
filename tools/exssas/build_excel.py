@@ -83,14 +83,15 @@ def main():
             from run_plastic import interval_estimate
             from excel_runner import write_summary
             ground=read_ground(a.input_workbook);result=json.loads((a.trial/'result.json').read_text())
-            assert result['status'] in ['CONVERGED_FIXED_STRENGTH_TRIAL','CONVERGED_CONTINUUM_ESTIMATE'] and result['last_accepted_factor']==2
+            assert result['status'] in ['CONVERGED_FIXED_STRENGTH_TRIAL','CONVERGED_CONTINUUM_ESTIMATE','CONVERGED_SRM_ESTIMATE'] and result['last_accepted_factor']==2
             assert ground['source']['sha256']==result['source_sha256']
             flow=result.get('flow_model','direct');tolerance=a.interval_tolerance if a.interval_tolerance is not None else result.get('requested_interval_tolerance',.005)
             interval=interval_estimate(ground,result['strength_factor'],tolerance,flow);assert interval
-            result.update(status='CONVERGED_CONTINUUM_ESTIMATE',safety_factor_interval=interval)
-            result['estimate_postprocessing']=dict(original_status=json.loads((a.trial/'result.json').read_text())['status'],original_result_sha256=hashlib.sha256((a.trial/'result.json').read_bytes()).hexdigest(),method='Existing accepted fixed-strength trial plus analytical surface upper; no new nonlinear solve.')
+            result.update(status='CONVERGED_SRM_ESTIMATE' if result['status']=='CONVERGED_SRM_ESTIMATE' else 'CONVERGED_CONTINUUM_ESTIMATE',safety_factor_interval=interval,requested_interval_tolerance=tolerance)
+            result['estimate_postprocessing']=dict(original_status=json.loads((a.trial/'result.json').read_text())['status'],original_result_sha256=hashlib.sha256((a.trial/'result.json').read_bytes()).hexdigest(),method='Existing accepted full-load state plus analytical surface upper; preserve the recorded loading/strength protocol; no new nonlinear solve.')
             evidence=a.out/'calculated_trial';evidence.mkdir()
             shutil.copy2(a.trial/'model.json',evidence/'model.json')
+            if (a.trial/'baseline_input').exists():shutil.copytree(a.trial/'baseline_input',evidence/'baseline_input')
             (evidence/'result.json').write_text(json.dumps(result,indent=2),encoding='utf8')
             write_summary(evidence,result)
             # Match the audited uniform h=3 m / A=40 m^2 trial.
@@ -102,7 +103,7 @@ def main():
             sheet.Range('Z1').Value2=key;sheet.Range('Z2').Value2='calculated_trial'
             app.Run("'"+book.Name+"'!BEMEXSSASRefresh")
             assert abs(sheet.Range('C19').Value2-interval['estimate'])<1e-12
-            assert sheet.Range('C18').Value2=='CONVERGED_CONTINUUM_ESTIMATE'
+            assert sheet.Range('C18').Value2==result['status']
             sheet.Range('C24').Value2='calculated_trial (このブックと同じフォルダ)'
         # Full source read-back before save, plus source file hash in the record.
         for name,body in expected.items():

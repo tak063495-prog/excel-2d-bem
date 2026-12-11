@@ -37,14 +37,19 @@ D10の推定幅は区間表示の条件であり、力・材料・非線形残�
 
 ## 継続計算と剛性の感度確認
 
-`run_srm.py`は実験的な連続強度低減の入口。全荷重で受理したFs=1の状態から、荷重・支持・E・νを保持してc・φだけを低減する。共有するのは弾性行列であり、移した履歴を新強度で受理済みとはみなさない。新しい非線形試行と独立な物理残差を通った状態だけを採用する。実地盤の細分化ケースは数値停滞が残っており、最小Fsの確定済み経路とはしない。
+`run_srm.py`は実験的な連続強度低減の入口。既定では全荷重で受理したFs=1の状態から、荷重・支持・E・νを保持してc・φだけを低減する。共有するのは弾性行列であり、移した履歴を新強度で受理済みとはみなさない。新しい非線形試行と独立な物理残差を通った状態だけを採用する。実地盤の細分化ケースは数値停滞が残っており、最小Fsの確定済み経路とはしない。
+
+`--start-fs`は初期載荷の強度を明示する。1未満なら強度を増した状態での載荷であり、元の強度での静的解析とは呼ばない。`--baseline`はそのFsで全荷重を受理したフォルダに限り、元入力SHA・モデル全体・履歴のチェックサム・物理残差を再検査する。JSONの10000と10000.0の同値な表記だけは許容し、署名を保つため元のモデルを使う。水圧・形状・許容値などが異なるモデルは拒否する。元の結果・モデル・強度履歴を`baseline_input`と`baseline_evidence`へ保存する。`--surface-layer`の引数を空にすると表層帯なしの元モデルを再現できる。
 
 ```powershell
 python tools/exssas/run_srm.py EXSSAS_input.xlsm --out srm_trial --surface-spacing .2
+python tools/exssas/run_srm.py EXSSAS_input.xlsm --out resumed_strength --baseline completed_fs097 --start-fs .97 --flow davis --step .01 --tolerance .005 --cohesionless-cell-area 40 --surface-layer --max-unknowns 6000 --memory-mb 2048
 python tools/exssas/audit_scaling.py completed_trial --out E5000_audit --multiplier .5
 ```
 
 `--surface-spacing`は摩擦性の自由面付近の境界を細分化し、元の形状を保持する。点数・未知数・メモリの上限は継続して適用する。`audit_scaling.py`は一様Eの厳密な倍率関係を使った再生監査であり、新たな非線形載荷や最小Fs探索ではない。ゼロの規定変位・同じ荷重と材料則に限り、変位とひずみをEの逆倍率で移し、別の弾性行列を組み立てて残差を再検査する。保存応力の差は構成上ゼロであり、独立に測った応力感度と呼ばない。νの変化にはこの倍率関係を使わず、別に計算する。
+
+Excelへ継続計算の結果を取り込む場合は、`CONVERGED_SRM_ESTIMATE`と載荷・強度履歴を維持する。シートの計算ボタンは独立Fsの段階載荷を行うため、同じ履歴の再現には上の継続計算コマンドを使う。
 
 ```powershell
 python -m pip install -r tools/exssas/requirements.txt
