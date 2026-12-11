@@ -209,6 +209,34 @@ def numerical_water_snap(ground, tolerance):
     return result
 
 
+def paired_pressures(problem, pieces, body_patches):
+    """Read each side's BIE pressure; a partial profile may jump at the cut."""
+    values=[]
+    for r,i,s,j in problem.pairs:
+        pair=[]
+        for region,node in [(r,i),(s,j)]:
+            data=problem.regions[region]
+            if body_patches:
+                value=float(data['patch_pressure'][node])
+            else:
+                x,y=data['mesh'].x[node]
+                c,px,py=pieces[region]['owner']['pressure']
+                value=max(0,c+px*x+py*y)
+            if not np.isfinite(value):raise ValueError('Finite interface pore pressure required')
+            pair.append(value)
+        values.append(pair)
+    return np.asarray(values,dtype=float).reshape(-1,2)
+
+
+def dry_opening_violation(problem, pressures, tolerance=1e-9):
+    """Return both pressures and coordinates at the most pressurized pair."""
+    if not pressures.size or float(pressures.max())<=tolerance:return None
+    index=int(np.argmax(pressures)//2);r,i,s,j=problem.pairs[index]
+    return dict(pair=index,pressure_a=float(pressures[index,0]),pressure_b=float(pressures[index,1]),
+                point_a=problem.regions[r]['mesh'].x[i].tolist(),
+                point_b=problem.regions[s]['mesh'].x[j].tolist(),tolerance=tolerance)
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('workbook',type=Path)
@@ -246,21 +274,23 @@ def main():
     write_json(a.out/'ground.json',g); write_json(a.out/'bem.json',model)
     print('Constructing',len(pieces),'regions',sum(len(r['elements']) for r in model['regions']),'panels',flush=True)
     problem=ClosedInterface(model,backend=a.backend)
-    cohesion=[];friction=[];pressure=[]
+    cohesion=[];friction=[]
     for r,i,_,_ in problem.pairs:
         owner=pieces[r]['owner']; s=g['layers'][owner['layer']-1]
         cohesion.append(s['cohesion']);friction.append(math.tan(math.radians(s['phi'])))
-        x,y=problem.regions[r]['mesh'].x[i]
-        if a.body_patches:pressure.append(float(problem.regions[r]['patch_pressure'][i]))
-        else:
-            c,px,py=owner['pressure'];pressure.append(max(0,c+px*x+py*y))
+    pressures=paired_pressures(problem,pieces,a.body_patches)
+    # Closed contact retains its existing side-A representative pressure.
+    # The dry-opening qualification must independently inspect both sides.
+    pressure=pressures[:,0]
     law=Coulomb(np.array(cohesion),np.array(friction))
     if a.opening:
         from elasticbem.slip_surface_dd.opening import OpeningInterface
         from elasticbem.slip_surface_dd.srm import StrengthTrial,force_balance
         from scipy.optimize import root
-        if np.any(np.asarray(pressure)>1e-9):
-            p.error('Pressurized opening is not qualified')
+        violation=dry_opening_violation(problem,pressures)
+        if violation is not None:
+            write_json(a.out/'opening_pressure_rejection.json',violation)
+            p.error('Pressurized opening is not qualified: '+json.dumps(violation))
         opening=OpeningInterface(problem)
         pt=pg=np.zeros(problem.count)
         history=[]
