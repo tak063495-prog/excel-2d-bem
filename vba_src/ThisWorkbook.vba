@@ -15,6 +15,6 @@ Private Sub Workbook_SheetChange(ByVal Sh As Object, ByVal Target As Range)
         If Target.row + Target.Rows.Count - 1 < FIRST_ROW Then Exit Sub
         MarkChanged
     Case "EXSSAS安全率"
-        If Not Intersect(Target, Sh.Range("C6:C15")) Is Nothing Then BEMEXSSASChanged
+        If Not Intersect(Target, Sh.Range("C5:C15,D10")) Is Nothing Then BEMEXSSASChanged
     End Select
 End Sub

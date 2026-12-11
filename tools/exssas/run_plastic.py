@@ -27,7 +27,7 @@ def plastic_partition(polygon,area):
     return supports
 
 
-def continuum_model(ground,*,factor=1.,young=10000.,poisson=.3,spacing=6.,cell_area=80.,max_unknowns=6000,cohesionless_area=None,surface_band=None,memory_mb=2048,flow='direct'):
+def continuum_model(ground,*,factor=1.,young=10000.,poisson=.3,spacing=6.,cell_area=80.,max_unknowns=6000,cohesionless_area=None,surface_band=None,memory_mb=2048,flow='direct',surface_spacing=None):
     if not math.isfinite(factor) or factor<=0 or not math.isfinite(cell_area) or cell_area<=0:raise ValueError('Positive finite strength factor and cell area required')
     if cohesionless_area is not None and (not math.isfinite(cohesionless_area) or cohesionless_area<=0):raise ValueError('Positive finite cohesionless cell area required')
     if flow not in ['direct','davis']:raise ValueError('Flow must be direct or davis')
@@ -36,7 +36,17 @@ def continuum_model(ground,*,factor=1.,young=10000.,poisson=.3,spacing=6.,cell_a
         if any(not math.isfinite(surface_band[k]) or surface_band[k]<=0 for k in ['depth','area']):raise ValueError('Positive surface band depth and area required')
         if any(i not in {s['id'] for s in ground['layers']} for i in surface_band['layers']):raise ValueError('Unknown surface material')
         d=surface_band['depth'];band=unary_union([Polygon([a,b,[b[0],b[1]-d],[a[0],a[1]-d]]) for a,b in zip(ground['ground'],ground['ground'][1:]) if b[0]>a[0]])
-    model,pieces=contact_model(ground,None,young=young,poisson=poisson,spacing=spacing,arc_spacing=1,body_patches=True,bonded_only=True)
+    refinement=None
+    if surface_spacing is not None:
+        if not math.isfinite(surface_spacing) or surface_spacing<=0:raise ValueError('Positive finite surface boundary spacing required')
+        points=[]
+        for bound in free_face_bounds(ground):
+            a,b=np.asarray(bound['segment']);count=max(1,math.ceil(np.linalg.norm(b-a)/surface_spacing))
+            if count>min(20000,max_unknowns//6):raise MemoryError('Surface boundary refinement point budget exceeded')
+            points.extend((a+(b-a)*t).tolist() for t in np.linspace(0,1,count+1))
+        if not points:raise ValueError('No eligible cohesionless free face for boundary refinement')
+        refinement=[(points,surface_spacing,.5)]
+    model,pieces=contact_model(ground,None,young=young,poisson=poisson,spacing=spacing,arc_spacing=1,body_patches=True,bonded_only=True,boundary_refinement=refinement)
     for spec,piece in zip(model['regions'],pieces):
         soil=ground['layers'][piece['owner']['layer']-1]
         phi=math.atan(math.tan(math.radians(soil['phi']))/factor);cohesion=soil['cohesion']/factor
@@ -102,6 +112,7 @@ def main():
     p.add_argument('--spacing',type=float,default=6);p.add_argument('--cell-area',type=float,default=80)
     p.add_argument('--cohesionless-cell-area',type=float,help='Additional maximum support area in c=0 soils')
     p.add_argument('--surface-layer',nargs='+',type=int);p.add_argument('--surface-depth',type=float,default=.1);p.add_argument('--surface-area',type=float,default=.005)
+    p.add_argument('--surface-spacing',type=float,help='Grade boundary panels toward eligible dry c=0 free faces')
     p.add_argument('--memory-mb',type=float,default=2048)
     p.add_argument('--young',type=float,default=10000);p.add_argument('--poisson',type=float,default=.3)
     p.add_argument('--flow',choices=['direct','davis'],default='direct')
@@ -113,7 +124,7 @@ def main():
     a.out.mkdir(parents=True,exist_ok=False);ground=read_ground(a.workbook)
     if a.global_interval:interval_estimate(ground,a.fs,a.interval_tolerance,a.flow)
     band=dict(layers=a.surface_layer,depth=a.surface_depth,area=a.surface_area) if a.surface_layer else None
-    model=continuum_model(ground,factor=a.fs,young=a.young,poisson=a.poisson,spacing=a.spacing,cell_area=a.cell_area,max_unknowns=a.max_unknowns,cohesionless_area=a.cohesionless_cell_area,surface_band=band,memory_mb=a.memory_mb,flow=a.flow)
+    model=continuum_model(ground,factor=a.fs,young=a.young,poisson=a.poisson,spacing=a.spacing,cell_area=a.cell_area,max_unknowns=a.max_unknowns,cohesionless_area=a.cohesionless_cell_area,surface_band=band,memory_mb=a.memory_mb,flow=a.flow,surface_spacing=a.surface_spacing)
     write_json(a.out/'model.json',model);start=time.perf_counter()
     print('Assembling',sum(len(r['elements'])*6 for r in model['regions']),'boundary DOF;',sum(len(r['plastic_support']) for r in model['regions']),'plastic cells',flush=True)
     try:problem=PrescribedPlasticProblem(model)
@@ -126,6 +137,7 @@ def main():
     if a.resume:
         old=json.loads(a.resume.read_text(encoding='utf-8-sig'));state=problem.restore(old['accepted_state']);steps=list(old.get('steps',[]))
     result=dict(source_sha256=ground['source']['sha256'],strength_factor=a.fs,flow_model=a.flow,global_safety_factor=None,steps=steps,
+        requested_interval_tolerance=a.interval_tolerance,
         numerical_rejections=rejections,
         interpretation='A passing continuum trial is not itself a mesh-converged minimum safety factor.')
     def accepted(current,trial):

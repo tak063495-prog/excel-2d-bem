@@ -12,7 +12,49 @@ End Function
 
 Private Function EXKey() As String
     Dim r As Long
-    For r = 6 To 15: EXKey = EXKey & CStr(EXSheet.Cells(r, 3).Value2) & vbLf: Next r
+    For r = 5 To 15: EXKey = EXKey & CStr(EXSheet.Cells(r, 3).Value2) & vbLf: Next r
+    EXKey = EXKey & CStr(EXSheet.Range("D10").Value2) & vbLf
+End Function
+
+Private Function EXResultPath() As String
+    Dim saved As String: saved = CStr(EXSheet.Range("Z2").Value2)
+    If Len(saved) = 0 Then Err.Raise 5, , "結果フォルダが未設定です。"
+    If InStr(saved, ":") = 0 And Left$(saved, 2) <> "\\" Then saved = ThisWorkbook.Path & "\" & saved
+    EXResultPath = saved
+End Function
+
+Public Function BEMEXSSASNumber(ByVal text As String) As Variant
+    Dim i As Long, digits As Long, n As Long, c As String
+    On Error GoTo Invalid
+    text = Trim$(text): n = Len(text): i = 1
+    If n = 0 Then GoTo Invalid
+    c = Mid$(text, i, 1): If c = "+" Or c = "-" Then i = i + 1
+    Do While i <= n
+        c = Mid$(text, i, 1): If c < "0" Or c > "9" Then Exit Do
+        digits = digits + 1: i = i + 1
+    Loop
+    If Mid$(text, i, 1) = "." Then
+        i = i + 1
+        Do While i <= n
+            c = Mid$(text, i, 1): If c < "0" Or c > "9" Then Exit Do
+            digits = digits + 1: i = i + 1
+        Loop
+    End If
+    If digits = 0 Then GoTo Invalid
+    c = Mid$(text, i, 1)
+    If c = "e" Or c = "E" Then
+        i = i + 1: digits = 0: c = Mid$(text, i, 1)
+        If c = "+" Or c = "-" Then i = i + 1
+        Do While i <= n
+            c = Mid$(text, i, 1): If c < "0" Or c > "9" Then Exit Do
+            digits = digits + 1: i = i + 1
+        Loop
+        If digits = 0 Then GoTo Invalid
+    End If
+    If i <= n Then GoTo Invalid
+    BEMEXSSASNumber = Array(True, Val(text)): Exit Function
+Invalid:
+    BEMEXSSASNumber = Array(False, 0#)
 End Function
 
 Public Sub BEMEXSSASSetup()
@@ -20,29 +62,48 @@ Public Sub BEMEXSSASSetup()
     On Error Resume Next: Set s = EXSheet(): On Error GoTo 0
     If Not s Is Nothing Then Exit Sub
     Set s = ThisWorkbook.Worksheets.Add(Before:=ThisWorkbook.Worksheets(1)): s.Name = "EXSSAS安全率"
-    s.Cells.Font.Name = ThisWorkbook.Worksheets("操作").Range("B5").Font.Name: s.Cells.Font.Size = 10
+    s.Range("B2:D30").Font.Name = ThisWorkbook.Worksheets("操作").Range("B5").Font.Name: s.Range("B2:D30").Font.Size = 10
+    s.Rows("1:30").RowHeight = 15: s.Rows(2).RowHeight = 24
+    s.Range("B2:D30").VerticalAlignment = xlCenter
     s.Columns("A").ColumnWidth = 2: s.Columns("B").ColumnWidth = 27: s.Columns("C").ColumnWidth = 78
     s.Columns("D").ColumnWidth = 24: s.Columns("Z").Hidden = True
+    s.Range("B2:D2").Merge
     s.Range("B2").Value2 = "EXSSAS条件の安全率（弾塑性BEM）": s.Range("B2").Font.Size = 14
+    s.Range("B2").Font.Bold = True: s.Range("B2").Font.Color = RGB(35, 65, 100)
     s.Range("B2:D2").Borders(xlEdgeBottom).LineStyle = xlContinuous
     s.Range("B3").Value2 = s.Name
-    s.Range("B4:D4").Merge: s.Range("B4").Value2 = "追加機能にはPythonと同梱パッケージが必要です。水位範囲外は水圧0、E・νは仮定値、せん断ψ=0°。"
-    s.Range("B4").WrapText = True: s.Rows(4).RowHeight = 45
-    labels = Array("元のEXSSASブック", "Python実行ファイル", "ヤング率 E [kPa]", "ポアソン比 ν", "試行する強度低減率 Fs", "境界パネル長 [m]", "塑性セル最大面積 [m^2]", "c=0層の最大面積 [m^2]", "未知数上限")
+    s.Range("B5").Value2 = "比較の流れ則": s.Range("C5").Value2 = "direct"
+    s.Range("C5").Validation.Add xlValidateList, xlValidAlertStop, xlBetween, "direct,davis"
+    s.Range("C5").HorizontalAlignment = xlCenter: s.Range("C5").Borders.LineStyle = xlDot
+    s.Range("D9").Value2 = "推定幅の上限": s.Range("D10").Value2 = 0.005: s.Range("D10").NumberFormat = "0.000000"
+    s.Range("D10").Font.Color = RGB(0, 0, 255): s.Range("D10").Interior.Color = RGB(255, 249, 225)
+    labels = Array("元のEXSSASブック", "Python実行ファイル", "仮定 E [kPa]", "仮定 ν", "試行する強度低減率 Fs", "境界パネル長 [m]", "塑性セル最大面積 [m^2]", "c=0層の最大面積 [m^2]", "未知数上限")
     values = Array("", Environ$("LOCALAPPDATA") & "\Programs\Python\Python313\python.exe", 10000#, 0.3, 1.15, 3#, 40#, 2#, 8000)
     For i = 0 To UBound(labels)
         s.Cells(i + 6, 2).Value2 = labels(i): s.Cells(i + 6, 3).Value2 = values(i)
     Next i
     s.Range("B15").Value2 = "盛土1表層セル [m^2]": s.Range("C15").Value2 = 0.005
-    s.Range("C6:C15").Font.Color = RGB(0, 0, 255): s.Range("C6:C15").Interior.Color = RGB(255, 249, 225)
+    s.Range("C5:C15").Font.Color = RGB(0, 0, 255): s.Range("C5:C15").Interior.Color = RGB(255, 249, 225)
+    s.Range("C8:C15").HorizontalAlignment = xlRight: s.Range("D10").HorizontalAlignment = xlRight
     labels = Array("計算状態", "安全率の推定値", "収束した試行Fs", "表層の解析上限", "推定区間の幅", "結果の扱い", "結果フォルダ", "元入力のSHA-256")
     For i = 0 To UBound(labels): s.Cells(i + 18, 2).Value2 = labels(i): Next i
     s.Range("C19:C22").NumberFormat = "0.000000"
-    s.Range("C23:C25").WrapText = True: s.Rows("23:25").RowHeight = 42: s.Rows(23).RowHeight = 72
+    s.Range("C19:C22").HorizontalAlignment = xlRight: s.Range("C19").Font.Bold = True
+    s.Range("B19:C19").Borders(xlEdgeBottom).LineStyle = xlContinuous
+    s.Range("C23:C25").WrapText = True
     s.Range("C18").Value2 = "未解析"
-    s.Range("B27:D28").Merge: s.Range("B27").Value2 = "推定区間の下端は数値的な収束試行です。厳密な下界ではありません。上端は乾燥したc=0自由面の解析上限で、非収束・破壊の試行ではありません。セル間の強度超過とメッシュ依存を別途確認してください。"
-    s.Range("B27").WrapText = True: s.Rows("27:28").RowHeight = 27
-    s.Range("B29:D29").Merge: s.Range("B29").Value2 = "表層は材料5の表面から深さ0.1 m。表層セル0で帯なし。メモリ予算4096 MB、未知数上限も適用します。": s.Range("B29").WrapText = True: s.Rows(29).RowHeight = 30
+    s.Range("B27").Value2 = "実行環境": s.Range("C27").Value2 = "Python・同梱パッケージが必要です。標準の「操作」シートとは入力を共有しません。"
+    s.Range("B28").Value2 = "地下水": s.Range("C28").Value2 = "元の水位線の範囲外は水圧0。"
+    s.Range("B29").Value2 = "表層の分割": s.Range("C29").Value2 = "材料5の表面から深さ0.1 m。表層セル0で帯なし。メモリ予算4096 MB。"
+    s.Range("B30").Value2 = "流れ則": s.Range("C30").Value2 = "direct=ψ0せん断＋c0引張頂点補完。davis=ψ0を関連流れへ換算した近似。"
+    s.Range("C27:C30").WrapText = True: s.Rows("27:30").AutoFit
+    s.Activate: ActiveWindow.DisplayGridlines = False
+    With s.PageSetup
+        .PrintArea = "$B$2:$D$30": .Orientation = xlLandscape
+        .Zoom = False: .FitToPagesWide = 1: .FitToPagesTall = False
+        .LeftMargin = Application.InchesToPoints(0.25): .RightMargin = Application.InchesToPoints(0.25)
+        .TopMargin = Application.InchesToPoints(0.25): .BottomMargin = Application.InchesToPoints(0.25)
+    End With
     Set b = s.Shapes.AddShape(1, s.Range("B16").Left, s.Range("B16").Top, 160, 25)
     b.TextFrame.Characters.Text = "安全率を計算（Python）": b.OnAction = "'" & Replace(ThisWorkbook.Name, "'", "''") & "'!BEMEXSSASRun"
     Set b = s.Shapes.AddShape(1, s.Range("C16").Left, s.Range("C16").Top, 145, 25)
@@ -55,11 +116,15 @@ Public Sub BEMEXSSASChanged()
 End Sub
 
 Public Sub BEMEXSSASRun()
-    Dim s As Worksheet, fso As Object, shell As Object, script As String, folder As String, command As String, r As Long, names As Variant, x As Double
+    Dim s As Worksheet, fso As Object, shell As Object, script As String, folder As String, command As String, r As Long, names As Variant, x As Double, flow As String
     On Error GoTo Failed
     Set s = EXSheet(): Set fso = CreateObject("Scripting.FileSystemObject")
+    flow = LCase$(Trim$(CStr(s.Range("C5").Value2)))
+    If flow <> "direct" And flow <> "davis" Then Err.Raise 5, , "流れ則はdirectまたはdavisを選択してください。"
+    If Not IsNumeric(s.Range("D10").Value2) Then Err.Raise 5, , "推定幅の上限は正数を指定してください。"
+    If CDbl(s.Range("D10").Value2) <= 0 Then Err.Raise 5, , "推定幅の上限は正数を指定してください。"
     If s.Range("Z3").Value2 = "RUNNING" Then
-        If Not fso.FileExists(CStr(s.Range("Z2").Value2) & "\excel_summary.tsv") Then Err.Raise 5, , "前の計算が進行中です。結果更新で確認してください。"
+        If Not fso.FileExists(EXResultPath() & "\excel_summary.tsv") Then Err.Raise 5, , "前の計算が進行中です。結果更新で確認してください。"
     End If
     If Not fso.FileExists(CStr(s.Range("C6").Value2)) Then Err.Raise 5, , "元のEXSSASブックを指定してください。"
     If Not fso.FileExists(CStr(s.Range("C7").Value2)) Then Err.Raise 5, , "Python実行ファイルがありません。"
@@ -81,11 +146,13 @@ Public Sub BEMEXSSASRun()
     If Not fso.FolderExists(folder) Then fso.CreateFolder folder
     folder = folder & "\exssas_" & Format$(Now, "yyyymmdd_hhnnss") & "_" & CStr(CLng(Timer * 100))
     command = EXQuote(CStr(s.Range("C7").Value2)) & " " & EXQuote(script) & " " & EXQuote(CStr(s.Range("C6").Value2)) & " --out " & EXQuote(folder) & " --global-interval --memory-mb 4096"
+    command = command & " --flow " & flow
+    command = command & " --interval-tolerance " & RoundTripNumber(CDbl(s.Range("D10").Value2))
     names = Array(" --young ", " --poisson ", " --fs ", " --spacing ", " --cell-area ", " --cohesionless-cell-area ", " --max-unknowns ")
     For r = 8 To 14: command = command & names(r - 8) & RoundTripNumber(CDbl(s.Cells(r, 3).Value2)): Next r
     If s.Range("C15").Value2 > 0 Then command = command & " --surface-layer 5 --surface-depth .1 --surface-area " & RoundTripNumber(CDbl(s.Range("C15").Value2))
     BEMEXSSASChanged
-    s.Range("Z1").Value2 = EXKey(): s.Range("Z2").Value2 = folder: s.Range("Z3").Value2 = "RUNNING"
+    s.Range("Z1").Value2 = EXKey(): s.Range("Z2").Value2 = "results\" & fso.GetFileName(folder): s.Range("Z3").Value2 = "RUNNING"
     Set shell = CreateObject("WScript.Shell"): shell.Run command, 0, False
     s.Range("C18").Value2 = "計算中：数分～数十分後に結果更新を押してください。": s.Range("C24").Value2 = folder
     Exit Sub
@@ -95,26 +162,62 @@ End Sub
 
 Public Sub BEMEXSSASRefresh()
     Dim s As Worksheet, fso As Object, stream As Object, line As String, parts As Variant, result As Object, path As String, names As Variant, i As Long
+    Dim numbers(0 To 3) As Double, present(0 To 3) As Boolean, parsed As Variant, key As Variant, status As String, digest As String, message As String
     On Error GoTo Failed
     Set s = EXSheet(): Set fso = CreateObject("Scripting.FileSystemObject")
     If EXKey() <> CStr(s.Range("Z1").Value2) Then Err.Raise 5, , "入力が計算時と異なります。再計算してください。"
-    path = CStr(s.Range("Z2").Value2) & "\excel_summary.tsv"
-    If Not fso.FileExists(path) Then s.Range("C18").Value2 = "計算中（結果ファイル待ち）": Exit Sub
+    s.Range("C19:C25").ClearContents: s.Range("C24").Value2 = EXResultPath()
+    path = EXResultPath() & "\excel_summary.tsv"
+    If Not fso.FileExists(path) Then s.Range("C18").Value2 = "結果ファイル待ち・未取得": Exit Sub
     Set result = CreateObject("Scripting.Dictionary"): Set stream = fso.OpenTextFile(path, 1, False, -1)
     Do While Not stream.AtEndOfStream
         line = stream.ReadLine: parts = Split(line, vbTab, 2)
         If UBound(parts) = 1 Then result(parts(0)) = parts(1)
     Loop
     stream.Close
-    s.Range("Z3").Value2 = "FINISHED": s.Range("C18").Value2 = result("status")
+    For Each key In Array("status", "estimate", "passing", "upper", "width", "source_sha256", "interpretation")
+        If Not result.Exists(key) Then Err.Raise 5, , "結果ファイルの項目が不足しています。"
+    Next key
+    status = CStr(result("status"))
+    If status <> "CONVERGED_CONTINUUM_ESTIMATE" And status <> "CONVERGED_FIXED_STRENGTH_TRIAL" And status <> "CONVERGED_SRM_ESTIMATE" And Left$(status, 11) <> "UNRESOLVED_" Then Err.Raise 5, , "結果状態が不正です。"
     names = Array("estimate", "passing", "upper", "width")
     For i = 0 To 3
-        If result(names(i)) <> "" Then s.Cells(19 + i, 3).Value2 = Val(result(names(i))) Else s.Cells(19 + i, 3).ClearContents
+        If result(names(i)) <> "" Then
+            parsed = BEMEXSSASNumber(CStr(result(names(i))))
+            If Not CBool(parsed(0)) Then Err.Raise 5, , "結果に有限数以外または不正な数値があります。"
+            numbers(i) = CDbl(parsed(1)): present(i) = True
+            If Left$(status, 11) = "UNRESOLVED_" Then Err.Raise 5, , "未完了の結果に安全率が含まれています。"
+        End If
     Next i
-    s.Range("C23").Value2 = "メッシュ検証が必要な推定値。厳密な全体最小安全率・物理破壊の確定値ではありません。 " & result("interpretation")
-    If result.Exists("flow_model") Then s.Range("C23").Value2 = result("flow_model") & vbLf & s.Range("C23").Value2
-    s.Range("C24").Value2 = CStr(s.Range("Z2").Value2): s.Range("C25").Value2 = result("source_sha256")
+    If status = "CONVERGED_CONTINUUM_ESTIMATE" Or status = "CONVERGED_SRM_ESTIMATE" Then
+        For i = 0 To 3: If Not present(i) Then Err.Raise 5, , "推定区間の数値が不足しています。"
+        Next i
+        If numbers(0) <= 0 Or numbers(1) <= 0 Or numbers(2) < numbers(1) Or numbers(3) < 0 Then Err.Raise 5, , "推定区間が不正です。"
+        If Abs(numbers(0) - (numbers(1) + numbers(2)) / 2) > 0.000000001 Or Abs(numbers(3) - (numbers(2) - numbers(1))) > 0.000000001 Then Err.Raise 5, , "推定区間の中点・幅が一致しません。"
+        If numbers(3) > CDbl(s.Range("D10").Value2) + 0.000000001 Then Err.Raise 5, , "推定幅が指定値を超えています。"
+    End If
+    digest = LCase$(CStr(result("source_sha256")))
+    If digest <> "" Then
+        If Len(digest) <> 64 Then Err.Raise 5, , "入力ハッシュが不正です。"
+        For i = 1 To Len(digest)
+            If InStr("0123456789abcdef", Mid$(digest, i, 1)) = 0 Then Err.Raise 5, , "入力ハッシュが不正です。"
+        Next i
+    ElseIf Left$(status, 10) = "CONVERGED_" Then
+        Err.Raise 5, , "入力ハッシュがありません。"
+    End If
+    s.Range("Z3").Value2 = "FINISHED": s.Range("C18").Value2 = status
+    For i = 0 To 3: If present(i) Then s.Cells(19 + i, 3).Value2 = numbers(i)
+    Next i
+    s.Range("C23").Value2 = "収束試行と乾燥c0自由面の解析上限による推定。下端は厳密な下界ではありません。セル間の強度超過・メッシュ依存の確認が必要です。"
+    If status = "CONVERGED_FIXED_STRENGTH_TRIAL" Then s.Range("C23").Value2 = "固定Fs試行は収束しました。指定幅の安全率推定区間は未取得です。"
+    If Left$(status, 11) = "UNRESOLVED_" Then s.Range("C23").Value2 = "計算未完了・安全率未確定。 " & result("interpretation")
+    If CStr(s.Range("C5").Value2) = "davis" Then s.Range("C23").Value2 = "Davis近似（ψ0の直接解析ではありません）。" & vbLf & s.Range("C23").Value2
+    s.Range("C24").Value2 = EXResultPath(): s.Range("C25").Value2 = digest
+    s.Rows("23:25").AutoFit
     Exit Sub
 Failed:
-    MsgBox Err.Description, vbExclamation, "EXSSAS安全率"
+    message = Err.Description
+    On Error Resume Next
+    If Not s Is Nothing Then s.Range("C19:C25").ClearContents: s.Range("C18").Value2 = "結果読込失敗"
+    MsgBox message, vbExclamation, "EXSSAS安全率"
 End Sub

@@ -73,3 +73,7 @@ def test_plastic_partition_preserves_holes_and_the_surface_band_material():
     estimate=interval_estimate(g,.999,.005,flow='davis')
     assert estimate['analytical_surface_upper']==pytest.approx(1)
     assert 'Davis equivalent' in estimate['flow_model'] and not estimate['qualified']
+    panels=continuum_model(g,spacing=2,cell_area=1,surface_spacing=.2)
+    assert panels['regions'][0]['plastic_support']==plain['regions'][0]['plastic_support']
+    assert len(panels['regions'][0]['elements'])>len(plain['regions'][0]['elements'])
+    with pytest.raises(MemoryError,match='point budget'):continuum_model(g,surface_spacing=1e-8)

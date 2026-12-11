@@ -29,7 +29,22 @@ python tools/exssas/audit_plastic.py continuum_trial --out continuum_spatial_aud
 
 `tools/exssas/build_excel.py --source outputs/bem_vba_stage3/Elastic_BEM_VBA_Full.xlsm --out build_exssas`で、元ブックを変更せず追加シート付きのコピーを作れる。構築時だけWindows Excel・pywin32・oletoolsとVBAプロジェクトへのアクセス許可が必要。出力ブックと同じフォルダへ`tools/exssas`と`source/elastic_bem_unified`を置き、requirementsを導入する。
 
-「EXSSAS安全率」C6に元入力、C7にPython実行ファイルを指定して「安全率を計算」を押す。バックグラウンド計算中もExcelを使用でき、「結果を更新」で推定値とその扱いを読み込む。入力変更時は古い推定値を無効化する。詳細・未解決の理由・元入力ハッシュは結果フォルダへ残す。元ブックのマクロは起動しない。
+「EXSSAS安全率」C5で`direct`/`davis`を選び、C6に元入力、C7にPython実行ファイルを指定して「安全率を計算」を押す。バックグラウンド計算中もExcelを使用でき、「結果を更新」で推定値とその扱いを読み込む。入力変更時は古い推定値を無効化する。詳細・未解決の理由・元入力ハッシュは結果フォルダへ残す。元ブックのマクロは起動しない。
+
+D10の推定幅は区間表示の条件であり、力・材料・非線形残差の許容値を変更しない。CLIでは`--interval-tolerance`で指定でき、既定値は0.005。例えばFs=0.99を全荷重で解けたDavis試行に幅0.015を指定した場合、0.99～約1.000214を表示できる。未収束試行には適用しない。幅を広げて表示した結果を、既定の精度を満たした結果として扱わない。
+
+`--trial completed_trial`付きでブックを構築すると、保存済みの全荷重試行を同梱し、起動直後から結果を表示する。元試行の結果ハッシュと区間表示の後処理を記録する。ブックと`calculated_trial`・`tools`・`source`をまとめて移動すれば、結果の再表示と再計算ができる。入力や流れ則・推定幅の変更は、表示済みの値を無効化する。不正な数値・未完了状態に混入した安全率・幅の不一致は読込エラーにする。既存フォルダへの起動では古い結果を上書きせず、新規出力の要約は一時ファイルから置き換える。
+
+## 継続計算と剛性の感度確認
+
+`run_srm.py`は実験的な連続強度低減の入口。全荷重で受理したFs=1の状態から、荷重・支持・E・νを保持してc・φだけを低減する。共有するのは弾性行列であり、移した履歴を新強度で受理済みとはみなさない。新しい非線形試行と独立な物理残差を通った状態だけを採用する。実地盤の細分化ケースは数値停滞が残っており、最小Fsの確定済み経路とはしない。
+
+```powershell
+python tools/exssas/run_srm.py EXSSAS_input.xlsm --out srm_trial --surface-spacing .2
+python tools/exssas/audit_scaling.py completed_trial --out E5000_audit --multiplier .5
+```
+
+`--surface-spacing`は摩擦性の自由面付近の境界を細分化し、元の形状を保持する。点数・未知数・メモリの上限は継続して適用する。`audit_scaling.py`は一様Eの厳密な倍率関係を使った再生監査であり、新たな非線形載荷や最小Fs探索ではない。ゼロの規定変位・同じ荷重と材料則に限り、変位とひずみをEの逆倍率で移し、別の弾性行列を組み立てて残差を再検査する。保存応力の差は構成上ゼロであり、独立に測った応力感度と呼ばない。νの変化にはこの倍率関係を使わず、別に計算する。
 
 ```powershell
 python -m pip install -r tools/exssas/requirements.txt

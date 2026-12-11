@@ -25,7 +25,7 @@ from elasticbem.slip_surface_dd.srm import continue_strength
 from exssas_ground import partition, read_ground, write_json
 
 
-def contact_model(ground, circle, *, young, poisson, spacing, arc_spacing,moving_polygon=None,body_patches=False,contact_spacing=None,bonded_only=False):
+def contact_model(ground, circle, *, young, poisson, spacing, arc_spacing,moving_polygon=None,body_patches=False,contact_spacing=None,bonded_only=False,boundary_refinement=None):
     if ground['kh'] != 0:
         raise ValueError('Static import only; seismic force is not silently discarded')
     if not np.isfinite([*(circle or []), young, poisson, spacing, arc_spacing]).all() or min(young, spacing, arc_spacing) <= 0 or not -1 < poisson < .5:
@@ -67,12 +67,17 @@ def contact_model(ground, circle, *, young, poisson, spacing, arc_spacing,moving
     cut = None if bonded_only else disk.boundary.intersection(domain)
     if not bonded_only and (cut.is_empty or cut.length == 0 or domain.intersection(disk).area < 1e-8 or domain.difference(disk).area < 1e-8):
         raise ValueError('Circle does not cut the ground into nonempty pieces')
-    refine=None
+    refine=boundary_refinement
+    if refine is not None:
+        for points,h,grading in refine:
+            points=np.asarray(points)
+            if points.ndim!=2 or points.shape[1]!=2 or len(points)==0 or not np.isfinite(points).all() or not np.isfinite([h,grading]).all() or h<=0 or grading<0:raise ValueError('Finite points and positive boundary spacing with nonnegative grading required')
     if contact_spacing is not None:
         if not np.isfinite(contact_spacing) or contact_spacing<=0:raise ValueError('Positive contact panel spacing required')
         lines=[cut] if cut.geom_type=='LineString' else [line for line in cut.geoms if line.geom_type=='LineString']
         points=[line.interpolate(t).coords[0] for line in lines for t in np.linspace(0,line.length,max(2,math.ceil(line.length/contact_spacing)+1))]
-        refine=(points,contact_spacing,.5)
+        rule=(points,contact_spacing,.5)
+        refine=[*refine,rule] if refine is not None else rule
     faces = list(polygonize(unary_union(boundaries if bonded_only else [*boundaries, cut])))
     pieces = []
     for face in faces:

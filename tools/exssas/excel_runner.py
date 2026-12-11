@@ -22,9 +22,17 @@ def summary(result):
                 interpretation=interval.get('interpretation',result.get('error',result.get('interpretation',''))))
 
 
+def write_summary(output,result):
+    report=summary(result)
+    text=''.join(str(k)+'\t'+('' if v is None else str(v)).replace('\t',' ').replace('\r',' ').replace('\n',' ')+'\n' for k,v in report.items())
+    temporary=output/'excel_summary.tsv.tmp';temporary.write_text(text,encoding='utf-16')
+    temporary.replace(output/'excel_summary.tsv')
+
+
 def main():
     if '--out' not in sys.argv:raise ValueError('--out is required')
     output=Path(sys.argv[sys.argv.index('--out')+1]);failed=None
+    if output.exists():raise SystemExit('Output folder already exists; previous results were preserved.')
     try:
         from run_plastic import main as solve
         solve()
@@ -36,9 +44,8 @@ def main():
         result=dict(status='UNRESOLVED_LAUNCHER',global_safety_factor=None,error=str(failed or 'No result record'))
         if not path.exists():path.write_text(json.dumps(result,indent=2),encoding='utf8')
     else:result=json.loads(path.read_text(encoding='utf-8-sig'))
-    report=summary(result)
     # FSO Unicode text stream is UTF-16; remove record delimiters from text.
-    (output/'excel_summary.tsv').write_text(''.join(str(k)+'\t'+('' if v is None else str(v)).replace('\t',' ').replace('\r',' ').replace('\n',' ')+'\n' for k,v in report.items()),encoding='utf-16')
+    write_summary(output,result)
     if failed:raise SystemExit(2)
 
 
