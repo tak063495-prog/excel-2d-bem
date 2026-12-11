@@ -17,7 +17,7 @@ def _fixed(model):
     for key in ['load_steps','nonlinear']:result.pop(key,None)
     for region in result['regions']:
         for key in ['c','phi_deg','psi_deg']:region['material'].pop(key,None)
-    return result
+    return json_safe(result)
 
 
 def prepare(problem,parent,model):

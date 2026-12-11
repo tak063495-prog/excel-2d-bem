@@ -1,4 +1,4 @@
-import copy,math
+import copy,json,math
 import numpy as np
 import pytest
 from elasticbem.prescribed_plastic import PrescribedPlasticProblem
@@ -12,7 +12,7 @@ def test_strength_weakening_at_fixed_displacement_reuses_only_elastic_matrices()
     v=[[0,0],[1,0],[1,1],[0,1]];m=model(v,[(['u','u'],[0,0])]*4,[v],c=10)
     mesh=Mesh(m['regions'][0]['vertices'],m['regions'][0]['elements'],2,2);epsilon=np.diag([-.001,.001])
     m['regions'][0]['boundary_conditions']=[dict(elements=[e],type=['u','u'],values=(mesh.x[3*e:3*e+3]@epsilon.T).tolist()) for e in range(mesh.ne)]
-    problem=PrescribedPlasticProblem(m);regions,_,_,report=problem.solve_path(m['load_steps']);parent=regions[0]['coupled_history']
+    problem=PrescribedPlasticProblem(json.loads(json.dumps(m)));regions,_,_,report=problem.solve_path(m['load_steps']);parent=regions[0]['coupled_history']
     before=parent.fingerprint();weaker=copy.deepcopy(m);material=weaker['regions'][0]['material']
     material.update(c=1,phi_deg=math.degrees(math.atan(math.tan(math.pi/6)/10)))
     candidate,history,transition=prepare(problem,parent,weaker)

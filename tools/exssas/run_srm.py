@@ -1,38 +1,68 @@
-"""Gravity/surcharge at Fs=1, then strength reduction at unchanged full load.
+"""Gravity/surcharge at the initial Fs, then weaken at unchanged full load.
 
 The interval remains a convergence estimate requiring spatial validation.
 Numerical failure is never used as a collapse witness or an analytical upper.
 """
-import argparse,json,math,time
+import argparse,hashlib,json,math,shutil,time
 from pathlib import Path
 from run_plastic import continuum_model,advance_path,interval_estimate
-from exssas_ground import read_ground,free_face_bounds,write_json
+from exssas_ground import read_ground,free_face_bounds
 from elasticbem.prescribed_plastic import PrescribedPlasticProblem
 from elasticbem.strength_transition import prepare
 from elasticbem.elastoplastic import NonlinearError
 from elasticbem.precision import json_safe
 
 
+def save_owned_model(directory,model):
+    """Atomically update only the progress model in a newly allocated run."""
+    temporary=directory/'model.json.tmp'
+    temporary.write_text(json.dumps(model,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf8')
+    temporary.replace(directory/'model.json')
+
+
+def baseline_inputs(folder,expected_model,source_sha256,strength_factor):
+    """Check the complete source/model before restoring any saved history.
+
+    JSON-normalized equality permits tuples/lists and 10000 vs 10000.0;
+    physical values, mesh, boundary conditions and numerical gates must match.
+    The original model is retained for its exact history signature, and the
+    normal restore gate checks the fingerprint and all physical residuals.
+    """
+    previous=json.loads((folder/'result.json').read_text(encoding='utf-8-sig'))
+    model=json.loads((folder/'model.json').read_text(encoding='utf-8-sig'))
+    if not previous.get('status','').startswith('CONVERGED_'):
+        raise ValueError('A completed baseline run is required')
+    if previous.get('source_sha256')!=source_sha256 or previous.get('strength_factor')!=strength_factor:
+        raise ValueError('Baseline source or strength factor does not match')
+    if model!=json_safe(expected_model):raise ValueError('Baseline model does not match the requested geometry, material, loads or solver controls')
+    factors=previous.get('accepted_state',{}).get('factors',[])
+    if not factors or factors[-1]!=2:raise ValueError('Baseline must include full gravity, water and surcharge')
+    return model,previous
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('workbook',type=Path);p.add_argument('--out',type=Path,required=True)
-    p.add_argument('--baseline',type=Path,help='Complete Fs=1 run folder; exact signature and physical checks are mandatory')
+    p.add_argument('--baseline',type=Path,help='Complete run at --start-fs; model, history and physical checks are mandatory')
+    p.add_argument('--start-fs',type=float,default=1.,help='Initial strength factor, including values below one for a clearly recorded strengthened preload')
     p.add_argument('--spacing',type=float,default=3);p.add_argument('--cell-area',type=float,default=40);p.add_argument('--cohesionless-cell-area',type=float,default=2)
-    p.add_argument('--surface-layer',nargs='+',type=int,default=[5]);p.add_argument('--surface-depth',type=float,default=.1);p.add_argument('--surface-area',type=float,default=.005)
+    p.add_argument('--surface-layer',nargs='*',type=int,default=[5]);p.add_argument('--surface-depth',type=float,default=.1);p.add_argument('--surface-area',type=float,default=.005)
     p.add_argument('--surface-spacing',type=float)
     p.add_argument('--max-unknowns',type=int,default=8000);p.add_argument('--memory-mb',type=float,default=4096)
     p.add_argument('--young',type=float,default=10000);p.add_argument('--poisson',type=float,default=.3);p.add_argument('--flow',choices=['direct','davis'],default='direct')
     p.add_argument('--step',type=float,default=.05);p.add_argument('--tolerance',type=float,default=.005);a=p.parse_args()
     if not math.isfinite(a.step) or a.step<=0 or not math.isfinite(a.tolerance) or a.tolerance<=0:raise ValueError('Positive finite search step and tolerance required')
+    if not math.isfinite(a.start_fs) or a.start_fs<=0:raise ValueError('Positive finite initial strength factor required')
     a.out.mkdir(parents=True,exist_ok=False);ground=read_ground(a.workbook);start=time.perf_counter()
     key='davis_zero_psi_fs_upper_limit' if a.flow=='davis' else 'static_fs_upper_limit'
     upper=min((b[key] for b in free_face_bounds(ground)),default=None)
-    if upper is None or upper<1-1e-10:raise ValueError('An eligible upper bound at or above the Fs=1 baseline is required')
+    if upper is None or upper<a.start_fs-1e-10:raise ValueError('An eligible upper bound at or above the initial strength factor is required')
     options=dict(young=a.young,poisson=a.poisson,spacing=a.spacing,cell_area=a.cell_area,cohesionless_area=a.cohesionless_cell_area,
-                 surface_band=dict(layers=a.surface_layer,depth=a.surface_depth,area=a.surface_area),max_unknowns=a.max_unknowns,memory_mb=a.memory_mb,flow=a.flow,surface_spacing=a.surface_spacing)
-    model=continuum_model(ground,factor=1.,**options);write_json(a.out/'model.json',model)
-    report=dict(status='ASSEMBLY_IN_PROGRESS',global_safety_factor=None,safety_factor_estimate=None,strength_factor=1.,
+                 surface_band=dict(layers=a.surface_layer,depth=a.surface_depth,area=a.surface_area) if a.surface_layer else None,max_unknowns=a.max_unknowns,memory_mb=a.memory_mb,flow=a.flow,surface_spacing=a.surface_spacing)
+    model=continuum_model(ground,factor=a.start_fs,**options);save_owned_model(a.out,model)
+    report=dict(status='ASSEMBLY_IN_PROGRESS',global_safety_factor=None,safety_factor_estimate=None,strength_factor=a.start_fs,
                 flow_model=a.flow,source_sha256=ground['source']['sha256'],steps=[],strength_path=[],numerical_rejections=[],
-                strength_protocol='Complete gravity/water and surcharge at Fs=1; then weaken c and tan(phi) at fixed full load with retained plastic history.',
+                initial_strength_factor=a.start_fs,requested_interval_tolerance=a.tolerance,
+                strength_protocol=f'Complete gravity/water and surcharge at Fs={a.start_fs:g}; then weaken at fixed full load with retained plastic history. An initial Fs below one is a strengthened preload, not an original-strength static solve.',
                 elastic_assumptions=dict(E_kPa=a.young,nu=a.poisson,original_psi_deg=0))
     def save():
         report['seconds']=time.perf_counter()-start
@@ -40,12 +70,19 @@ def main():
     def progress(fs):
         return lambda values:(a.out/'progress.json').write_text(json.dumps(dict(strength_factor=fs,**values),indent=2),encoding='utf8')
     try:
-        problem=PrescribedPlasticProblem(model);problem.progress_callback=progress(1.)
-        print('Assembled Fs=1 in',problem.assembly_seconds,'seconds',flush=True)
+        previous=None
         if a.baseline:
-            previous=json.loads((a.baseline/'result.json').read_text(encoding='utf-8-sig'))
-            if previous.get('source_sha256')!=ground['source']['sha256'] or previous.get('strength_factor')!=1.:
-                raise ValueError('Baseline source or strength factor does not match')
+            model,previous=baseline_inputs(a.baseline,model,ground['source']['sha256'],a.start_fs)
+            save_owned_model(a.out,model)
+            evidence=a.out/'baseline_input';evidence.mkdir()
+            for name in ['model.json','result.json']:shutil.copy2(a.baseline/name,evidence/name)
+            report['baseline_evidence']=dict(result_sha256=hashlib.sha256((evidence/'result.json').read_bytes()).hexdigest(),
+                initial_strength_factor=previous.get('initial_strength_factor',previous['strength_factor']),
+                strength_protocol=previous.get('strength_protocol','Independent fixed-strength staged loading'),
+                inherited_strength_path=previous.get('strength_path',[]))
+        problem=PrescribedPlasticProblem(model);problem.progress_callback=progress(a.start_fs)
+        print('Assembled initial Fs',a.start_fs,'in',problem.assembly_seconds,'seconds',flush=True)
+        if previous is not None:
             state=problem.restore(previous['accepted_state'])
             if state.factor!=2:raise ValueError('Baseline must include full gravity, water and surcharge')
             report['steps']=previous.get('steps',[])
@@ -57,7 +94,7 @@ def main():
             def rejected(target,error,parent):
                 report['numerical_rejections'].append(dict(stage='baseline',path_factor=target,error_code=getattr(error,'code',type(error).__name__),detail=getattr(error,'report',{})));save()
             state=advance_path(problem,state,model['load_steps'],on_accept=accepted,on_reject=rejected)
-        passing=1.;report.update(status='BASELINE_COMPLETE',last_accepted_factor=2.,accepted_state=state.to_dict());save()
+        passing=a.start_fs;report.update(status='BASELINE_COMPLETE',last_accepted_factor=2.,accepted_state=state.to_dict());save()
         proposed=passing+a.step
         while interval_estimate(ground,passing,a.tolerance,a.flow) is None:
             target=min(proposed,upper-a.tolerance/2)
@@ -73,7 +110,7 @@ def main():
             problem,state,model=candidate,accepted,target_model;passing=target
             report['strength_path'].append(dict(fs=passing,transition=transition,trial=trial.report))
             report.update(status='STRENGTH_PATH_IN_PROGRESS',strength_factor=passing,accepted_state=state.to_dict())
-            write_json(a.out/'model.json',model);save();print('Accepted strength Fs',passing,flush=True);proposed=passing+a.step
+            save_owned_model(a.out,model);save();print('Accepted strength Fs',passing,flush=True);proposed=passing+a.step
         estimate=interval_estimate(ground,passing,a.tolerance,a.flow)
         report.update(status='CONVERGED_SRM_ESTIMATE',safety_factor_interval=estimate,safety_factor_estimate=estimate['estimate'])
     except Exception as error:

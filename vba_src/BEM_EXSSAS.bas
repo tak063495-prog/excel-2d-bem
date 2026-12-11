@@ -212,6 +212,7 @@ Public Sub BEMEXSSASRefresh()
     If status = "CONVERGED_FIXED_STRENGTH_TRIAL" Then s.Range("C23").Value2 = "固定Fs試行は収束しました。指定幅の安全率推定区間は未取得です。"
     If Left$(status, 11) = "UNRESOLVED_" Then s.Range("C23").Value2 = "計算未完了・安全率未確定。 " & result("interpretation")
     If CStr(s.Range("C5").Value2) = "davis" Then s.Range("C23").Value2 = "Davis近似（ψ0の直接解析ではありません）。" & vbLf & s.Range("C23").Value2
+    If status = "CONVERGED_SRM_ESTIMATE" Then s.Range("C23").Value2 = "強度低減の継続結果。独立Fs試行ボタンとは履歴が異なります。同梱手順の継続計算で再現してください。" & vbLf & s.Range("C23").Value2
     s.Range("C24").Value2 = EXResultPath(): s.Range("C25").Value2 = digest
     s.Rows("23:25").AutoFit
     Exit Sub
