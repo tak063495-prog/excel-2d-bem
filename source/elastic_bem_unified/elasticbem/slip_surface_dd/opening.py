@@ -4,8 +4,8 @@ Extends ClosedInterface (zero normal jump everywhere) by a nodal normal gap g >=
 contact complementarity  g >= 0, p >= 0, g p = 0  written as  min(g/L, p/E) = 0  (semi-smooth).
 Open nodes carry no traction (Coulomb limit set to 0, so shear = 0); closed nodes follow the
 Coulomb law of ClosedInterface. The normal-jump response is built exactly like the tangential
-one (H-matrix column times the node normal on side A); the gap orientation is chosen so that an
-opening reduces the compression at that node (checked at construction).
+one (H-matrix column times the node normal on side A). The physical separation
+is -(u_A-u_B).n_A; its orientation cannot be chosen from a matrix diagonal.
 
 Path following: unknowns (slip increment, gap increment, lambda = 1/F) with a semi-smooth Newton
 method on the full generalized Jacobian, displacement control (prescribed mean signed slip) or
@@ -25,6 +25,8 @@ from .path import PathFailure
 
 class OpeningInterface:
     def __init__(self, closed):
+        if any(np.linalg.norm(closed.boundary.t0[a][i])>1e-9 for a,i,b,j in closed.pairs):
+            raise ValueError('Opening on a pressurized cut is not qualified; dry cuts may cross a layered wet model.')
         self.c = closed
         action = closed.boundary
         n = closed.count
@@ -32,24 +34,26 @@ class OpeningInterface:
             resp = closed.jump_response(closed.normal)  # opt-in fmm_contact backends
         else:
             rhs = np.zeros((action.n, n))
-            for col, (a, i, b, j) in enumerate(action.pairs):
+            for col, (a, i, b, j) in enumerate(closed.pairs):
                 op = closed.regions[a]["op"]
                 start, end = action.offsets[a:a + 2]
                 rhs[start:end, col] = op.Hmatrix[:, 2 * i:2 * i + 2] @ closed.normal[col]
             resp = lu_solve(closed.factor, -rhs)
-        groups = [g for g in action.groups if g[0] == "interface"]
+        groups = closed.interface_groups
         columns = np.array([c for _, _, c, _ in groups])
         scales = np.array([s for _, _, _, s in groups])
         rows = columns[:, None] + [2, 3]
         infl = resp[rows] * scales[:, None, None]
         sn = np.einsum("ni,nik->nk", closed.tangent, infl)
         pn = -np.einsum("ni,nik->nk", closed.normal, infl)
-        # orientation: gap = orient * (normal jump along side-A normal); opening must relieve compression
-        self.orient = -1. if np.mean(np.diag(pn)) > 0 else 1.
+        # n_A points from A into B. Moving A along +n_A closes the gap.
+        # With prescribed relative displacement, compression is a reaction:
+        # separating initially bonded bodies releases their tensile reaction.
+        self.orient = -1.
         self.normal_response = resp * self.orient
         self.Sg, self.Pg = sn * self.orient, pn * self.orient
-        if not np.mean(np.diag(self.Pg)) < 0:
-            raise ValueError("Opening does not reduce compression; check the normal orientation.")
+        if not np.mean(np.diag(self.Pg)) > 0:
+            raise ValueError("Nonpositive normal separation stiffness; verify the boundary discretization.")
         self.n = n
         self.s0 = np.sum(closed.tangent * closed.base_traction, axis=1)
         self.p0 = -np.sum(closed.normal * closed.base_traction, axis=1)
@@ -264,10 +268,10 @@ class OpeningInterface:
         uu, tt = c.boundary.decode(z)
         uu = [v + o for v, o in zip(uu, c.boundary.u0)]
         tt = [v + o for v, o in zip(tt, c.boundary.t0)]
-        for node, (a, i, b, j) in enumerate(c.boundary.pairs):
+        for node, (a, i, b, j) in enumerate(c.pairs):
             uu[a][i] += c.tangent[node] * jt[node] + c.normal[node] * self.orient * g[node]
-        it_ = np.array([tt[a][i] for a, i, b, j in c.boundary.pairs])
-        dj = np.array([uu[a][i] - uu[b][j] for a, i, b, j in c.boundary.pairs])
+        it_ = np.array([tt[a][i] - c.boundary.t0[a][i] for a, i, b, j in c.pairs])
+        dj = np.array([uu[a][i] - uu[b][j] for a, i, b, j in c.pairs])
         shear = np.sum(it_ * c.tangent, axis=1)
         comp = -np.sum(it_ * c.normal, axis=1)
         gap = self.orient * np.sum(dj * c.normal, axis=1)
@@ -290,6 +294,9 @@ class OpeningInterface:
         values["converged"] = all(values[k] <= 1e-8 for k in (
             "boundary_relative", "constitutive_relative", "normal_jump_relative", "penetration_relative",
             "tension_relative", "open_traction_relative"))
+        if any('equilibrium' in r for r in c.regions):
+            from ..equilibrium import raw_defects
+            values['equilibrium_compatibility']=raw_defects(c.regions,uu,tt)
         return ContactResult(uu, tt, jt, shear, comp, cap, abs(x[:n]) > 1e-8, values), gap
 
     def follow(self, law, *, mode="displacement", dm0=None, m_max=None, max_steps=300, grow=1.5,
@@ -402,12 +409,14 @@ class OpeningInterface:
         s_now = self.s0 + S @ prev_t + Sg @ prev_g
         p_now = self.p0 + P @ prev_t + Pg @ prev_g
         cf = self.cfac * ~self.debonded
+        cohesion=np.broadcast_to(law.cohesion,(n,))
+        pressure=np.broadcast_to(np.asarray(pressure,float),(n,))
         strength = law.cohesion * cf + law.friction * np.maximum(p_now - pressure, 0)
         st = np.where(prev_g > 1e-12 * L, 3, np.where(np.abs(s_now) >= lam * strength * (1 - 1e-9),
                                                        np.where(s_now > 0, 1, 2), 0))  # 0 stick 1 slide+ 2 slide- 3 open
         st[self.force_open] = 3
         seen = set()
-        tf = law.friction
+        tf = np.broadcast_to(law.friction,(n,))
         for it in range(max_iter):
             key = st.tobytes()
             if key in seen:
@@ -422,7 +431,7 @@ class OpeningInterface:
             b[:n][op_] = -s_now[op_]
             A[n + np.flatnonzero(op_), :n] = P[op_]
             A[n + np.flatnonzero(op_), n:] = Pg[op_]
-            b[n:][op_] = -(p_now[op_] - pressure)
+            b[n:][op_] = -(p_now[op_] - pressure[op_])
             cl = ~op_
             A[n + np.flatnonzero(cl), n + np.flatnonzero(cl)] = 1.
             b[n:][cl] = -prev_g[cl]
@@ -432,9 +441,9 @@ class OpeningInterface:
                 m = st == code
                 if m.any():
                     idx = np.flatnonzero(m)
-                    A[idx, :n] = S[m] - sg * lam * tf * P[m]
-                    A[idx, n:] = Sg[m] - sg * lam * tf * Pg[m]
-                    b[idx] = -(s_now[m] - sg * lam * (law.cohesion * cf[m] + tf * (p_now[m] - pressure)))
+                    A[idx, :n] = S[m] - sg * lam * tf[m,None] * P[m]
+                    A[idx, n:] = Sg[m] - sg * lam * tf[m,None] * Pg[m]
+                    b[idx] = -(s_now[m] - sg * lam * (cohesion[m] * cf[m] + tf[m] * (p_now[m] - pressure[m])))
             try:
                 x = np.linalg.solve(A, b)
             except np.linalg.LinAlgError:

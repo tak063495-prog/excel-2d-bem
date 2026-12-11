@@ -67,7 +67,8 @@ class DenseElastoplasticProblem:
         if self.d not in (2,3) or not isinstance(model.get('regions'),list) or not model['regions']:
             raise ValueError('Dimension 2/3 and nonempty regions required.')
         self._validate_backend(model)
-        if model.get('coupling_mode') not in (None,'dry') or model.get('hydraulic_active',False):
+        allowed_modes=(None,'dry','prescribed_pressure') if getattr(self,'allows_prescribed_pressure',False) else (None,'dry')
+        if model.get('coupling_mode') not in allowed_modes or model.get('hydraulic_active',False):
             raise ValueError('Hydraulic coupling is not implemented in P4.')
         elastic_model=copy.deepcopy(model);elastic_model.setdefault('solver',{})['backend']='dense'
         for spec in elastic_model['regions']:
@@ -87,7 +88,7 @@ class DenseElastoplasticProblem:
                 if supports:raise ValueError('Plastic supports require an MC region.')
                 continue
             if not supports:raise ValueError('P4 MC regions require a full fixed support partition.')
-            parameters=MCParameters(material['E'],material['nu'],material['c'],material['phi_deg'],material.get('psi_deg',0.),material.get('tensile_strength'))
+            parameters=MCParameters(material['E'],material['nu'],material['c'],material['phi_deg'],material.get('psi_deg',0.),material.get('tensile_strength'),material.get('zero_psi_tension_apex',False))
             cells=self._support_cells(r,supports)
             for cell in cells:
                 self.region_cells[index].append(len(self.bindings));self.bindings.append((index,cell,parameters))
@@ -209,7 +210,7 @@ class DenseElastoplasticProblem:
         for i,(_,cell,p) in enumerate(self.bindings):
             vector_e=epsilon[i*self.ke:(i+1)*self.ke]
             full=np.zeros(6);full[self.eindices]=vector_e;strain=tensor(full)
-            trial=integrate(strain if self.d==3 else strain[:2,:2],p,parent.plastic_states[i],self.state)
+            trial=integrate(strain if self.d==3 else strain[:2,:2],p,parent.plastic_states[i],self.state,need_tangent=jacobian)
             trials.append(trial);values.extend(vector(p.elastic.stress(trial.state.plastic_strain))[self.pindices]/p.E)
             if jacobian:
                 C=np.column_stack([vector(p.elastic.stress(tensor(np.eye(6)[j]))) for j in range(6)])
@@ -379,5 +380,8 @@ def solve_elastoplastic(model):
     elif method=='reduced_fmm':
         from .fmm_elastoplastic import FMMElastoplasticProblem
         problem=FMMElastoplasticProblem(model)
+    elif method=='prescribed_reduced_lu':
+        from .prescribed_plastic import PrescribedPlasticProblem
+        problem=PrescribedPlasticProblem(model)
     else:raise ValueError('Unknown nonlinear method.')
     return problem.solve_path(factors)

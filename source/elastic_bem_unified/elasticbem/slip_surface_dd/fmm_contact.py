@@ -284,14 +284,21 @@ class DisplacementGravityFMM(GravityFMM):
 
 def gravity_rhs(region, **override):
     """Boundary gravity vector by the (displacement-only) GravityFMM."""
+    if 'body_patches' in region:
+        from ..body_patches import boundary_rhs
+        from ..equilibrium import balance_rhs
+        value,report=boundary_rhs(region)
+        return balance_rhs(region,value),report
     mesh, mat = region["mesh"], region["mat"]
     if mat.gamma == 0:
-        return np.zeros_like(mesh.x), dict(active=False)
+        from ..equilibrium import balance_rhs
+        return balance_rhs(region,np.zeros_like(mesh.x)), dict(active=False)
     kw = dict(p=env("DD_BEM_GRAV_P", 8, int), leaf=env("DD_BEM_GRAV_LEAF", 4, int), theta=env("DD_BEM_GRAV_THETA", .5))
     kw.update(override)
     op = DisplacementGravityFMM(mesh, mat, mesh.x, max_points=200_000_000, **kw)
     u, _ = op.evaluate()
-    return u, op.report
+    from ..equilibrium import balance_rhs
+    return balance_rhs(region, u), op.report
 
 
 def unknown_maps(action):
@@ -734,10 +741,10 @@ class FastLinear:
         return X
 
     def _jump_rhs(self, directions):
-        a = self.action; count = len(a.pairs)
+        a = self.action; count = len(self.c.pairs)
         rhs = np.zeros((self.n, count))
         by_region = {}
-        for col, (ra, i, rb, j) in enumerate(a.pairs):
+        for col, (ra, i, rb, j) in enumerate(self.c.pairs):
             by_region.setdefault(ra, []).append((col, i))
         for k, items in by_region.items():
             op = a.regions[k]["op"]; nk = len(a.regions[k]["mesh"].x); s = slice(a.offsets[k], a.offsets[k + 1])

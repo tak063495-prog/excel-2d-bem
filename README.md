@@ -4,6 +4,8 @@
 入力、オートメッシュ、dense/FMM演算、GMRES、内部変位・応力、結果出力をWindows版Excel内で実行します。
 通常の解析にPythonや外部の数値計算DLLは不要です。
 
+EXSSAS多層地盤の指定水圧・内部塑性・安全率推定は、別の任意の[Python追加機能](tools/exssas/README.md)です。Excelからの起動用シートも構築できます。推定値、解析上限、未解決の数値試行を区別し、セル間の強度超過とメッシュ依存を別途確認します。
+
 ## ダウンロードと実行
 
 - [VBA組込済みExcelブック](outputs/bem_vba_stage3/Elastic_BEM_VBA_Full.xlsm)

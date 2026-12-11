@@ -14,5 +14,7 @@ Private Sub Workbook_SheetChange(ByVal Sh As Object, ByVal Target As Range)
     Case "材料", "領域", "輪郭2D", "境界条件", "接合", "評価点"
         If Target.row + Target.Rows.Count - 1 < FIRST_ROW Then Exit Sub
         MarkChanged
+    Case "EXSSAS安全率"
+        If Not Intersect(Target, Sh.Range("C5:C15,D10")) Is Nothing Then BEMEXSSASChanged
     End Select
 End Sub

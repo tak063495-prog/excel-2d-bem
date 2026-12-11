@@ -20,8 +20,17 @@ class Coulomb:
     friction: float
 
     def __post_init__(self):
-        if not np.isfinite([self.cohesion, self.friction]).all() or min(self.cohesion, self.friction) < 0:
-            raise ValueError("Coulomb cohesion and tan(phi) must be finite and nonnegative.")
+        c, f = np.broadcast_arrays(np.asarray(self.cohesion, float), np.asarray(self.friction, float))
+        if c.ndim > 1 or not np.isfinite(c).all() or not np.isfinite(f).all() or np.any(c < 0) or np.any(f < 0):
+            raise ValueError("Coulomb cohesion and tan(phi) must be finite nonnegative scalars or nodal fields.")
+        if c.ndim:
+            c, f = c.copy(), f.copy()
+            c.setflags(write=False); f.setflags(write=False)
+            object.__setattr__(self, 'cohesion', c)
+            object.__setattr__(self, 'friction', f)
+        else:
+            object.__setattr__(self, 'cohesion', float(c))
+            object.__setattr__(self, 'friction', float(f))
 
     def reduced(self, factor):
         if not np.isfinite(factor) or factor <= 0:
@@ -47,6 +56,15 @@ class ContactResult:
 class ClosedInterface:
     """Dense reference response for one internal cut with zero normal jump."""
 
+    def _select_pairs(self, model, action):
+        legacy = (len(model.get('interfaces', [])) == 1 and len(model.get('regions', [])) == 2
+                  and not any('contact' in i for i in model['interfaces']))
+        self.pairs = action.pairs if legacy else [p for p in action.pairs if p[1] in action.regions[p[0]]['contact_nodes']]
+        if not self.pairs:
+            raise ValueError('Mark at least one interface contact=true in a layered model.')
+        selected = {(a, i) for a, i, b, j in self.pairs}
+        self.interface_groups = [g for g in action.groups if g[0] == 'interface' and g[1][0] in selected]
+
     def __init__(self, model, backend=None):
         # backend: "dense" (default, original arithmetic) or the opt-in fast builds of fmm_contact.py
         # ("gravity_fmm", "fmm"); also selectable by the environment variable DD_BEM_BACKEND.
@@ -57,13 +75,17 @@ class ClosedInterface:
             return
         interfaces = model.get("interfaces", [])
         if (model.get("dimension") != 2 or model.get("state", "plane_strain") != "plane_strain"
-                or len(interfaces) != 1 or len(model.get("regions", [])) != 2):
-            raise ValueError("Closed contact requires two plane-strain regions and one conforming interface.")
+                or not interfaces or len(model.get("regions", [])) < 2):
+            raise ValueError("Closed contact requires plane-strain regions and conforming interfaces.")
+        import copy
+        model=copy.deepcopy(model)
+        model['solver']=dict(model.get('solver',{}),backend='dense')
         self.boundary = action = BoundaryActions.from_model(model)
+        self._select_pairs(model, action)
         self.regions = action.regions
         if any(region["selection"]["selected"] != "dense" for region in self.regions):
             raise ValueError("The contact Schur response currently requires dense boundary operators.")
-        self.normal = np.array([self.regions[a]["mesh"].normal[i] for a, i, b, j in action.pairs])
+        self.normal = np.array([self.regions[a]["mesh"].normal[i] for a, i, b, j in self.pairs])
         self.tangent = self.normal[:, [1, 0]] * [-1, 1]
         self.count = len(self.normal)
         self.stress_scale = max(region["mat"].E for region in self.regions)
@@ -71,16 +93,18 @@ class ClosedInterface:
         self.stiffness = self.stress_scale / self.length_scale
         matrix = np.column_stack([action.matvec(column) for column in np.eye(action.n)])
         self.factor = lu_factor(matrix)
-        gravity = [boundary_rhs(region["mesh"], region["mat"])[0] for region in self.regions]
+        from ..equilibrium import balance_rhs
+        from ..body_patches import boundary_rhs as patch_rhs
+        gravity = [balance_rhs(region, (patch_rhs(region) if 'body_patches' in region else boundary_rhs(region["mesh"], region["mat"]))[0]) for region in self.regions]
         self.rhs = np.concatenate([value.ravel() for value in gravity])
         self.bonded = lu_solve(self.factor, self.rhs - action.apply(action.u0, action.t0))
         jump_rhs = np.zeros((action.n, self.count))
-        for col, (a, i, b, j) in enumerate(action.pairs):
+        for col, (a, i, b, j) in enumerate(self.pairs):
             op = self.regions[a]["op"]
             start, end = action.offsets[a:a+2]
             jump_rhs[start:end, col] = op.Hmatrix[:, 2*i:2*i+2] @ self.tangent[col]
         self.response = lu_solve(self.factor, -jump_rhs)
-        interface_groups = [group for group in action.groups if group[0] == "interface"]
+        interface_groups = self.interface_groups
         columns = np.array([c for _, _, c, _ in interface_groups])
         scales = np.array([scale for _, _, _, scale in interface_groups])
         rows = columns[:, None] + [2, 3]
@@ -95,7 +119,7 @@ class ClosedInterface:
             return self.linear.jump_response(directions)
         action = self.boundary
         rhs = np.zeros((action.n, self.count))
-        for col, (a, i, b, j) in enumerate(action.pairs):
+        for col, (a, i, b, j) in enumerate(self.pairs):
             op = self.regions[a]["op"]
             start, end = action.offsets[a:a+2]
             rhs[start:end, col] = op.Hmatrix[:, 2*i:2*i+2] @ directions[col]
@@ -110,8 +134,8 @@ class ClosedInterface:
         t0 = time.perf_counter()
         interfaces = model.get("interfaces", [])
         if (model.get("dimension") != 2 or model.get("state", "plane_strain") != "plane_strain"
-                or len(interfaces) != 1 or len(model.get("regions", [])) != 2):
-            raise ValueError("Closed contact requires two plane-strain regions and one conforming interface.")
+                or not interfaces or len(model.get("regions", [])) < 2):
+            raise ValueError("Closed contact requires plane-strain regions and conforming interfaces.")
         model = copy.deepcopy(model)
         if self.backend == "fmm":
             model["solver"] = fc.operator_settings()
@@ -120,9 +144,10 @@ class ClosedInterface:
         else:
             model["solver"] = dict(backend="dense")
         self.boundary = action = BoundaryActions.from_model(model)
+        self._select_pairs(model, action)
         self.regions = action.regions
         timing["operator_s"] = time.perf_counter() - t0
-        self.normal = np.array([self.regions[a]["mesh"].normal[i] for a, i, b, j in action.pairs])
+        self.normal = np.array([self.regions[a]["mesh"].normal[i] for a, i, b, j in self.pairs])
         self.tangent = self.normal[:, [1, 0]] * [-1, 1]
         self.count = len(self.normal)
         self.stress_scale = max(region["mat"].E for region in self.regions)
@@ -141,7 +166,7 @@ class ClosedInterface:
         self.bonded, self.response = self.linear.solve_bonded_and_jump(
             self.rhs - action.apply(action.u0, action.t0), self.tangent)
         timing["solve_s"] = time.perf_counter() - t
-        interface_groups = [group for group in action.groups if group[0] == "interface"]
+        interface_groups = self.interface_groups
         columns = np.array([c for _, _, c, _ in interface_groups])
         scales = np.array([scale for _, _, _, scale in interface_groups])
         rows = columns[:, None] + [2, 3]
@@ -178,7 +203,7 @@ class ClosedInterface:
             target = shear / self.stress_scale - increment
             limit = law.strength(compression, pressure) / self.stress_scale
             if jacobian:
-                limit_jac = law.friction * (compression > pressure)[:, None] * pressure_jac
+                limit_jac = np.broadcast_to(law.friction, (self.count,))[:, None] * (compression > pressure)[:, None] * pressure_jac
                 return np.where((target > limit)[:, None], shear_jac - limit_jac,
                                 np.where((target < -limit)[:, None], shear_jac + limit_jac, identity))
             return shear / self.stress_scale - np.clip(target, -limit, limit)
@@ -195,11 +220,11 @@ class ClosedInterface:
         uu, tt = self.boundary.decode(z)
         uu = [value + offset for value, offset in zip(uu, self.boundary.u0)]
         tt = [value + offset for value, offset in zip(tt, self.boundary.t0)]
-        for node, (a, i, b, j) in enumerate(self.boundary.pairs):
+        for node, (a, i, b, j) in enumerate(self.pairs):
             uu[a][i] += self.tangent[node] * jump[node]
 
-        interface_t = np.array([tt[a][i] for a, i, b, j in self.boundary.pairs])
-        displacement_jump = np.array([uu[a][i] - uu[b][j] for a, i, b, j in self.boundary.pairs])
+        interface_t = np.array([tt[a][i] - self.boundary.t0[a][i] for a, i, b, j in self.pairs])
+        displacement_jump = np.array([uu[a][i] - uu[b][j] for a, i, b, j in self.pairs])
         shear = np.sum(interface_t * self.tangent, axis=1)
         compression = -np.sum(interface_t * self.normal, axis=1)
         capacity = law.strength(compression, pressure)
@@ -215,5 +240,8 @@ class ClosedInterface:
         # stability checks at the benchmark level.
         values["converged"] = all(values[key] <= 1e-8 for key in (
             "boundary_relative", "constitutive_relative", "normal_jump_relative", "tension_relative"))
+        if any('equilibrium' in r for r in self.regions):
+            from ..equilibrium import raw_defects
+            values['equilibrium_compatibility'] = raw_defects(self.regions, uu, tt)
         return ContactResult(uu, tt, jump, shear, compression, capacity,
                              abs(increment) > 1e-8, values)

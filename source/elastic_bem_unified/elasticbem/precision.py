@@ -27,6 +27,7 @@ def json_safe(v):
     return v
 
 def fields(points,mesh,mat,u,t,policy=None):
+    if getattr(mesh,'requires_body_patch_sources',False):raise ValueError('Interior evaluation of body patches is not implemented; boundary results only.')
     policy=policy or QuadraturePolicy(); points=np.asarray(points,float); d=mesh.dimension; k=mesh.nfield
     requested_policy=policy
     sources=tuple((cell,P) for cell,P in getattr(mesh,'plastic_sources',()) if any(np.any(v) for v in P.effective(mat).coefficients.values()))
