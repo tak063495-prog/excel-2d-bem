@@ -68,6 +68,41 @@ def constant_source_displacement(points,cell,polynomial,mat):
     return u,error
 
 
+def constant_body_fields(points,vertices,mat,body_force):
+    """Exact polygonal constant-force potential and target derivative.
+
+    This is a known source contribution, including outside its polygon.
+    Differentiate the straight-edge gravity primitive before evaluation;
+    no finite difference of nearby displacements or pressure subtraction.
+    """
+    points=np.asarray(points,float);v=np.asarray(vertices,float);force=np.asarray(body_force,float)
+    if mat.dimension!=2 or points.ndim!=2 or points.shape[1]!=2 or v.ndim!=2 or v.shape[1]!=2 or len(v)<3 or force.shape!=(2,) or not all(np.isfinite(x).all() for x in [points,v,force]):
+        raise ValueError('Finite 2D target points, polygon and body force required.')
+    from shapely.geometry import Polygon
+    polygon=Polygon(v)
+    signed=np.sum((v-v[0])[:,0]*np.roll(v-v[0],-1,axis=0)[:,1]-(v-v[0])[:,1]*np.roll(v-v[0],-1,axis=0)[:,0])/2
+    if not polygon.is_valid or polygon.interiors or signed<=0:raise ValueError('Simple positive CCW body polygon required.')
+    if np.array_equal(v[0],v[-1]):v=v[:-1]
+    local=points-v[0];v=v-v[0];u=np.zeros((len(points),2));gradient=np.zeros((len(points),2,2));ue=np.zeros(len(points));ge=np.zeros(len(points))
+    coefficient=(3-4*mat.effective_nu)/(8*np.pi*mat.mu*(1-mat.effective_nu));norm=np.linalg.norm(force)
+    for a,b in zip(v,np.roll(v,-1,axis=0)):
+        edge=b-a;length=np.linalg.norm(edge)
+        if length<=0:raise ValueError('Duplicate body polygon vertex.')
+        normal=np.array([edge[1],-edge[0]])/length;h=(a-local)@normal
+        U,DU,ub,gb=line_potential(local,a,b,mat);ubody=np.einsum('qij,j->qi',U,force)
+        term=.5*h[:,None]*ubody+.25*coefficient*h[:,None]*length*force
+        derivative=.5*(h[:,None,None]*np.einsum('qijl,j->qil',DU,force)-ubody[:,:,None]*normal)
+        derivative-=.25*coefficient*length*np.outer(force,normal)
+        u+=term;gradient+=derivative
+        ue+=.5*abs(h)*ub*norm+128*np.finfo(float).eps*np.linalg.norm(term,axis=1)
+        ge+=.5*(ub+abs(h)*gb)*norm+128*np.finfo(float).eps*np.linalg.norm(derivative,axis=(1,2))
+    strain=(gradient+gradient.transpose(0,2,1))/2;stress=mat.stress(strain)
+    se=ge*(2*mat.mu+3*abs(mat.lam))
+    if not np.isfinite(u).all() or not np.isfinite(stress).all():raise RuntimeError('Nonfinite constant body potential.')
+    reports=[dict(converged=True,method='analytic straight-polygon constant body force',point=x.tolist(),displacement_roundoff_estimate_m=float(a),stress_roundoff_estimate_kPa=float(b)) for x,a,b in zip(points,ue,se)]
+    return SourceFields(u,gradient,strain,stress,reports)
+
+
 def gravity_boundary(mesh,mat,rtol=1e-10,atol=1e-13):
     """Exact P1 constant-gravity boundary source on straight 2D segments.
 

@@ -5,6 +5,7 @@ accepted explicitly. Tangent columns use physical tensor shear strains.
 """
 from dataclasses import dataclass, field
 from itertools import combinations
+from functools import cached_property
 import hashlib
 import numpy as np
 from scipy.optimize import nnls
@@ -43,21 +44,31 @@ class MCParameters:
     phi_deg: float=30.
     psi_deg: float=0.
     tensile_strength: float | None=None
+    zero_psi_tension_apex: bool=False
 
     def __post_init__(self):
         Material(E=self.E,nu=self.nu,dimension=3)
         if not np.isfinite([self.c,self.phi_deg,self.psi_deg]).all() or self.c<0 or not 0<=self.phi_deg<90 or not 0<=self.psi_deg<=self.phi_deg:
             raise ValueError('c>=0, 0<=psi<=phi<90 degrees required.')
         if self.tensile_strength is not None: raise ValueError('Tensile cutoff is not implemented in P3; leave tensile_strength unspecified.')
-    @property
+        if not isinstance(self.zero_psi_tension_apex,bool) or self.zero_psi_tension_apex and self.psi_deg!=0:
+            raise ValueError('Composite tension-apex flow requires explicit psi=0 and a boolean option.')
+    @cached_property
     def elastic(self): return Material(E=self.E,nu=self.nu,dimension=3)
-    @property
-    def principal_C(self): return 2*self.elastic.mu*np.eye(3)+self.elastic.lam*np.ones((3,3))
-    @property
-    def yield_normals(self): return self._normals(self.phi_deg)
-    @property
-    def flow_normals(self): return self._normals(self.psi_deg)
-    @property
+    @cached_property
+    def principal_C(self):
+        value=2*self.elastic.mu*np.eye(3)+self.elastic.lam*np.ones((3,3));value.setflags(write=False);return value
+    @cached_property
+    def yield_normals(self):
+        normals=self._normals(self.phi_deg)
+        value=np.vstack([normals,np.ones(3)/3]) if self.composite_apex else normals;value.setflags(write=False);return value
+    @cached_property
+    def flow_normals(self):
+        normals=self._normals(self.psi_deg)
+        value=np.vstack([normals,np.ones(3)]) if self.composite_apex else normals;value.setflags(write=False);return value
+    @cached_property
+    def composite_apex(self):return self.zero_psi_tension_apex and self.c==0 and self.phi_deg>0
+    @cached_property
     def intercept(self): return 2*self.c*np.cos(np.deg2rad(self.phi_deg))
     @staticmethod
     def _normals(angle):
@@ -97,7 +108,7 @@ class PlasticState:
 @dataclass(frozen=True)
 class MaterialTrial:
     state: PlasticState
-    tangent: np.ndarray
+    tangent: np.ndarray | None
     multipliers: np.ndarray
     active_faces: tuple
     parent_fingerprint: str
@@ -124,7 +135,7 @@ def _principal_return(trial,parameters):
         if residual>1e-10*max(np.linalg.norm(dep),1e-12): raise ConstitutiveError('RETURN_FAILURE','Zero-strength deviatoric flow could not be represented.')
         return s,multipliers,tuple(range(6)),np.ones((3,3))/3,'hydrostatic_line'
     if np.max(F@trial-k)<=tol:
-        return trial.copy(),np.zeros(6),(),np.eye(3),'elastic'
+        return trial.copy(),np.zeros(len(F)),(),np.eye(3),'elastic'
     index={pair:i for i,pair in enumerate(PAIRS)}
     branches=[('face',[(0,2)]),('edge_max',[(0,2),(1,2)]),('edge_min',[(0,1),(0,2)])]
     for branch,pairs in branches:
@@ -135,7 +146,7 @@ def _principal_return(trial,parameters):
         if np.min(lam)<-1e-12: continue
         lam=np.maximum(lam,0.);s=trial-C@g.T@lam
         if np.max(F@s-k)>tol or np.any(np.diff(s)>tol): continue
-        all_lam=np.zeros(6);all_lam[list(active)]=lam
+        all_lam=np.zeros(len(F));all_lam[list(active)]=lam
         J=np.eye(3)-C@g.T@np.linalg.solve(K,f)
         return s,all_lam,active,J,branch
     if parameters.phi_deg>0:
@@ -143,7 +154,7 @@ def _principal_return(trial,parameters):
         s=np.full(3,apex);dep=np.linalg.solve(C,trial-s)
         multipliers,residual=nnls(G.T,dep,maxiter=500)
         if residual<=1e-10*max(np.linalg.norm(dep),1e-12):
-            return s,multipliers,tuple(range(6)),np.zeros((3,3)),'apex'
+            return s,multipliers,tuple(range(len(F))),np.zeros((3,3)),'zero_psi_tension_apex' if parameters.composite_apex and multipliers[-1]>0 else 'apex'
     raise ConstitutiveError('NO_ADMISSIBLE_RETURN','No admissible MC flow return; in particular psi=0 cannot remove a hydrostatic tensile trial above the apex.')
 
 
@@ -226,10 +237,11 @@ def _plane_stress(strain,parameters,parent):
     return full_strain,s_trial,s,rotation,multipliers,active,condensed,branch
 
 
-def integrate(strain,parameters,parent=None,state='three_dimensional'):
+def integrate(strain,parameters,parent=None,state='three_dimensional',*,need_tangent=True):
     parent=PlasticState() if parent is None else parent
     before=parent.fingerprint();value=np.asarray(strain,float)
     if state not in ('three_dimensional','plane_strain','plane_stress'): raise ValueError('Unsupported strain state.')
+    if parameters.zero_psi_tension_apex and state=='plane_stress':raise ValueError('Composite tension-apex flow supports plane strain and 3D only.')
     d=3 if state=='three_dimensional' else 2
     if value.shape!=(d,d) or not np.isfinite(value).all() or not np.allclose(value,value.T,atol=1e-14,rtol=1e-13):
         raise ValueError('Finite symmetric total-strain tensor matching state required.')
@@ -242,8 +254,8 @@ def integrate(strain,parameters,parent=None,state='three_dimensional'):
         trial=parameters.elastic.stress(epsilon-parent.plastic_strain)
         s_trial,rotation=np.linalg.eigh(trial);s_trial=s_trial[::-1];rotation=rotation[:,::-1]
         s,multipliers,active,J,branch=_principal_return(s_trial,parameters)
-        D=_spectral_tangent(s_trial,s,J,rotation,parameters)
-        if state=='plane_strain': D=D[np.ix_([0,1,3],[0,1,3])]
+        D=_spectral_tangent(s_trial,s,J,rotation,parameters) if need_tangent else None
+        if state=='plane_strain' and D is not None: D=D[np.ix_([0,1,3],[0,1,3])]
     flow=parameters.flow_normals.T@multipliers
     dep=rotation@np.diag(flow)@rotation.T
     dep=(dep+dep.T)/2
@@ -258,17 +270,19 @@ def integrate(strain,parameters,parent=None,state='three_dimensional'):
     violation=float(max(0.,np.max(f))/scale)
     complementarity=float(np.max(abs(multipliers*f))/(scale*max(np.linalg.norm(multipliers),1e-12)))
     plane_constraint=float(np.max(abs(stress[2]))/scale) if state=='plane_stress' else 0.
-    if max(residual,violation,complementarity,plane_constraint)>1e-8 or not np.isfinite(D).all():
+    if max(residual,violation,complementarity,plane_constraint)>1e-8 or D is not None and not np.isfinite(D).all():
         raise ConstitutiveError('LOCAL_TOLERANCE_UNMET','Constitutive consistency/complementarity/tangent check failed.')
     dev=dep-np.trace(dep)*np.eye(3)/3
     candidate=PlasticState(epsilon,ep,stress,parent.equivalent_plastic_strain+float(np.sqrt(2*np.sum(dev*dev)/3)),parent.step+1)
-    D=np.array(D);D.setflags(write=False);multipliers=np.array(multipliers);multipliers.setflags(write=False)
+    if D is not None:D=np.array(D);D.setflags(write=False)
+    multipliers=np.array(multipliers);multipliers.setflags(write=False)
     assert parent.fingerprint()==before
     report=dict(converged=True,state=state,branch=branch,normalized_constitutive_residual=residual,
                 normalized_yield_violation=violation,normalized_complementarity=complementarity,
                 normalized_plane_stress_constraint=plane_constraint,
+                tangent_computed=D is not None,
                 plastic_work_increment_kPa=float(np.sum(stress*dep)),
                 tangent_components=['xx','yy','zz','xy','yz','zx'] if d==3 else ['xx','yy','xy'],
                 tangent_strain_convention='physical tensor shear, not engineering shear',
                 thickness_strain=float(epsilon[2,2]),principal_trial=s_trial.tolist(),principal_stress=s.tolist())
-    return MaterialTrial(candidate,D,multipliers,tuple(PAIRS[i] for i in active),before,report)
+    return MaterialTrial(candidate,D,multipliers,tuple(PAIRS[i] if i<6 else ('tension_apex',) for i in active),before,report)

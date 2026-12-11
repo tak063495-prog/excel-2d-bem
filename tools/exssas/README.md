@@ -1,6 +1,35 @@
-# EXSSAS多層地盤のBEM接触試算（検証中）
+# EXSSAS多層地盤のBEM安全率推定
 
 元Excelのマクロを実行・転載せず、12層などの多層入力を読み取る入口。元ブックを保存せず、材料・γt/γsat・γw・部分水位・上載荷重・探索条件を区別してJSONへ残す。保存済みのFsは解析入力に使わない。
+
+## 地盤全体の弾塑性経路
+
+`run_plastic.py`は切断面を仮定せず、全ての材料境界を結合し、地盤内部の固定塑性セルと境界積分を連成する。2D平面ひずみ・指定水圧・微小変形を対象とする追加のPython経路であり、従来のVBA弾性ソルバーとは区別する。
+
+```powershell
+$env:PYTHONPATH='source/elastic_bem_unified'
+$env:OPENBLAS_NUM_THREADS='1'
+python tools/exssas/run_plastic.py EXSSAS_input.xlsm --out continuum_trial --fs 1.15 --spacing 3 --cell-area 40 --cohesionless-cell-area 2 --surface-layer 5 --surface-depth .1 --surface-area .005 --max-unknowns 8000 --memory-mb 4096 --global-interval
+python tools/exssas/audit_plastic.py continuum_trial --out continuum_spatial_audit.json
+```
+
+強度低減はc/F、atan(tanφ/F)に限り、自重・指定水圧・上載荷重は低減しない。自重・水圧を0～1で載荷し、続く1～2で上載荷重を追加する。せん断流れはψ=0°。c=0の引張頂点に限り、ゼロ引張の関連頂点流れを明示的に追加する。この補完を純粋な体積不変MCの直接解とは呼ばない。旧MC則と未対応の連成経路の既定動作は変更しない。
+
+既知体積力を解析的な多角形境界積分で評価し、別の適応積分と照合する。塑性源も閉形式だけに依存せず、独立したP2積分、必要時に高精度の弱特異積分と比較する。応力写像の失敗時だけ50桁のGauss積分を使う。許容値を緩めず、2回連続の改善・評価点数・メモリ予算を守る。線形／構成則／合力／モーメントの元の残差が通過した状態だけを保存する。
+
+非線形刻みが解けない場合は、受理済み状態を保持したまま刻みを二分する。数値回復の予算切れは`UNRESOLVED_*`とし、Fs=0や物理破壊を割り当てない。`--resume prior/result.json`は完全なモデル署名・状態チェックサム・独立な物理残差を再検査する。
+
+`--global-interval`は、収束した試行Fsが乾燥c=0自由面から得る解析上限に0.005以内まで近づいた場合だけ、`safety_factor_estimate`と区間を出力する。例えば1.15と1.154885705の間の中点は1.152442853。ただし下端は厳密な下界ではなく、`qualified=false`を明示し、確定した最小値を意味する`global_safety_factor`には値を入れない。上端は非収束試行でも破壊試行でもない。
+
+`audit_plastic.py`は保存状態を別に組み立て直し、セル中心に加えて各セルの内部の別の点を評価する。中心の収束だけではセル間のMC強度超過が残ることがある。`maximum_normalized_yield_excess`、面積重み付き超過、元のコロケーション残差と、境界・塑性セル・表層帯を変えた結果を比較してから採用する。積分精度の合格を空間精度の証明に置き換えない。
+
+比較用の`--flow davis`は、元のψ=0をDavisの関連流れへ換算する近似。まず元のc・tanφをFsで低減し、そのφに対してβ=cosφ、c*=βc、φ*=atan(βtanφ)、ψ*=φ*を適用する。直接の非関連流れとは別のモデルであり、入力ψを隠れて置き換える既定動作ではない。解析上限にもDavis用の式を使い、`flow_model`を結果へ記録する。
+
+## Excelからの起動
+
+`tools/exssas/build_excel.py --source outputs/bem_vba_stage3/Elastic_BEM_VBA_Full.xlsm --out build_exssas`で、元ブックを変更せず追加シート付きのコピーを作れる。構築時だけWindows Excel・pywin32・oletoolsとVBAプロジェクトへのアクセス許可が必要。出力ブックと同じフォルダへ`tools/exssas`と`source/elastic_bem_unified`を置き、requirementsを導入する。
+
+「EXSSAS安全率」C6に元入力、C7にPython実行ファイルを指定して「安全率を計算」を押す。バックグラウンド計算中もExcelを使用でき、「結果を更新」で推定値とその扱いを読み込む。入力変更時は古い推定値を無効化する。詳細・未解決の理由・元入力ハッシュは結果フォルダへ残す。元ブックのマクロは起動しない。
 
 ```powershell
 python -m pip install -r tools/exssas/requirements.txt

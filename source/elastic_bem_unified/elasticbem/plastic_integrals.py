@@ -56,7 +56,7 @@ def _integrands(x,y,n,p,mat,origin,q0,qjac,gradient=True):
     return displacement,np.einsum('qijl,qj->qil',dU,traction)-volume_grad
 
 
-def source_displacement(points,cell,polynomial,mat,rtol=1e-10,atol=1e-13,max_points=5000000):
+def source_displacement(points,cell,polynomial,mat,rtol=1e-10,atol=1e-13,max_points=5000000,max_level=6):
     """Continuous displacement source, including cell faces/edges/corners.
 
     This weak single-layer evaluation is also the boundary load Q used by a
@@ -67,6 +67,7 @@ def source_displacement(points,cell,polynomial,mat,rtol=1e-10,atol=1e-13,max_poi
         raise ValueError('Finite points matching source/material dimension required.')
     if not np.isfinite([rtol,atol]).all() or not 0<rtol<1 or atol<=0 or not isinstance(max_points,(int,np.integer)) or isinstance(max_points,(bool,np.bool_)) or max_points<1:
         raise ValueError('Invalid plastic displacement quadrature controls.')
+    if not isinstance(max_level,int) or isinstance(max_level,bool) or not 2<=max_level<=8:raise ValueError('Plastic displacement refinement level must be in [2,8].')
     p=polynomial.effective(mat);mesh=cell.mesh.recentered();origin=cell.vertices[0]
     results=[];reports=[]
     for world in points:
@@ -74,12 +75,12 @@ def source_displacement(points,cell,polynomial,mat,rtol=1e-10,atol=1e-13,max_poi
         q0=p.divergence(x[None],origin)[0]
         qjac=np.column_stack([p.divergence(x[None],origin,j)[0] for j in range(d)])
         previous=None;consecutive=0;count=0
-        for level in range(7):
+        for level in range(max_level+1):
             total=np.zeros(d)
-            order=([12,20,32,48,72,112,128] if d==2 else [6,8,12,16,24,32,48])[level]
+            order=([12,20,32,48,72,112,128,192,256] if d==2 else [6,8,12,16,24,32,48,64,80])[level]
             for e,(st,distance) in enumerate(closest):
                 on_face=distance<=cell.scale*1e-10
-                if on_face and d==3: s,w=_weak_face_rule(st,[32,48,80,128,192,256,384][level])
+                if on_face and d==3: s,w=_weak_face_rule(st,[32,48,80,128,192,256,384,512,768][level])
                 else: s,w=mesh.integration_rule(e,x,self_param=st if on_face else None,level=level,order=order)
                 keep=w>0;s=s[keep];w=w[keep]  # collapsed fans at an exact corner
                 count+=len(w)
@@ -102,7 +103,7 @@ def source_fields(points,cell,polynomial,mat,rtol=1e-10,u_atol=1e-13,stress_atol
     points=np.asarray(points,float); d=mat.dimension
     if points.ndim!=2 or points.shape[1]!=d or not np.isfinite(points).all() or cell.dimension!=d:
         raise ValueError('Finite source evaluation points must match support/material dimension.')
-    if not np.isfinite([rtol,u_atol,stress_atol]).all() or not 0<rtol<1 or min(u_atol,stress_atol)<=0 or not isinstance(max_level,int) or not 2<=max_level<=6 or not isinstance(max_points,(int,np.integer)) or isinstance(max_points,(bool,np.bool_)) or max_points<1:
+    if not np.isfinite([rtol,u_atol,stress_atol]).all() or not 0<rtol<1 or min(u_atol,stress_atol)<=0 or not isinstance(max_level,int) or isinstance(max_level,bool) or not 2<=max_level<=8 or not isinstance(max_points,(int,np.integer)) or isinstance(max_points,(bool,np.bool_)) or max_points<1:
         raise ValueError('Invalid plastic-source quadrature controls.')
     p=polynomial.effective(mat); mesh=cell.mesh.recentered(); origin=cell.vertices[0]
     uu=[]; gg=[]; ss=[]; reports=[]
@@ -118,7 +119,7 @@ def source_fields(points,cell,polynomial,mat,rtol=1e-10,u_atol=1e-13,stress_atol
         previous=None; consecutive=0; count=0
         for level in range(max_level+1):
             uv=np.zeros(d); grad=np.zeros((d,d))
-            order=([12,20,32,48,72,112,128] if d==2 else [6,8,12,16,24,32,48])[level]
+            order=([12,20,32,48,72,112,128,192,256] if d==2 else [6,8,12,16,24,32,48,64,80])[level]
             for e in range(mesh.ne):
                 s,w=mesh.integration_rule(e,x,level=level,order=order)
                 count+=len(w)

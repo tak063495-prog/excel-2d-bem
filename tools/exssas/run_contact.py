@@ -25,13 +25,16 @@ from elasticbem.slip_surface_dd.srm import continue_strength
 from exssas_ground import partition, read_ground, write_json
 
 
-def contact_model(ground, circle, *, young, poisson, spacing, arc_spacing,moving_polygon=None,body_patches=False,contact_spacing=None):
+def contact_model(ground, circle, *, young, poisson, spacing, arc_spacing,moving_polygon=None,body_patches=False,contact_spacing=None,bonded_only=False):
     if ground['kh'] != 0:
         raise ValueError('Static import only; seismic force is not silently discarded')
     if not np.isfinite([*(circle or []), young, poisson, spacing, arc_spacing]).all() or min(young, spacing, arc_spacing) <= 0 or not -1 < poisson < .5:
         raise ValueError('Invalid circle, elastic constants or discretization')
     parts = partition(ground)
-    if moving_polygon is not None:
+    if bonded_only:
+        if circle is not None or moving_polygon is not None or contact_spacing is not None:raise ValueError('Bonded continuum model does not take a selected cut or contact spacing')
+        disk=None
+    elif moving_polygon is not None:
         disk=Polygon(moving_polygon)
         if not disk.is_valid or disk.area<=0:raise ValueError('Valid nonempty moving polygon required')
     else:
@@ -42,7 +45,7 @@ def contact_model(ground, circle, *, young, poisson, spacing, arc_spacing,moving
     # The final panel builder already stores 9 decimal places. Apply that
     # precision before noding as well, so nominally collinear cut mouths do
     # not leave 1-ulp loops or disappear during polygonization.
-    disk=set_precision(disk,1e-9)
+    if disk is not None:disk=set_precision(disk,1e-9)
     if moving_polygon is not None:
         mouths=list(disk.exterior.coords[:-1])
         for part in parts:
@@ -61,8 +64,8 @@ def contact_model(ground, circle, *, young, poisson, spacing, arc_spacing,moving
         xmin,ymin,xmax,ymax=ground['audit']['bounds']
         boundaries.extend(LineString([(x,ymin-1),(x,ymax+1)]) for x in [ground['water'][0][0],ground['water'][-1][0]])
     if moving_polygon is not None and disk.difference(domain).area>1e-8:raise ValueError('Moving polygon must remain inside the source domain')
-    cut = disk.boundary.intersection(domain)
-    if cut.is_empty or cut.length == 0 or domain.intersection(disk).area < 1e-8 or domain.difference(disk).area < 1e-8:
+    cut = None if bonded_only else disk.boundary.intersection(domain)
+    if not bonded_only and (cut.is_empty or cut.length == 0 or domain.intersection(disk).area < 1e-8 or domain.difference(disk).area < 1e-8):
         raise ValueError('Circle does not cut the ground into nonempty pieces')
     refine=None
     if contact_spacing is not None:
@@ -70,7 +73,7 @@ def contact_model(ground, circle, *, young, poisson, spacing, arc_spacing,moving
         lines=[cut] if cut.geom_type=='LineString' else [line for line in cut.geoms if line.geom_type=='LineString']
         points=[line.interpolate(t).coords[0] for line in lines for t in np.linspace(0,line.length,max(2,math.ceil(line.length/contact_spacing)+1))]
         refine=(points,contact_spacing,.5)
-    faces = list(polygonize(unary_union([*boundaries, cut])))
+    faces = list(polygonize(unary_union(boundaries if bonded_only else [*boundaries, cut])))
     pieces = []
     for face in faces:
         pt = face.representative_point()
@@ -81,7 +84,7 @@ def contact_model(ground, circle, *, young, poisson, spacing, arc_spacing,moving
         # Round only at numerical geometry precision, retain all original data
         # and both sides of each conforming interface.
         coords = [(round(x,9),round(y,9)) for x,y in orient(face,sign=1).exterior.coords[:-1]]
-        pieces.append(dict(owner=owner, vertices=coords, moving=disk.covers(pt)))
+        pieces.append(dict(owner=owner, vertices=coords, moving=False if bonded_only else disk.covers(pt)))
     if body_patches:
         # Merge only continuous-pressure subdomains of the same physical
         # material. Profile endpoints retain explicit interfaces for jumps.

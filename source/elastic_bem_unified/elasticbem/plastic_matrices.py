@@ -38,11 +38,14 @@ def constant_source_matrices(points,cell,mat,components,gradient=False,rtol=1e-1
     if not np.isfinite([rtol,u_atol,stress_atol]).all() or not 0<rtol<1 or min(u_atol,stress_atol)<=0 or not isinstance(max_points,int) or isinstance(max_points,bool) or max_points<1:
         raise ValueError('Invalid source-matrix quadrature controls.')
     basis=np.array([PolynomialStress(cell.center,{(0,)*d:tensor(np.eye(6)[j])*mat.E}).effective(mat).coefficients[(0,)*d] for j in components])
+    analytic=None
     if d==2:
-        analytic=_analytic_matrices2d(points,cell,mat,basis,gradient,rtol,u_atol,stress_atol,max_points)
-        if analytic is not None:return analytic
+        analytic=_analytic_matrices2d(points,cell,mat,basis,gradient,rtol,u_atol,stress_atol,max_points,partial=True)
+        if all(report['converged'] for report in analytic[2]):return analytic
     mesh=cell.mesh.recentered();origin=cell.vertices[0];count_basis=len(basis);uu=[];ee=[];reports=[]
-    for world in points:
+    for point_index,world in enumerate(points):
+        if analytic is not None and analytic[2][point_index]['converged']:
+            uu.append(analytic[0][point_index]);ee.append(analytic[1][point_index]);reports.append(analytic[2][point_index]);continue
         x=world-origin;closest=[mesh.closest(e,x) for e in range(mesh.ne)]
         on_surface=min(distance for st,distance in closest)<=cell.scale*1e-10
         if gradient and on_surface:raise ValueError('Source-face strain needs an explicit side.')
@@ -85,7 +88,7 @@ def constant_source_matrices(points,cell,mat,components,gradient=False,rtol=1e-1
     return np.asarray(uu).reshape(-1,d,count_basis),np.asarray(ee).reshape(-1,d,d,count_basis),reports
 
 
-def _analytic_matrices2d(points,cell,mat,basis,gradient,rtol,u_atol,stress_atol,max_points):
+def _analytic_matrices2d(points,cell,mat,basis,gradient,rtol,u_atol,stress_atol,max_points,partial=False):
     if cell.mesh.ne>max_points:raise RuntimeError('Constant-source matrix evaluation budget exceeded.')
     local=points-cell.vertices[0];vertices=cell.vertices-cell.vertices[0];n=len(points);k=len(basis)
     value=np.zeros((n,2,k));grad=np.zeros((n,2,2,k));ue=np.zeros((n,k));se=np.zeros((n,k))
@@ -101,8 +104,9 @@ def _analytic_matrices2d(points,cell,mat,basis,gradient,rtol,u_atol,stress_atol,
     inside=np.all(local@cell.equations[:,:2].T+cell.equations[:,2]<0,axis=1)
     stress=mat.stress(np.moveaxis(strain,-1,1))-inside[:,None,None,None]*basis[None]
     se=se*(2*mat.mu+3*abs(mat.lam))+128*np.finfo(float).eps*inside[:,None]*np.linalg.norm(basis,axis=(1,2))
-    if not np.all(ue<=u_atol+rtol*np.linalg.norm(value,axis=1)):return None
-    if gradient and not np.all(se<=stress_atol+rtol*np.linalg.norm(stress,axis=(2,3))):return None
-    reports=[dict(converged=True,method='analytic constant 2D matrix',evaluations=cell.mesh.ne,
-                  displacement_roundoff_estimate_m=a.tolist(),stress_roundoff_estimate_kPa=b.tolist() if gradient else None) for a,b in zip(ue,se)]
+    allowed=np.all(ue<=u_atol+rtol*np.linalg.norm(value,axis=1),axis=1)
+    if gradient:allowed&=np.all(se<=stress_atol+rtol*np.linalg.norm(stress,axis=(2,3)),axis=1)
+    if not partial and not np.all(allowed):return None
+    reports=[dict(converged=bool(ok),method='analytic constant 2D matrix',evaluations=cell.mesh.ne,
+                  displacement_roundoff_estimate_m=a.tolist(),stress_roundoff_estimate_kPa=b.tolist() if gradient else None) for a,b,ok in zip(ue,se,allowed)]
     return value,strain,reports
