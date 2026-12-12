@@ -11,10 +11,11 @@
     "accuracy_regression.json": "2026-12-13",
     "field_view_regression.json": "2026-12-13",
     "refinement_regression.json": "2026-12-13",
-    "geometry_regression.json": "2026-12-13"
+    "geometry_regression.json": "2026-12-13",
+    "record_regression.json": "2026-12-13"
   },
   "excel_version": "16.0",
-  "pass_count": 144,
+  "pass_count": 148,
   "all_passed": true,
   "tests": [
     {
@@ -1405,6 +1406,32 @@
       "source_report": "geometry_regression.json"
     },
     {
+      "test": "sensitivity warnings and numerical differences survive reimport",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "record_regression.json"
+    },
+    {
+      "test": "legacy flags retained and unknown audit statuses rejected before replacement",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "record_regression.json"
+    },
+    {
+      "test": "unit changes affect only the summary",
+      "status": "PASS",
+      "detail": {
+        "stress_kPa": 101.25620199781753
+      },
+      "source_report": "record_regression.json"
+    },
+    {
+      "test": "native PDF and save-copy preserve warnings, stale export blocked",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "record_regression.json"
+    },
+    {
       "test": "final FMM workbook native sheets, buttons and selectors",
       "status": "PASS",
       "detail": {
@@ -1417,7 +1444,7 @@
       "test": "final embedded VBA sources including FMM match delivered sources",
       "status": "PASS",
       "detail": {
-        "source_count": 33,
+        "source_count": 34,
         "temporary_QA_modules": 0,
         "Python_execution": false
       }

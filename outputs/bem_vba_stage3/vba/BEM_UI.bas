@@ -212,7 +212,7 @@ Public Sub DrawPreview()
     chart.ChartTitle.text = IIf(CurrentDimension() = 2, "2D境界メッシュ（XY）", "3D境界メッシュ（等角投影）")
     chart.HasLegend = True: chart.Legend.position = xlLegendPositionBottom
     chart.ChartArea.Font.name = "Yu Gothic": chart.ChartArea.Font.Size = 10
-    chart.ChartArea.Format.Line.Visible = msoFalse: chart.DisplayBlanksAs = xlNotPlotted
+    chart.ChartArea.Format.line.Visible = msoFalse: chart.DisplayBlanksAs = xlNotPlotted
     total = CLng(WS("操作").Range("B19").Value2)
     stride = MaxLong(1, Ceiling(total / 3000#)): start = 1: i = 0
     For Each name In Models.keys
@@ -260,7 +260,7 @@ Public Sub DrawPreview()
                 series.name = r.RegionName & "/" & CStr(boundary)
                 series.XValues = s.Cells(start, 20).Resize(nrows, 1)
                 series.values = s.Cells(start, 21).Resize(nrows, 1)
-                series.Format.Line.ForeColor.RGB = colors(i Mod 6): series.Format.Line.weight = 1
+                series.Format.line.ForeColor.RGB = colors(i Mod 6): series.Format.line.weight = 1
                 start = start + nrows: i = i + 1
             End If
         Next boundary
@@ -277,7 +277,7 @@ Public Sub DrawPreview()
             series.ChartType = xlXYScatter
             series.MarkerStyle = xlMarkerStyleCircle: series.MarkerSize = 4
             series.MarkerForegroundColor = RGB(65, 80, 96): series.MarkerBackgroundColor = RGB(65, 80, 96)
-            series.Format.Line.Visible = msoFalse
+            series.Format.line.Visible = msoFalse
             start = start + lines.count
         End If
     Next name

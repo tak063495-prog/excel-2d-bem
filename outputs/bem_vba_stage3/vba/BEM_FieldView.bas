@@ -82,7 +82,7 @@ Private Sub Stroke(ByVal s As Worksheet, ByVal a As Double, ByVal b As Double, B
     If Abs(c - a) + Abs(d - b) < 0.01 Then Exit Sub
     Set lineObj = s.shapes.AddLine(a, b, c, d)
     lineObj.name = "Plot_" & lineObj.id: lineObj.Placement = xlFreeFloating
-    With lineObj.Line
+    With lineObj.line
         .ForeColor.RGB = color: .weight = weight
         If arrow Then .EndArrowheadStyle = msoArrowheadTriangle: .EndArrowheadLength = msoArrowheadShort: .EndArrowheadWidth = msoArrowheadNarrow
     End With

@@ -199,7 +199,7 @@ Private Sub CheckResultDate(ByVal path As String, ByVal modelDate As Date)
 End Sub
 Private Function CSVNumber(ByVal text As String, ByVal context As String) As Double
     Dim re As Object: Set re = CreateObject("VBScript.RegExp")
-    re.Pattern = "^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?$"
+    re.pattern = "^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?$"
     If Not re.Test(text) Then Fail context & ": 有限数ではありません。"
     CSVNumber = Val(text)
 End Function
@@ -267,7 +267,7 @@ Public Function ImportCore(ByVal folder As String) As String
                 If d = 3 Then row(4) = p(2)
                 row(14) = StatusBool(values(2 * d + 6), ctx)
                 row(16) = StatusBool(values(2 * d + 8), ctx)
-                Set re = CreateObject("VBScript.RegExp"): re.Pattern = "^[A-Za-z0-9_-]+$"
+                Set re = CreateObject("VBScript.RegExp"): re.pattern = "^[A-Za-z0-9_-]+$"
                 If Not re.Test(values(2 * d + 7)) Then Fail ctx & ": エラーコードが不正です。"
                 row(15) = values(2 * d + 7)
                 For j = 0 To d - 1
@@ -282,9 +282,8 @@ Public Function ImportCore(ByVal folder As String) As String
     Next name
     'Check report before committing any worksheet changes.
     report = ReadUTF8(fso.BuildPath(folder, "report.json"))
-    Set re = CreateObject("VBScript.RegExp"): re.Pattern = """all_requested_checks_passed""\s*:\s*(true|false)"
-    If Not re.Test(report) Then Fail "report.jsonに収束判定がありません。"
-    Set matches = re.Execute(report): passed = (matches(0).SubMatches(0) = "true")
+    Dim audit As Variant
+    audit = ImportedAudit(report, passed)
     boundaryData = RowsMatrix(bound, 13): interiorData = RowsMatrix(interior, 17)
     ClearOutput "境界結果", 13: ClearOutput "内点結果", 17
     If bound.count > 0 Then WS("境界結果").Range("A6").Resize(bound.count, 13).Value2 = boundaryData
@@ -296,7 +295,7 @@ Public Function ImportCore(ByVal folder As String) As String
     LastImportFingerprint = MeshFingerprint
     LastSolvedFingerprint = "": SolvedInterior = Empty: Set SolveData = Nothing
     DiscardOperators
-    ClearAccuracy
+    DisplayImportedAudit audit
     InvalidateView
     WS("境界結果").Range("A3").Value2 = "現在のモデルの解析結果。二次要素の場の節点と幾何節点は異なります。"
     WS("内点結果").Range("A3").Value2 = "現在のモデルの解析結果。積分収束・エラーコード・値取得可否を保持。"

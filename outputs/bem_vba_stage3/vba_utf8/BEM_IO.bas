@@ -282,9 +282,8 @@ Public Function ImportCore(ByVal folder As String) As String
     Next name
     'Check report before committing any worksheet changes.
     report = ReadUTF8(fso.BuildPath(folder, "report.json"))
-    Set re = CreateObject("VBScript.RegExp"): re.Pattern = """all_requested_checks_passed""\s*:\s*(true|false)"
-    If Not re.Test(report) Then Fail "report.jsonに収束判定がありません。"
-    Set matches = re.Execute(report): passed = (matches(0).SubMatches(0) = "true")
+    Dim audit As Variant
+    audit = ImportedAudit(report, passed)
     boundaryData = RowsMatrix(bound, 13): interiorData = RowsMatrix(interior, 17)
     ClearOutput "境界結果", 13: ClearOutput "内点結果", 17
     If bound.Count > 0 Then WS("境界結果").Range("A6").Resize(bound.Count, 13).Value2 = boundaryData
@@ -296,7 +295,7 @@ Public Function ImportCore(ByVal folder As String) As String
     LastImportFingerprint = MeshFingerprint
     LastSolvedFingerprint = "": SolvedInterior = Empty: Set SolveData = Nothing
     DiscardOperators
-    ClearAccuracy
+    DisplayImportedAudit audit
     InvalidateView
     WS("境界結果").Range("A3").Value2 = "現在のモデルの解析結果。二次要素の場の節点と幾何節点は異なります。"
     WS("内点結果").Range("A3").Value2 = "現在のモデルの解析結果。積分収束・エラーコード・値取得可否を保持。"

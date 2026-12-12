@@ -202,6 +202,32 @@ def pore_pressure(ground, x, y):
     return 0.0 if level is None else ground['gamma_water'] * max(level - y, 0)
 
 
+def _surface_has_water(ground, a, b, tolerance=1e-10):
+    """Return whether any positive-width part of a surface edge is wetted.
+
+    Both the surface and each water-profile segment are affine in x. Checking
+    their difference at the overlap endpoints covers the whole overlap and
+    avoids a sampling-dependent safety bound. The right endpoint of the water
+    profile remains half-open, as in water_level. Taking the supremum there
+    is intentional because positive pressure immediately before that endpoint
+    still wets the surface.
+    """
+    x0, x1 = a[0], b[0]
+    surface_slope = (b[1] - a[1]) / (x1 - x0)
+    for wa, wb in zip(ground['water'], ground['water'][1:]):
+        lo, hi = max(x0, wa[0]), min(x1, wb[0])
+        if hi <= lo:
+            continue
+        water_slope = (wb[1] - wa[1]) / (wb[0] - wa[0])
+        # Work relative to each segment to avoid large intercepts. A profile
+        # within the elevation tolerance of the surface cannot certify dryness.
+        values = [(wa[1] - a[1]) + water_slope * (x - wa[0])
+                  - surface_slope * (x - a[0]) for x in (lo, hi)]
+        if max(values) >= -tolerance:
+            return True
+    return False
+
+
 def free_face_bounds(ground):
     """Static MC upper limits from infinitesimal dry c=0 surface wedges.
 
@@ -218,9 +244,7 @@ def free_face_bounds(ground):
             if s['cohesion']!=0 or s['phi']<=0 or s['gamma_t']<=0:continue
             if edge.difference(Polygon(s['polygon']).boundary.buffer(1e-8)).length>1e-7:continue
             if any(q['active'] and min(b[0],q['x2'])>max(a[0],q['x1']) for q in ground['loads']):continue
-            xs=[a[0]+dx*1e-6,(a[0]+b[0])/2,b[0]-dx*1e-6]
-            xs.extend(x for x,y in ground['water'] if a[0]<x<b[0])
-            if any((level:=water_level(ground,x)) is not None and level>=a[1]+dy*(x-a[0])/dx-1e-10 for x in xs):continue
+            if _surface_has_water(ground, a, b):continue
             friction=math.tan(math.radians(s['phi']))
             bounds.append(dict(layer=s['id'],segment=[a,b],surface_angle_deg=math.degrees(math.atan(slope)),
                 static_fs_upper_limit=friction/slope,

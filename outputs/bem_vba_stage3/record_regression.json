@@ -1,0 +1,28 @@
+{
+  "verified_on": "2026-12-13",
+  "all_passed": true,
+  "tests": [
+    {
+      "test": "sensitivity warnings and numerical differences survive reimport",
+      "status": "PASS",
+      "detail": {}
+    },
+    {
+      "test": "legacy flags retained and unknown audit statuses rejected before replacement",
+      "status": "PASS",
+      "detail": {}
+    },
+    {
+      "test": "unit changes affect only the summary",
+      "status": "PASS",
+      "detail": {
+        "stress_kPa": 101.25620199781753
+      }
+    },
+    {
+      "test": "native PDF and save-copy preserve warnings, stale export blocked",
+      "status": "PASS",
+      "detail": {}
+    }
+  ]
+}
