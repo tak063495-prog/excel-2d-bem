@@ -342,7 +342,7 @@ Public Sub LoadSample(ByVal kind As String)
     For Each name In Array("材料", "領域", "輪郭2D", "境界条件", "接合", "評価点")
         Select Case CStr(name)
         Case "領域": count = 13
-        Case "境界条件": count = 8
+        Case "境界条件": count = 12
         Case "評価点": count = 5
         Case Else: count = 4
         End Select

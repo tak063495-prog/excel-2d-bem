@@ -152,3 +152,17 @@ python tools/exssas/run_seepage.py outputs/bem_vba_stage3/example/model.json too
 Y軸を上向きとし、全水頭 H から水圧 p = γw(H − y) を求めます。各三角形の有効体積力は (0, −γtotal) − ∇p です。外周で指定する力学条件には**有効表面力**を使います。全表面力から換算する場合は外向き単位法線 n に対して t′ = t + p n です。外水圧を自動で加える処理はありません。
 
 `seepage.json` に節点の全水頭・間隙水圧、三角形ごとのDarcy流束、流入出量と残差を記録します。`seepage.vtk` をParaViewなどで開くと、三角形メッシュ上の全水頭 `head_m`、水圧 `pressure_kPa`、流束ベクトル `darcy_flux_m_s` を表示できます。`model.json` は水圧を組み込んだモデルです。`report.json` で力学側の収束・釣合いと内点評価を確認し、CSVや `solution.npz` で変位と有効応力を確認します。飽和を仮定するため負圧が生じる場合は停止します。自由水面、不飽和、非定常、変形による透水性の変化、弾塑性の強度低減との連成は対象外です。
+
+## 構造解析の荷重組合せ
+
+Excelから出力した model.json と下記の荷重ファイルで、単一領域の均一温度変化や、複数の弾性領域の外力・強制変位・自重を計算する。出力先は新規ファイルを選ぶ。
+
+```powershell
+$env:PYTHONPATH='source/elastic_bem_unified'
+python tools/exssas/run_structure.py outputs/bem_vba_stage3/example/model.json tools/exssas/loads_example.json structure_result.json
+```
+
+- `cases` の各ケースは、既知表面力 `traction`、既知変位 `displacement`、材料の単位体積重量 `gamma` に掛ける `gravity`、線膨張係数×温度差 `thermal_strain` の4量を指定する。省略値は0。重力を使う場合は各 material に gamma [kN/m³] を設定する。Excel標準例は無重量。
+- `combinations` の係数を成分ごとに合算してから線形弾性解析を行い、組合せ後の応力テンソルから相当応力を求める。2D平面ひずみでは熱膨張が面外で拘束される。水圧・塑性・部分的な体積力は対象外。
+- `sections` は直線辺からなる2D領域内の線分。始点から終点に向かい右側を正法線とし、法線方向を N、接線方向を V、線分中点まわり反時計回りを正の M とする。単位幅あたり、order とその2倍のGauss積分差も出力する。領域の外周・穴・接合を横切る区間は分割して境界から離す。端部の除外距離とメッシュ依存は利用者が確認する。
+- Pythonの2Dモデルは同一領域に反時計回りの外周1本と時計回りの穴を複数指定できる。各ループを閉じ、穴の面にも境界条件を設定する。穴を含む場合は直線要素のみで、二次要素の中間点は辺の中点。交差、接触、穴の入れ子はエラー。Excelの輪郭入力は単一ループのまま。

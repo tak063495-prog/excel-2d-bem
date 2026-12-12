@@ -12,7 +12,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 items = []
 seen = set()
 reports = ['FMM検証結果.json', 'FMM大規模検証結果.json', 'FMM3D二次要素検証結果.json',
-           '演算選択・出力検証結果.json', '境界近傍・入出力検証結果.json', '再確認検証結果.json', 'issue1_regression.json', 'accuracy_regression.json', 'field_view_regression.json', 'refinement_regression.json', 'geometry_regression.json', 'record_regression.json']
+           '演算選択・出力検証結果.json', '境界近傍・入出力検証結果.json', '再確認検証結果.json', 'issue1_regression.json', 'accuracy_regression.json', 'field_view_regression.json', 'refinement_regression.json', 'geometry_regression.json', 'record_regression.json', 'structure_regression.json']
 for filename in reports:
     data = json.loads((OUT / filename).read_text(encoding='utf-8'))
     assert data['all_passed']

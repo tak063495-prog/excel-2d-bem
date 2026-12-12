@@ -122,13 +122,15 @@ Private Sub SetUnknownMaps()
         Set sr = SolveData(name): scaleFactor = sr.Ref.Young / sr.MeshScale
         For Each boundary In sr.Ref.groups.keys
             If Not sr.Ref.InterfaceGroups.Exists(boundary) Then
+                Dim applied As Variant
                 rule = sr.Ref.RuleFor(CStr(boundary))
                 For Each e In sr.Ref.groups(boundary)
                     For l = 1 To sr.Ref.FieldCount
+                        applied = AppliedValues(sr.Ref, rule, CLng(e), l)
                         field = CLng(e) * sr.Ref.FieldCount + l
                         For j = 1 To d
                             cursor = cursor + 1: index = (field - 1) * d + j
-                            sr.SetExternal index, rule(0)(j - 1) = "u", rule(1)(j - 1), cursor, scaleFactor
+                            sr.SetExternal index, rule(0)(j - 1) = "u", applied(j - 1), cursor, scaleFactor
                         Next j
                     Next l
                 Next e
@@ -414,11 +416,12 @@ Public Function SolveCore() As String
     Set interior = New Collection: allGood = SolveConverged
     Call EvaluateAllFields(interior, allGood)
     If InputFingerprint() <> signature Then Fail "‰ðÍ’†‚É“ü—Í‚ª•ÏX‚³‚ê‚Ü‚µ‚½BŒ‹‰Ê‚Í•Û‘¶‚¹‚¸AÄ‰ðÍ‚µ‚Ä‚­‚¾‚³‚¢B"
-    ClearOutput "‹«ŠEŒ‹‰Ê", 13: ClearOutput "“à“_Œ‹‰Ê", 17
+    ClearOutput "‹«ŠEŒ‹‰Ê", 13: ClearOutput "“à“_Œ‹‰Ê", 19
     WS("‹«ŠEŒ‹‰Ê").Range("A6").Resize(boundary.count, 13).Value2 = RowsMatrix(boundary, 13)
     WS("‹«ŠEŒ‹‰Ê").Range("E6:M" & boundary.count + 5).NumberFormat = "0.000000E+00"
     If interior.count > 0 Then
         SolvedInterior = RowsMatrix(interior, 17)
+        WriteMeasures SolvedInterior, interior.count
         WS("“à“_Œ‹‰Ê").Range("A6").Resize(interior.count, 17).Value2 = SolvedInterior
         WS("“à“_Œ‹‰Ê").Range("C6:N" & interior.count + 5).NumberFormat = "0.000000E+00"
     End If
