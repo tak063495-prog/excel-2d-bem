@@ -85,7 +85,7 @@ Public Sub SelectOperator(ByVal sr As CSolveRegion, ByRef remainingMB As Double)
     sr.SelectionJSON = sr.SelectionJSON & ",""dense_estimated_MB"":" & JNum(denseMB) & ",""fmm_estimated_MB"":" & JNum(fmmMB) & ",""selection_seconds"":" & JNum(calibration) & ",""expected_iterations"":" & ExpectedIterations
     sr.SelectionJSON = sr.SelectionJSON & ",""remaining_model_memory_budget_MB"":" & JNum(remainingMB) & ",""prototype_mode"":""VBA_measured_integration_and_matrix_products"",""estimate_is_guarantee"":false}"
     If selected = "fmm" Then
-        Set sr.Fmm = plan: plan.Prepare sr, cacheMB
+        Set sr.fmm = plan: plan.Prepare sr, cacheMB
     Else
         AssembleRegion sr: SetDenseDiagonal sr
     End If

@@ -7,10 +7,11 @@
     "演算選択・出力検証結果.json": "2026-10-09",
     "境界近傍・入出力検証結果.json": "2026-10-09",
     "再確認検証結果.json": "2026-12-13",
-    "issue1_regression.json": "2026-10-09"
+    "issue1_regression.json": "2026-10-09",
+    "accuracy_regression.json": "2026-12-13"
   },
   "excel_version": "16.0",
-  "pass_count": 116,
+  "pass_count": 124,
   "all_passed": true,
   "tests": [
     {
@@ -1030,10 +1031,214 @@
       "source_report": "issue1_regression.json"
     },
     {
+      "test": "low FMM order flagged despite small residual",
+      "status": "PASS",
+      "detail": {
+        "sxx_kPa": 101.25620199781758,
+        "force_ratio_max": 1.8569894937601972e-05,
+        "moment_ratio_max": 1.8154976852452267e-05,
+        "balance_tolerance": 0.0001,
+        "balance_passed": true,
+        "relative_tolerance": 0.001,
+        "fmm": {
+          "status": "review",
+          "p": 4,
+          "mesh_factor": 1,
+          "dof": 384,
+          "max_du_m": 3.7134966435343076e-05,
+          "max_ds_kPa": 1.2533785726943734
+        },
+        "mesh": {
+          "status": "review",
+          "p": 2,
+          "mesh_factor": 2,
+          "dof": 768,
+          "max_du_m": 1.1334391145017414e-05,
+          "max_ds_kPa": 0.4940495127381661
+        }
+      },
+      "source_report": "accuracy_regression.json"
+    },
+    {
+      "test": "high-order FMM and doubled mesh",
+      "status": "PASS",
+      "detail": {
+        "force_ratio_max": 9.706829650282107e-10,
+        "moment_ratio_max": 4.927753944876411e-10,
+        "balance_tolerance": 0.0001,
+        "balance_passed": true,
+        "relative_tolerance": 0.001,
+        "fmm": {
+          "status": "within_tolerance",
+          "p": 8,
+          "mesh_factor": 1,
+          "dof": 384,
+          "max_du_m": 1.9739333735266373e-10,
+          "max_ds_kPa": 9.67236149973516e-06
+        },
+        "mesh": {
+          "status": "within_tolerance",
+          "p": 6,
+          "mesh_factor": 2,
+          "dof": 768,
+          "max_du_m": 3.110351241863464e-09,
+          "max_ds_kPa": 0.00025164692719670256
+        }
+      },
+      "source_report": "accuracy_regression.json"
+    },
+    {
+      "test": "independent force, pure moment and zero load integrals",
+      "status": "PASS",
+      "detail": {
+        "force": {
+          "resultant": [
+            3.9999999999999973,
+            0
+          ],
+          "balance": {
+            "force_ratio": 0.9999999999999953,
+            "moment_ratio": 0.49999999999999767,
+            "moment_xyz": [
+              0,
+              0,
+              -1.9999999999999987
+            ],
+            "moment_units": "kN m/m",
+            "arm_origin_m": [
+              0,
+              0,
+              0
+            ],
+            "traction_norm_integral": 4.000000000000016,
+            "length_m": 1
+          }
+        },
+        "torque": {
+          "resultant": [
+            7.182839392716467e-19,
+            -6.098637220230962e-19
+          ],
+          "balance": {
+            "force_ratio": 4.1046849055248906e-19,
+            "moment_ratio": 0.5808245327066329,
+            "moment_xyz": [
+              0,
+              0,
+              1.3333333333333324
+            ],
+            "moment_units": "kN m/m",
+            "arm_origin_m": [
+              0,
+              0,
+              0
+            ],
+            "traction_norm_integral": 2.295587149392641,
+            "length_m": 1
+          }
+        }
+      },
+      "source_report": "accuracy_regression.json"
+    },
+    {
+      "test": "translated dense square equilibrium",
+      "status": "PASS",
+      "detail": {
+        "force_ratio_max": 2.882246283848804e-12,
+        "moment_ratio_max": 1.0670169365435335e-12,
+        "balance_tolerance": 0.0001,
+        "balance_passed": true,
+        "relative_tolerance": 0.001,
+        "fmm": {
+          "status": "not_applicable"
+        },
+        "mesh": {
+          "status": "within_tolerance",
+          "p": 6,
+          "mesh_factor": 2,
+          "dof": 192,
+          "max_du_m": 1.293062878993112e-14,
+          "max_ds_kPa": 1.0214891155158057e-09
+        }
+      },
+      "source_report": "accuracy_regression.json"
+    },
+    {
+      "test": "failed refinement preserves exportable base solution",
+      "status": "PASS",
+      "detail": {
+        "force_ratio_max": 2.882246283848804e-12,
+        "moment_ratio_max": 1.0670169365435335e-12,
+        "balance_tolerance": 0.0001,
+        "balance_passed": true,
+        "relative_tolerance": 0.001,
+        "fmm": {
+          "status": "not_applicable"
+        },
+        "mesh": {
+          "status": "unresolved",
+          "reason": "要素数の見積もり 32 が上限 16 を超えます。分割数を減らしてください。"
+        }
+      },
+      "source_report": "accuracy_regression.json"
+    },
+    {
+      "test": "absent interior points cannot pass a sensitivity test",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "accuracy_regression.json"
+    },
+    {
+      "test": "3D box mesh comparison and balance",
+      "status": "PASS",
+      "detail": {
+        "force_ratio_max": 1.3792237807099777e-08,
+        "moment_ratio_max": 3.727518346462078e-08,
+        "balance_tolerance": 0.0001,
+        "balance_passed": true,
+        "relative_tolerance": 0.001,
+        "fmm": {
+          "status": "not_applicable"
+        },
+        "mesh": {
+          "status": "within_tolerance",
+          "p": 4,
+          "mesh_factor": 2,
+          "dof": 864,
+          "max_du_m": 4.429818042332029e-10,
+          "max_ds_kPa": 2.068069443339482e-05
+        }
+      },
+      "source_report": "accuracy_regression.json"
+    },
+    {
+      "test": "maximum order does not silently pass",
+      "status": "PASS",
+      "detail": {
+        "force_ratio_max": 2.882334781414056e-12,
+        "moment_ratio_max": 1.0669850984724009e-12,
+        "balance_tolerance": 0.0001,
+        "balance_passed": true,
+        "relative_tolerance": 0.001,
+        "fmm": {
+          "status": "order_limit"
+        },
+        "mesh": {
+          "status": "within_tolerance",
+          "p": 8,
+          "mesh_factor": 2,
+          "dof": 192,
+          "max_du_m": 1.293062878993112e-14,
+          "max_ds_kPa": 1.0214935564079042e-09
+        }
+      },
+      "source_report": "accuracy_regression.json"
+    },
+    {
       "test": "final FMM workbook native sheets, buttons and selectors",
       "status": "PASS",
       "detail": {
-        "sheets": 14,
+        "sheets": 15,
         "buttons": 8,
         "macro_format": 52
       }
@@ -1042,7 +1247,7 @@
       "test": "final embedded VBA sources including FMM match delivered sources",
       "status": "PASS",
       "detail": {
-        "source_count": 30,
+        "source_count": 31,
         "temporary_QA_modules": 0,
         "Python_execution": false
       }
@@ -1082,7 +1287,7 @@
       "test": "Excel native cell error scan",
       "status": "PASS",
       "detail": {
-        "sheets": 14
+        "sheets": 15
       }
     },
     {

@@ -33,7 +33,7 @@ End Sub
 Public Sub ApplyRegion(ByVal sr As CSolveRegion, ByRef traction() As Double, ByRef displacement() As Double, ByRef result() As Double)
     Dim g() As Double, h() As Double, i As Long, j As Long, value As Double
     If sr.backend = "fmm" Then
-        sr.Fmm.Apply traction, displacement, result
+        sr.fmm.Apply traction, displacement, result
     Else
         g = sr.g: h = sr.h: ReDim result(1 To sr.ND)
         For i = 1 To sr.ND

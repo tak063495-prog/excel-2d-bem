@@ -34,6 +34,8 @@ Public Fmm As CFmmOperator
 Public DiagG As Variant, DiagH As Variant
 Public SelectionJSON As String
 Public EstimatedMB As Double
+Public ForceJSON As String, BalanceJSON As String
+Public ForceRatio As Double, MomentRatio As Double
 
 Private Sub Class_Initialize()
     'Standalone callers use world coordinates until a solver frame is assigned.

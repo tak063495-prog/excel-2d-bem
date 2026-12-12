@@ -123,7 +123,7 @@ Public Function InputFingerprint() As String
     InputFingerprint = JoinCollection(parts, ",")
 End Function
 
-Public Sub BuildModels()
+Public Sub BuildModels(Optional ByVal refinement As Long = 1)
     Dim oldEvents As Boolean, mats As Object, newModels As Object, s As Worksheet, row As Long, id As String
     Dim r As CBemRegion, v As Variant, h As Double, d As Long, order As Long, state As String
     Dim estimate As Double, count As Double, cap As Double, nx As Long, ny As Long, nz As Long
@@ -199,6 +199,16 @@ Public Sub BuildModels()
             For i = 0 To d - 1
                 If Abs(r.origin(i)) > r.ModelScale * 100000000 Then Fail r.RegionName & ": 原点をモデルの近くに移してください（丸め誤差対策）。"
             Next i
+            If refinement = 2 Then
+                nx = nx * 2: ny = ny * 2: nz = nz * 2
+                If d = 2 Then
+                    count = count * 2
+                ElseIf r.ShapeName = "SPHERE" Then
+                    count = 2# * nx * (ny - 1)
+                Else
+                    count = count * 4
+                End If
+            End If
             estimate = estimate + count
             If estimate > cap Then Fail "要素数の見積もり " & Format$(estimate, "0") & " が上限 " & cap & " を超えます。分割数を減らしてください。"
             r.Divisions = Array(nx, ny, nz): newModels.Add r.RegionName, r
@@ -206,7 +216,7 @@ Public Sub BuildModels()
     Next row
     If newModels.count = 0 Then Fail "少なくとも1領域を入力してください。"
     For Each v In newModels.keys
-        Set r = newModels(v): GenerateGeometry r
+        Set r = newModels(v): GenerateGeometry r, refinement
     Next v
     'Only commit models after geometry generation; failed later checks invalidate the in-memory model.
     Set Models = newModels
