@@ -26,6 +26,67 @@ def number(value, cell, *, integer=False, minimum=None):
     return int(value) if integer else float(value)
 
 
+def layer_overrides(ground, overrides, *, plastic=False):
+    """Normalize an optional sparse JSON map, retaining workbook strength data."""
+    if overrides is None:
+        return {}
+    if not isinstance(overrides, dict):
+        raise ValueError('layer_materials must map layer numbers to property dictionaries')
+    ids = {str(layer['id']): layer for layer in ground['layers']}
+    allowed = {'E', 'nu'} | ({'psi_deg'} if plastic else set())
+    out = {}
+    for layer, props in overrides.items():
+        key = str(layer)
+        if (key not in ids or key in out or not isinstance(props, dict) or not props
+                or set(props)-allowed):
+            raise ValueError(f'Unknown layer or unsupported layer properties: {key}')
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
+               for v in props.values()):
+            raise ValueError('Layer properties must be finite numbers')
+        if (props.get('E', 1) <= 0 or not -1 < props.get('nu', 0) < .5
+                or not 0 <= props.get('psi_deg', 0) <= ids[key]['phi']):
+            raise ValueError(f'Layer {key} requires E > 0, -1 < nu < 0.5 and 0 <= psi <= phi')
+        out[key] = dict(props)
+    return out
+
+
+def read_layer_materials(path):
+    if path is None:
+        return None
+
+    def pairs(entries):
+        result = {}
+        for key, value in entries:
+            if key in result:
+                raise ValueError(f'Duplicate layer or property: {key}')
+            result[key] = value
+        return result
+
+    result = json.loads(path.read_text(encoding='utf-8-sig'), object_pairs_hook=pairs)
+    if not isinstance(result, dict):
+        raise ValueError('Layer properties must be a JSON object')
+    return result
+
+
+def layer_arguments(parser, *, plastic=False):
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--layer-materials', type=Path, help='JSON map of material number to properties')
+    if plastic:
+        group.add_argument('--layer', action='append', help='Repeat ID,E,nu,psi_deg with empty defaults')
+
+
+def layer_settings(args):
+    if not getattr(args, 'layer', None):
+        return read_layer_materials(args.layer_materials)
+    props = {}
+    for entry in args.layer:
+        parts = entry.split(',')
+        if len(parts) != 4 or parts[0] in props:
+            raise ValueError('Expected one ID,E,nu,psi_deg per layer')
+        props[parts[0]] = {k: float(v) for k, v in zip(('E', 'nu', 'psi_deg'), parts[1:]) if v}
+    return props
+
+
 def read_ground(path):
     """Literal inputs only; formulas/external links cannot supply trusted inputs."""
     path = Path(path)

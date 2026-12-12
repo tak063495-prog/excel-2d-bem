@@ -22,10 +22,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'source/elastic_bem_u
 from elasticbem.slip_surface_dd.geometry import polygon_region
 from elasticbem.slip_surface_dd.contact import ClosedInterface, Coulomb
 from elasticbem.slip_surface_dd.srm import continue_strength
-from exssas_ground import partition, read_ground, write_json
+from exssas_ground import partition, read_ground, write_json, layer_arguments, layer_overrides, layer_settings
 
 
-def contact_model(ground, circle, *, young, poisson, spacing, arc_spacing,moving_polygon=None,body_patches=False,contact_spacing=None,bonded_only=False,boundary_refinement=None):
+def contact_model(ground, circle, *, young, poisson, spacing, arc_spacing,moving_polygon=None,body_patches=False,contact_spacing=None,bonded_only=False,boundary_refinement=None,layer_materials=None):
+    overrides = layer_overrides(ground, layer_materials)
     if ground['kh'] != 0:
         raise ValueError('Static import only; seismic force is not silently discarded')
     if not np.isfinite([*(circle or []), young, poisson, spacing, arc_spacing]).all() or min(young, spacing, arc_spacing) <= 0 or not -1 < poisson < .5:
@@ -168,7 +169,8 @@ def contact_model(ground, circle, *, young, poisson, spacing, arc_spacing,moving
         owner = p['owner']
         _,px,py = owner.get('pressure',[0,0,0])
         body = np.array([-px,-owner.get('gamma',0)-py])
-        mat = dict(E=young,nu=poisson,gamma=float(np.linalg.norm(body)),
+        elastic = overrides.get(str(owner["layer"]), {})
+        mat = dict(E=elastic.get("E", young),nu=elastic.get("nu", poisson),gamma=float(np.linalg.norm(body)),
                    gravity_direction=body.tolist() if np.any(body) else [0,-1],
                    **({} if body_patches else dict(gamma_total=owner['gamma'],pore_pressure_affine=owner['pressure'])))
         region, region_sides = polygon_region(f'piece_{rid}',v,cond,mat,spacing,refine=refine)
@@ -246,6 +248,7 @@ def main():
     cut_args.add_argument('--moving-polygon',type=Path,help='JSON coordinates or a native witness.json containing wedge coordinates')
     p.add_argument('--young',required=True,type=float)
     p.add_argument('--poisson',required=True,type=float)
+    layer_arguments(p)
     p.add_argument('--spacing',type=float,default=8)
     p.add_argument('--arc-spacing',type=float,default=.75)
     p.add_argument('--contact-spacing',type=float,help='Grade conforming panels toward the cut without changing its geometry')
@@ -266,7 +269,7 @@ def main():
     if a.moving_polygon:
         moving=json.loads(a.moving_polygon.read_text(encoding='utf8'))
         if isinstance(moving,dict):moving=moving['wedge']
-    model,pieces=contact_model(g,a.circle,young=a.young,poisson=a.poisson,spacing=a.spacing,arc_spacing=a.arc_spacing,moving_polygon=moving,body_patches=a.body_patches,contact_spacing=a.contact_spacing)
+    model,pieces=contact_model(g,a.circle,young=a.young,poisson=a.poisson,spacing=a.spacing,arc_spacing=a.arc_spacing,moving_polygon=moving,body_patches=a.body_patches,contact_spacing=a.contact_spacing,layer_materials=layer_settings(a))
     if a.equilibrium_compatibility:
         if a.backend not in ('dense','gravity_fmm'):
             p.error('Equilibrium compatibility requires a dense operator backend')

@@ -83,6 +83,10 @@ def saved_trial(trial, ground, tolerance_override=None):
                  D13=(band['layers'][0] if len(band['layers']) == 1 else None) if band else 1,
              D15=band['depth'] if band else .1,
              D10=tolerance, C29=f"{surface}。メモリ予算 {settings['memory_mb']:g} MB。")
+    for layer, props in settings.get('layer_materials', {}).items():
+        for prop, col in [('E', 'G'), ('nu', 'H'), ('psi_deg', 'I')]:
+            if prop in props:
+                cells[f'{col}{4+int(layer)}'] = props[prop]
     if not all(math.isfinite(cells[k]) for k in ('C8', 'C9', 'C14', 'D10')):
         raise ValueError('Non-finite material or solver settings')
     result.update(status='CONVERGED_SRM_ESTIMATE' if status=='CONVERGED_SRM_ESTIMATE' else 'CONVERGED_CONTINUUM_ESTIMATE',
@@ -179,11 +183,16 @@ def main():
         sheet.Range('C19').Value2=99;app.EnableEvents=True;sheet.Range('C8').Value2=5000
         assert sheet.Range('C19').Value2 is None
         sheet.Range('C8').Value2=10000
-        for address in ('D13', 'D15'):
+        for address in ('D13', 'D15', 'G5', 'H6', 'I24'):
             previous=sheet.Range(address).Value2
             sheet.Range('C19').Value2=99;sheet.Range(address).Value2=2
             assert sheet.Range('C19').Value2 is None
             sheet.Range(address).Value2=previous
+        sheet.Range('G5').Value2=18000
+        sheet.Range('I24').Value2=4
+        args=app.Run("'"+book.Name+"'!EXLayerArgs")
+        assert args.strip()=='--layer 1,18000,, --layer 20,,,4', args
+        sheet.Range('G5:I24').ClearContents()
         sheet.Range('C19').Value2=99;sheet.Range('C5').Value2='davis'
         assert sheet.Range('C19').Value2 is None
         sheet.Range('C5').Value2='direct'

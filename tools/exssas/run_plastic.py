@@ -6,7 +6,7 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 import triangle
 from run_contact import contact_model
-from exssas_ground import read_ground,write_json,free_face_bounds
+from exssas_ground import read_ground,write_json,free_face_bounds,layer_arguments,layer_overrides,layer_settings
 from elasticbem.prescribed_plastic import PrescribedPlasticProblem
 from elasticbem.elastoplastic import NonlinearError
 from elasticbem.precision import json_safe
@@ -29,7 +29,12 @@ def plastic_partition(polygon,area):
     return supports
 
 
-def continuum_model(ground,*,factor=1.,young=10000.,poisson=.3,spacing=6.,cell_area=80.,max_unknowns=6000,cohesionless_area=None,surface_band=None,memory_mb=2048,flow='direct',surface_spacing=None):
+def continuum_model(ground,*,factor=1.,young=10000.,poisson=.3,spacing=6.,cell_area=80.,max_unknowns=6000,cohesionless_area=None,surface_band=None,memory_mb=2048,flow='direct',surface_spacing=None,layer_materials=None):
+    overrides = layer_overrides(ground, layer_materials, plastic=True)
+    if flow == 'davis' and any(p.get('psi_deg', 0) for p in overrides.values()):
+        raise ValueError('Davis requires zero original dilation')
+    elastic = {k: {p: v for p, v in values.items() if p != 'psi_deg'}
+               for k, values in overrides.items() if set(values)-{'psi_deg'}}
     if not math.isfinite(factor) or factor<=0 or not math.isfinite(cell_area) or cell_area<=0:raise ValueError('Positive finite strength factor and cell area required')
     if cohesionless_area is not None and (not math.isfinite(cohesionless_area) or cohesionless_area<=0):raise ValueError('Positive finite cohesionless cell area required')
     if flow not in ['direct','davis']:raise ValueError('Flow must be direct or davis')
@@ -48,14 +53,16 @@ def continuum_model(ground,*,factor=1.,young=10000.,poisson=.3,spacing=6.,cell_a
             points.extend((a+(b-a)*t).tolist() for t in np.linspace(0,1,count+1))
         if not points:raise ValueError('No eligible cohesionless free face for boundary refinement')
         refinement=[(points,surface_spacing,.5)]
-    model,pieces=contact_model(ground,None,young=young,poisson=poisson,spacing=spacing,arc_spacing=1,body_patches=True,bonded_only=True,boundary_refinement=refinement)
+    model,pieces=contact_model(ground,None,young=young,poisson=poisson,spacing=spacing,arc_spacing=1,body_patches=True,bonded_only=True,boundary_refinement=refinement,layer_materials=elastic)
     for spec,piece in zip(model['regions'],pieces):
         soil=ground['layers'][piece['owner']['layer']-1]
         phi=math.atan(math.tan(math.radians(soil['phi']))/factor);cohesion=soil['cohesion']/factor
         if flow=='davis':
             beta=math.cos(phi);cohesion*=beta;phi=math.atan(beta*math.tan(phi))
+        dilation = overrides.get(str(soil['id']), {}).get('psi_deg', 0.)
+        psi = math.degrees(math.atan(math.tan(math.radians(dilation))/factor))
         spec['material'].update(model='mohr_coulomb',c=cohesion,
-            phi_deg=math.degrees(phi),psi_deg=math.degrees(phi) if flow=='davis' else 0.,zero_psi_tension_apex=flow=='direct')
+            phi_deg=math.degrees(phi),psi_deg=math.degrees(phi) if flow=='davis' else psi,zero_psi_tension_apex=flow=='direct' and psi==0)
         ring=np.array(piece['vertices']);polygon=Polygon(ring)
         area=min(cell_area,cohesionless_area) if soil['cohesion']==0 and cohesionless_area is not None else cell_area
         parts=[(polygon,area)]
@@ -85,7 +92,7 @@ def interval_estimate(ground,factor,tolerance,flow='direct'):
     lower=min(factor,upper)
     if upper-lower>tolerance+SURFACE_BOUND_ROUNDOFF:return None
     return dict(estimate=(lower+upper)/2,numerically_passing_factor=lower,accepted_trial_factor=factor,
-                flow_model='Davis equivalent for original psi=0 (associated proxy)' if flow=='davis' else 'Direct zero-dilation shear with explicit c=0 tension-apex completion',
+                flow_model='Davis equivalent for original psi=0 (associated proxy)' if flow=='davis' else 'Direct layer dilation, default psi=0 with c=0 tension-apex completion',
                 analytical_surface_upper=upper,width=upper-lower,
                 qualified=False,interpretation='Convergence-based BEM estimate. The passing factor is not a rigorous lower bound; spatial refinement and flow-law assumptions must be checked.')
 
@@ -124,6 +131,7 @@ def main():
     p.add_argument('--resume',type=Path,help='Prior result.json; exact model signature and physical residuals are checked')
     p.add_argument('--global-interval',action='store_true',help='Publish a clearly labelled estimate when the passing trial is within tolerance of an eligible surface bound')
     p.add_argument('--interval-tolerance',type=float,default=.005)
+    layer_arguments(p, plastic=True)
     a=p.parse_args()
     a.out.mkdir(parents=True,exist_ok=False);ground=read_ground(a.workbook)
     if a.global_interval:interval_estimate(ground,a.fs,a.interval_tolerance,a.flow)
@@ -131,6 +139,8 @@ def main():
     settings=dict(young=a.young,poisson=a.poisson,spacing=a.spacing,cell_area=a.cell_area,max_unknowns=a.max_unknowns,
                   cohesionless_area=a.cohesionless_cell_area,surface_band=band,memory_mb=a.memory_mb,
                   flow=a.flow,surface_spacing=a.surface_spacing)
+    layer_data = layer_settings(a)
+    if layer_data: settings['layer_materials'] = layer_data
     model=continuum_model(ground,factor=a.fs,**settings)
     write_json(a.out/'model.json',model);start=time.perf_counter()
     print('Assembling',sum(len(r['elements'])*6 for r in model['regions']),'boundary DOF;',sum(len(r['plastic_support']) for r in model['regions']),'plastic cells',flush=True)
