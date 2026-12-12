@@ -310,6 +310,25 @@ python tools/exssas/audit_plastic.py local_study/level_02 --out level_02_audit.j
 - `study.json` の `centroid_excess` はセル中心の最大正規化超過、`spatial_excess` は中心以外での最大値。各段階の `result.json` 内の `spatial_audit` に、セル別最大値・最大点の応力・過去の最大点の再検査値を記録する。局所分割で平均だけが下がっても、最大値が指定値を超える限り空間検査は不合格となる。
 - この斜面試験での0.05は回帰比較用の値。解析対象に対する安全性や確定した全体安全率を示すものではない。
 
+### 停滞後の別解探索と独立した静力学検査
+
+通常の補正と補助方程式で改善できない場合、既知水圧の平面ひずみ解析では条件を限定して別の初期値を探します。対象は全セルが c = 0、φ > 0、ψ = 0 で引張頂点処理が有効な32セル以下のモデルです。面内と三次元の偏差成分を用いて最大6種類の初期値を作り、Powellのハイブリッド法で探索します。1回の探索で指定する関数評価の上限は800です。探索に用いた評価回数は `continuation.branch_search.evaluations` に記録します。元の方程式の残差を満たす候補のうち、直前からの塑性未知量の変化が最も小さいものを選び、従来の独立物理検査を通した場合にだけ採用します。
+
+探索後の経路は一意と判断できません。`branch_review_required` が真なら、載荷経路は検討用に残し、固定強度試行と連続強度低減の両方で安全率を出力しません。空間検査が不合格のときはそのステータスを優先します。
+
+直線の斜面、水平な固定底面、鉛直な側面の水平変位拘束、乾燥した単一の摩擦性材料、地震力・上載荷重なしの場合は、次の独立検査が使えます。水位線は全区間で底面以下とします。
+
+```powershell
+python tools/exssas/run_srm.py EXSSAS_input.xlsm --out checked_study --levels 3 --adaptive-cells --spatial-limit .05 --static-check
+python tools/exssas/static_admissibility.py EXSSAS_input.xlsm --verify checked_study/static_check.json
+python tools/exssas/static_admissibility.py EXSSAS_input.xlsm --out independent.json
+```
+
+- `--static-check` は直接法の分割試験に追加できます。既存のBEM結果、判定値、変位、塑性履歴は変更しません。
+- `static_check.json` に、別途求めた圧縮正の一次応力場、節点座標、要素接続、検査値を保存します。すべての分割で要素の釣合い、境界条件、内部辺での表面力の連続、各頂点の厳密なMohr–Coulomb降伏条件を検査します。`--verify` は元入力と照合し、線形計画を再実行せずに検査を繰り返します。
+- `study.json` の `static_peak_comparison` は、BEMの最大超過点と同一座標・同一強度で評価できる場合の比較です。内部辺に乗る場合は複数の側の値を記録します。
+- `static_factor_interval` は静的許容応力場が得られた試行値と自由面の解析上限の間です。変位の適合性や流れ則を課していないため、非関連流れの崩壊安全率やBEMの空間収束を保証しません。線形計画が解けない場合も破壊と判定しません。
+
 ### 円弧と非円弧の候補探索
 
 - 地盤は元の EXSSAS ブックまたは入力例の静的JSON。地表・すべり面の座標列は左から右に入力する。すべり方向は端部の標高差から決める。地震力、鉛直段差、外水の湛水、すべり底面の引張や材料境界との重複などはこの比較の対象外。棄却した候補は理由を記録する。

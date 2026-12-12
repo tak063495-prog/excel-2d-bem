@@ -102,11 +102,13 @@ def test_local_refinement_reloads_and_rechecks_the_initial_peak(slope, monkeypat
     monkeypatch.setattr(sys, "argv", ["run_srm.py", "fixture", "--out", str(folder),
         "--spacing", str(2/1.5), "--cell-area", str(8/2.25),
         "--cohesionless-cell-area", str(8/2.25), "--levels", "2",
-        "--spatial-limit", ".05", "--adaptive-cells"])
+        "--spatial-limit", ".05", "--adaptive-cells", "--static-check"])
     run_srm.main()
     study = json.loads((folder/"study.json").read_bytes())
     assert study["status"] == "UNRESOLVED_MESH_STUDY" and study["safety_factor_estimate"] is None
     assert len(study["levels"]) == 2
+    assert study["independent_static_check"]["status"] == "STATIC_FIELDS_VERIFIED"
+    assert (folder/"static_check.json").is_file()
     first, second = [json.loads((folder/level["directory"]/"result.json").read_bytes())
                      for level in study["levels"]]
     assert [r["measurements"]["cells"] for r in (first, second)] == [4, 5]
@@ -121,6 +123,10 @@ def test_local_refinement_reloads_and_rechecks_the_initial_peak(slope, monkeypat
     a, b = first["spatial_audit"], second["spatial_audit"]
     assert b["area_weighted_mean_yield_excess_kPa"] < .6*a["area_weighted_mean_yield_excess_kPa"]
     assert b["offcentre_samples"] == 5*6 + 1
+    comparison = study["levels"][1]["static_peak_comparison"]
+    assert comparison["point"] == b["worst"]["point"] and comparison["bem_yield_excess_kPa"] > 2
+    assert len(comparison["independent_limits"]) >= 4
+    assert all(row["yield_excess_kPa"] < 1e-8 for row in comparison["independent_limits"])
     site, = b["retained_points"]
     assert site["point"] == a["worst"]["point"]
     assert b["regular_maximum_normalized_yield_excess"] < site["normalized_yield_excess"]
@@ -188,7 +194,9 @@ def test_stalled_slope_restarts_but_must_solve_the_unmodified_equations(slope):
     assert np.max(abs(raw)) <= problem.tolerance
 
 
-def test_failed_auxiliary_path_never_commits_a_partial_state(slope):
+def test_failed_auxiliary_path_never_commits_a_partial_state(slope, monkeypatch):
+    # Force the alternative branch search to return no acceptable candidate.
+    monkeypatch.setattr("elasticbem.plastic_branch.branch_seed", lambda *args: None)
     problem = PrescribedPlasticProblem(_stalled_mesh(slope, median=True))
     parent = problem.initial_state()
     before = parent.fingerprint()
@@ -199,3 +207,85 @@ def test_failed_auxiliary_path_never_commits_a_partial_state(slope):
     evidence = caught.value.report["continuation"]
     assert evidence["attempted"] and not evidence["used"] and evidence["stages"]
     assert parent.fingerprint() == before and parent.factors == ()
+
+
+def test_original_ten_cell_slope_recovers_but_requires_branch_review(slope):
+    from run_plastic import needs_branch_review
+    problem = PrescribedPlasticProblem(_stalled_mesh(slope, median=True))
+    parent = problem.initial_state()
+    before = parent.fingerprint()
+    trial = problem.trial(.1, parent)
+    state = problem.commit(parent, trial)
+    search = trial.report["continuation"]["branch_search"]
+    assert problem.m == 10 and state.factors == (.1,)
+    assert parent.fingerprint() == before and search["used"]
+    assert search["candidates"] and search["evaluations"] > 0
+    assert needs_branch_review({"steps": [trial.report]})
+    assert needs_branch_review({"strength_path": [{"trial": trial.report}]})
+    assert not needs_branch_review({"steps": [{}]})
+    assert trial.report["relative_force_imbalance"] <= 1e-7
+    assert trial.report["constitutive_stress_residual"] <= 1e-8
+    assert trial.report["max_equivalent_plastic_strain"] > .01
+    p = problem.plastic_vector(state.plastic_states)
+    assert max(abs(problem.reduced_residual(p, .1, parent)[0])) <= problem.tolerance
+
+
+def test_search_projection_matches_independent_material_return():
+    from elasticbem.constitutive_mc import MCParameters, integrate
+    from elasticbem.elastoplastic import _elastic_strain
+    from elasticbem.plastic_branch import projected_stress
+    rng = np.random.default_rng(42)
+    rows = np.vstack((rng.normal(size=(40, 4)), [[0, 0, 0, 0], [-1, -1, -1, 0],
+                     [-1, -1, -4, 0], [-2, -2, 0, 0], [4, 4, 4, 0]]))
+    angles = np.linspace(10, 45, len(rows))
+    calculated = projected_stress(rows, np.sin(np.deg2rad(angles)))
+    for row, angle, actual in zip(rows, angles, calculated, strict=True):
+        m = MCParameters(E=10000, nu=.3, c=0, phi_deg=angle, psi_deg=0,
+                         zero_psi_tension_apex=True)
+        x, y, z, shear = row
+        stress = np.array([[x, shear, 0], [shear, y, 0], [0, 0, z]])
+        state = integrate(_elastic_strain(stress, m.elastic), m).state
+        expected = state.stress[[0, 1, 2, 0], [0, 1, 2, 1]]
+        np.testing.assert_allclose(actual, expected, atol=2e-11)
+
+
+def test_static_fields_verify_all_vertices_and_detect_tampering(slope):
+    from static_admissibility import check_static, replay_static
+    result = check_static(slope)
+    assert result["status"] == "STATIC_FIELDS_VERIFIED"
+    assert result["global_safety_factor"] is None
+    interval = result["static_factor_interval"]
+    assert interval["analytical_upper"] == pytest.approx(2/np.sqrt(3))
+    assert 1.15 < interval["feasible_trial"] < interval["analytical_upper"]
+    assert interval["width"] <= .005
+    assert {m["triangles"] for m in result["partitions"]} == {8, 12, 32, 48}
+    copy = json.loads(json.dumps(result, allow_nan=False))
+    assert all(row["passed"] for row in replay_static(slope, copy))
+    for field in ("nodes_m", "connectivity", "compression_positive_xx_yy_xy_kPa"):
+        changed = deepcopy(copy)
+        data = changed["partitions"][-1][field]
+        if field.endswith("kPa"):
+            data[0][0][2] += 1
+        else:
+            data[0][0] += 1
+        with pytest.raises(ValueError):
+            replay_static(slope, changed)
+    changed = deepcopy(copy)
+    changed["partitions"].pop()
+    with pytest.raises(ValueError):
+        replay_static(slope, changed)
+    with pytest.raises(ValueError):
+        replay_static(dict(slope, source={"sha256": "e"*64}), copy)
+
+
+def test_static_scope_and_failed_lp_do_not_publish_a_factor(slope, monkeypatch):
+    import static_admissibility as static
+    for other in (dict(slope, water=[[0., .1], [4., .1]]), dict(slope, kh=.1),
+                  dict(slope, loads=[{"active": True}]),
+                  dict(slope, layers=[dict(slope["layers"][0], cohesion=.01)])):
+        with pytest.raises(ValueError):
+            static.check_static(other)
+    monkeypatch.setattr(static, "_field", lambda *args: None)
+    unresolved = static.check_static(slope)
+    assert unresolved["status"] == "UNRESOLVED_STATIC_CHECK"
+    assert unresolved["static_factor_interval"] is None and unresolved["global_safety_factor"] is None

@@ -323,6 +323,20 @@ class PrescribedPlasticProblem(AdaptiveProblem):
                     if np.max(abs(raw)) < norm and measure < (best[0] if best is not None else old):
                         best = (measure, candidate, 0., 1., "continuation_seed")
                         recovery["used"] = True
+            # A remote root must never displace a still-descending local
+            # step. Only search once the original line search would reject.
+            if best is None and recovery["attempted"] and "branch_search" not in recovery:
+                from .plastic_branch import branch_seed
+                search = {}
+                alternative = branch_seed(self, factor, parent, search)
+                if search:
+                    recovery["branch_search"] = search
+                if alternative is not None:
+                    candidate, raw = alternative
+                    measure = float(np.linalg.norm(raw))
+                    if measure < old:
+                        best = (measure, candidate, 0., 1., "branch_seed")
+                        search["used"] = True
             if best is None:
                 raise NonlinearError('LINE_SEARCH_UNRESOLVED', 'No decreasing original residual after Newton and damped corrections.',
                                      dict(residual_history=history, corrections=corrections, continuation=recovery))
@@ -337,6 +351,10 @@ class PrescribedPlasticProblem(AdaptiveProblem):
         if recovery["attempted"]:
             report["continuation"] = recovery
             report["iterations_including_continuation"] = iteration + recovery["iterations"]
+            if recovery.get("branch_search", {}).get("used"):
+                report["branch_review_required"] = True
+                report["max_equivalent_plastic_strain"] = float(max(
+                    item.equivalent_plastic_strain for item in candidate.plastic_states))
         return CoupledTrial(candidate,trials,before,report)
 
     def certify(self,state):

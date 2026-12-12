@@ -86,7 +86,7 @@ def assess_pair(previous, current, fs_limit, movement_limit, area_limit):
                 relative_movement_change=movement, absolute_plastic_area_change=plastic)
 
 
-def refine(args, run):
+def refine(args, run, *, independent_static=None):
     if (args.baseline or args.stop_fs is not None or args.spatial_limit is None
             or not 2 <= args.levels <= 6 or not 1.1 <= args.refine_ratio <= 3
             or not all(math.isfinite(x) and x >= 0 for x in
@@ -101,6 +101,9 @@ def refine(args, run):
                                fs_limit=args.mesh_fs_limit, movement_limit=args.movement_limit,
                                area_limit=args.area_limit, strain_threshold=args.strain_threshold),
                  interpretation="Success is a mesh sensitivity screen, not a collapse proof or global lower bound.")
+    if independent_static is not None:
+        (args.out/"static_check.json").write_text(
+            json.dumps(independent_static, indent=2, allow_nan=False), encoding="utf-8")
     previous = None
     for i in range(args.levels):
         a = copy(args)
@@ -124,6 +127,13 @@ def refine(args, run):
                 a.retained_points = retained
             run(a)
             report = json.loads((a.out/"result.json").read_text(encoding="utf-8"))
+            if independent_static is not None:
+                if independent_static["source_sha256"] != report["source_sha256"]:
+                    study.pop("independent_static_check", None)
+                    raise ValueError("Workbook changed during independent static check")
+                study["independent_static_check"] = dict(
+                    status=independent_static["status"], file="static_check.json",
+                    static_factor_interval=independent_static["static_factor_interval"])
             level = {k: report.get(k) for k in ("status", "source_sha256", "strength_factor",
                                                "safety_factor_estimate", "measurements", "error_code")}
             audit = report.get("spatial_audit", {})
@@ -131,6 +141,10 @@ def refine(args, run):
                          spatial_excess=audit.get("maximum_normalized_yield_excess"),
                          centroid_excess=audit.get("centroid_maximum_normalized_yield_excess"),
                          area_weighted_mean_yield_excess_kPa=audit.get("area_weighted_mean_yield_excess_kPa"))
+            if independent_static is not None and audit.get("worst"):
+                from static_admissibility import compare_peak
+                level["static_peak_comparison"] = compare_peak(
+                    independent_static, report["strength_factor"], audit["worst"])
             if adaptive:
                 level["refined_parent_cells"] = [index for index, _ in generations[-1]] if generations else []
                 level["retained_points"] = audit.get("retained_points", [])
