@@ -5,7 +5,7 @@ Numerical failure is never used as a collapse witness or an analytical upper.
 """
 import argparse,hashlib,json,math,shutil,time
 from pathlib import Path
-from run_plastic import SURFACE_BOUND_ROUNDOFF,continuum_model,advance_path,interval_estimate
+from run_plastic import SURFACE_BOUND_ROUNDOFF,continuum_model,advance_path,interval_estimate,needs_branch_review
 from exssas_ground import read_ground,free_face_bounds,layer_arguments,layer_settings
 from elasticbem.prescribed_plastic import PrescribedPlasticProblem
 from elasticbem.strength_transition import prepare
@@ -106,6 +106,8 @@ def main():
     layer_arguments(p, plastic=True)
     p.add_argument('--stop-fs', type=float, help='Diagnostic path endpoint without a global estimate')
     p.add_argument('--levels', type=int, default=1, help='Bounded spatial refinement study (2..6 levels)')
+    p.add_argument('--static-check', action='store_true',
+                   help='Separate equilibrium/yield check for a dry straight frictional slope')
     p.add_argument('--adaptive-cells', action='store_true',
                    help='Bisect cells with at least half the peak yield excess and recheck earlier peaks')
     p.add_argument('--refine-ratio', type=float, default=1.5)
@@ -118,9 +120,15 @@ def main():
         raise ValueError("Positive finite plastic strain threshold required")
     if a.adaptive_cells and a.levels == 1:
         p.error("--adaptive-cells requires --levels 2..6 and --spatial-limit")
+    static = None
+    if a.static_check:
+        if a.levels < 2 or a.flow != "direct":
+            p.error("--static-check requires a direct-flow refinement study")
+        from static_admissibility import check_static
+        static = check_static(read_ground(a.workbook), a.tolerance)
     if a.levels != 1:
         from spatial_study import refine
-        result = refine(a, run)
+        result = refine(a, run, independent_static=static)
         print(result["status"], flush=True)
         return
     run(a)
@@ -214,6 +222,7 @@ def run(a):
                                    max_trials=a.max_strength_trials, checkpoint=a.stop_fs is not None)
         from spatial_study import write_state
         report['measurements'] = write_state(problem, state, a.out, a.strain_threshold)
+        report["branch_review_required"] = needs_branch_review(report)
         if a.spatial_limit is not None:
             report['spatial_audit'] = assess_spatial(problem, state, a.spatial_limit,
                                                      retained_points=getattr(a, "retained_points", ()))
@@ -222,7 +231,9 @@ def run(a):
                 save()
                 print(report['status'], flush=True)
                 return
-        if a.stop_fs is not None:
+        if report["branch_review_required"]:
+            report.update(status='UNRESOLVED_BRANCH_SELECTION', safety_factor_estimate=None)
+        elif a.stop_fs is not None:
             report.update(status='DIAGNOSTIC_PATH_COMPLETE', safety_factor_estimate=None,
                           diagnostic_endpoint=a.stop_fs)
         else:

@@ -126,6 +126,12 @@ def advance_path(problem,state,targets,*,on_accept,on_reject,min_step=.00625):
     return state
 
 
+def needs_branch_review(report):
+    """A numerical root after a branch search cannot establish a unique path."""
+    return (any(step.get("branch_review_required") for step in report.get("steps", ()))
+            or any(row["trial"].get("branch_review_required") for row in report.get("strength_path", ())))
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('workbook',type=Path)
     p.add_argument('--out',type=Path,required=True);p.add_argument('--fs',type=float,default=1.)
@@ -180,7 +186,10 @@ def main():
     try:
         state=advance_path(problem,state,model['load_steps'],on_accept=accepted,on_reject=rejected)
         result['status']='CONVERGED_FIXED_STRENGTH_TRIAL'
-        if a.global_interval:
+        if needs_branch_review(result):
+            result.update(status='UNRESOLVED_BRANCH_SELECTION', branch_review_required=True,
+                          safety_factor_estimate=None)
+        elif a.global_interval:
             estimate=interval_estimate(ground,a.fs,a.interval_tolerance,a.flow)
             result['safety_factor_interval']=estimate
             if estimate:
