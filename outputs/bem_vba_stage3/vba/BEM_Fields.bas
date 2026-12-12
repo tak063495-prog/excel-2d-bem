@@ -80,7 +80,7 @@ Private Function EvaluatePoint(ByVal sr As CSolveRegion, ByVal pointIndex As Lon
         Set geom = sr.Geometries(e + 1): ClosestPoint geom, x, s(e), t(e), distances(e)
         If distances(e) / geom.length <= InteriorMinDistanceRatio Then
             For i = 5 To 13: row(i) = "Žæ“¾•s‰Â": Next i
-            FieldReports(sr.Ref.RegionName & "/" & sr.Ref.PointIds(pointIndex)) = "{""converged"":false,""error_code"":""INVALID_INTERIOR_POINT"",""value_available"":false}"
+            FieldReports(sr.Ref.RegionName & "/" & sr.Ref.PointIds(pointIndex)) = "{""point_id"":" & JQuote(sr.Ref.PointIds(pointIndex)) & ",""converged"":false,""error_code"":""INVALID_INTERIOR_POINT"",""value_available"":false}"
             Exit Function
         End If
         If distances(e) < nearestDistance Then nearestDistance = distances(e): nearest = e

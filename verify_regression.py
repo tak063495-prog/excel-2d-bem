@@ -120,6 +120,20 @@ def main():
         report = json.loads((folder/'report.json').read_text(encoding='utf-8'))
         assert [x['point_id'] for x in report['regions'][0]['interior_reports']] == ['Q1', 'Q2']
         assert [x['point_id'] for x in report['regions'][1]['interior_reports']] == ['Q2', 'Q1']
+        # Reordering/editing the view must not change the accepted point data.
+        view = book.Worksheets('内点結果').Range('A6:Q9')
+        saved = view.Value2
+        view.Value2 = tuple(reversed(saved))
+        book.Worksheets('内点結果').Range('F6').Value2 = -12345
+        reordered = QA/'regression_sorted_results'
+        reordered.mkdir(exist_ok=True)
+        good(app, book, 'API_Export', str(reordered))
+        for file in ['left_interior.csv', 'right_interior.csv', 'solution.npz']:
+            assert (folder/file).read_bytes() == (reordered/file).read_bytes(), file
+        good(app, book, 'API_Import', str(reordered))
+        assert view.Value2[0][1] == saved[0][1]
+        np.testing.assert_allclose([r[5] for r in view.Value2], [r[5] for r in saved], atol=1e-14)
+        record('sorted and edited result view cannot change CSV or NPZ', 'reimport restores solved displacements')
         good(app, book, 'API_Import', str(folder))
         record('interleaved multi-region point IDs and NPZ ordering', 'two points per region; IDs and values retained')
 

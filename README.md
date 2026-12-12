@@ -74,5 +74,5 @@ python -m venv .venv
 利用中のExcelブックを閉じる処理はありません。検証の出力は`qa_stage3/`へ生成されます。
 配布ブック内に検証用モジュールやPython起動処理はありません。
 
-ソースを編集した開発者は`update_workbook.py`で既存ブックへ組み込めます。初回に`qa_stage3/pre_issue1.xlsm`へバックアップし、そのブックを基にVBAを組み込み、コンパイル・初期モデルの解析後に配布xlsmを更新します。現在の独自入力を保持したい場合は、先にブックを別名で保存してください。
-`node verify_solver_visuals.mjs --fmm`はartifact-toolによる読取専用の表示・セル検査、`final_check_fmm.py`は組込ソース・配布形式・初期例の確認とZIP生成です。表示検査にはこの開発環境の`@oai/artifact-tool`が必要で、通常のVBA利用や数値検証には不要です。
+ソースを編集した開発者は`update_workbook.py`で既存ブックへ組み込めます。初回に`qa_stage3/pre_issue1.xlsm`へバックアップし、現在の通常版ブックを基にEXSSASを除くVBAを組み込み、コンパイル・初期モデルの解析後に配布xlsmを更新します。現在の独自入力を保持したい場合は、先にブックを別名で保存してください。
+`node verify_solver_visuals.mjs --fmm`はartifact-toolによる読取専用の表示・セル検査、`final_check_fmm.py`は組込ソース・配布形式・初期例の確認とZIP生成です。Excel本体でセルエラーと標準グラフを検査する場合は `python final_check_fmm.py --native` を使えます。表示検査にはこの開発環境の`@oai/artifact-tool`が必要で、通常のVBA利用や数値検証には不要です。

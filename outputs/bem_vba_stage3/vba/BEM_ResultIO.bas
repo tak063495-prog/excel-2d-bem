@@ -8,14 +8,13 @@ Private Function CSVBool(ByVal value As Variant) As String
 End Function
 Public Sub SaveSolvedResults(ByVal folder As String)
     Dim fso As Object, name As Variant, sr As CSolveRegion, lines As Collection, cols As Collection, header As Collection, reports As Collection, checks As Collection
-    Dim axes As Variant, stresses As Variant, i As Long, j As Long, d As Long, index As Long, interior As Variant, row As Long, last As Long
+    Dim axes As Variant, stresses As Variant, i As Long, j As Long, d As Long, index As Long, interior As Variant, row As Long
     Dim report As String, summary As String, uv() As Double, tv() As Double, xyz() As Double, available As Boolean, opStats As String
     If LastSolvedFingerprint <> InputFingerprint() Or SolveData Is Nothing Then Fail "現在の入力をVBAで解析してから結果を出力してください。"
     ArchivePreviousResults folder
     Set fso = CreateObject("Scripting.FileSystemObject"): axes = Array("x", "y", "z")
     stresses = Array("sxx", "syy", "szz", "sxy", "syz", "szx")
-    last = WS("内点結果").Cells(WS("内点結果").rows.count, 1).End(xlUp).row
-    If last >= FIRST_ROW Then interior = WS("内点結果").Range("A6:Q" & last).Value2
+    interior = SolvedInterior
     Set reports = New Collection
     For Each name In SolveData.keys
         Set sr = SolveData(name): d = sr.Ref.dimension: uv = sr.u: tv = sr.t: xyz = sr.x

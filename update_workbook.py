@@ -8,6 +8,11 @@ OUT = ROOT/'outputs/bem_vba_stage3'; QA = ROOT/'qa_stage3'
 BOOK = OUT/'Elastic_BEM_VBA_Full.xlsm'
 sys.stdout.reconfigure(encoding='utf-8')
 
+def standard_sources():
+    return [path for path in sorted((ROOT/'vba_src').iterdir())
+            if path.suffix in ('.cls', '.bas', '.vba') and path.name != 'BEM_EXSSAS.bas']
+
+
 def compile_project(app, book):
     errors = []; stop = threading.Event(); pid = win32process.GetWindowThreadProcessId(app.Hwnd)[1]
     def watch():
@@ -47,8 +52,10 @@ def main():
     app.Visible = False; app.DisplayAlerts = False; app.EnableEvents = False; app.AutomationSecurity = 1
     book = None
     try:
-        book = app.Workbooks.Open(str(backup), 0, True)
-        for path in sorted((ROOT/'vba_src').iterdir()):
+        book = app.Workbooks.Open(str(BOOK), 0, True)
+        if any(c.Name == 'BEM_EXSSAS' for c in book.VBProject.VBComponents):
+            raise ValueError('Use the standard elastic workbook as the build input')
+        for path in standard_sources():
             source = path.read_text(encoding='utf-8')
             if path.name == 'ThisWorkbook.vba':
                 comp = book.VBProject.VBComponents(book.CodeName)
@@ -61,14 +68,16 @@ def main():
             export = OUT/'vba'/(path.stem+('.cls' if path.suffix == '.cls' else '.bas'))
             if export.exists(): export.unlink()
             comp.Export(str(export))
-            (OUT/'vba_utf8'/path.name).write_bytes(path.read_bytes())
+            mirror = OUT/'vba_utf8'/path.name
+            if not mirror.exists() or mirror.read_text(encoding='utf-8') != source:
+                mirror.write_text(source, encoding='utf-8', newline='\n')
         book.SaveAs(str(draft), 52); book.Close(False); book = app.Workbooks.Open(str(draft))
         compile_project(app, book); app.EnableEvents = True
         for macro, args in [('API_Generate', (True,)), ('API_Solve', ())]:
             result = str(app.Run(f"'{book.Name}'!{macro}", *args)); print(macro, result, flush=True)
             assert result.startswith('OK:'), result
         book.Worksheets('操作').Activate(); book.Save(); book.Close(False); book = None
-        shutil.copy2(draft, BOOK)
+        draft.replace(BOOK)
         print('Updated', BOOK, flush=True)
     finally:
         if book is not None: book.Close(False)

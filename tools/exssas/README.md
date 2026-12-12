@@ -27,6 +27,8 @@ python tools/exssas/audit_plastic.py continuum_trial --out continuum_spatial_aud
 
 ## Excelからの起動
 
+起動したPythonのプロセスIDと結果フォルダを照合し、実行中の二重起動を防止します。異常終了後に「結果を更新」を押すと、結果未生成を表示して再計算できます。収束結果の更新時にはWindowsの暗号APIで元ブックのSHA-256を再計算します。同名の別ファイルや照合失敗時は値を表示しません。移動した同梱保存試行で原本がないときだけ「元入力未照合」と明記して履歴を表示します。
+
 `tools/exssas/build_excel.py --source outputs/bem_vba_stage3/Elastic_BEM_VBA_Full.xlsm --out build_exssas`で、元ブックを変更せず追加シート付きのコピーを作れる。構築時だけWindows Excel・pywin32・oletoolsとVBAプロジェクトへのアクセス許可が必要。出力ブックと同じフォルダへ`tools/exssas`と`source/elastic_bem_unified`を置き、requirementsを導入する。
 
 「EXSSAS安全率」C5で`direct`/`davis`を選び、C6に元入力、C7にPython実行ファイルを指定して「安全率を計算」を押す。バックグラウンド計算中もExcelを使用でき、「結果を更新」で推定値とその扱いを読み込む。入力変更時は古い推定値を無効化する。詳細・未解決の理由・元入力ハッシュは結果フォルダへ残す。元ブックのマクロは起動しない。

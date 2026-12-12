@@ -26,18 +26,18 @@ Public Function Cross3(ByVal a As Variant, ByVal b As Variant) As Variant
     Cross3 = Array(a(1) * b(2) - a(2) * b(1), a(2) * b(0) - a(0) * b(2), a(0) * b(1) - a(1) * b(0))
 End Function
 Private Function ArcPoint(ByVal r As CBemRegion, ByVal theta As Double) As Variant
-    ArcPoint = Array(r.Origin(0) + r.Radius * Cos(theta), r.Origin(1) + r.Radius * Sin(theta), 0#)
+    ArcPoint = Array(r.origin(0) + r.Radius * Cos(theta), r.origin(1) + r.Radius * Sin(theta), 0#)
 End Function
 Public Function SpherePoint(ByVal r As CBemRegion, ByVal theta As Double, ByVal phi As Double) As Variant
-    SpherePoint = Add3(r.Origin, Array(r.Radius * Sin(phi) * Cos(theta), r.Radius * Sin(phi) * Sin(theta), r.Radius * Cos(phi)))
+    SpherePoint = Add3(r.origin, Array(r.Radius * Sin(phi) * Cos(theta), r.Radius * Sin(phi) * Sin(theta), r.Radius * Cos(phi)))
 End Function
 Private Function ProjectMid(ByVal r As CBemRegion, ByVal a As Variant, ByVal b As Variant) As Variant
     Dim p As Variant, v As Variant
     p = Mul3(Add3(a, b), 0.5)
     If r.ShapeName = "SPHERE" Then
-        v = Sub3(p, r.Origin)
+        v = Sub3(p, r.origin)
         If Norm3(v) < r.ModelScale * 0.00000000001 Then Fail "‹…‚Ì•ªŠ„‚ª‘e‚·‚¬‚Ü‚·B"
-        p = Add3(r.Origin, Mul3(v, r.Radius / Norm3(v)))
+        p = Add3(r.origin, Mul3(v, r.Radius / Norm3(v)))
     End If
     ProjectMid = p
 End Function
@@ -76,7 +76,7 @@ Public Sub GenerateGeometry(ByVal r As CBemRegion)
         labels = Array("BOTTOM", "RIGHT", "TOP", "LEFT")
         For side = 0 To 3
             nu = nx: If side Mod 2 = 1 Then nu = ny
-            a = Add3(r.Origin, corners(side)): b = Add3(r.Origin, corners((side + 1) Mod 4))
+            a = Add3(r.origin, corners(side)): b = Add3(r.origin, corners((side + 1) Mod 4))
             For i = 0 To nu - 1
                 u = Add3(a, Mul3(Sub3(b, a), i / nu)): v = Add3(a, Mul3(Sub3(b, a), (i + 1) / nu))
                 Segment r, u, v, CStr(labels(side))
@@ -129,8 +129,8 @@ Public Sub GenerateGeometry(ByVal r As CBemRegion)
                 a = SpherePoint(r, t, ph): b = SpherePoint(r, 2 * PI * ((i + 1) Mod nx) / nx, ph)
                 c = SpherePoint(r, 2 * PI * ((i + 1) Mod nx) / nx, PI * (j + 1) / ny)
                 d = SpherePoint(r, t, PI * (j + 1) / ny)
-                If j > 0 Then Triangle r, a, b, c, Sub3(Mul3(Add3(Add3(a, b), c), 1 / 3), r.Origin), "OUTER"
-                If j < ny - 1 Then Triangle r, a, c, d, Sub3(Mul3(Add3(Add3(a, c), d), 1 / 3), r.Origin), "OUTER"
+                If j > 0 Then Triangle r, a, b, c, Sub3(Mul3(Add3(Add3(a, b), c), 1 / 3), r.origin), "OUTER"
+                If j < ny - 1 Then Triangle r, a, c, d, Sub3(Mul3(Add3(Add3(a, c), d), 1 / 3), r.origin), "OUTER"
             Next j
         Next i
     End Select
@@ -140,7 +140,7 @@ End Sub
 Private Function FacePoint(ByVal r As CBemRegion, ByVal axis As Long, ByVal side As Long, ByVal axes As Variant, ByVal u As Double, ByVal v As Double) As Variant
     Dim p As Variant: p = Array(0#, 0#, 0#)
     p(axis) = r.Sizes(axis) * side: p(axes(0)) = r.Sizes(axes(0)) * u: p(axes(1)) = r.Sizes(axes(1)) * v
-    FacePoint = Add3(r.Origin, p)
+    FacePoint = Add3(r.origin, p)
 End Function
 
 Public Sub ValidateTopology(ByVal r As CBemRegion)
@@ -157,13 +157,13 @@ Public Sub ValidateTopology(ByVal r As CBemRegion)
             a = ids(0): b = ids(UBound(ids))
             If starts.Exists(CStr(a)) Then Fail r.RegionName & ": —ÖŠs‚ª•ªŠò‚µ‚Ä‚¢‚Ü‚·B"
             starts.Add CStr(a), b
-            q = Sub3(r.Vertices(a + 1), r.Origin): c = Sub3(r.Vertices(b + 1), r.Origin)
+            q = Sub3(r.Vertices(a + 1), r.origin): c = Sub3(r.Vertices(b + 1), r.origin)
             term = q(0) * c(1) - q(1) * c(0)
             CompensatedAdd area, compensation, term: areaScale = areaScale + Abs(term)
         Else
             Set row = New Collection: adj.Add CStr(e), row
             q = r.Vertices(ids(0) + 1): c = r.Vertices(ids(1) + 1)
-            volume = volume + Dot3(Sub3(q, r.Origin), Cross3(Sub3(c, r.Origin), Sub3(r.Vertices(ids(2) + 1), r.Origin))) / 6
+            volume = volume + Dot3(Sub3(q, r.origin), Cross3(Sub3(c, r.origin), Sub3(r.Vertices(ids(2) + 1), r.origin))) / 6
             For j = 0 To 2
                 a = ids(j): b = ids((j + 1) Mod 3): mid = -1
                 If r.ElementOrder = 2 Then mid = ids(3 + j)
@@ -257,14 +257,14 @@ Public Function InsideRoundMesh(ByVal r As CBemRegion, ByVal point As Variant) A
     Dim t As Double, s As Double, aa As Double, bb As Double, det As Double, denom As Double
     Dim d00 As Double, d01 As Double, d11 As Double, d20 As Double, d21 As Double, stepA As Double, stepB As Double, stepT As Double
     Dim iteration As Long, tol As Double, coordTol As Double, candidate As Boolean
-    delta = Sub3(point, r.Origin): distance = Norm3(delta): tol = r.ModelScale * 0.000000001
+    delta = Sub3(point, r.origin): distance = Norm3(delta): tol = r.ModelScale * 0.000000001
     If distance <= tol Then InsideRoundMesh = True: Exit Function
     If distance >= r.Radius Then Exit Function
     direction = Mul3(delta, 1 / distance): minusDir = Mul3(direction, -1): coordTol = 0.000000001
     For e = 0 To r.elements.count - 1
-        ids = r.elements(e + 1): a = Sub3(r.Vertices(ids(0) + 1), r.Origin): candidate = False
+        ids = r.elements(e + 1): a = Sub3(r.Vertices(ids(0) + 1), r.origin): candidate = False
         If r.dimension = 2 Then
-            b = Sub3(r.Vertices(ids(UBound(ids)) + 1), r.Origin): u = Sub3(b, a)
+            b = Sub3(r.Vertices(ids(UBound(ids)) + 1), r.origin): u = Sub3(b, a)
             denom = Cross2(direction, u)
             If Abs(denom) > r.ModelScale * 0.000000000001 Then
                 t = Cross2(a, u) / denom: aa = Cross2(a, direction) / denom
@@ -272,7 +272,7 @@ Public Function InsideRoundMesh(ByVal r As CBemRegion, ByVal point As Variant) A
                 s = 2 * aa - 1
             End If
         Else
-            b = Sub3(r.Vertices(ids(1) + 1), r.Origin): c = Sub3(r.Vertices(ids(2) + 1), r.Origin)
+            b = Sub3(r.Vertices(ids(1) + 1), r.origin): c = Sub3(r.Vertices(ids(2) + 1), r.origin)
             u = Sub3(b, a): v = Sub3(c, a): n = Cross3(u, v): denom = Dot3(n, direction)
             If denom > r.ModelScale ^ 2 * 0.00000000000001 Then
                 t = Dot3(n, a) / denom: w = Sub3(Mul3(direction, t), a)

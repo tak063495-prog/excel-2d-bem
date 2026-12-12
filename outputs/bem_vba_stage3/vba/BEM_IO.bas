@@ -294,7 +294,7 @@ Public Function ImportCore(ByVal folder As String) As String
     WS("操作").Range("B22").Value2 = IIf(passed, "取込済み（収束判定OK）", "取込済み（収束未達あり）")
     WS("操作").Range("B23").Value2 = "境界・内点CSV取込済み"
     LastImportFingerprint = MeshFingerprint
-    LastSolvedFingerprint = "": Set SolveData = Nothing
+    LastSolvedFingerprint = "": SolvedInterior = Empty: Set SolveData = Nothing
     WS("境界結果").Range("A3").Value2 = "現在のモデルの解析結果。二次要素の場の節点と幾何節点は異なります。"
     WS("内点結果").Range("A3").Value2 = "現在のモデルの解析結果。積分収束・エラーコード・値取得可否を保持。"
     LogAction "結果取込", IIf(passed, "OK", "未収束"), folder
