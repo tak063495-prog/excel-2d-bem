@@ -21,7 +21,8 @@ EXSSAS多層地盤の指定水圧・内部塑性・安全率推定は、別の�
 2. 「操作」B5で2D/3D、B6で2Dの平面状態、B7で定数0/二次2を選びます。
 3. 「材料」「領域」「境界条件」「接合」「評価点」を入力して「メッシュ生成」を押します。
 4. B13で`auto` / `dense` / `fmm`を選び、「VBA解析実行」を押します。
-5. 「境界結果」「内点結果」を確認し、「JSON・CSV出力」で保存します。
+5. 「精度確認」で力とモーメントの釣合いを確認し、[次数・メッシュの比較](docs/usage.md#精度を比較する)を実行します。
+6. 「境界結果」「内点結果」を確認し、「JSON・CSV出力」で保存します。
 
 FMM・GMRESの設定はB49:B61です。初期モデルは各辺16分割の2D二次要素で、FMMによる解析結果を保存しています。
 
@@ -67,6 +68,7 @@ python -m venv .venv
 .venv\Scripts\python.exe verify_fmm_features.py
 .venv\Scripts\python.exe verify_solver_edges.py --stage3
 .venv\Scripts\python.exe verify_regression.py
+.venv\Scripts\python.exe verify_accuracy.py
 .venv\Scripts\python.exe verify_issue1.py
 ```
 

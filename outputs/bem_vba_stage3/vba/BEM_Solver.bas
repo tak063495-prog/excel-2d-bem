@@ -311,11 +311,12 @@ Private Function TrueResidual(ByRef residual() As Double) As Double
     TrueResidual = Sqr(numerator) / MaxDouble(Sqr(denominator), 1E-250)
 End Function
 
-Public Sub SolveBoundary()
+Public Sub SolveBoundary(Optional ByVal trialOrder As Long = 0, Optional ByVal original As Object = Nothing, Optional ByVal retainedMB As Double = 0)
     Dim name As Variant, r As CBemRegion, sr As CSolveRegion, total As Long, correction() As Double, residual() As Double, iteration As Long, i As Long
     Dim remainingMB As Double, workspaceMB As Double
     Call ReadSolveOptions
     Call ReadFmmOptions
+    If trialOrder > 0 Then FmmOrder = trialOrder
     total = 0
     For Each name In Models.keys
         Set r = Models(name): total = total + r.elements.count * r.FieldCount * r.dimension
@@ -323,7 +324,7 @@ Public Sub SolveBoundary()
     If total > MaxFmmUnknowns Then Fail "未知数 " & total & " がモデル上限 " & MaxFmmUnknowns & " を超えます。分割を減らすか上限を変更してください。"
     If LinearMethod = "lu" And total > MaxUnknowns Then Fail "LUの未知数 " & total & " が密行列上限 " & MaxUnknowns & " を超えます。gmres / fmmを選択してください。"
     If LinearMethod = "lu" Then workspaceMB = 8# * total * total / 1048576 Else workspaceMB = (8# * total * (MinLong(total, GMRESRestart) + 10) + 8# * (GMRESRestart + 1) ^ 2) / 1048576
-    remainingMB = MemoryBudgetMB - workspaceMB
+    remainingMB = MemoryBudgetMB - workspaceMB - retainedMB
     If remainingMB <= 0 Then Fail "GMRES/LUの作業配列がメモリ上限を超えます。restartまたは未知数を減らしてください。"
     SolveDOF = total: Set SolveData = CreateObject("Scripting.Dictionary"): total = 0
     For Each name In Models.keys
@@ -333,6 +334,7 @@ Public Sub SolveBoundary()
     SetUnknownMaps
     SolveBackend = "": SolveIterations = 0: SolveCycles = 0: SolveLinearInfo = 0
     For Each name In SolveData.keys
+        If Not original Is Nothing Then RequestedBackend = original(name).backend
         Set sr = SolveData(name): SelectOperator sr, remainingMB
         If SolveBackend = "" Then SolveBackend = sr.backend Else If SolveBackend <> sr.backend Then SolveBackend = "mixed"
     Next name
@@ -369,6 +371,7 @@ Public Function SolveCore() As String
     On Error GoTo Failed
     Call EnsureMesh
     LastSolvedFingerprint = "": SolvedInterior = Empty: SolveAllChecks = False
+    ClearAccuracy
     signature = InputFingerprint(): start = Timer
     Busy = True: Application.EnableEvents = False: Application.ScreenUpdating = False: Application.EnableCancelKey = xlErrorHandler
     WS("操作").Range("B22").Value2 = "VBA解析中"
@@ -386,7 +389,9 @@ Public Function SolveCore() As String
         WS("内点結果").Range("C6:N" & interior.count + 5).NumberFormat = "0.000000E+00"
     End If
     SolveSeconds = Timer - start: If SolveSeconds < 0 Then SolveSeconds = SolveSeconds + 86400
-    LastImportFingerprint = MeshFingerprint: LastSolvedFingerprint = signature: SolveAllChecks = allGood
+    SolveAllChecks = allGood
+    ReportBalance
+    LastImportFingerprint = MeshFingerprint: LastSolvedFingerprint = signature
     WS("操作").Range("B22").Value2 = IIf(allGood, "VBA解析済み（収束OK）", "VBA解析済み（精度未達あり）")
     WS("操作").Range("B23").Value2 = "境界・内部場を計算済み"
     WS("操作").Range("D34").Value2 = "VBA " & SolveBackend & " / " & UCase$(LinearMethod)
@@ -406,10 +411,13 @@ Failed:
     LogAction "VBA解析", "ERROR", description
 Finished:
     Application.EnableCancelKey = oldCancel: Application.StatusBar = oldStatus: Application.EnableEvents = oldEvents: Application.ScreenUpdating = oldScreen: Busy = oldBusy
-    Erase SystemLU: Erase RHS: Erase Solution: Erase Permutation: Erase RowScale
-    Call ClearPreconditioner
+    ReleaseWorkspace
     If errnum <> 0 Then Err.Raise errnum, "ElasticBEM", description
 End Function
+Public Sub ReleaseWorkspace()
+    Erase SystemLU: Erase RHS: Erase Solution: Erase Permutation: Erase RowScale
+    ClearPreconditioner
+End Sub
 Public Function BoundaryResultRows() As Collection
     Dim rows As Collection, name As Variant, sr As CSolveRegion, i As Long, j As Long, d As Long, k As Long, row As Variant
     Set rows = New Collection

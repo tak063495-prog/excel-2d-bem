@@ -1,20 +1,43 @@
 Attribute VB_Name = "BEM_VTK"
 Option Explicit
 Public Function ResultantJSON(ByVal sr As CSolveRegion) As String
-    Dim rule As CIntegrationRule, geom As CElementData, prepared As CElementRule, weights() As Double, shape() As Double, t() As Double
-    Dim force(1 To 3) As Double, e As Long, i As Long, j As Long, l As Long, d As Long, value As Double, parts As Collection
+    ResultantJSON = sr.ForceJSON
+End Function
+
+Public Sub MeasureEquilibrium(ByVal sr As CSolveRegion)
+    Dim rule As CIntegrationRule, geom As CElementData, prepared As CElementRule
+    Dim w() As Double, shape() As Double, t() As Double, x() As Double
+    Dim force(1 To 3) As Double, moment(1 To 3) As Double, df(1 To 3) As Double, arm(1 To 3) As Double
+    Dim fc(1 To 3) As Double, mc(1 To 3) As Double, tractionScale As Double, e As Long, i As Long, j As Long, l As Long
+    Dim d As Long, value As Double, parts As Collection, momentParts As Collection
     d = sr.Ref.Dimension: t = sr.T: Set rule = RegularRule(d, IIf(d = 2, 32, 16))
     For e = 0 To sr.Ref.Elements.Count - 1
-        Set geom = sr.Geometries(e + 1): Set prepared = New CElementRule: prepared.Initialize geom, rule: weights = prepared.Weight: shape = prepared.N
-        For i = 1 To prepared.Count: For j = 1 To d
-            value = 0
-            For l = 1 To sr.Ref.FieldCount: value = value + shape(i, l) * t((e * sr.Ref.FieldCount + l - 1) * d + j): Next l
-            force(j) = force(j) + weights(i) * value
-        Next j: Next i
+        Set geom = sr.Geometries(e + 1): Set prepared = New CElementRule: prepared.Initialize geom, rule
+        w = prepared.Weight: shape = prepared.N: x = prepared.XYZ
+        For i = 1 To prepared.Count
+            For j = 1 To d
+                value = 0
+                For l = 1 To sr.Ref.FieldCount: value = value + shape(i, l) * t((e * sr.Ref.FieldCount + l - 1) * d + j): Next l
+                df(j) = w(i) * value: arm(j) = x(i, j)
+                CompensatedAdd force(j), fc(j), df(j)
+            Next j
+            tractionScale = tractionScale + Sqr(df(1) ^ 2 + df(2) ^ 2 + df(3) ^ 2)
+            CompensatedAdd moment(1), mc(1), arm(2) * df(3) - arm(3) * df(2)
+            CompensatedAdd moment(2), mc(2), arm(3) * df(1) - arm(1) * df(3)
+            CompensatedAdd moment(3), mc(3), arm(1) * df(2) - arm(2) * df(1)
+        Next i
     Next e
-    Set parts = New Collection: For j = 1 To d: parts.Add JNum(force(j)): Next j
-    ResultantJSON = "[" & JoinCollection(parts, ",") & "]"
-End Function
+    Set parts = New Collection: Set momentParts = New Collection
+    For j = 1 To d: parts.Add JNum(force(j)): Next j
+    For j = 1 To 3: momentParts.Add JNum(moment(j)): Next j
+    sr.ForceJSON = "[" & JoinCollection(parts, ",") & "]"
+    sr.ForceRatio = 0: sr.MomentRatio = 0
+    If tractionScale > 0 Then
+        sr.ForceRatio = Sqr(force(1) ^ 2 + force(2) ^ 2 + force(3) ^ 2) / tractionScale
+        sr.MomentRatio = Sqr(moment(1) ^ 2 + moment(2) ^ 2 + moment(3) ^ 2) / tractionScale / sr.MeshScale
+    End If
+    sr.BalanceJSON = "{""force_ratio"":" & JNum(sr.ForceRatio) & ",""moment_ratio"":" & JNum(sr.MomentRatio) & ",""moment_xyz"":[" & JoinCollection(momentParts, ",") & "],""moment_units"":" & JQuote(IIf(d = 2, "kN m/m", "kN m")) & ",""arm_origin_m"":[" & JNum(sr.FrameOrigin(0)) & "," & JNum(sr.FrameOrigin(1)) & "," & JNum(sr.FrameOrigin(2)) & "],""traction_norm_integral"":" & JNum(tractionScale) & ",""length_m"":" & JNum(sr.MeshScale) & "}"
+End Sub
 Public Sub SaveBoundaryVTK(ByVal sr As CSolveRegion, ByVal folder As String)
     Dim r As CBemRegion, lines As Collection, cols As Collection, ids As Variant, point As Variant, geomParams As Variant
     Dim shape(1 To 6) As Double, u() As Double, t() As Double, values() As Double, data(1 To 3) As Double

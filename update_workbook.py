@@ -73,6 +73,7 @@ def main():
                 mirror.write_text(source, encoding='utf-8', newline='\n')
         book.SaveAs(str(draft), 52); book.Close(False); book = app.Workbooks.Open(str(draft))
         compile_project(app, book); app.EnableEvents = True
+        app.Run(f"'{book.Name}'!SetupAccuracy")
         for macro, args in [('API_Generate', (True,)), ('API_Solve', ())]:
             result = str(app.Run(f"'{book.Name}'!{macro}", *args)); print(macro, result, flush=True)
             assert result.startswith('OK:'), result

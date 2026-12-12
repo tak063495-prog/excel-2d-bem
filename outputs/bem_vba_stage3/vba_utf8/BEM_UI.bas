@@ -14,6 +14,7 @@ Public Sub MarkChanged()
     MeshFingerprint = "": LastImportFingerprint = "": Set Models = Nothing
     LastSolvedFingerprint = "": SolvedInterior = Empty: Set SolveData = Nothing
     Set FieldReports = Nothing
+    ClearAccuracy
     WS("操作").Range("D35").Value2 = "真の相対残差: 再解析が必要"
     WS("操作").Range("D36").Value2 = "計算時間: 未解析"
     WS("操作").Range("D49").Value2 = "GMRES反復数: 再解析が必要"

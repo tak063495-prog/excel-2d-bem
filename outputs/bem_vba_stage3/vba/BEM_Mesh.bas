@@ -64,7 +64,7 @@ Private Sub Triangle(ByVal r As CBemRegion, ByVal a As Variant, ByVal b As Varia
     r.PushElement ids, boundary
 End Sub
 
-Public Sub GenerateGeometry(ByVal r As CBemRegion)
+Public Sub GenerateGeometry(ByVal r As CBemRegion, Optional ByVal refinement As Long = 1)
     Dim nx As Long, ny As Long, nz As Long, i As Long, j As Long, k As Long
     Dim a As Variant, b As Variant, c As Variant, d As Variant, u As Variant, v As Variant
     Dim corners As Variant, labels As Variant, axis As Long, side As Long, axes As Variant
@@ -94,7 +94,7 @@ Public Sub GenerateGeometry(ByVal r As CBemRegion)
             a = corners(side): b = corners((side + 1) Mod (UBound(corners) + 1))
             If clockwise Then swap = a: a = b: b = swap
             nu = Ceiling(Norm3(Sub3(b, a)) / MeshSize())
-            If nx > 0 Then nu = nx
+            If nx > 0 Then nu = nx Else nu = nu * refinement
             For i = 0 To nu - 1
                 Segment r, Add3(a, Mul3(Sub3(b, a), i / nu)), Add3(a, Mul3(Sub3(b, a), (i + 1) / nu)), "EDGE" & CStr(side + 1)
             Next i
