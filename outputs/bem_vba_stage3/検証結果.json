@@ -8,10 +8,11 @@
     "境界近傍・入出力検証結果.json": "2026-10-09",
     "再確認検証結果.json": "2026-12-13",
     "issue1_regression.json": "2026-10-09",
-    "accuracy_regression.json": "2026-12-13"
+    "accuracy_regression.json": "2026-12-13",
+    "field_view_regression.json": "2026-12-13"
   },
   "excel_version": "16.0",
-  "pass_count": 124,
+  "pass_count": 131,
   "all_passed": true,
   "tests": [
     {
@@ -1235,10 +1236,75 @@
       "source_report": "accuracy_regression.json"
     },
     {
+      "test": "home links, non-overlapping controls and saved field plot",
+      "status": "PASS",
+      "detail": {
+        "links": 13,
+        "buttons": 17
+      },
+      "source_report": "field_view_regression.json"
+    },
+    {
+      "test": "81 actual field samples leave original result and report intact",
+      "status": "PASS",
+      "detail": {
+        "center": [
+          0.5,
+          0.5,
+          0.0,
+          0.0015166665176119462,
+          -0.0006500002086718826,
+          99.99999611979896,
+          -9.79077200047307e-06,
+          7.525937475438838e-07,
+          99.99999611979896,
+          -9.790772004691917e-06,
+          4.312044287353433e-07,
+          0.0016500841181341752,
+          "OK"
+        ]
+      },
+      "source_report": "field_view_regression.json"
+    },
+    {
+      "test": "component switch, invalid region and unsupported grid clear stale graphics",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "field_view_regression.json"
+    },
+    {
+      "test": "principal stresses and directions against NumPy under shear",
+      "status": "PASS",
+      "detail": {
+        "points": 36
+      },
+      "source_report": "field_view_regression.json"
+    },
+    {
+      "test": "outside mask and undefined principal directions on unloaded circle",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "field_view_regression.json"
+    },
+    {
+      "test": "chosen material region in joined model",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "field_view_regression.json"
+    },
+    {
+      "test": "3D horizontal mid-plane field and projected displacement",
+      "status": "PASS",
+      "detail": {
+        "status_text": "OK: block  /  Z = 5.0000E-01 m  /  σxx [kPa]  /  有効 36 点  /  積分未達 0 点"
+      },
+      "source_report": "field_view_regression.json"
+    },
+    {
       "test": "final FMM workbook native sheets, buttons and selectors",
       "status": "PASS",
       "detail": {
-        "sheets": 15,
+        "sheets": 17,
         "buttons": 8,
         "macro_format": 52
       }
@@ -1247,7 +1313,7 @@
       "test": "final embedded VBA sources including FMM match delivered sources",
       "status": "PASS",
       "detail": {
-        "source_count": 31,
+        "source_count": 33,
         "temporary_QA_modules": 0,
         "Python_execution": false
       }
@@ -1287,7 +1353,7 @@
       "test": "Excel native cell error scan",
       "status": "PASS",
       "detail": {
-        "sheets": 15
+        "sheets": 17
       }
     },
     {

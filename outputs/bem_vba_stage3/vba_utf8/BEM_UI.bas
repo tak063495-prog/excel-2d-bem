@@ -15,6 +15,7 @@ Public Sub MarkChanged()
     LastSolvedFingerprint = "": SolvedInterior = Empty: Set SolveData = Nothing
     Set FieldReports = Nothing
     ClearAccuracy
+    InvalidateView
     WS("操作").Range("D35").Value2 = "真の相対残差: 再解析が必要"
     WS("操作").Range("D36").Value2 = "計算時間: 未解析"
     WS("操作").Range("D49").Value2 = "GMRES反復数: 再解析が必要"
@@ -139,11 +140,14 @@ Failed:
     LogAction "結果取込", "ERROR", Err.description
     MsgBox Err.description, vbExclamation, "結果取込"
 End Sub
+Private Function ConfirmSample() As Boolean
+    ConfirmSample = MsgBox("現在の入力をサンプルで置き換えます。続行しますか？", vbQuestion + vbYesNo + vbDefaultButton2, "サンプル読込") = vbYes
+End Function
 Public Sub BEM_Sample2D()
-    LoadSample "2D_RECT": GenerateCore True: WS("操作").Activate
+    If ConfirmSample() Then LoadSample "2D_RECT": GenerateCore True: WS("操作").Activate
 End Sub
 Public Sub BEM_Sample3D()
-    LoadSample "3D_BOX": GenerateCore True: WS("操作").Activate
+    If ConfirmSample() Then LoadSample "3D_BOX": GenerateCore True: WS("操作").Activate
 End Sub
 Public Sub BEM_Preview()
     On Error GoTo Failed

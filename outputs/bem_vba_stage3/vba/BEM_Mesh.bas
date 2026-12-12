@@ -26,10 +26,10 @@ Public Function Cross3(ByVal a As Variant, ByVal b As Variant) As Variant
     Cross3 = Array(a(1) * b(2) - a(2) * b(1), a(2) * b(0) - a(0) * b(2), a(0) * b(1) - a(1) * b(0))
 End Function
 Private Function ArcPoint(ByVal r As CBemRegion, ByVal theta As Double) As Variant
-    ArcPoint = Array(r.origin(0) + r.Radius * Cos(theta), r.origin(1) + r.Radius * Sin(theta), 0#)
+    ArcPoint = Array(r.origin(0) + r.radius * Cos(theta), r.origin(1) + r.radius * Sin(theta), 0#)
 End Function
 Public Function SpherePoint(ByVal r As CBemRegion, ByVal theta As Double, ByVal phi As Double) As Variant
-    SpherePoint = Add3(r.origin, Array(r.Radius * Sin(phi) * Cos(theta), r.Radius * Sin(phi) * Sin(theta), r.Radius * Cos(phi)))
+    SpherePoint = Add3(r.origin, Array(r.radius * Sin(phi) * Cos(theta), r.radius * Sin(phi) * Sin(theta), r.radius * Cos(phi)))
 End Function
 Private Function ProjectMid(ByVal r As CBemRegion, ByVal a As Variant, ByVal b As Variant) As Variant
     Dim p As Variant, v As Variant
@@ -37,7 +37,7 @@ Private Function ProjectMid(ByVal r As CBemRegion, ByVal a As Variant, ByVal b A
     If r.ShapeName = "SPHERE" Then
         v = Sub3(p, r.origin)
         If Norm3(v) < r.ModelScale * 0.00000000001 Then Fail "‹…‚Ì•ªŠ„‚ª‘e‚·‚¬‚Ü‚·B"
-        p = Add3(r.origin, Mul3(v, r.Radius / Norm3(v)))
+        p = Add3(r.origin, Mul3(v, r.radius / Norm3(v)))
     End If
     ProjectMid = p
 End Function
@@ -259,7 +259,7 @@ Public Function InsideRoundMesh(ByVal r As CBemRegion, ByVal point As Variant) A
     Dim iteration As Long, tol As Double, coordTol As Double, candidate As Boolean
     delta = Sub3(point, r.origin): distance = Norm3(delta): tol = r.ModelScale * 0.000000001
     If distance <= tol Then InsideRoundMesh = True: Exit Function
-    If distance >= r.Radius Then Exit Function
+    If distance >= r.radius Then Exit Function
     direction = Mul3(delta, 1 / distance): minusDir = Mul3(direction, -1): coordTol = 0.000000001
     For e = 0 To r.elements.count - 1
         ids = r.elements(e + 1): a = Sub3(r.Vertices(ids(0) + 1), r.origin): candidate = False

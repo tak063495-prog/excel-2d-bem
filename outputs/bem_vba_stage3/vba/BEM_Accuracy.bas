@@ -23,6 +23,7 @@ Public Sub SetupAccuracy()
         .Range("B4:F4").Value2 = Array("確認項目", "判定", "最大比・変位差 [m]", "最大応力差 [kPa]", "比較条件")
         .Range("B4:F4").interior.color = RGB(214, 232, 240): .Range("B4:F4").Font.Bold = True
         .Range("B5:B9").Value2 = Application.Transpose(Array("線形残差・内点積分", "合力の不釣合い", "モーメントの不釣合い", "FMM次数の感度", "メッシュの感度"))
+        .Range("F5:F9").ShrinkToFit = True
         .Range("D5:E9").NumberFormat = "0.000E+00"
         .Range("B5:F9").Borders(xlInsideHorizontal).color = RGB(209, 222, 229)
         .Range("B11:F11").Merge: .Range("B12:F12").Merge: .Range("B13:F13").Merge
