@@ -143,7 +143,7 @@ def _mesh(domains, fixed, max_area, budget):
     return xy[used], remap.reshape(-1, 3), np.asarray(owners)
 
 
-def _solve(xy, cells, conductivity, fixed):
+def _assemble(xy, cells, conductivity):
     """Linear triangle weak form. Unprescribed outer edges have zero normal flux."""
     x = xy[cells]
     jac = x[:, 1:] - x[:, :1]
@@ -157,6 +157,10 @@ def _solve(xy, cells, conductivity, fixed):
     matrix = coo_matrix((local.ravel(), (np.repeat(cells, 3, axis=1).ravel(),
                                           np.tile(cells, (1, 3)).ravel())),
                         shape=(len(xy), len(xy))).tocsr()
+    return matrix, area, grads
+
+
+def _prescribed(xy, fixed):
     h = np.full(len(xy), np.nan)
     eps = 1e-10 * np.ptp(xy, axis=0).max()
     for line, values in fixed:
@@ -173,6 +177,12 @@ def _solve(xy, cells, conductivity, fixed):
             on += 1
         if on < 2:
             raise ValueError("A prescribed head segment has no resolved edge")
+    return h
+
+
+def _solve(xy, cells, conductivity, fixed):
+    matrix, area, grads = _assemble(xy, cells, conductivity)
+    h = _prescribed(xy, fixed)
     known = np.isfinite(h)
     count, groups = connected_components(matrix, directed=False)
     if len(np.unique(groups[known])) != count:
@@ -198,17 +208,10 @@ def _solve(xy, cells, conductivity, fixed):
         prescribed_nodes=int(known.sum()))
 
 
-def couple_seepage(model, settings):
-    """Return a new elastic BEM model and an independently inspectable flow field.
-
-    Conductivity is in m/s. The total heads in m include elevation (+Y).
-    This is a saturated, one-way steady-flow calculation with no internal wells.
-    Prescribed exterior tractions in the mechanical model are effective tractions.
-    """
+def _domain(model, settings):
     if model.get("dimension") != 2 or not model.get("regions"):
         raise ValueError("2D model with at least one finite polygon required")
-    coupled = deepcopy(model)
-    specs = coupled["regions"]
+    specs = model["regions"]
     names = [r["name"] for r in specs]
     if len(set(names)) != len(names) or set(settings["materials"]) != set(names):
         raise ValueError("Provide hydraulic properties for every unique region name")
@@ -237,10 +240,24 @@ def couple_seepage(model, settings):
             raise ValueError("Point-only hydraulic connections are unsupported")
     fixed = _boundaries(settings["prescribed_heads"], union.boundary)
     xy, cells, owner = _mesh(domains, fixed, max_area, budget)
+    return names, k, gamma, gamma_w, fixed, xy, cells, owner, domains
+
+
+def couple_seepage(model, settings):
+    """Saturated steady flow, with head in metres and +Y elevation."""
+    names, k, gamma, gamma_w, fixed, xy, cells, owner, domains = _domain(model, settings)
     head, area, gradient, balance = _solve(xy, cells, k[owner], fixed)
     coverage = np.bincount(owner, weights=area, minlength=len(domains))
     if not np.allclose(coverage, [p.area for p in domains], atol=0, rtol=1e-9):
         raise ValueError("Incomplete triangulation of hydraulic regions")
+    return _transfer(model, settings, names, k, gamma, gamma_w, xy, cells, owner,
+                     head, area, gradient, balance)
+
+
+def _transfer(model, settings, names, k, gamma, gamma_w, xy, cells, owner,
+              head, area, gradient, balance):
+    coupled = deepcopy(model)
+    specs = coupled["regions"]
     water = gamma_w * (head - xy[:, 1])
     if np.min(water) < -1e-7:
         raise ValueError("Negative pore pressure: a saturated solution cannot represent a free surface")
@@ -253,7 +270,81 @@ def couple_seepage(model, settings):
             polygon=xy[tri].tolist(), pressure=[float(offset), *grad.tolist()], gamma_total=gamma[rid]))
     report = dict(method="steady saturated P1 Darcy flow, one-way effective stress",
                   vertices_m=xy.tolist(), triangles=cells.tolist(), region=[names[i] for i in owner],
-                  head_m=head.tolist(), pressure_kPa=water.tolist(),
+                  head_m=head.tolist(), pressure_kPa=water.tolist(), gradient=gradient.tolist(),
+                  max_gradient=float(np.linalg.norm(gradient, axis=1).max()),
                   darcy_flux_m_s=(-k[owner, None] * gradient).tolist(), balance=balance,
                   max_triangle_area_m2=float(area.max()), settings=deepcopy(settings))
+    return coupled, report
+
+def transient_seepage(model, settings):
+    """Saturated storage and endpoint heads on a fixed triangular grid.
+
+    The initial state is steady for prescribed_heads. History entries specify
+    later times with optionally changed values on the same exterior segments.
+    Return the final effective-stress model and the complete hydraulic record.
+    """
+    from scipy.sparse import diags
+    names, k, gamma, gamma_w, fixed, xy, cells, owner, domains = _domain(model, settings)
+    history = settings.get("history")
+    if not isinstance(history, list) or not history or len(history)*len(cells) > 2_000_000:
+        raise ValueError("Provide a nonempty history within the two-million cell-step budget")
+    storage = np.array([_number(settings["materials"][name].get("specific_storage_per_m"),
+                                "specific storage") for name in names])
+    matrix, area, grads = _assemble(xy, cells, k[owner])
+    if not np.allclose(np.bincount(owner, weights=area, minlength=len(domains)),
+                       [p.area for p in domains], atol=0, rtol=1e-9):
+        raise ValueError("Incomplete triangle coverage")
+    mass = np.bincount(cells.ravel(), weights=np.repeat(area*storage[owner]/3, 3), minlength=len(xy))
+    h, _, gradient, balance = _solve(xy, cells, k[owner], fixed)
+    known = np.isfinite(_prescribed(xy, fixed))
+    free = ~known
+    steps = []
+
+    def snapshot(time):
+        p = gamma_w*(h-xy[:, 1])
+        if np.min(p) < -1e-7:
+            raise ValueError("Negative pore pressure in saturated history; use a free-surface model")
+        steps.append(dict(time_s=time, head_m=h.tolist(), pressure_kPa=p.tolist(), balance=balance,
+                          gradient=gradient.tolist(), max_gradient=float(np.linalg.norm(gradient, axis=1).max()),
+                          darcy_flux_m_s=(-k[owner, None]*gradient).tolist()))
+
+    time = 0.
+    snapshot(time)
+    for item in history:
+        end = _number(item["time_s"], "time")
+        if end <= time or set(item)-{"time_s", "heads"}:
+            raise ValueError("Provide strictly increasing time_s and optional heads")
+        if "heads" in item:
+            if not isinstance(item["heads"], list) or len(item["heads"]) != len(fixed):
+                raise ValueError("One scalar or endpoint head pair per prescribed segment required")
+            fixed = _boundaries([dict(segment=list(line.coords), head=value)
+                                 for (line, _), value in zip(fixed, item["heads"])],
+                                unary_union(domains).boundary)
+        dt = end-time
+        next_h = _prescribed(xy, fixed)
+        lhs = matrix+diags(mass/dt)
+        if np.any(free):
+            rhs = mass[free]*h[free]/dt-lhs[free][:, known] @ next_h[known]
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", MatrixRankWarning)
+                next_h[free] = spsolve(lhs[free][:, free], rhs)
+        rate = mass*(next_h-h)/dt
+        residual = matrix @ next_h+rate
+        scale = max(np.max(abs(matrix) @ abs(next_h)), np.max(abs(rate)), 1e-30)
+        err = np.max(abs(residual[free]), initial=0.)
+        mismatch = residual[known].sum()-rate.sum()
+        if (not np.isfinite(next_h).all() or err > 1e-9*scale
+                or abs(mismatch) > len(h)*1e-9*scale):
+            raise ArithmeticError("Transient hydraulic balance tolerance not met")
+        balance = dict(max_free_residual_m2_s=float(err), storage_rate_m2_s=float(rate.sum()),
+                       inflow_m2_s=float(np.maximum(residual[known], 0.).sum()),
+                       outflow_m2_s=float(np.maximum(-residual[known], 0.).sum()),
+                       balance_error_m2_s=float(mismatch))
+        h, time = next_h, end
+        gradient = np.einsum("ei,eij->ej", h[cells], grads)
+        snapshot(time)
+    coupled, report = _transfer(model, settings, names, k, gamma, gamma_w, xy, cells, owner,
+                                h, area, gradient, balance)
+    report.update(method="transient saturated P1 Darcy, lumped storage, backward Euler; final BEM transfer",
+                  steps=steps)
     return coupled, report

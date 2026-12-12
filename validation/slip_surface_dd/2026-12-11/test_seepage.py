@@ -169,3 +169,41 @@ def test_partial_mechanical_tie_does_not_join_an_entire_hydraulic_face():
     f["materials"]["right"] = dict(conductivity_m_s=1e-6, gamma_total_kN_m3=20.)
     with pytest.raises(ValueError, match="full mechanical"):
         couple_seepage(m, f)
+
+def test_step_down_and_recovery_with_storage_and_final_bem_transfer():
+    from elasticbem.seepage import transient_seepage
+    flow = settings()
+    flow["materials"]["block"]["specific_storage_per_m"] = .01
+    flow["prescribed_heads"][1]["head"] = 2.
+    flow["history"] = [dict(time_s=5, heads=[1.2, 2.]), dict(time_s=50),
+                       dict(time_s=100, heads=[2., 2.]), dict(time_s=1.e12)]
+    base = rectangular()
+    coupled, report = transient_seepage(base, flow)
+    initial, down, later, up, final = report["steps"]
+    np.testing.assert_allclose(initial["head_m"], 2., atol=1e-10)
+    assert np.mean(later["head_m"]) < np.mean(down["head_m"]) < 2.
+    assert np.mean(up["head_m"]) > np.mean(later["head_m"])
+    assert down["balance"]["storage_rate_m2_s"] < 0
+    assert up["balance"]["storage_rate_m2_s"] > 0
+    for step in report["steps"][1:]:
+        b = step["balance"]
+        assert abs(b["inflow_m2_s"]-b["outflow_m2_s"]-b["storage_rate_m2_s"]) < 1e-12
+    np.testing.assert_allclose(final["head_m"], 2., atol=1e-8)
+    assert "body_patches" not in base["regions"][0]
+    for patch in coupled["regions"][0]["body_patches"]:
+        np.testing.assert_allclose(patch["pressure"], [20, 0, -10], atol=1e-7)
+
+
+def test_transient_boundary_and_data_errors_are_not_silently_accepted():
+    from elasticbem.seepage import transient_seepage
+    flow = settings()
+    flow["history"] = [dict(time_s=1)]
+    with pytest.raises(ValueError, match="specific storage"):
+        transient_seepage(rectangular(), flow)
+    flow["materials"]["block"]["specific_storage_per_m"] = .01
+    for data, pattern in (([dict(time_s=2, heads=[.1, 2])], "Negative pore"),
+                          ([dict(time_s=1), dict(time_s=1)], "increasing"),
+                          ([dict(time_s=10, heads=[1.])], "segment")):
+        flow["history"] = data
+        with pytest.raises(ValueError, match=pattern):
+            transient_seepage(rectangular(), flow)

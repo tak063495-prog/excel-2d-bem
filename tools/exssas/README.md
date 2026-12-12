@@ -212,3 +212,27 @@ python tools/exssas/run_interaction.py '@tunnel' tunnel.json
 - `compare` は鉛直荷重と摩擦接触について、基礎BEMと単位幅のEuler–Bernoulli梁を同じ地盤上で比較する。梁の軸・曲げ剛性には E/(1−ν²) を使用し、荷重を各区間中央に集約する。梁の節点力を実際の地盤BEM上に一様配分し、直交2方向の単位荷重ごとの区間平均変位を連成に使う。接触点の集約や厚さ方向の変形に差がある。3区間の例では基礎BEMが7.731 mm、梁が7.964 mm。基礎BEMで spacing を1、0.5、0.25 mにした完全接合例の平均沈下は7.731、7.661、7.626 mmで、元の基礎側相対残差は2.70%、0.79%、0.37%。
 - `frame` の節点座標は右・下向き、回転は時計回り正。各要素の a・b は0始まりの節点番号。EA [kN] と EI [kN m²]、全体方向分布荷重 distributed・distributed_end [kN/m] を指定する。接触 normal は構造から地盤へ向かう単位法線、gap は初期隙間、kn・kt は節点ばね [kN/m]。soil と接触区間 edges を指定すると地盤BEMを使う。ばねは任意の直列コンプライアンスとなる。指定しない例は擁壁の固定脚、杭の両側ばね、内圧を受ける多角形覆工の放射状ばね。部材両端の局所N・V・Mと接触状態を出力する。
 - `shell` は平面長方形を組み合わせた4節点シェル。膜と曲げ・せん断を考慮し、辺中点のせん断ひずみを補間する。節点自由度は右手系の x,y,z と各軸回りの回転。面圧は周回順の正法線方向。中心の結果は局所の Nxx,Nyy,Nxy,Mxx,Myy,Mxy,Qxz,Qyz。solid/patches を与えると、各節点の並進を三次元BEM表面パッチの面積平均変位と一致させる。荷重は一様に配分し、パッチ中心は節点に合わせる。回転伝達、開離、曲面要素、大変形には対応しない。面内回転の安定化には微小なペナルティを使う。[4節点シェルの背景](https://opensees.ist.berkeley.edu/OpenSees/manuals/usermanual/640.htm)も参照。
+
+## 圧密と水位変動
+
+```powershell
+$env:PYTHONPATH='source/elastic_bem_unified'
+$env:OPENBLAS_NUM_THREADS='1'
+python tools/exssas/run_water.py tools/exssas/biot_example.json biot_trial
+python tools/exssas/run_water.py tools/exssas/unconfined_example.json free_water_trial
+python tools/exssas/run_seepage.py outputs/bem_vba_stage3/example/model.json tools/exssas/transient_example.json --out water_trial
+```
+
+### 弾性BEMと排水を双方向に連成する
+
+`biot` は水平に重なる飽和土層を対象に、載荷前の平衡状態からの増分を解く。長方形の各小領域に対して2D平面ひずみ弾性BEMを構成し、側面水平拘束・底面鉛直拘束で解く。小領域内の過剰間隙水圧 p は一定で、各面に αp n の有効表面力を加える。小領域の体積変化は変位の境界積分から求め、貯留量変化 αΔV + VΔp/M と流出量を釣り合わせる。透水係数 k は m/s、Biot係数 alpha は既定1、inverse_M は 1/kPa で既定0。隣接領域間の流量は透水抵抗の直列和、時間積分は後退Euler。圧力だけを先に確定せず、変形を含む貯留行列を毎時刻解く。
+
+- 地層は上から並べる。columns と各層の cells で水平方向・深さ方向の分割数を指定する。密行列のため全100セルまで。上端の load_kPa は圧縮正で、スカラーまたは列ごとに指定。最初の時刻0で非排水の瞬時載荷を与える。以降は各時刻の**絶対値**で更新し、省略項目は前回値を保つ。
+- drained は top、bottom、left、right から選ぶ。既定は上面排水、ほかは不透水。排水面の過剰水圧 boundary_excess_kPa は既定0。過剰水圧は初期静水圧からの差であり、全水圧は別途確認する。飽和、微小変形、等方透水、線形弾性を仮定する。
+- history.csv は上端の沈下、セル中心の過剰水圧と平均有効応力、累積水収支。沈下・直応力の圧縮を正、せん断はXY座標で出力する。report.json は内部の水頭勾配（横・深さ正）、貯留、排水境界別の流出、境界積分残差と相反性の差も記録する。
+- [一次元圧密の照合方法](https://docs.itascacg.com/itasca940/flac3d/zone/test3d/Fluid/1DConsolidation/1dconsolidation.html)を参照。片面排水・時間係数0.2・80等時間刻みで、深さ4、8、16分割の平均圧密度は49.27%、50.06%、50.26%（理論値50.41%）。時間と空間の両方を変えて確認する。
+
+### 自由水面と飽和浸透流を使い分ける
+
+- `unconfined` は平らな不透水底をもつ水平一次元のDupuit–Boussinesq近似。両端の水位 left_m・right_m は底からの高さ。specific_yield は比産出率、recharge_m_s は面積当たり涵養量。初期の各セル水位を initial で指定でき、省略すると定常式から計算する。セル間流量は水深二乗の差に比例し、右向き正。結果に自由水面、面流量、勾配、水収支を含める。浸出面、乾燥域、不飽和土の保水特性は対象外。
+- 既存の2D飽和浸透流では、各材料の specific_storage_per_m と history を加えると固定三角形格子で非定常解析を行う。初期は prescribed_heads による定常解。時刻ごとの heads は同じ境界順で、定数または端点値を指定する。seepage.json に全時刻の水頭、水圧、流速、勾配、水収支が入る。最後の時刻だけ有効応力BEMへ一方向に渡す。負の間隙水圧や矛盾した境界水頭は停止する。

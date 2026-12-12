@@ -1,0 +1,61 @@
+{
+  "materials": {
+    "block": {
+      "conductivity_m_s": 0.00002,
+      "gamma_total_kN_m3": 20,
+      "specific_storage_per_m": 0.01
+    }
+  },
+  "gamma_water_kN_m3": 9.81,
+  "max_area_m2": 0.1,
+  "prescribed_heads": [
+    {
+      "segment": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "head": 2
+    },
+    {
+      "segment": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "head": 2
+    }
+  ],
+  "history": [
+    {
+      "time_s": 5,
+      "heads": [
+        1.2,
+        2
+      ]
+    },
+    {
+      "time_s": 30
+    },
+    {
+      "time_s": 100,
+      "heads": [
+        2,
+        2
+      ]
+    },
+    {
+      "time_s": 600
+    }
+  ]
+}
