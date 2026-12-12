@@ -55,7 +55,7 @@ Private Function EXSheet() As Worksheet
     Set EXSheet = ThisWorkbook.Worksheets("EXSSAS安全率")
 End Function
 
-Private Function EXQuote(ByVal value As String) As String
+Public Function EXQuote(ByVal value As String) As String
     If InStr(value, Chr$(34)) Or InStr(value, vbCr) Or InStr(value, vbLf) Then Err.Raise 5, , "パスに引用符・改行は使用できません。"
     EXQuote = Chr$(34) & value & Chr$(34)
 End Function
@@ -148,7 +148,7 @@ Public Sub BEMEXSSASSetup()
     s.Range("D9").Value2 = "推定幅の上限": s.Range("D10").Value2 = 0.005: s.Range("D10").NumberFormat = "0.000000"
     s.Range("D10").Font.Color = RGB(0, 0, 255): s.Range("D10").Interior.Color = RGB(255, 249, 225)
     labels = Array("元のEXSSASブック", "Python実行ファイル", "仮定 E [kPa]", "仮定 ν", "試行する強度低減率 Fs", "境界パネル長 [m]", "塑性セル最大面積 [m^2]", "c=0層の面積 [m^2]（0=共通）", "未知数上限")
-    values = Array("", Environ$("LOCALAPPDATA") & "\Programs\Python\Python313\python.exe", 10000#, 0.3, 1.15, 3#, 40#, 2#, 8000)
+    values = Array("", "", 10000#, 0.3, 1.15, 3#, 40#, 2#, 8000)
     For i = 0 To UBound(labels)
         s.Cells(i + 6, 2).Value2 = labels(i): s.Cells(i + 6, 3).Value2 = values(i)
     Next i

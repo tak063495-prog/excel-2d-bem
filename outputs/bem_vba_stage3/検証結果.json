@@ -13,10 +13,11 @@
     "refinement_regression.json": "2026-12-13",
     "geometry_regression.json": "2026-12-13",
     "record_regression.json": "2026-12-13",
-    "structure_regression.json": "2026-12-13"
+    "structure_regression.json": "2026-12-13",
+    "sections_regression.json": "2026-12-13"
   },
   "excel_version": "16.0",
-  "pass_count": 151,
+  "pass_count": 156,
   "all_passed": true,
   "tests": [
     {
@@ -1245,7 +1246,7 @@
       "test": "home links, non-overlapping controls and saved field plot",
       "status": "PASS",
       "detail": {
-        "links": 13,
+        "links": 14,
         "buttons": 17
       },
       "source_report": "field_view_regression.json"
@@ -1451,10 +1452,46 @@
       "source_report": "structure_regression.json"
     },
     {
+      "test": "load selection, support symbols, water reference and compared stress section",
+      "status": "PASS",
+      "detail": {
+        "change_kPa": 30,
+        "samples": 21,
+        "curves": 2
+      },
+      "source_report": "sections_regression.json"
+    },
+    {
+      "test": "section gaps, changed coordinates, different quantity, point limit and stale export",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "sections_regression.json"
+    },
+    {
+      "test": "individual ramp over ALL, rigid mode rollback and stale selection rejection",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "sections_regression.json"
+    },
+    {
+      "test": "fixed limits and displacement scale, equivalent stress and maximum shear",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "sections_regression.json"
+    },
+    {
+      "test": "3D orientation and user-defined horizontal stress slice",
+      "status": "PASS",
+      "detail": {
+        "z_m": 0.4
+      },
+      "source_report": "sections_regression.json"
+    },
+    {
       "test": "final FMM workbook native sheets, buttons and selectors",
       "status": "PASS",
       "detail": {
-        "sheets": 17,
+        "sheets": 18,
         "buttons": 8,
         "macro_format": 52
       }
@@ -1463,7 +1500,7 @@
       "test": "final embedded VBA sources including FMM match delivered sources",
       "status": "PASS",
       "detail": {
-        "source_count": 35,
+        "source_count": 37,
         "temporary_QA_modules": 0,
         "Python_execution": false
       }
@@ -1503,7 +1540,7 @@
       "test": "Excel native cell error scan",
       "status": "PASS",
       "detail": {
-        "sheets": 17
+        "sheets": 18
       }
     },
     {

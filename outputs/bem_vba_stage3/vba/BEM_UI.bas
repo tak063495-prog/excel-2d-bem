@@ -17,6 +17,8 @@ Public Sub MarkChanged(Optional ByVal keepOperator As Boolean = False)
     Set FieldReports = Nothing
     ClearAccuracy
     InvalidateView
+    InvalidateSection
+    ForgetSelection
     WS("操作").Range("D35").Value2 = "真の相対残差: 再解析が必要"
     WS("操作").Range("D36").Value2 = "計算時間: 未解析"
     WS("操作").Range("D49").Value2 = "GMRES反復数: 再解析が必要"
@@ -133,7 +135,7 @@ Public Sub BEM_Import()
     Dim folder As String, dialog As FileDialog, result As String
     On Error GoTo Failed
     Set dialog = Application.FileDialog(msoFileDialogFolderPicker)
-    dialog.Title = "model.jsonと解析CSVが入ったフォルダを選択"
+    dialog.title = "model.jsonと解析CSVが入ったフォルダを選択"
     If dialog.Show <> -1 Then Exit Sub
     folder = dialog.SelectedItems(1): result = ImportCore(folder)
     WS("境界結果").Activate: MsgBox result, vbInformation, "結果取込": Exit Sub
@@ -202,14 +204,15 @@ Public Sub DrawPreview()
     On Error GoTo Failed
     stage = "表示の初期化"
     Set s = WS("メッシュ表示")
+    StartMeshView s
     If s.ChartObjects.count > 0 Then s.ChartObjects.Delete
     s.Range("T1:V" & MaxLong(1, s.Cells(s.rows.count, 20).End(xlUp).row)).ClearContents
     colors = Array(RGB(37, 82, 132), RGB(206, 108, 36), RGB(58, 136, 110), RGB(139, 81, 164), RGB(167, 79, 92), RGB(90, 123, 151))
     stage = "グラフ作成"
-    Set chartObj = s.ChartObjects.Add(left:=s.Range("A6").left, Top:=s.Range("A6").Top, width:=740, height:=600)
+    Set chartObj = s.ChartObjects.Add(left:=s.Range("A6").left, Top:=s.Range("A6").Top, width:=s.Range("A6:M29").width, height:=s.Range("A6:M29").height)
     chartObj.name = "BEMMesh": Set chart = chartObj.chart
     chart.ChartType = xlXYScatterLinesNoMarkers: chart.HasTitle = True
-    chart.ChartTitle.text = IIf(CurrentDimension() = 2, "2D境界メッシュ（XY）", "3D境界メッシュ（等角投影）")
+    chart.ChartTitle.text = IIf(CurrentDimension() = 2, "2D境界メッシュ（XY）", "3D境界メッシュ（平行投影）")
     chart.HasLegend = True: chart.Legend.position = xlLegendPositionBottom
     chart.ChartArea.Font.name = "Yu Gothic": chart.ChartArea.Font.Size = 10
     chart.ChartArea.Format.line.Visible = msoFalse: chart.DisplayBlanksAs = xlNotPlotted
@@ -260,7 +263,7 @@ Public Sub DrawPreview()
                 series.name = r.RegionName & "/" & CStr(boundary)
                 series.XValues = s.Cells(start, 20).Resize(nrows, 1)
                 series.values = s.Cells(start, 21).Resize(nrows, 1)
-                series.Format.line.ForeColor.RGB = colors(i Mod 6): series.Format.line.weight = 1
+                series.Format.line.ForeColor.RGB = colors(i Mod 6): series.Format.line.weight = 1.7
                 start = start + nrows: i = i + 1
             End If
         Next boundary
@@ -287,6 +290,8 @@ Public Sub DrawPreview()
     chart.axes(xlCategory).AxisTitle.text = IIf(CurrentDimension() = 2, "X [m]", "投影X [m]")
     chart.axes(xlValue).AxisTitle.text = IIf(CurrentDimension() = 2, "Y [m]", "投影Y [m]")
     chart.axes(xlCategory).HasMajorGridlines = False: chart.axes(xlValue).HasMajorGridlines = False
+    chart.axes(xlCategory).TickLabelPosition = xlTickLabelPositionLow
+    chart.axes(xlValue).TickLabelPosition = xlTickLabelPositionLow
     chart.axes(xlCategory).TickLabels.NumberFormat = "0.###"
     chart.axes(xlValue).TickLabels.NumberFormat = "0.###"
     chart.Refresh
@@ -302,6 +307,8 @@ Public Sub DrawPreview()
     s.Range("A3").Value2 = IIf(stride = 1, "生成済み。全境界要素を表示。", "生成済み。表示は" & stride & "要素ごとに間引き。節点・要素表は全件を保持。")
     s.Range("A5").Value2 = "節点 " & WS("操作").Range("B18").Value2 & " / 要素 " & WS("操作").Range("B19").Value2 & " / 未知数 " & WS("操作").Range("B21").Value2
     s.Range("A6").ClearContents
+    stage = "境界一覧と記号"
+    RefreshMeshEditor chart
     Exit Sub
 Failed:
     errnum = Err.number: description = Err.description
@@ -311,7 +318,7 @@ Private Function QuadEdge(ByVal a As Variant, ByVal m As Variant, ByVal b As Var
     QuadEdge = Add3(Add3(Mul3(a, t * (t - 1) / 2), Mul3(m, 1 - t * t)), Mul3(b, t * (t + 1) / 2))
 End Function
 Private Function ProjectPoint(ByVal p As Variant, ByVal d As Long) As Variant
-    If d = 2 Then ProjectPoint = Array(p(0), p(1)) Else ProjectPoint = Array((p(0) - p(1)) / Sqr(2), (2 * p(2) - p(0) - p(1)) / Sqr(6))
+    If d = 2 Then ProjectPoint = Array(p(0), p(1)) Else ProjectPoint = MeshProjection(p)
 End Function
 Private Sub AppendPlotLine(ByVal lines As Collection, ByVal a As Variant, ByVal b As Variant, ByRef minx As Double, ByRef maxx As Double, ByRef miny As Double, ByRef maxy As Double, ByRef hasBounds As Boolean)
     Dim p As Variant

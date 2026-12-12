@@ -105,6 +105,8 @@ def main():
         app.Run(f"'{book.Name}'!SetupNavigation")
         app.Run(f"'{book.Name}'!SetupRecord")
         app.Run(f"'{book.Name}'!SetupStructuralFields")
+        app.Run(f"'{book.Name}'!SetupSection")
+        app.Run(f"'{book.Name}'!SetupMeshEditor")
         for macro, args in [('API_Generate', (True,)), ('API_Solve', ()), ('API_PlotFields', ())]:
             result = str(app.Run(f"'{book.Name}'!{macro}", *args)); print(macro, result, flush=True)
             assert result.startswith('OK:'), result

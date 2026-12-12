@@ -25,7 +25,34 @@ python tools/exssas/audit_plastic.py continuum_trial --out continuum_spatial_aud
 
 比較用の`--flow davis`は、元のψ=0をDavisの関連流れへ換算する近似。まず元のc・tanφをFsで低減し、そのφに対してβ=cosφ、c*=βc、φ*=atan(βtanφ)、ψ*=φ*を適用する。直接の非関連流れとは別のモデルであり、入力ψを隠れて置き換える既定動作ではない。解析上限にもDavis用の式を使い、`flow_model`を結果へ記録する。
 
+## 解析ツールを使う
+
+[ブックと入力例の ZIP](https://github.com/tak063495-prog/excel-2d-bem/raw/refs/heads/main/outputs/Elastic_BEM_Python.zip) と [初回の準備](start_excel.md) を参照してください。展開版ではトップフォルダの「はじめに.md」に準備手順があります。
+
+拡張ブックを開き、「解析ツール」の「Python を選択」で依存パッケージを導入済みの python.exe を選びます。標準版のVBAだけを使う場合は、この手順は不要です。ブックと同じフォルダに `tools/exssas`、`source/elastic_bem_unified` と `outputs/bem_vba_stage3/example/model.json` を置いてください。
+
+「解析の種類」を選び、「解析を実行」後に「結果を更新」を押します。最初は2つのJSON入力欄を空にして同梱例を計算できます。独自のファイルを使うときは、次の見本と同じ構成のJSONを選びます。「例に戻す」は選択した2つのパスをクリアします。標準版の入力を引き継ぐ場合は、対応する解析で「JSON・CSV出力」の model.json を指定します。
+
+| 解析 | 解析条件の見本 | モデルの見本 | グラフ |
+|---|---|---|---|
+| 基礎と地盤の BEM 連成 | footing_example.json | 空欄 | 基礎底面の沈下分布 |
+| 荷重組合せ | loads_example.json | model.json | ケース別の境界最大変位量 |
+| 多層地盤の施工段階 | ground_example.json | 空欄 | 施工段階別の地表変位 |
+| シェルと地盤 | plate_example.json | 空欄 | 節点別の鉛直変位 |
+| 圧密と排水 | biot_example.json | 空欄 | 地表最大沈下の時間変化 |
+| 非定常浸透 | transient_example.json | model.json | 最低水頭の時間変化 |
+| 自由水面 | unconfined_example.json | 空欄 | 最低水頭の時間変化 |
+| すべり面の探索 | search_example.json | slope_example.json | 有効な試行面ごとの安全率 |
+
+基礎の例の `analysis` は `compare` で、構造体・地盤を両方ともBEMで解いた結果と、梁と地盤の連成解を表示します。`bem_footing` でBEMのみを実行できます。反力の釣合いに加えて、釣合い補正前の選点残差と分割依存性も確認してください。すべり面の探索は指定候補のBishop・Janbu法による比較です。全体の強度低減については弾塑性解析と空間検査を別途実行してください。
+
+入力は実行ごとに新しい results サブフォルダへ複製します。更新時にSHA-256を照合し、Excelの入力や外部ファイルが変わったときは過去の結果を消します。詳細な数値は result.json に残ります。グラフは最大201点です。実行エラー時は launcher_error.txt を確認してください。PDFには入力パスが表示されるため、共有前に確認してください。
+
+Excelを使わずに同じ基礎の例を計算するコマンドは `python tools/exssas/excel_analysis.py footing --out results/footing_01` です。条件の変更には `--input`、モデルの指定には `--model` を使います。Windows で拡張ブックの全8例を再検証するには、ビルド後に `python tools/exssas/verify_excel_analysis.py build_exssas/Elastic_BEM_EXSSAS.xlsm` を実行します。この検証ではブックと同梱データの一時コピーを使用します。
+
 ## Excelからの起動
+
+配布用の ZIP を再作成するには、試行を含めずにビルド後、リポジトリのルートから `python tools/exssas/package_excel.py build_exssas release.zip` を実行します。出力先には未使用のファイル名を指定してください。
 
 起動したPythonのプロセスIDと結果フォルダを照合し、実行中の二重起動を防止します。異常終了後に「結果を更新」を押すと、結果未生成を表示して再計算できます。収束結果の更新時にはWindowsの暗号APIで元ブックのSHA-256を再計算します。同名の別ファイルや照合失敗時は値を表示しません。移動した同梱保存試行で原本がないときだけ「元入力未照合」と明記して履歴を表示します。
 
@@ -206,6 +233,18 @@ python tools/exssas/run_interaction.py '@tunnel' tunnel.json
 - edges は基礎下面の境界区間の端点を左から並べる。pressure は各区間の真上に加える等分布圧力（下向き正）、任意の shear は右向き正。基礎の height・E・nu と地層の材料を独立に設定する。points は指定領域内の評価点。出力の変位と内部応力はY上向き・引張正、base の沈下と接地圧は下向き・圧縮を正とする。
 - interface が `bonded` の場合は mu を省く。引張伝達時には警告が出る。`coulomb` は初期隙間0、乾燥、粘着なし、摩擦係数 mu>0、初回の単調載荷を仮定する。開離・滑りを許し、釣合いと相補性を検査する。すべての荷重履歴を再現する機能はない。
 - 合力・モーメントの釣合いを拘束した解を用い、元の境界積分式の相対残差を solver.equilibrium_compatibility に併記する。端部の点応力には特異性があるため、接地圧の最大値だけで収束を判断しない。幅・底面までの距離・パネル長を変え、平均沈下や内部応力、残差を確認する。
+
+#### 同梱例の分割を変えた照合
+
+`footing_example.json` の `analysis` を `bem_footing` にして、`spacing` のみを変えた例。地盤幅12 m、基礎幅3 m、基礎厚0.6 m、乾燥した接触面の摩擦係数0.45。鉛直載荷は奥行き1 mあたり140 kNで、この例の3段階では滑りと開離はいずれも0だった。選点残差は各領域の `raw_collocation_relative` の最大値を百分率で示す。
+
+| 指定間隔 [m] | 境界自由度 | 鉛直反力 [kN/m] | 平均沈下 [mm] | 補正前の選点残差 |
+|---:|---:|---:|---:|---:|
+| 1.00 | 414 | 140.000 | 7.7311 | 2.7003% |
+| 0.50 | 816 | 140.000 | 7.6607 | 0.7851% |
+| 0.25 | 1,620 | 140.000 | 7.6256 | 0.3659% |
+
+反力が3段階とも載荷量に一致しても、沈下と選点残差には分割の影響が残る。最後の2段階の平均沈下差は約0.035 mm。これは同一モデルの分割感度であり、実地盤の沈下誤差を示す値ではない。`compare` で求めた間隔1 mの梁モデルの平均沈下は約7.9643 mm。梁は断面を一次元化し、地盤と区間中央で接触させるため、連続体モデルの変位と一致することは検証条件にしていない。
 
 ### 骨組・板と地盤BEMの連成
 
