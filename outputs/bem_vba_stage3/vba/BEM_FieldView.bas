@@ -19,11 +19,11 @@ Public Sub SetupFieldView(ByVal s As Worksheet)
         .Range("A1:AN32").interior.color = vbWhite
         PanelText .Range("B2:AM2"), "応力分布と変形    /    XY 面", navy, vbWhite, True
         .Range("B2:AM2").Font.Size = 14
-        PanelText .Range("B3:AM3"), "黄色の欄を選んで更新します。領域は ID を入力し、自動なら先頭を表示します。3D は領域中央の水平断面です。", pale, ink
+        PanelText .Range("B3:AM3"), "黄色の欄を選んで更新します。領域は ID を入力し、自動なら先頭を表示します。下部の表示設定は空欄で自動調整します。", pale, ink
         PanelText .Range("B4:E4"), "領域 ID", pale, ink, True, True
         ViewInput .Range("F4:K4"), "自動"
         PanelText .Range("L4:O4"), "表示量", pale, ink, True, True
-        ViewInput .Range("P4:U4"), "σxx", "σxx,σyy,τxy,σ1,σ2,面内変位量"
+        ViewInput .Range("P4:U4"), "σxx", "σxx,σyy,τxy,σ1,σ2,面内変位量,von Mises,最大せん断"
         PanelText .Range("V4:Y4"), "分割数", pale, ink, True, True
         ViewInput .Range("Z4:AC4"), "9", "6,9,18"
         PanelButton .Range("AD4:AM4"), "BEM_PlotFields", "分布図を更新", teal
@@ -38,12 +38,23 @@ Public Sub SetupFieldView(ByVal s As Worksheet)
         PanelText .Range("B29:AM29"), "", pale, ink
         .Hyperlinks.Add Anchor:=.Range("K1:U1").Cells(1, 1), address:="", SubAddress:="'分布図'!AO7", TextToDisplay:="計算値の表を見る →"
         .Range("K1:U1").Merge
-        .Columns("AO:BA").ColumnWidth = 16
+        .Columns("AO:BC").ColumnWidth = 16
+        PanelText .Range("B30:AM30"), "表示設定    /    凡例の下限・上限は対で指定。範囲を超える値は端の色で表示します。3D の Z は空欄で中央。", navy, vbWhite, True
+        PanelText .Range("B31:E31"), "凡例下限", pale, ink, True, True
+        ViewInput .Range("F31:J31"), ""
+        PanelText .Range("K31:N31"), "凡例上限", pale, ink, True, True
+        ViewInput .Range("O31:S31"), ""
+        PanelText .Range("T31:W31"), "変位倍率", pale, ink, True, True
+        ViewInput .Range("X31:AB31"), ""
+        PanelText .Range("AC31:AG31"), "断面 Z [m]", pale, ink, True, True
+        ViewInput .Range("AH31:AM31"), ""
+        .Range("BB7:BC7").Value2 = Array("von Mises [kPa]", "最大せん断 [kPa]")
+        .Range("BB8:BC331").NumberFormat = "0.00000E+00"
         .Hyperlinks.Add Anchor:=.Range("AO1"), address:="", SubAddress:="'分布図'!A1", TextToDisplay:="← 図に戻る"
         .Range("AO7:BA7").Value2 = Array("X [m]", "Y [m]", "Z [m]", "ux [m]", "uy [m]", "σxx [kPa]", "σyy [kPa]", "τxy [kPa]", "σ1 [kPa]", "σ2 [kPa]", "方向 [度]", "|uxy| [m]", "積分判定")
-        .Range("AO7:BA7").interior.color = navy: .Range("AO7:BA7").Font.color = vbWhite
+        .Range("AO7:BC7").interior.color = navy: .Range("AO7:BC7").Font.color = vbWhite
         .Range("AO8:AZ331").NumberFormat = "0.00000E+00"
-        .PageSetup.PrintArea = "$B$2:$AM$29": .PageSetup.Orientation = xlLandscape
+        .PageSetup.PrintArea = "$B$2:$AM$31": .PageSetup.Orientation = xlLandscape
         .PageSetup.Zoom = False: .PageSetup.FitToPagesWide = 1: .PageSetup.FitToPagesTall = 1
         ActiveWindow.ScrollColumn = 1: ActiveWindow.ScrollRow = 1: .Range("A1").Select
     End With
@@ -58,7 +69,7 @@ Public Sub InvalidateView()
         If .Range("B5").Value2 = "未表示  /  「分布図を更新」で現在の条件を描画します。" Then Exit Sub
         .Range("B5").Value2 = "未表示  /  「分布図を更新」で現在の条件を描画します。"
         .Range("B8:S26,V8:AM25").interior.color = vbWhite
-        .Range("AO8:BA331").ClearContents
+        .Range("AO8:BC331").ClearContents
         .Range("B7").Value2 = "表示量・面内最大主応力の方向"
         .Range("B27").Value2 = "": .Range("K27").Value2 = "": .Range("V26").Value2 = "": .Range("B29").Value2 = ""
         For i = .shapes.count To 1 Step -1
@@ -121,6 +132,11 @@ Private Sub DrawDisplacements(ByVal sr As CSolveRegion, ByVal s As Worksheet, By
     End If
     amp = 1
     If maxU > 0 Then amp = MinDouble(1000000, span * 0.12 / maxU)
+    If TextAt(s, 31, 24) <> "" Then
+        amp = NumberAt(s, 31, 24)
+        If amp <= 0 Or amp > 1000000 Then Fail "変位倍率は正の値で、100万倍以下にしてください。"
+        If amp * maxU > span * 0.15 Then Fail "変形図が枠を超えます。変位倍率を下げるか空欄にしてください。"
+    End If
     For Each edge In edges
         a = edge(0): b = edge(1)
         x = x0 + (a(0) - cx) * units: y = y0 - (a(1) - cy) * units
@@ -144,6 +160,7 @@ Private Sub PlotGrid(ByVal sr As CSolveRegion, ByVal s As Worksheet, ByVal n As 
     Dim i As Long, j As Long, index As Long, valid As Long, Failed As Long, item As Long, block As Long
     Dim mid As Double, radius As Double, angle As Double, low As Double, high As Double, maxU As Double, t As Double, tol As Double
     Dim cell As Range, x As Double, y As Double, dx As Double, dy As Double, units As String, note As String, textZ As String
+    Dim measures As Variant, fixed As Boolean
     Select Case component
     Case "σxx": item = 6
     Case "σyy": item = 7
@@ -151,6 +168,8 @@ Private Sub PlotGrid(ByVal sr As CSolveRegion, ByVal s As Worksheet, ByVal n As 
     Case "σ1": item = 9
     Case "σ2": item = 10
     Case "面内変位量": item = 12
+    Case "von Mises": item = 14
+    Case "最大せん断": item = 15
     Case Else: Fail "表示量をリストから選択してください。"
     End Select
     minX = 1E+250: minY = minX: minZ = minX: maxX = -minX: maxY = maxX: maxZ = maxX
@@ -161,7 +180,12 @@ Private Sub PlotGrid(ByVal sr As CSolveRegion, ByVal s As Worksheet, ByVal n As 
     Next p
     span = MaxDouble(maxX - minX, maxY - minY)
     cx = (maxX + minX) / 2: cy = (maxY + minY) / 2: z = (minZ + maxZ) / 2
-    ReDim data(1 To n * n, 1 To 13)
+    If TextAt(s, 31, 34) <> "" Then
+        If sr.Ref.dimension <> 3 Then Fail "2D の断面 Z は空欄にしてください。"
+        z = NumberAt(s, 31, 34)
+        If z <= minZ Or z >= maxZ Then Fail "断面 Z は領域の上下端の間に指定してください。"
+    End If
+    ReDim data(1 To n * n, 1 To 15)
     low = 1E+250: high = -low: block = 18 \ n
     For i = 0 To n - 1
         For j = 0 To n - 1
@@ -184,13 +208,21 @@ Private Sub PlotGrid(ByVal sr As CSolveRegion, ByVal s As Worksheet, ByVal n As 
                     data(index, 11) = Application.WorksheetFunction.Atan2(entry(8) - entry(9), 2 * entry(11)) * 90 / PI
                 End If
                 data(index, 12) = Sqr(entry(5) ^ 2 + entry(6) ^ 2): maxU = MaxDouble(maxU, data(index, 12))
+                measures = StressMeasures(entry(8), entry(9), entry(10), entry(11), entry(12), entry(13))
+                data(index, 14) = measures(0): data(index, 15) = measures(1)
                 low = MinDouble(low, data(index, item)): high = MaxDouble(high, data(index, item))
             End If
         Next j
     Next i
     If valid = 0 Then Fail "有効な内点がありません。分割数や内点積分の設定を見直してください。"
-    s.Range("AO8").Resize(n * n, 13).Value2 = data
+    s.Range("AO8").Resize(n * n, 15).Value2 = data
+    fixed = (TextAt(s, 31, 6) <> "" Or TextAt(s, 31, 15) <> "")
+    If fixed Then
+        low = NumberAt(s, 31, 6): high = NumberAt(s, 31, 15)
+        If high <= low Then Fail "凡例上限は下限より大きな値を指定してください。"
+    End If
     tol = IIf(item = 12, DisplacementTolerance, StressTolerance)
+    If fixed Then tol = 0
     For index = 1 To n * n
         i = (index - 1) \ n: j = (index - 1) Mod n
         Set cell = s.Cells(8 + i * block, 2 + j * block).Resize(block, block)
@@ -213,8 +245,8 @@ Private Sub PlotGrid(ByVal sr As CSolveRegion, ByVal s As Worksheet, ByVal n As 
     Next i
     units = IIf(item = 12, "m", "kPa")
     s.Range("B7").Value2 = component & " [" & units & "]  /  面内最大主応力の方向"
-    s.Range("B27").Value2 = "最小  " & Format$(low, "0.000E+00")
-    s.Range("K27").Value2 = "最大  " & Format$(high, "0.000E+00")
+    s.Range("B27").Value2 = IIf(fixed, "下限  ", "最小  ") & Format$(low, "0.000E+00")
+    s.Range("K27").Value2 = IIf(fixed, "上限  ", "最大  ") & Format$(high, "0.000E+00")
     If high - low <= tol Then note = "  /  許容差内で一様"
     If sr.Ref.dimension = 3 Then textZ = "  /  Z = " & Format$(z, "0.0000E+00") & " m"
     s.Range("B5").Value2 = sr.Ref.RegionName & textZ & "  /  " & component & " [" & units & "]  /  有効 " & valid & " 点  /  積分未達 " & Failed & " 点" & note
@@ -222,7 +254,12 @@ Private Sub PlotGrid(ByVal sr As CSolveRegion, ByVal s As Worksheet, ByVal n As 
     DrawDisplacements sr, s, data, cx, cy, span, maxU
 End Sub
 
+Private Function DisplayOptions(ByVal s As Worksheet) As String
+    DisplayOptions = Join(Array(TextAt(s, 31, 6), TextAt(s, 31, 15), TextAt(s, 31, 24), TextAt(s, 31, 34)), "|")
+End Function
+
 Public Function API_PlotFields() As String
+    Dim options As String
     Dim oldEvents As Boolean, oldScreen As Boolean, oldStatus As Variant, oldCancel As Long, status As String
     Dim n As Double, region As String, key As Variant, s As Worksheet, selected As String, component As String, msg As String
     If Busy Then API_PlotFields = "ERROR: 処理中です。": Exit Function
@@ -231,6 +268,7 @@ Public Function API_PlotFields() As String
     On Error GoTo Failed
     Set s = WS("分布図")
     InvalidateView
+    options = DisplayOptions(s)
     n = NumberAt(s, 4, 26)
     If n <> 6 And n <> 9 And n <> 18 Then Fail "分割数は6、9、18のいずれかです。"
     selected = Trim$(CStr(s.Range("F4").Value2)): component = CStr(s.Range("P4").Value2)
@@ -245,7 +283,7 @@ Public Function API_PlotFields() As String
     s.Range("B5").Value2 = "計算中"
     PlotGrid SolveData(region), s, CLng(n), component
     If InputFingerprint() <> LastSolvedFingerprint Then MarkChanged: Fail "入力が変わりました。再計算してください。"
-    If selected <> Trim$(CStr(s.Range("F4").Value2)) Or n <> NumberAt(s, 4, 26) Or component <> s.Range("P4").Value2 Then Fail "表示設定が変わりました。更新してください。"
+    If options <> DisplayOptions(s) Or selected <> Trim$(CStr(s.Range("F4").Value2)) Or n <> NumberAt(s, 4, 26) Or component <> s.Range("P4").Value2 Then Fail "表示設定が変わりました。更新してください。"
     API_PlotFields = "OK: " & s.Range("B5").Value2
     GoTo Finished
 Failed:

@@ -40,12 +40,12 @@ def main():
         assert book.ActiveSheet.Name == "ホーム"
         check_buttons(home, basic + ["BEM_PlotFields", "BEM_CompareAccuracy"])
         check_buttons(op, basic + ["BEM_Preview"])
-        assert home.Hyperlinks.Count == 13
+        assert home.Hyperlinks.Count == 14
         for link in home.Hyperlinks:
             assert not link.Address and book.Worksheets(link.SubAddress.split("!")[0].strip("'")).Visible
         assert "384 DOF" in home.Range("E5").Value2 and "未確認" in home.Range("H6").Value2
         assert "有効 81" in view.Range("B5").Value2 and view.Shapes.Count > 160
-        passed("home links, non-overlapping controls and saved field plot", links=13, buttons=17)
+        passed("home links, non-overlapping controls and saved field plot", links=14, buttons=17)
         model_points = book.Worksheets("評価点")
         base = model_points.Range("A6:E7").Value2
         status = good(app, book, "API_PlotFields")
@@ -80,6 +80,8 @@ def main():
         assert "DOF" not in home.Range("E5").Value2
         book.Worksheets("境界条件").Range("D9:F9").Value2 = ((-67, "t", 23),)
         view.Range("P4").Value2 = "σ2"
+        good(app, book, "API_Generate", False)
+        good(app, book, "API_Solve")
         good(app, book, "API_PlotFields")
         rows = view.Range("AO8:BA43").Value2
         for row in rows:

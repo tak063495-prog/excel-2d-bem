@@ -408,6 +408,7 @@ Public Function SolveCore() As String
     LastSolvedFingerprint = "": SolvedInterior = Empty: SolveAllChecks = False
     ClearAccuracy
     InvalidateView
+    InvalidateSection
     signature = InputFingerprint(): start = Timer
     Busy = True: Application.EnableEvents = False: Application.ScreenUpdating = False: Application.EnableCancelKey = xlErrorHandler
     WS("操作").Range("B22").Value2 = "VBA解析中"

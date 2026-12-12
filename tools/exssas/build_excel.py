@@ -131,7 +131,8 @@ def main():
         # Preserve the retained native solver verbatim. Only the scoped launcher
         # and its input-change event are new; reimporting unrelated modules can
         # cause VBE to round long decimal literals in those original sources.
-        for path in [root/'vba_src/BEM_EXSSAS.bas',root/'vba_src/ThisWorkbook.vba']:
+        for path in [root/'vba_src/BEM_EXSSAS.bas', root/'tools/exssas/BEM_Advanced.bas',
+                     root/'vba_src/ThisWorkbook.vba']:
             text=path.read_text(encoding='utf-8-sig');name='ThisWorkbook' if path.name=='ThisWorkbook.vba' else re.search(r'Attribute VB_Name = "([^"]+)"',text)[1]
             if path.name == 'ThisWorkbook.vba':
                 event = Path(__file__).with_name('workbook_event.vba').read_text(encoding='utf8')
@@ -144,10 +145,21 @@ def main():
             body=code(text);module=component.CodeModule
             if module.CountOfLines:module.DeleteLines(1,module.CountOfLines)
             module.AddFromString(body);expected[name]=body
-        control=app.VBE.CommandBars.FindControl(1,578)
-        if control.Enabled:control.Execute()
+        sys.path.insert(0, str(root))
+        from update_workbook import compile_project, remove_build_metadata
+        compile_project(app, book)
         if app.VBE.CommandBars.FindControl(1,578).Enabled:raise RuntimeError('VBA compilation failed')
         app.Run("'"+book.Name+"'!BEMEXSSASSetup");sheet=book.Worksheets('EXSSAS安全率')
+        app.Run("'"+book.Name+"'!SetupAdvanced")
+        advanced = book.Worksheets("解析ツール")
+        assert advanced.Range("E4").Value2 == "基礎と地盤の BEM 連成"
+        assert "python.exe" in app.Run("'"+book.Name+"'!API_AdvancedRun")
+        app.EnableEvents = True
+        advanced.Range("E14").Value2 = 5
+        advanced.Range("E4").Value2 = "自由水面"
+        assert advanced.Range("E14").Value2 is None
+        advanced.Range("E4").Value2 = "基礎と地盤の BEM 連成"
+        app.EnableEvents = False
         assert list(app.Run("'"+book.Name+"'!BEMEXSSASNumber",'1.25e-2'))==[True,.0125]
         for text in ['NaN','1.2garbage','1e999']:
             assert not app.Run("'"+book.Name+"'!BEMEXSSASNumber",text)[0]
@@ -222,7 +234,11 @@ def main():
                 import difflib
                 (a.out/'source_difference.txt').write_text('\n'.join(difflib.unified_diff(body.splitlines(),actual.splitlines(),fromfile=name+' source',tofile=name+' embedded')),encoding='utf8')
                 raise AssertionError(name)
-        sheet.Activate();sheet.Range('B2').Select();book.Save();book.Close(False)
+        if a.trial:
+            sheet.Activate();sheet.Range('B2').Select()
+        else:
+            advanced.Activate();advanced.Range('E4').Select()
+        book.Save();book.Close(False)
         if a.trial:
             relocated=a.out/'relocation_check';relocated.mkdir()
             shutil.copy2(target,relocated/target.name);shutil.copytree(evidence,relocated/evidence.name)
@@ -237,6 +253,7 @@ def main():
         for book in list(app.Workbooks):book.Close(False)
         app.Quit()
     assert hashlib.sha256(a.source.read_bytes()).hexdigest()==source_hash
+    remove_build_metadata(target)
     from oletools.olevba import VBA_Parser
     parser=VBA_Parser(str(target))
     try:
@@ -244,6 +261,10 @@ def main():
         for name,body in expected.items():assert normalized(embedded[name])==normalized(body),name
     finally:parser.close()
     report=dict(passed=True,compile_passed=True,source_modules=len(expected),input_invalidation_passed=True,
+                clean_inputs=a.input_workbook is None and a.trial is None,
+                launcher_sources={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in
+                                  [root/'vba_src/BEM_EXSSAS.bas', root/'tools/exssas/BEM_Advanced.bas',
+                                   root/'tools/exssas/workbook_event.vba']},
                 summary_readback_passed=bool(a.trial),relocated_summary_readback_passed=bool(a.trial),invalid_number_rejections=3,source_sha256=source_hash,workbook_sha256=hashlib.sha256(target.read_bytes()).hexdigest())
     (a.out/'build.json').write_text(json.dumps(report,indent=2),encoding='utf8');print(json.dumps(report))
 

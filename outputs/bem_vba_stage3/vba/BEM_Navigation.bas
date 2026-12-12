@@ -62,7 +62,7 @@ Public Sub SetupNavigation()
         If s.Visible = xlSheetVisible Then
             s.Activate: ActiveWindow.DisplayGridlines = False
         End If
-        If s.name <> "ホーム" And s.name <> "分布図" Then
+        If s.name <> "ホーム" And s.name <> "分布図" And s.name <> "メッシュ表示" And s.name <> "断面比較" Then
             s.rows(1).RowHeight = 20
             If s.name = "精度確認" Then
                 JumpLink s.Range("B1"), "ホーム", "← ホーム"
@@ -121,6 +121,9 @@ Public Sub SetupNavigation()
         JumpLink .Range("B17:E17"), "分布図", "応力・変形・主応力"
         JumpLink .Range("F17:I17"), "精度確認", "釣合い・次数・メッシュ"
         JumpLink .Range("J17:M17"), "内点結果", "内点の変位と応力"
+        .rows(18).RowHeight = 21
+        JumpLink .Range("B18:E18"), "断面比較", "断面を指定・基準と比較"
+        PanelText .Range("F18:M18"), "始点と終点を指定して、荷重や材料を変更した前後の値を比較できます。", fog, muted
         PanelText .Range("B19:M19"), "04    別の例を試す・結果を取り込む      /      サンプルは現在の入力を置き換えます。先に別名で保存してください。", fog, ink, True
         PanelButton .Range("B20:E20"), "BEM_Sample2D", "2D サンプル読込", muted
         PanelButton .Range("F20:I20"), "BEM_Sample3D", "3D サンプル読込", muted

@@ -1,6 +1,8 @@
 # 弾性BEM VBA dense / FMM版
 
-2026年10月9日更新。`Elastic_BEM_2D_3D_Unified.zip` の解析本体をVBAへ移植し、Excel入力・オートメッシュへFMM・GMRESを追加したWindows版Excel用ブックです。解析時にPython、SciPy、外部の数値計算DLL、Pythonの起動マクロは使用しません。解析コードはxlsmのVBAプロジェクトに組み込んでいます。
+2026年12月13日更新。`Elastic_BEM_2D_3D_Unified.zip` の解析本体をVBAへ移植し、Excel入力・オートメッシュへFMM・GMRESを追加したWindows版Excel用ブックです。解析時にPython、SciPy、外部の数値計算DLL、Pythonの起動マクロは使用しません。解析コードはxlsmのVBAプロジェクトに組み込んでいます。
+
+「メッシュ表示」の線や一覧から荷重・拘束を変更できます。「分布図」では凡例、変位倍率と3Dの水平断面を選択できます。「断面比較」では2ケース分の変位・応力を指定線上で比較し、図をPDFに保存できます。
 
 [入力手順と2D/3D切替](docs/usage.md)、[注意事項・精度確認](docs/limitations.md)、[BEMの原理](docs/bem-principles.md)、[issue #1の修正・検証](docs/issue-1.md)も参照してください。
 
