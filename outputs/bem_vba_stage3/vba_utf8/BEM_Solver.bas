@@ -122,13 +122,15 @@ Private Sub SetUnknownMaps()
         Set sr = SolveData(name): scaleFactor = sr.Ref.Young / sr.MeshScale
         For Each boundary In sr.Ref.Groups.Keys
             If Not sr.Ref.InterfaceGroups.Exists(boundary) Then
+                Dim applied As Variant
                 rule = sr.Ref.RuleFor(CStr(boundary))
                 For Each e In sr.Ref.Groups(boundary)
                     For l = 1 To sr.Ref.FieldCount
+                        applied = AppliedValues(sr.Ref, rule, CLng(e), l)
                         field = CLng(e) * sr.Ref.FieldCount + l
                         For j = 1 To d
                             cursor = cursor + 1: index = (field - 1) * d + j
-                            sr.SetExternal index, rule(0)(j - 1) = "u", rule(1)(j - 1), cursor, scaleFactor
+                            sr.SetExternal index, rule(0)(j - 1) = "u", applied(j - 1), cursor, scaleFactor
                         Next j
                     Next l
                 Next e
@@ -414,11 +416,12 @@ Public Function SolveCore() As String
     Set interior = New Collection: allGood = SolveConverged
     Call EvaluateAllFields(interior, allGood)
     If InputFingerprint() <> signature Then Fail "解析中に入力が変更されました。結果は保存せず、再解析してください。"
-    ClearOutput "境界結果", 13: ClearOutput "内点結果", 17
+    ClearOutput "境界結果", 13: ClearOutput "内点結果", 19
     WS("境界結果").Range("A6").Resize(boundary.Count, 13).Value2 = RowsMatrix(boundary, 13)
     WS("境界結果").Range("E6:M" & boundary.Count + 5).NumberFormat = "0.000000E+00"
     If interior.Count > 0 Then
         SolvedInterior = RowsMatrix(interior, 17)
+        WriteMeasures SolvedInterior, interior.Count
         WS("内点結果").Range("A6").Resize(interior.Count, 17).Value2 = SolvedInterior
         WS("内点結果").Range("C6:N" & interior.Count + 5).NumberFormat = "0.000000E+00"
     End If

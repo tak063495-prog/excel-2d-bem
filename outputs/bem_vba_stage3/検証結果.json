@@ -12,10 +12,11 @@
     "field_view_regression.json": "2026-12-13",
     "refinement_regression.json": "2026-12-13",
     "geometry_regression.json": "2026-12-13",
-    "record_regression.json": "2026-12-13"
+    "record_regression.json": "2026-12-13",
+    "structure_regression.json": "2026-12-13"
   },
   "excel_version": "16.0",
-  "pass_count": 148,
+  "pass_count": 151,
   "all_passed": true,
   "tests": [
     {
@@ -1432,6 +1433,24 @@
       "source_report": "record_regression.json"
     },
     {
+      "test": "full tensor von Mises and half principal spread including plane strain",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "structure_regression.json"
+    },
+    {
+      "test": "triangular inward pressure, independent Python reactions and CSV stress recovery",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "structure_regression.json"
+    },
+    {
+      "test": "stale result invalidation, zero span, missing axis, mixed pressure and sample reset",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "structure_regression.json"
+    },
+    {
       "test": "final FMM workbook native sheets, buttons and selectors",
       "status": "PASS",
       "detail": {
@@ -1444,7 +1463,7 @@
       "test": "final embedded VBA sources including FMM match delivered sources",
       "status": "PASS",
       "detail": {
-        "source_count": 34,
+        "source_count": 35,
         "temporary_QA_modules": 0,
         "Python_execution": false
       }

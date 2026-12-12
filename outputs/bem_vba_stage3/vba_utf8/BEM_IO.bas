@@ -59,7 +59,17 @@ Public Function ModelJSON() As String
         For Each boundary In r.Groups.Keys
             If Not r.InterfaceGroups.Exists(boundary) Then
                 rule = r.RuleFor(CStr(boundary))
-                rules.Add "{""elements"":" & IndexJSON(r.Groups(boundary)) & ",""type"":" & VectorJSON(rule(0), r.Dimension, True) & ",""values"":" & VectorJSON(rule(1), r.Dimension) & "}"
+                If rule(2) Or rule(3) > 0 Then
+                    For Each item In r.Groups(boundary)
+                        Set list = New Collection
+                        For i = 1 To r.FieldCount
+                            list.Add VectorJSON(AppliedValues(r, rule, CLng(item), i), r.Dimension)
+                        Next i
+                        rules.Add "{""elements"":[" & CLng(item) & "],""type"":" & VectorJSON(rule(0), r.Dimension, True) & ",""values"":[" & JoinCollection(list, ",") & "]}"
+                    Next item
+                Else
+                    rules.Add "{""elements"":" & IndexJSON(r.Groups(boundary)) & ",""type"":" & VectorJSON(rule(0), r.Dimension, True) & ",""values"":" & VectorJSON(rule(1), r.Dimension) & "}"
+                End If
             End If
         Next boundary
         Set list = New Collection
@@ -285,7 +295,8 @@ Public Function ImportCore(ByVal folder As String) As String
     Dim audit As Variant
     audit = ImportedAudit(report, passed)
     boundaryData = RowsMatrix(bound, 13): interiorData = RowsMatrix(interior, 17)
-    ClearOutput "境界結果", 13: ClearOutput "内点結果", 17
+    ClearOutput "境界結果", 13: ClearOutput "内点結果", 19
+    WriteMeasures interiorData, interior.Count
     If bound.Count > 0 Then WS("境界結果").Range("A6").Resize(bound.Count, 13).Value2 = boundaryData
     If interior.Count > 0 Then WS("内点結果").Range("A6").Resize(interior.Count, 17).Value2 = interiorData
     WS("境界結果").Range("E6:M" & bound.Count + 5).NumberFormat = "0.000000E+00"

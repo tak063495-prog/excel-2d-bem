@@ -342,7 +342,7 @@ Public Sub LoadSample(ByVal kind As String)
     For Each name In Array("Ş—¿", "—Ìˆæ", "—ÖŠs2D", "‹«ŠEğŒ", "Ú‡", "•]‰¿“_")
         Select Case CStr(name)
         Case "—Ìˆæ": count = 13
-        Case "‹«ŠEğŒ": count = 8
+        Case "‹«ŠEğŒ": count = 12
         Case "•]‰¿“_": count = 5
         Case Else: count = 4
         End Select

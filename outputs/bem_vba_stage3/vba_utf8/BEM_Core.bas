@@ -104,7 +104,7 @@ Public Function InputFingerprint(Optional ByVal omitLoads As Boolean = False) As
         Set s = WS(CStr(name))
         Select Case CStr(name)
         Case "領域": nc = 13
-        Case "境界条件": nc = 8
+        Case "境界条件": nc = 12
         Case "評価点": nc = 5
         Case Else: nc = 4
         End Select
@@ -114,7 +114,7 @@ Public Function InputFingerprint(Optional ByVal omitLoads As Boolean = False) As
             For i = 1 To UBound(data, 1)
                 For j = 1 To nc
                     If IsError(data(i, j)) Then Fail CStr(name) & ": セルエラーがあります。"
-                    If omitLoads And name = "境界条件" And (j = 4 Or j = 6 Or j = 8) Then
+                    If omitLoads And name = "境界条件" And (j = 4 Or j = 6 Or j = 8 Or j >= 10) Then
                         parts.Add "null"
                     ElseIf VarType(data(i, j)) = vbDouble Then
                         parts.Add JNum(CDbl(data(i, j)))
@@ -327,22 +327,15 @@ Private Function SegmentsIntersect(ByVal a As Variant, ByVal b As Variant, ByVal
 End Function
 
 Private Sub ReadBoundaryRules()
-    Dim s As Worksheet, row As Long, r As CBemRegion, id As String, boundary As String, kinds As Variant, values As Variant, j As Long
-    Dim key As Variant, col As Long, kind As String
+    Dim s As Worksheet, row As Long, r As CBemRegion, id As String, boundary As String
     Set s = WS("境界条件")
-    For row = FIRST_ROW To LastRow(s, 8)
-        If ActiveRow(s, row, 8) Then
+    For row = FIRST_ROW To LastRow(s, 12)
+        If ActiveRow(s, row, 12) Then
             id = TextAt(s, row, 1): If Not Models.Exists(id) Then Fail "境界条件 行" & row & ": 領域IDが見つかりません。"
             Set r = Models(id): boundary = UCase$(TextAt(s, row, 2))
             If boundary <> "ALL" And Not r.Groups.Exists(boundary) Then Fail id & ": 境界名 " & boundary & " がありません。"
             If r.Rules.Exists(boundary) Then Fail id & "/" & boundary & ": 境界条件が重複しています。"
-            kinds = Array("t", "t", "t"): values = Array(0#, 0#, 0#)
-            For j = 0 To r.Dimension - 1
-                col = 3 + 2 * j: kind = LCase$(TextAt(s, row, col))
-                If kind <> "u" And kind <> "t" Then Fail "境界条件 行" & row & ": 種別はuまたはtです。"
-                kinds(j) = kind: values(j) = NumberAt(s, row, col + 1)
-            Next j
-            r.Rules.Add boundary, Array(kinds, values)
+            r.Rules.Add boundary, StructuralRule(s, row, r, boundary)
         End If
     Next row
 End Sub

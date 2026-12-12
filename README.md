@@ -42,7 +42,8 @@ FMM・GMRESの設定はB49:B61、[評価点近くの局所細分化と演算子�
 
 - 2D平面ひずみ・平面応力、3D線形等方弾性。
 - 定数／不連続二次要素、Gauss／DE積分、自己項と境界近傍の処理。
-- 混合境界条件、異材の完全接合、内部変位・応力6成分。
+- 混合境界条件、異材の完全接合、[線形分布・法線圧](docs/usage.md#境界条件の種類と符号)、内部変位・応力6成分、von Mises応力・最大せん断応力。
+- [Pythonの構造解析](tools/exssas/README.md#構造解析の荷重組合せ)で直線辺の開口、自重・温度変化と荷重組合せ、断面力を計算できます。
 - 四分木／八分木、Chebyshev展開、上向き伝達・M2L・下向き伝達、近傍ブロック疎行列、容量制限付きLRUキャッシュ。
 - ブロック前処理付き再始動GMRES。前処理の擬似逆は片側Jacobi SVD。denseではLUも選択できます。
 - JSON、メッシュ／結果CSV、VTK、NumPy互換NPZ、演算・積分の詳細レポート。
@@ -82,6 +83,7 @@ python -m venv .venv
 .venv\Scripts\python.exe verify_refinement.py
 .venv\Scripts\python.exe verify_geometry.py
 .venv\Scripts\python.exe verify_record.py
+.venv\Scripts\python.exe verify_structure.py
 .venv\Scripts\python.exe verify_issue1.py
 .venv\Scripts\python.exe final_check_fmm.py --native
 ```

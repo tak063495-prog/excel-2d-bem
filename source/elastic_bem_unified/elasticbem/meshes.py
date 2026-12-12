@@ -124,15 +124,44 @@ class Mesh:
         return triangle_gauss(order or self.boundary_order)
     def _validate_closed(self):
         if self.dimension==2:
-            ends=self.elements[:,[0,-1]]; mapping={int(a):int(b) for a,b in ends}
-            if len(mapping)!=self.ne or set(ends[:,0])!=set(ends[:,1]): raise ValueError('Require one closed oriented loop.')
-            p=int(ends[0,0]); seen=[]
-            for _ in ends: seen.append(p); p=mapping[p]
-            if p!=seen[0] or len(set(seen))!=self.ne: raise ValueError('Require one connected loop.')
-            area=0.
-            for e in range(self.ne):
-                s,w=self.regular_rule(24); y,j,n=self.geometry(e,s); area+=w@(np.sum((y-self.vertices[0])*n,axis=1)*j)
-            if area<=0: raise ValueError('2D finite boundary must be counterclockwise.')
+            ends=self.elements[:,[0,-1]]
+            outgoing={int(a):i for i,(a,_) in enumerate(ends)}
+            if len(outgoing)!=self.ne or outgoing.keys()!=set(ends[:,1]):
+                raise ValueError('Require closed oriented loop(s).')
+            loops=[]
+            for i,(a,_) in enumerate(ends):
+                if a not in outgoing: continue
+                loop=[]; p=a
+                while p in outgoing:
+                    e=outgoing.pop(p); loop.append(e); p=ends[e,1]
+                if p!=a: raise ValueError('Require closed connected loop(s).')
+                loops.append(loop)
+            if len(loops)>1 and self.order==2 and not all(self.planar[e] for q in loops for e in q):
+                raise ValueError('Curved quadratic multi-loop boundaries are unsupported.')
+            areas=[]
+            for loop in loops:
+                area=0.
+                for e in loop:
+                    s,w=self.regular_rule(24); y,j,n=self.geometry(e,s)
+                    area+=w@(np.sum((y-self.vertices[0])*n,axis=1)*j)
+                areas.append(area)
+            if sum(a>0 for a in areas)!=1 or any(a==0 for a in areas):
+                raise ValueError('Require one counterclockwise exterior loop and clockwise holes.')
+            self._loops=tuple(tuple(q) for q in loops)
+            if len(loops)>1:
+                from shapely.geometry import Polygon
+                shell=next(i for i,a in enumerate(areas) if a>0)
+                rings=[self.vertices[ends[q,0]] for q in loops]
+                outer=rings.pop(shell)
+                polygon=Polygon(outer,rings)
+                if not polygon.is_valid:
+                    raise ValueError('Invalid, crossing, nested or misplaced boundary loops.')
+                # OGC validity permits certain point contacts. A BEM boundary
+                # cannot have two different outward normals at such a contact.
+                boundaries=[polygon.exterior,*polygon.interiors]
+                for i,ring in enumerate(boundaries):
+                    if any(ring.intersects(other) for other in boundaries[:i]):
+                        raise ValueError('Boundary loops must not touch.')
         else:
             edges={}; adjacent=[set() for _ in self.elements]
             for k,t in enumerate(self.elements):
@@ -187,8 +216,15 @@ class Mesh:
         return np.concatenate(z),np.concatenate(weights)
     def inside(self,x):
         if self.dimension==2:
-            p=np.concatenate([self.geometry(e,np.linspace(-1,1,65)[:-1,None])[0] for e in range(self.ne)])-x; q=np.roll(p,-1,axis=0); winding=np.sum(np.arctan2(p[:,0]*q[:,1]-p[:,1]*q[:,0],np.sum(p*q,axis=1)))
-            if min(self.closest(e,x)[1]/self.element_length[e] for e in range(self.ne))>.01: return abs(winding)>np.pi
+            winding=0.
+            for loop in self._loops:
+                if all(self.planar):
+                    poly=self.curves[list(loop),0]-x
+                else:
+                    poly=np.concatenate([self.geometry(e,np.linspace(-1,1,65)[:-1,None])[0] for e in loop])-x
+                q=np.roll(poly,-1,axis=0)
+                winding+=np.sum(np.arctan2(poly[:,0]*q[:,1]-poly[:,1]*q[:,0],np.sum(poly*q,axis=1)))
+            if all(self.planar) or min(self.closest(e,x)[1]/self.element_length[e] for e in range(self.ne))>.01: return abs(winding)>np.pi
         else:
             # Signed solid angle of geometry corners suffices for planar surfaces.
             if all(self.planar):
