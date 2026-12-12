@@ -16,6 +16,8 @@ End Sub
 Private Sub Workbook_SheetChange(ByVal Sh As Object, ByVal Target As Range)
     If Busy Then Exit Sub
     Select Case Sh.Name
+    Case "ï™ïzê}"
+        If Not Intersect(Target, Sh.Range("F4:K4,P4:U4,Z4:AC4")) Is Nothing Then InvalidateView
     Case "ëÄçÏ"
         If Intersect(Target, Sh.Range("B5:B13,B34:B43,B49:B61")) Is Nothing Then Exit Sub
         MarkChanged

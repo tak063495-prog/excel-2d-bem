@@ -63,24 +63,31 @@ Private Function EvaluateElement(ByVal sr As CSolveRegion, ByVal e As Long, ByRe
     count = count + prepared.Count: EvaluateElement = True
 End Function
 
-Private Function EvaluatePoint(ByVal sr As CSolveRegion, ByVal pointIndex As Long, ByRef row As Variant) As Boolean
+Public Function EvaluatePoint(ByVal sr As CSolveRegion, ByVal pointIndex As Long, ByRef row As Variant, Optional ByVal sample As Variant) As Boolean
     Dim d As Long, k As Long, e As Long, i As Long, j As Long, l As Long, nearest As Long, levels As Long, level As Long, familyIndex As Long, count As Long
     Dim x(1 To 3) As Double, uref(1 To 3) As Double, shape(1 To 6) As Double, point As Variant, geom As CElementData
     Dim s() As Double, t() As Double, distances() As Double, nearestDistance As Double, target As Double, family As String, firstFamily As String
     Dim values() As Double, floor() As Double, previous() As Double, lastValue() As Double, estimates() As Double, accumulated() As Double, errors() As Double
     Dim good As Boolean, hasValue As Boolean, hasPrevious As Boolean, hasEstimate As Boolean, passed As Long, available As Boolean, allGood As Boolean, nvalues As Long, stress(1 To 3, 1 To 3) As Double
     Dim uError As Double, stressError As Double, elementError As Double, errorCode As String, reason As String, details As Collection, estimated As Collection, elementsDE As Long, switched As Boolean
-    d = sr.Ref.Dimension: k = sr.Ref.FieldCount: point = sr.Ref.Points(pointIndex): nvalues = d + d * d + IIf(d = 2, 1, 0)
+    Dim plotting As Boolean, pointID As String
+    plotting = Not IsMissing(sample)
+    If plotting Then
+        point = sample
+    Else
+        point = sr.Ref.Points(pointIndex): pointID = sr.Ref.PointIds(pointIndex)
+    End If
+    d = sr.Ref.Dimension: k = sr.Ref.FieldCount: nvalues = d + d * d + IIf(d = 2, 1, 0)
     For i = 1 To d: x(i) = point(i - 1) - sr.FrameOrigin(i - 1): Next i
     ReDim s(0 To sr.Ref.Elements.Count - 1): ReDim t(0 To sr.Ref.Elements.Count - 1): ReDim distances(0 To sr.Ref.Elements.Count - 1)
     ReDim accumulated(1 To nvalues): ReDim errors(1 To nvalues): nearestDistance = 1E+250
-    row = Array(sr.Ref.RegionName, sr.Ref.PointIds(pointIndex), point(0), point(1), Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, False, "INVALID_INTERIOR_POINT", False)
+    row = Array(sr.Ref.RegionName, pointID, point(0), point(1), Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, False, "INVALID_INTERIOR_POINT", False)
     If d = 3 Then row(4) = point(2)
     For e = 0 To sr.Ref.Elements.Count - 1
         Set geom = sr.Geometries(e + 1): ClosestPoint geom, x, s(e), t(e), distances(e)
         If distances(e) / geom.Length <= InteriorMinDistanceRatio Then
             For i = 5 To 13: row(i) = "取得不可": Next i
-            FieldReports(sr.Ref.RegionName & "/" & sr.Ref.PointIds(pointIndex)) = "{""point_id"":" & JQuote(sr.Ref.PointIds(pointIndex)) & ",""converged"":false,""error_code"":""INVALID_INTERIOR_POINT"",""value_available"":false}"
+            If Not plotting Then FieldReports(sr.Ref.RegionName & "/" & sr.Ref.PointIds(pointIndex)) = "{""point_id"":" & JQuote(sr.Ref.PointIds(pointIndex)) & ",""converged"":false,""error_code"":""INVALID_INTERIOR_POINT"",""value_available"":false}"
             Exit Function
         End If
         If distances(e) < nearestDistance Then nearestDistance = distances(e): nearest = e
@@ -126,12 +133,14 @@ Private Function EvaluatePoint(ByVal sr As CSolveRegion, ByVal pointIndex As Lon
             accumulated(i) = accumulated(i) + lastValue(i)
             If hasEstimate Then errors(i) = errors(i) + estimates(i) Else errors(i) = 1E+200
         Next i
-        Set estimated = New Collection
-        For i = 1 To nvalues: If hasEstimate Then estimated.Add JNum(estimates(i)) Else estimated.Add "null"
-        Next i
-        If family = "de" Then elementsDE = elementsDE + 1
-        details.Add "{""element"":" & e & ",""method"":" & JQuote(family) & ",""converged"":" & LCase$(CStr(good)) & ",""reason"":" & JQuote(reason) & ",""evaluations"":" & count & ",""gauss_to_de"":" & LCase$(CStr(switched)) & ",""distance_ratio"":" & JNum(distances(e) / geom.Length) & ",""error_estimate"": [" & JoinCollection(estimated, ",") & "]}"
-        If e Mod 4 = 0 Then Application.StatusBar = "内部場積分 " & sr.Ref.RegionName & "/" & sr.Ref.PointIds(pointIndex) & " " & e + 1 & "/" & sr.Ref.Elements.Count: DoEvents
+        If Not plotting Then
+            Set estimated = New Collection
+            For i = 1 To nvalues: If hasEstimate Then estimated.Add JNum(estimates(i)) Else estimated.Add "null"
+            Next i
+            If family = "de" Then elementsDE = elementsDE + 1
+            details.Add "{""element"":" & e & ",""method"":" & JQuote(family) & ",""converged"":" & LCase$(CStr(good)) & ",""reason"":" & JQuote(reason) & ",""evaluations"":" & count & ",""gauss_to_de"":" & LCase$(CStr(switched)) & ",""distance_ratio"":" & JNum(distances(e) / geom.Length) & ",""error_estimate"": [" & JoinCollection(estimated, ",") & "]}"
+            If e Mod 4 = 0 Then Application.StatusBar = "内部場積分 " & sr.Ref.RegionName & "/" & pointID & " " & e + 1 & "/" & sr.Ref.Elements.Count: DoEvents
+        End If
     Next e
     For i = 1 To nvalues
         target = IIf(i <= d, DisplacementTolerance, StressTolerance)
@@ -150,6 +159,7 @@ Private Function EvaluatePoint(ByVal sr As CSolveRegion, ByVal pointIndex As Lon
     End If
     errorCode = IIf(allGood, "OK", "QUADRATURE_TOLERANCE_UNMET")
     row(14) = allGood: row(15) = errorCode: row(16) = available
+    If plotting Then EvaluatePoint = allGood: Exit Function
     Set estimated = New Collection
     For i = 1 To nvalues: If errors(i) < 1E+190 Then estimated.Add JNum(errors(i)) Else estimated.Add "null"
     Next i

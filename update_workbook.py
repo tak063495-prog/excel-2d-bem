@@ -74,10 +74,11 @@ def main():
         book.SaveAs(str(draft), 52); book.Close(False); book = app.Workbooks.Open(str(draft))
         compile_project(app, book); app.EnableEvents = True
         app.Run(f"'{book.Name}'!SetupAccuracy")
-        for macro, args in [('API_Generate', (True,)), ('API_Solve', ())]:
+        app.Run(f"'{book.Name}'!SetupNavigation")
+        for macro, args in [('API_Generate', (True,)), ('API_Solve', ()), ('API_PlotFields', ())]:
             result = str(app.Run(f"'{book.Name}'!{macro}", *args)); print(macro, result, flush=True)
             assert result.startswith('OK:'), result
-        book.Worksheets('操作').Activate(); book.Save(); book.Close(False); book = None
+        book.Worksheets('ホーム').Activate(); book.Save(); book.Close(False); book = None
         draft.replace(BOOK)
         print('Updated', BOOK, flush=True)
     finally:

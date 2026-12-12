@@ -6,6 +6,8 @@
 
 EXSSAS多層地盤の指定水圧・内部塑性・安全率推定は、別の任意の[Python追加機能](tools/exssas/README.md)です。Excelからの起動用シートも構築できます。推定値、解析上限、未解決の数値試行を区別し、セル間の強度超過とメッシュ依存を別途確認します。
 
+[ホーム画面](docs/excel-home.png) ・ [応力と変形の表示例](docs/excel-plot.png)
+
 ## ダウンロードと実行
 
 - [VBA組込済みExcelブック](outputs/bem_vba_stage3/Elastic_BEM_VBA_Full.xlsm)
@@ -18,11 +20,12 @@ EXSSAS多層地盤の指定水圧・内部塑性・安全率推定は、別の�
 - [検証結果](outputs/bem_vba_stage3/検証結果.json)
 
 1. ブックをWindows版Excelで開き、マクロを有効にします。
-2. 「操作」B5で2D/3D、B6で2Dの平面状態、B7で定数0/二次2を選びます。
+2. 「ホーム」で「解析設定」を開き、「操作」B5で2D/3D、B6で2Dの平面状態、B7で定数0/二次2を選びます。
 3. 「材料」「領域」「境界条件」「接合」「評価点」を入力して「メッシュ生成」を押します。
 4. B13で`auto` / `dense` / `fmm`を選び、「VBA解析実行」を押します。
 5. 「精度確認」で力とモーメントの釣合いを確認し、[次数・メッシュの比較](docs/usage.md#精度を比較する)を実行します。
-6. 「境界結果」「内点結果」を確認し、「JSON・CSV出力」で保存します。
+6. 「分布図を更新」で[応力・変形・面内主応力](docs/usage.md#ホームと分布図)を確認します。
+7. 「境界結果」「内点結果」を確認し、「JSON・CSV出力」で保存します。
 
 FMM・GMRESの設定はB49:B61です。初期モデルは各辺16分割の2D二次要素で、FMMによる解析結果を保存しています。
 
@@ -69,6 +72,7 @@ python -m venv .venv
 .venv\Scripts\python.exe verify_solver_edges.py --stage3
 .venv\Scripts\python.exe verify_regression.py
 .venv\Scripts\python.exe verify_accuracy.py
+.venv\Scripts\python.exe verify_field_view.py
 .venv\Scripts\python.exe verify_issue1.py
 ```
 
