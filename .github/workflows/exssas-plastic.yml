@@ -21,7 +21,7 @@ jobs:
           cache: pip
           cache-dependency-path: tools/exssas/requirements.txt
       - run: python -m pip install -r tools/exssas/requirements.txt pytest psutil
-      - run: python -m pytest validation/slip_surface_dd/2026-12-11 validation/slip_surface_dd/2026-12-06/fmm/test_fmm_contact.py validation/slip_surface_dd/2026-12-05/test_contact.py validation/slip_surface_dd/2026-12-06/regression/test_tension.py -q
+      - run: python -m pytest validation/slip_surface_dd/2026-12-11 validation/slip_surface_dd/2026-12-06/fmm/test_fmm_contact.py validation/slip_surface_dd/2026-12-05/test_contact.py validation/slip_surface_dd/2026-12-05/test_search.py validation/slip_surface_dd/2026-12-06/regression/test_tension.py -q
       - name: Retained Mohr-Coulomb constitutive regression
         shell: python
         run: |

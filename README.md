@@ -8,6 +8,8 @@ EXSSAS多層地盤の指定水圧・内部塑性・安全率推定は、別の�
 
 [ホーム画面](docs/excel-home.png) ・ [応力と変形の表示例](docs/excel-plot.png)
 
+[強度低減の再試行・塑性セルの検証と多層すべり面探索](tools/exssas/README.md#強度低減の刻みと塑性セルの検証)の設定例も参照してください。
+
 ## ダウンロードと実行
 
 - [VBA組込済みExcelブック](outputs/bem_vba_stage3/Elastic_BEM_VBA_Full.xlsm)

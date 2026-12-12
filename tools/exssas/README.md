@@ -96,10 +96,33 @@ python tools/exssas/run_contact.py EXSSAS_input.xlsm --out trial --circle 35 54 
 
 ```powershell
 $env:PYTHONPATH='source/elastic_bem_unified'
-python -m pytest validation/slip_surface_dd/2026-12-11 validation/slip_surface_dd/2026-12-06/fmm/test_fmm_contact.py validation/slip_surface_dd/2026-12-05/test_contact.py validation/slip_surface_dd/2026-12-06/regression/test_tension.py -q
+python -m pytest validation/slip_surface_dd/2026-12-11 validation/slip_surface_dd/2026-12-06/fmm/test_fmm_contact.py validation/slip_surface_dd/2026-12-05/test_contact.py validation/slip_surface_dd/2026-12-05/test_search.py validation/slip_surface_dd/2026-12-06/regression/test_tension.py -q
 ```
 
 追加試験は3層柱の接触面選択、結合面保持、定水圧の二重控除防止、飽和全重量と静水圧勾配、節点強度入力を確認する。第三者のEXSSASブックやVBAは同梱しない。
 
 
 共通メッシュ生成は追加点を20,000点で制限し、上限到達や要求最大面積の未達を拒否する。細い交差部の品質改善を無制限に継続せず、未解決のメッシュを解析へ渡さない。角度制約を外す場合も明示的な指定を必要とし、材料境界・面積の検査を継続する。
+
+## 強度低減の刻みと塑性セルの検証
+
+`run_srm.py` の `--step` は通常の強度低減刻みです。非線形反復の上限または線探索の停滞に限り、受理済み履歴から刻みを半減して再試行します。通過後は1.5倍ずつ元の刻みに戻します。`--min-step`（既定0.001）と `--max-strength-trials`（既定100回、受理・棄却の合計）で再試行を制限します。予算を使い切っても数値的な棄却を破壊の証拠や上限には使いません。
+
+```powershell
+python tools/exssas/run_srm.py EXSSAS_input.xlsm --out srm_checked --step .05 --min-step .001 --max-strength-trials 80 --spatial-limit .01
+python tools/exssas/audit_plastic.py srm_checked --out srm_checked/audit.json --fractions .4 .75
+```
+
+`--spatial-limit .01` は全荷重での受理後、各セルの中心から各頂点へ40%・75%進んだ位置で有効応力を再評価します。降伏超過を `max(1 kPa, c, 応力のフロベニウスノルム)` で割った最大値が指定値を超えると、`UNRESOLVED_SPATIAL_VALIDATION` を記録し、推定値を空欄にします。最大超過位置・領域別集計は `spatial_audit` に残ります。許容値は解析者が設定する診断基準です。通過した場合も空間全体の安全性は保証されず、セル幅、境界分割や流れ則を変えた検討が必要です。
+
+## 多層のすべり経路を比較する
+
+`elasticbem.slip_surface_dd.search.SlipGraph.search_directions` は同じ積分点の応力から正負のせん断方向を別々に探索します。`cohesion`、`friction`（tanφ）、`pore_pressure` は定数、元の辺ごとの1次元配列、または `graph.weights.shape` と同形の積分点配列で指定できます。全応力を渡すときは正の間隙水圧を指定し、有効応力なら水圧は既定値0のままにします。
+
+```python
+paths = graph.search_directions(stress_xy, cohesion=c, friction=tan_phi, pore_pressure=water)
+for sign, result in paths.items():
+    print(sign, result.nodes, result.ratio, result.resistance, result.driving)
+```
+
+抵抗は `c + tanφ × max(圧縮法線応力 − 水圧, 0)`、駆動力は符号を保持して積分します。正味駆動力が正の方向だけを返し、該当経路がなければ空の辞書を返します。比は与えたグラフと応力場に対する候補の比較用です。すべり後の接触再配分、連続強度低減による全体安全率とは区別してください。
