@@ -350,7 +350,7 @@ Public Sub LoadSample(ByVal kind As String)
     Next name
     WS("操作").Range("B5").Value2 = CStr(d) & "D"
     WS("操作").Range("B6").Value2 = "plane_strain": WS("操作").Range("B7").Value2 = 2
-    WS("操作").Range("B63").Value2 = 0
+    WS("操作").Range("B63").Value2 = 0: WS("操作").Range("B65").Value2 = 0
     WS("操作").Range("B8").Value2 = 0.25: WS("操作").Range("B9").Value2 = 20000
     WS("材料").Range("A6:D6").Value2 = Array("MAT1", 30000, 0.3, "元Pythonのblock例")
     Set regRows = New Collection: r = Array("block", shape, "MAT1", 0#, 0#, 0#, 1#, 1#, 1#, 0.5, 4, 4, 2)

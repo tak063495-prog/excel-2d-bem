@@ -95,7 +95,7 @@ Public Function InputFingerprint(Optional ByVal omitLoads As Boolean = False) As
         If IsError(data(i, 1)) Then Fail "操作シートにセルエラーがあります。"
         If VarType(data(i, 1)) = vbDouble Then parts.Add JNum(CDbl(data(i, 1))) Else parts.Add JQuote(CStr(data(i, 1)))
     Next i
-    data = WS("操作").Range("B34:B64").Value2
+    data = WS("操作").Range("B34:B65").Value2
     For i = 1 To UBound(data, 1)
         If IsError(data(i, 1)) Then Fail "解析設定にセルエラーがあります。"
         If VarType(data(i, 1)) = vbDouble Then parts.Add JNum(CDbl(data(i, 1))) Else parts.Add JQuote(CStr(data(i, 1)))
@@ -230,6 +230,7 @@ Public Sub BuildModels(Optional ByVal refinement As Long = 1)
     'Only commit models after geometry generation; failed later checks invalidate the in-memory model.
     Set Models = newModels
     ReadBoundaryRules
+    If IntegerSetting(65, 0, 0, 1) = 1 Then AlignBondedFaces CLng(cap)
     MatchInterfaces
     ReadEvaluationPoints
     For i = 1 To localLevels
@@ -265,8 +266,8 @@ Public Function PolygonArea(ByVal points As Variant) As Double
     PolygonArea = total / 2
 End Function
 Public Function ReadPolygon(ByVal r As CBemRegion) As Variant
-    Dim s As Worksheet, items As Object, row As Long, id As String, seq As Double, i As Long, j As Long
-    Dim p() As Variant, a As Variant, b As Variant, n As Long, ModelScale As Double, tol As Double
+    Dim s As Worksheet, items As Object, row As Long, id As String, seq As Double, i As Long
+    Dim p() As Variant, n As Long
     Set s = WS("輪郭2D"): Set items = CreateObject("Scripting.Dictionary")
     For row = FIRST_ROW To LastRow(s, 4)
         If ActiveRow(s, row, 4) Then
@@ -284,24 +285,34 @@ Public Function ReadPolygon(ByVal r As CBemRegion) As Variant
     ReDim p(0 To n - 1)
     For i = 1 To n
         If Not items.Exists(CStr(i)) Then Fail r.RegionName & ": 頂点の順番を1から連番で入力してください。"
-        p(i - 1) = items(CStr(i)): ModelScale = MaxDouble(ModelScale, Norm3(Sub3(p(i - 1), items("1"))))
+        p(i - 1) = items(CStr(i))
+    Next i
+    ValidateContour p, r.RegionName
+    ReadPolygon = p
+End Function
+
+Public Sub ValidateContour(ByRef p() As Variant, ByVal region As String)
+    Dim a As Variant, b As Variant, i As Long, j As Long, n As Long, ModelScale As Double, tol As Double
+    n = UBound(p) + 1
+    If n < 3 Or n > 10000 Then Fail region & ": 多角形は3～10000頂点が必要です。"
+    For i = 0 To n - 1
+        ModelScale = MaxDouble(ModelScale, Norm3(Sub3(p(i), p(0))))
     Next i
     tol = MaxDouble(ModelScale * 0.00000000001, 1E-20)
-    If Abs(PolygonArea(p)) <= tol * ModelScale Then Fail r.RegionName & ": 多角形の面積が0です。"
+    If Abs(PolygonArea(p)) <= tol * ModelScale Then Fail region & ": 多角形の面積が0です。"
     For i = 0 To n - 1
         a = p(i): b = p((i + 1) Mod n)
-        If Norm3(Sub3(b, a)) <= tol Then Fail r.RegionName & ": 重複頂点があります。先頭を末尾に再入力しないでください。"
+        If Norm3(Sub3(b, a)) <= tol Then Fail region & ": 重複頂点があります。先頭を末尾に再入力しないでください。"
         If Abs(Orient2(a, b, p((i + 2) Mod n))) <= tol * Norm3(Sub3(b, a)) Then
-            If Dot3(Sub3(b, a), Sub3(p((i + 2) Mod n), b)) < 0 Then Fail r.RegionName & ": 隣接する辺が折り返して重なっています。"
+            If Dot3(Sub3(b, a), Sub3(p((i + 2) Mod n), b)) < 0 Then Fail region & ": 隣接する辺が折り返して重なっています。"
         End If
         For j = i + 1 To n - 1
             If j <> i + 1 And Not (i = 0 And j = n - 1) Then
-                If SegmentsIntersect(a, b, p(j), p((j + 1) Mod n), tol) Then Fail r.RegionName & ": 多角形が自己交差または接触しています。"
+                If SegmentsIntersect(a, b, p(j), p((j + 1) Mod n), tol) Then Fail region & ": 多角形が自己交差または接触しています。"
             End If
         Next j
     Next i
-    ReadPolygon = p
-End Function
+End Sub
 Private Function Orient2(ByVal a As Variant, ByVal b As Variant, ByVal c As Variant) As Double
     Orient2 = (b(0) - a(0)) * (c(1) - a(1)) - (b(1) - a(1)) * (c(0) - a(0))
 End Function

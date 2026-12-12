@@ -1,0 +1,45 @@
+{
+  "verified_on": "2026-12-13",
+  "all_passed": true,
+  "tests": [
+    {
+      "test": "closed concave CSV replaces only its POLYGON and solves",
+      "status": "PASS",
+      "detail": {
+        "vertices": 6
+      }
+    },
+    {
+      "test": "invalid contour leaves every row and current solution unchanged",
+      "status": "PASS",
+      "detail": {
+        "cases": 4
+      }
+    },
+    {
+      "test": "3-to-4 interface merged into six exact segments versus Python",
+      "status": "PASS",
+      "detail": {
+        "dof": 210
+      }
+    },
+    {
+      "test": "Excel common interface to two-layer hydraulic and mechanical solution",
+      "status": "PASS",
+      "detail": {
+        "discharge_m2_s": 6.666666666666643e-06,
+        "residual": 3.0576023856101345e-11
+      }
+    },
+    {
+      "test": "local refinement after interface alignment remains conforming",
+      "status": "PASS",
+      "detail": {}
+    },
+    {
+      "test": "mismatched endpoints and post-alignment element budget rejected",
+      "status": "PASS",
+      "detail": {}
+    }
+  ]
+}

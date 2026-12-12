@@ -28,7 +28,12 @@ def save(model,out):
         s,w=mesh.regular_rule(32 if d==2 else 16); force=np.zeros(d)
         for e in range(mesh.ne): force+=(w*mesh.geometry(e,s)[1])@(mesh.shape(s)@t[mesh.nfield*e:mesh.nfield*(e+1)])
         rr=dict(name=r['name'],material=r['spec']['material'],element_order=mesh.order,elements=mesh.ne,field_nodes=len(mesh.x),selection=r['selection'],operator=r['op'].stats(),resultant_traction_kN=force.tolist(),resultant_units='kN/m of out-of-plane length' if d==2 else 'kN'); points=r['spec'].get('interior_points',[])
-        body=r['mat'].body_force*measure(mesh)
+        if 'body_patches' in r:
+            from .body_patches import resultant
+            body = resultant(r)[:d]
+            rr['stress_convention'] = 'effective'
+        else:
+            body = r['mat'].body_force * measure(mesh)
         rr.update(resultant_body_force_kN=body.tolist(),equilibrium_imbalance_kN=(force+body).tolist())
         if 'coupled_history' in r:
             sources=r['plastic_sources'];arrays[prefix+'plastic_source_count']=np.array(len(sources))
@@ -47,7 +52,14 @@ def save(model,out):
             rr['adaptive_material_point_ids']=r['adaptive_point_ids']
             rr['accepted_partition_history_versions']=len(r['adaptive_history'].archives)
         if points:
-            uv,sv,pr=fields(points,mesh,r['mat'],u,t,policy); arrays.update({prefix+'interior_points':np.asarray(points),prefix+'interior_u':uv,prefix+'interior_stress':sv}); names=['sxx','syy','szz','sxy','syz','szx']
+            if 'body_patches' in r:
+                if 'coupled_history' in r or 'plastic_states' in r:
+                    raise ValueError('Use the dedicated plastic audit for coupled interior fields')
+                from .body_patches import interior_fields
+                uv, sv, pr = interior_fields(r, points, u, t, policy)
+            else:
+                uv, sv, pr = fields(points, mesh, r['mat'], u, t, policy)
+            arrays.update({prefix+'interior_points':np.asarray(points),prefix+'interior_u':uv,prefix+'interior_stress':sv}); names=['sxx','syy','szz','sxy','syz','szx']
             with open(out/(r['name']+'_interior.csv'),'w',newline='',encoding='utf-8') as f:
                 writer=csv.writer(f); writer.writerow([a+'_m' for a in axis]+['u'+a+'_m' for a in axis]+[a+'_kPa' for a in names]+['quadrature_converged','error_code','value_available'])
                 for point,displacement,stress,check in zip(points,uv,sv,pr): writer.writerow([*point,*displacement,stress[0,0],stress[1,1],stress[2,2],stress[0,1],stress[1,2],stress[2,0],check['converged'],check['error_code'],check['value_available']])

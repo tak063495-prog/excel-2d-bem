@@ -19,7 +19,7 @@ Private Sub Workbook_SheetChange(ByVal Sh As Object, ByVal Target As Range)
     Case "•ª•z}"
         If Not Intersect(Target, Sh.Range("F4:K4,P4:U4,Z4:AC4")) Is Nothing Then InvalidateView
     Case "‘€ì"
-        If Intersect(Target, Sh.Range("B5:B13,B34:B43,B49:B61,B63:B64")) Is Nothing Then Exit Sub
+        If Intersect(Target, Sh.Range("B5:B13,B34:B43,B49:B61,B63:B65")) Is Nothing Then Exit Sub
         MarkChanged
         If Not Intersect(Target, Sh.Range("B5")) Is Nothing Then ApplyDimension
     Case "‹«ŠEğŒ"

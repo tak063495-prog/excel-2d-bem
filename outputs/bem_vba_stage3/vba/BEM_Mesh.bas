@@ -375,3 +375,74 @@ Public Function RefineLocal2D(ByVal cap As Long, ByVal uniform As Boolean) As Bo
     RefineLocal2D = True
 End Function
 
+'Merge the ordered breakpoints of two straight, uniformly divided faces.
+'The original matching checks still verify coordinates, geometry nodes and normals.
+Private Function CommonFace(ByVal origin As Variant, ByVal finish As Variant, ByVal n As Long, ByVal m As Long) As Collection
+    Dim points As New Collection, delta As Variant, i As Long, j As Long, a As Double, b As Double
+    points.Add origin: delta = Sub3(finish, origin): i = 1: j = 1
+    Do While i < n Or j < m
+        a = CDbl(i) * m: b = CDbl(j) * n
+        If a <= b Then
+            points.Add Add3(origin, Mul3(delta, i / n))
+        Else
+            points.Add Add3(origin, Mul3(delta, j / m))
+        End If
+        If a <= b Then i = i + 1
+        If b <= a Then j = j + 1
+    Loop
+    points.Add finish: Set CommonFace = points
+End Function
+
+Private Sub RepartitionFace(ByVal r As CBemRegion, ByVal face As String, ByVal nodes As Collection, ByVal reverse As Boolean)
+    Dim tmp As New CBemRegion, name As Variant, e As Variant, j As Long, ids As Variant
+    tmp.origin = r.origin: tmp.ModelScale = r.ModelScale: tmp.ElementOrder = r.ElementOrder: tmp.dimension = 2
+    For Each name In r.groups.keys
+        If CStr(name) = face Then
+            If reverse Then
+                For j = nodes.count To 2 Step -1: Segment tmp, nodes(j), nodes(j - 1), face: Next j
+            Else
+                For j = 1 To nodes.count - 1: Segment tmp, nodes(j), nodes(j + 1), face: Next j
+            End If
+        Else
+            For Each e In r.groups(name)
+                ids = r.elements(CLng(e) + 1)
+                Segment tmp, r.Vertices(ids(0) + 1), r.Vertices(ids(UBound(ids)) + 1), CStr(name)
+            Next e
+        End If
+    Next name
+    Set r.NodeLookup = tmp.NodeLookup: Set r.Vertices = tmp.Vertices
+    Set r.elements = tmp.elements: Set r.groups = tmp.groups
+End Sub
+
+Public Sub AlignBondedFaces(ByVal cap As Long)
+    Dim s As Worksheet, row As Long, a As CBemRegion, b As CBemRegion, na As String, nb As String
+    Dim leftFace As Collection, rightFace As Collection, key As Variant, total As Long, nodes As Collection, seen As Object
+    Dim p As Variant, q As Variant, u As Variant, v As Variant, tol As Double
+    Set s = WS("接合"): Set seen = CreateObject("Scripting.Dictionary")
+    For Each key In Models.keys: total = total + Models(key).elements.count: Next key
+    For row = FIRST_ROW To LastRow(s, 4)
+        If ActiveRow(s, row, 4) Then
+            If Not Models.Exists(TextAt(s, row, 1)) Or Not Models.Exists(TextAt(s, row, 3)) Then Fail "接合する領域 ID を確認してください。"
+            Set a = Models(TextAt(s, row, 1)): Set b = Models(TextAt(s, row, 3))
+            na = UCase$(TextAt(s, row, 2)): nb = UCase$(TextAt(s, row, 4))
+            If a Is b Then Fail "接合は異なる2領域を指定してください。"
+            If Not a.groups.Exists(na) Or Not b.groups.Exists(nb) Then Fail "接合する境界名を確認してください。"
+            If seen.Exists(a.RegionName & "/" & na) Or seen.Exists(b.RegionName & "/" & nb) Then Fail "接合境界が重複しています。"
+            seen.Add a.RegionName & "/" & na, True: seen.Add b.RegionName & "/" & nb, True
+            Set leftFace = a.groups(na): Set rightFace = b.groups(nb)
+            If leftFace.count <> rightFace.count Then
+                If a.dimension <> 2 Or a.ShapeName = "CIRCLE" Or b.ShapeName = "CIRCLE" Then Fail "分割数の自動整合は2Dの直線辺のみです。"
+                p = a.position(leftFace(1), -1): q = a.position(leftFace(leftFace.count), 1)
+                u = b.position(rightFace(1), -1): v = b.position(rightFace(rightFace.count), 1)
+                tol = MaxDouble(a.ModelScale, b.ModelScale) * 0.00000000001
+                If Norm3(Sub3(p, v)) > tol Or Norm3(Sub3(q, u)) > tol Then Fail "分割数の自動整合には両端が一致し、向きが逆の直線辺が必要です。"
+                Set nodes = CommonFace(p, q, leftFace.count, rightFace.count)
+                total = total + 2 * (nodes.count - 1) - leftFace.count - rightFace.count
+                If total > cap Then Fail "接合の自動整合後の要素数が上限を超えます。"
+                RepartitionFace a, na, nodes, False: RepartitionFace b, nb, nodes, True
+                LogAction "接合の自動整合", "OK", a.RegionName & "/" & na & " + " & b.RegionName & "/" & nb & " → " & nodes.count - 1 & " 分割"
+            End If
+        End If
+    Next row
+End Sub
+

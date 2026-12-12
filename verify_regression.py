@@ -169,7 +169,7 @@ def main():
         if book is not None: book.Close(False)
         app.Quit()
     result = dict(verified_on=time.strftime('%Y-%m-%d'), all_passed=True, test_count=len(tests), tests=tests)
-    (OUT/'再確認検証結果.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
+    (OUT/'再確認検証結果.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8', newline='\n')
     print('ALL PASSED', len(tests), flush=True)
 
 if __name__ == '__main__': main()

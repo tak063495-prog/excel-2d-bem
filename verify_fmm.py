@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 import sys,json,time,copy,os
 import numpy as np
@@ -91,10 +92,10 @@ def main():
             if kind=='3D_LONGBOX':assert far>0 and n*d>1200,(name,far,n*d)
             record(name,dict(DOF=n*d,far_pairs=far,seconds=elapsed,VBA_iterations=stats['iterations'],VBA_residual=stats['residual'],Python_residual=linear['true_relative_residual'],operator_relative_max_difference=maxop,boundary_u_max_difference_m=maxu,boundary_t_max_difference_kPa=maxt,interior_stress_max_difference_kPa=maxs,dense_arrays_empty=True))
         if '--quick' not in sys.argv and '--large-only' not in sys.argv and '--extra-3d' not in sys.argv:
-            report=dict(test_count=len(results),all_passed=True,reference='Original elasticbem.operators.FMM and elasticbem.model.solve_model',tests=results)
-            (OUT/'FMM検証結果.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
-        if '--large-only' in sys.argv:(OUT/'FMM大規模検証結果.json').write_text(json.dumps(dict(test_count=len(results),all_passed=True,tests=results),ensure_ascii=False,indent=2),encoding='utf-8')
-        if '--extra-3d' in sys.argv:(OUT/'FMM3D二次要素検証結果.json').write_text(json.dumps(dict(test_count=len(results),all_passed=True,tests=results),ensure_ascii=False,indent=2),encoding='utf-8')
+            report=dict(verified_on=date.today().isoformat(),test_count=len(results),all_passed=True,reference='Original elasticbem.operators.FMM and elasticbem.model.solve_model',tests=results)
+            (OUT/'FMM検証結果.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8', newline='\n')
+        if '--large-only' in sys.argv:(OUT/'FMM大規模検証結果.json').write_text(json.dumps(dict(verified_on=date.today().isoformat(),test_count=len(results),all_passed=True,tests=results),ensure_ascii=False,indent=2),encoding='utf-8', newline='\n')
+        if '--extra-3d' in sys.argv:(OUT/'FMM3D二次要素検証結果.json').write_text(json.dumps(dict(verified_on=date.today().isoformat(),test_count=len(results),all_passed=True,tests=results),ensure_ascii=False,indent=2),encoding='utf-8', newline='\n')
         print('ALL PASSED',len(results),flush=True)
     finally:
         app.EnableEvents=False

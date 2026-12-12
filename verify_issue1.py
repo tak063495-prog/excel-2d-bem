@@ -1,4 +1,5 @@
 """Native Excel regression for issue #1; leaves the delivered workbook unchanged."""
+from datetime import date
 from pathlib import Path
 import json, struct
 import numpy as np
@@ -172,8 +173,8 @@ def main():
     finally:
         if book is not None: book.Close(False)
         app.Quit()
-    result = dict(verified_on='2026-10-09', all_passed=True, test_count=len(tests), tests=tests)
-    (OUT/'issue1_regression.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
+    result = dict(verified_on=date.today().isoformat(), all_passed=True, test_count=len(tests), tests=tests)
+    (OUT/'issue1_regression.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8', newline='\n')
     print('ALL PASSED', len(tests), flush=True)
 
 if __name__ == '__main__': main()

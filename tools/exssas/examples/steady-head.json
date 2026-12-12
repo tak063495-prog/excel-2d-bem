@@ -1,0 +1,39 @@
+{
+  "materials": {
+    "block": {
+      "conductivity_m_s": 0.00002,
+      "gamma_total_kN_m3": 20
+    }
+  },
+  "gamma_water_kN_m3": 10,
+  "max_area_m2": 0.125,
+  "max_triangles": 300,
+  "prescribed_heads": [
+    {
+      "segment": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "head": 2
+    },
+    {
+      "segment": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "head": 1
+    }
+  ]
+}
