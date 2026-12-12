@@ -18,6 +18,7 @@ def summary(result):
                 passing=interval.get('numerically_passing_factor'),
                 upper=interval.get('analytical_surface_upper'),
                 estimate=interval.get('estimate'),width=interval.get('width'),
+                bound_roundoff_adjusted=bool(interval and interval.get('accepted_trial_factor',interval['numerically_passing_factor'])>interval['numerically_passing_factor']),
                 qualified=interval.get('qualified',False),source_sha256=result.get('source_sha256',''),
                 interpretation=interval.get('interpretation',result.get('error',result.get('interpretation',''))))
 

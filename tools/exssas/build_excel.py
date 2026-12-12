@@ -1,7 +1,6 @@
 """Compile the optional EXSSAS launcher into a separately owned Excel copy."""
-import argparse,hashlib,json,shutil,re
+import argparse,hashlib,json,math,shutil,re
 from pathlib import Path
-import win32com.client,win32gui,win32process
 from decimal import Decimal
 
 
@@ -27,9 +26,85 @@ def normalized(text):
                             for part in re.split(r'("(?:[^"]|"")*"|\'.*$)',line)) for line in code(text).splitlines())
 
 
+def saved_trial(trial, ground, tolerance_override=None):
+    from run_plastic import continuum_model, interval_estimate
+    from elasticbem.elastoplastic import coupled_model_signature
+    from elasticbem.precision import json_safe
+
+    original = (trial/'result.json').read_bytes()
+    result = json.loads(original)
+    model = json.loads((trial/'model.json').read_bytes())
+    status = result.get('status')
+    if status not in ('CONVERGED_FIXED_STRENGTH_TRIAL', 'CONVERGED_CONTINUUM_ESTIMATE', 'CONVERGED_SRM_ESTIMATE') or result.get('last_accepted_factor') != 2:
+        raise ValueError('A converged full-load trial is required')
+    if ground['source']['sha256'] != result['source_sha256']:
+        raise ValueError('Saved trial source hash differs from the EXSSAS workbook')
+    if model.get('coupling_mode') != 'prescribed_pressure' or not model.get('regions'):
+        raise ValueError('A saved prescribed-pressure continuum model is required')
+    state = result.get('accepted_state', {})
+    if (state.get('factors', [None])[-1:] != [2] or
+            state.get('signature') != coupled_model_signature(model)):
+        raise ValueError('The saved model does not match the accepted full-load state')
+    factor = result['strength_factor']
+    flow = result.get('flow_model', 'direct')
+    tolerance = tolerance_override if tolerance_override is not None else result.get('requested_interval_tolerance', .005)
+    interval = interval_estimate(ground, factor, tolerance, flow)
+    if interval is None:
+        raise ValueError('Saved trial does not establish an estimate within the requested width')
+    settings = result.get('run_settings')
+    if settings is not None:
+        if settings.get('flow') != flow or json_safe(continuum_model(ground, factor=factor, **settings)) != model:
+            raise ValueError('Recorded run settings do not reproduce the saved model')
+        band = settings['surface_band']
+        if band:
+            surface = f"表層帯：材料 {', '.join(map(str, band['layers']))}、深さ {band['depth']:g} m"
+        else:
+            surface = '表層帯なし'
+        if settings['surface_spacing'] is not None:
+            surface += f"。追加境界細分 {settings['surface_spacing']:g} m"
+    else:
+        # Legacy model files store the generated cells and panels, so the
+        # discretization limits used to generate them cannot be inferred.
+        materials = [r['material'] for r in model['regions']]
+        if any(m['E'] != materials[0]['E'] or m['nu'] != materials[0]['nu'] for m in materials):
+            raise ValueError('The Excel sheet requires a uniform E and Poisson ratio')
+        if any(m.get('zero_psi_tension_apex', False) != (flow == 'direct') for m in materials):
+            raise ValueError('Reported flow law does not match the saved model')
+        settings = dict(young=materials[0]['E'], poisson=materials[0]['nu'],
+                        max_unknowns=model['nonlinear']['max_unknowns'],
+                        memory_mb=model['solver']['memory_mb'])
+        band = None
+        surface = '旧形式の保存試行。空欄の分割条件は生成時の設定値が未記録'
+    cells = dict(C5=flow, C8=settings['young'], C9=settings['poisson'], C10=factor,
+                 C11=settings.get('spacing'), C12=settings.get('cell_area'),
+                 C13=(settings['cohesionless_area'] or 0) if 'cohesionless_area' in settings else None,
+                 C14=settings['max_unknowns'],
+                 C15=band['area'] if band else (0 if 'surface_band' in settings else None),
+                 D10=tolerance, C29=f"{surface}。メモリ予算 {settings['memory_mb']:g} MB。")
+    if not all(math.isfinite(cells[k]) for k in ('C8', 'C9', 'C14', 'D10')):
+        raise ValueError('Non-finite material or solver settings')
+    result.update(status='CONVERGED_SRM_ESTIMATE' if status=='CONVERGED_SRM_ESTIMATE' else 'CONVERGED_CONTINUUM_ESTIMATE',
+                  safety_factor_interval=interval, safety_factor_estimate=interval['estimate'],
+                  requested_interval_tolerance=tolerance)
+    result['estimate_postprocessing']=dict(original_status=status,original_result_sha256=hashlib.sha256(original).hexdigest(),
+        method='Existing accepted full-load state plus analytical surface upper; preserve the recorded loading/strength protocol; no new nonlinear solve.')
+    return result,cells
+
+
 def main():
+    import sys
+    import win32com.client,win32gui,win32process
+
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--source',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--input-workbook',type=Path);p.add_argument('--trial',type=Path);p.add_argument('--interval-tolerance',type=float);a=p.parse_args()
-    root=Path(__file__).resolve().parents[2];a.out.mkdir(parents=True,exist_ok=False)
+    root=Path(__file__).resolve().parents[2]
+    if a.trial:
+        if a.input_workbook is None:p.error('--trial requires --input-workbook')
+        sys.path.insert(0,str(root/'source/elastic_bem_unified'))
+        from exssas_ground import read_ground
+        from excel_runner import write_summary
+        result,cells=saved_trial(a.trial,read_ground(a.input_workbook),a.interval_tolerance)
+        interval=result['safety_factor_interval']
+    a.out.mkdir(parents=True,exist_ok=False)
     source_hash=hashlib.sha256(a.source.read_bytes()).hexdigest();target=a.out/'Elastic_BEM_EXSSAS.xlsm';shutil.copy2(a.source,target)
     existing=set()
     def window(hwnd,_):
@@ -77,30 +152,16 @@ def main():
         assert sheet.Range('C19').Value2 is None
         sheet.Range('D10').Value2=.005;app.EnableEvents=False
         if a.trial:
-            import sys
-            sys.path.insert(0,str(root/'source/elastic_bem_unified'))
-            from exssas_ground import read_ground
-            from run_plastic import interval_estimate
-            from excel_runner import write_summary
-            ground=read_ground(a.input_workbook);result=json.loads((a.trial/'result.json').read_text())
-            assert result['status'] in ['CONVERGED_FIXED_STRENGTH_TRIAL','CONVERGED_CONTINUUM_ESTIMATE','CONVERGED_SRM_ESTIMATE'] and result['last_accepted_factor']==2
-            assert ground['source']['sha256']==result['source_sha256']
-            flow=result.get('flow_model','direct');tolerance=a.interval_tolerance if a.interval_tolerance is not None else result.get('requested_interval_tolerance',.005)
-            interval=interval_estimate(ground,result['strength_factor'],tolerance,flow);assert interval
-            result.update(status='CONVERGED_SRM_ESTIMATE' if result['status']=='CONVERGED_SRM_ESTIMATE' else 'CONVERGED_CONTINUUM_ESTIMATE',safety_factor_interval=interval,requested_interval_tolerance=tolerance)
-            result['estimate_postprocessing']=dict(original_status=json.loads((a.trial/'result.json').read_text())['status'],original_result_sha256=hashlib.sha256((a.trial/'result.json').read_bytes()).hexdigest(),method='Existing accepted full-load state plus analytical surface upper; preserve the recorded loading/strength protocol; no new nonlinear solve.')
             evidence=a.out/'calculated_trial';evidence.mkdir()
             shutil.copy2(a.trial/'model.json',evidence/'model.json')
             if (a.trial/'baseline_input').exists():shutil.copytree(a.trial/'baseline_input',evidence/'baseline_input')
             (evidence/'result.json').write_text(json.dumps(result,indent=2),encoding='utf8')
             write_summary(evidence,result)
-            # Match the audited uniform h=3 m / A=40 m^2 trial.
-            sheet.Range('C13').Value2=40;sheet.Range('C14').Value2=6000;sheet.Range('C15').Value2=0
-            sheet.Range('C5').Value2=flow;sheet.Range('C10').Value2=result['strength_factor']
-            sheet.Range('D10').Value2=tolerance
-            key=''.join((format(sheet.Cells(i,3).Value2,'.15g') if isinstance(sheet.Cells(i,3).Value2,(int,float)) else str(sheet.Cells(i,3).Value2 or ''))+'\n' for i in range(5,16))
-            key+=format(tolerance,'.15g')+'\n'
-            sheet.Range('Z1').Value2=key;sheet.Range('Z2').Value2='calculated_trial'
+            for address,value in cells.items():
+                sheet.Range(address).Value2=value
+            sheet.Rows(29).AutoFit()
+            sheet.Range('Z1').Value2=app.Run("'"+book.Name+"'!BEMEXSSASInputKey")
+            sheet.Range('Z2').Value2='calculated_trial'
             app.Run("'"+book.Name+"'!BEMEXSSASRefresh")
             assert abs(sheet.Range('C19').Value2-interval['estimate'])<1e-12
             assert sheet.Range('C18').Value2==result['status']
@@ -119,8 +180,10 @@ def main():
             shutil.copy2(target,relocated/target.name);shutil.copytree(evidence,relocated/evidence.name)
             moved=app.Workbooks.Open(str((relocated/target.name).resolve()),UpdateLinks=0)
             app.Run("'"+moved.Name+"'!BEMEXSSASRefresh")
-            assert abs(moved.Worksheets('EXSSAS安全率').Range('C19').Value2-interval['estimate'])<1e-12
-            assert moved.Worksheets('EXSSAS安全率').Range('C24').Value2==str((relocated/evidence.name).resolve())
+            reopened=moved.Worksheets('EXSSAS安全率')
+            assert abs(reopened.Range('C19').Value2-interval['estimate'])<1e-12
+            assert reopened.Range('C24').Value2==str((relocated/evidence.name).resolve())
+            assert all(reopened.Range(address).Value2==value for address,value in cells.items())
             moved.Close(False)
     finally:
         for book in list(app.Workbooks):book.Close(False)

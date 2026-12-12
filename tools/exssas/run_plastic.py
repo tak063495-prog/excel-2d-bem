@@ -11,6 +11,8 @@ from elasticbem.prescribed_plastic import PrescribedPlasticProblem
 from elasticbem.elastoplastic import NonlinearError
 from elasticbem.precision import json_safe
 
+SURFACE_BOUND_ROUNDOFF = 1e-10
+
 
 def plastic_partition(polygon,area):
     rings=[list(polygon.exterior.coords)[:-1],*[list(r.coords)[:-1] for r in polygon.interiors]]
@@ -76,13 +78,15 @@ def interval_estimate(ground,factor,tolerance,flow='direct'):
     key='davis_zero_psi_fs_upper_limit' if flow=='davis' else 'static_fs_upper_limit'
     values=[b[key] for b in free_face_bounds(ground)]
     upper=min(values,default=None)
-    if upper is None or not math.isfinite(tolerance) or tolerance<=0:
+    if upper is None or not math.isfinite(upper) or upper<=0 or not math.isfinite(tolerance) or tolerance<=0:
         raise ValueError('An eligible surface bound and positive interval tolerance are required')
-    if factor>upper+1e-10:raise ValueError('Passing trial exceeds the global surface bound')
-    if upper-factor>tolerance+1e-10:return None
-    return dict(estimate=(factor+upper)/2,numerically_passing_factor=factor,
+    if factor>upper+SURFACE_BOUND_ROUNDOFF:raise ValueError('Passing trial exceeds the global surface bound')
+    # Retain the actual trial Fs, but never serialize a reversed interval.
+    lower=min(factor,upper)
+    if upper-lower>tolerance+SURFACE_BOUND_ROUNDOFF:return None
+    return dict(estimate=(lower+upper)/2,numerically_passing_factor=lower,accepted_trial_factor=factor,
                 flow_model='Davis equivalent for original psi=0 (associated proxy)' if flow=='davis' else 'Direct zero-dilation shear with explicit c=0 tension-apex completion',
-                analytical_surface_upper=upper,width=upper-factor,
+                analytical_surface_upper=upper,width=upper-lower,
                 qualified=False,interpretation='Convergence-based BEM estimate. The passing factor is not a rigorous lower bound; spatial refinement and flow-law assumptions must be checked.')
 
 
@@ -124,7 +128,10 @@ def main():
     a.out.mkdir(parents=True,exist_ok=False);ground=read_ground(a.workbook)
     if a.global_interval:interval_estimate(ground,a.fs,a.interval_tolerance,a.flow)
     band=dict(layers=a.surface_layer,depth=a.surface_depth,area=a.surface_area) if a.surface_layer else None
-    model=continuum_model(ground,factor=a.fs,young=a.young,poisson=a.poisson,spacing=a.spacing,cell_area=a.cell_area,max_unknowns=a.max_unknowns,cohesionless_area=a.cohesionless_cell_area,surface_band=band,memory_mb=a.memory_mb,flow=a.flow,surface_spacing=a.surface_spacing)
+    settings=dict(young=a.young,poisson=a.poisson,spacing=a.spacing,cell_area=a.cell_area,max_unknowns=a.max_unknowns,
+                  cohesionless_area=a.cohesionless_cell_area,surface_band=band,memory_mb=a.memory_mb,
+                  flow=a.flow,surface_spacing=a.surface_spacing)
+    model=continuum_model(ground,factor=a.fs,**settings)
     write_json(a.out/'model.json',model);start=time.perf_counter()
     print('Assembling',sum(len(r['elements'])*6 for r in model['regions']),'boundary DOF;',sum(len(r['plastic_support']) for r in model['regions']),'plastic cells',flush=True)
     try:problem=PrescribedPlasticProblem(model)
@@ -137,6 +144,7 @@ def main():
     if a.resume:
         old=json.loads(a.resume.read_text(encoding='utf-8-sig'));state=problem.restore(old['accepted_state']);steps=list(old.get('steps',[]))
     result=dict(source_sha256=ground['source']['sha256'],strength_factor=a.fs,flow_model=a.flow,global_safety_factor=None,steps=steps,
+        run_settings=settings,
         requested_interval_tolerance=a.interval_tolerance,
         numerical_rejections=rejections,
         interpretation='A passing continuum trial is not itself a mesh-converged minimum safety factor.')

@@ -60,6 +60,11 @@ def _elastic_strain(stress,mat):
     return (1+mat.nu)/mat.E*stress-mat.nu/mat.E*np.trace(stress,axis1=-2,axis2=-1)[...,None,None]*np.eye(3)
 
 
+def coupled_model_signature(model):
+    identity={key:value for key,value in model.items() if key not in ('load_steps','nonlinear')}
+    return hashlib.sha256(json.dumps(json_safe(identity),sort_keys=True,separators=(',',':')).encode()).hexdigest()
+
+
 class DenseElastoplasticProblem:
     def __init__(self,model):
         self.model=copy.deepcopy(model);model=self.model
@@ -103,8 +108,7 @@ class DenseElastoplasticProblem:
         if not isinstance(self.maxiter,int) or self.maxiter<1 or not np.isfinite(self.tolerance) or not 0<self.tolerance<=1e-10:
             raise ValueError('P4 requires positive iterations and nonlinear tolerance <=1e-10.')
         self._groups();self._assemble()
-        identity=copy.deepcopy(model);identity.pop('load_steps',None);identity.pop('nonlinear',None)
-        self.signature=hashlib.sha256(json.dumps(json_safe(identity),sort_keys=True,separators=(',',':')).encode()).hexdigest()
+        self.signature=coupled_model_signature(model)
 
     def _validate_backend(self,model):
         if model.get('solver',{}).get('backend','auto') not in ('auto','dense'):
