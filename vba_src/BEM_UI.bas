@@ -12,7 +12,7 @@ Public Sub MarkChanged()
     On Error GoTo Finished
     Application.EnableEvents = False
     MeshFingerprint = "": LastImportFingerprint = "": Set Models = Nothing
-    LastSolvedFingerprint = "": Set SolveData = Nothing
+    LastSolvedFingerprint = "": SolvedInterior = Empty: Set SolveData = Nothing
     Set FieldReports = Nothing
     WS("操作").Range("D35").Value2 = "真の相対残差: 再解析が必要"
     WS("操作").Range("D36").Value2 = "計算時間: 未解析"

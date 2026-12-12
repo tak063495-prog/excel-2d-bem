@@ -1,6 +1,56 @@
 Attribute VB_Name = "BEM_EXSSAS"
 Option Explicit
 
+' Windows Excel (VBA7). Read the file directly, without launching an external command.
+Private Declare PtrSafe Function CryptAcquireContextW Lib "advapi32.dll" (ByRef provider As LongPtr, ByVal container As LongPtr, ByVal name As LongPtr, ByVal kind As Long, ByVal flags As Long) As Long
+Private Declare PtrSafe Function CryptCreateHash Lib "advapi32.dll" (ByVal provider As LongPtr, ByVal algorithm As Long, ByVal key As LongPtr, ByVal flags As Long, ByRef handle As LongPtr) As Long
+Private Declare PtrSafe Function CryptHashData Lib "advapi32.dll" (ByVal handle As LongPtr, ByRef data As Byte, ByVal size As Long, ByVal flags As Long) As Long
+Private Declare PtrSafe Function CryptGetHashParam Lib "advapi32.dll" (ByVal handle As LongPtr, ByVal param As Long, ByRef data As Byte, ByRef size As Long, ByVal flags As Long) As Long
+Private Declare PtrSafe Function CryptDestroyHash Lib "advapi32.dll" (ByVal handle As LongPtr) As Long
+Private Declare PtrSafe Function CryptReleaseContext Lib "advapi32.dll" (ByVal provider As LongPtr, ByVal flags As Long) As Long
+
+Public Function EXSourceHash(ByVal path As String) As String
+    Dim provider As LongPtr, handle As LongPtr, fileNo As Integer, opened As Boolean
+    Dim chunk() As Byte, digest(0 To 31) As Byte, remaining As Long, n As Long, i As Long, answer As String
+    On Error GoTo Cleanup
+    If CryptAcquireContextW(provider, 0, 0, 24, &HF0000000) = 0 Then GoTo Cleanup
+    If CryptCreateHash(provider, &H800C&, 0, 0, handle) = 0 Then GoTo Cleanup
+    fileNo = FreeFile
+    Open path For Binary Access Read Lock Write As #fileNo
+    opened = True: remaining = LOF(fileNo)
+    Do While remaining > 0
+        n = remaining: If n > 65536 Then n = 65536
+        ReDim chunk(0 To n - 1): Get #fileNo, , chunk
+        If CryptHashData(handle, chunk(0), n, 0) = 0 Then GoTo Cleanup
+        remaining = remaining - n
+    Loop
+    n = 32
+    If CryptGetHashParam(handle, 2, digest(0), n, 0) = 0 Or n <> 32 Then GoTo Cleanup
+    For i = 0 To 31: answer = answer & Right$("0" & Hex$(digest(i)), 2): Next i
+    EXSourceHash = LCase$(answer)
+Cleanup:
+    On Error Resume Next
+    If opened Then Close #fileNo
+    If handle <> 0 Then CryptDestroyHash handle
+    If provider <> 0 Then CryptReleaseContext provider, 0
+End Function
+
+Public Function EXRunnerActive() As Boolean
+    Dim pid As Long, process As Object, task As String
+    On Error GoTo Unknown
+    If EXSheet.Range("Z3").Value2 <> "RUNNING" Then Exit Function
+    pid = CLng(EXSheet.Range("Z4").Value2)
+    task = CreateObject("Scripting.FileSystemObject").GetFileName(EXResultPath())
+    If pid < 1 Or Len(task) = 0 Then GoTo Unknown
+    For Each process In GetObject("winmgmts:\\.\root\cimv2").ExecQuery("SELECT CommandLine FROM Win32_Process WHERE ProcessId=" & pid)
+        If IsNull(process.CommandLine) Then GoTo Unknown
+        EXRunnerActive = InStr(1, CStr(process.CommandLine), task, vbTextCompare) > 0
+    Next process
+    Exit Function
+Unknown:
+    Err.Raise 5, , "前の計算の実行状態を確認できません。Windowsのプロセスを確認してください。"
+End Function
+
 Private Function EXSheet() As Worksheet
     Set EXSheet = ThisWorkbook.Worksheets("EXSSAS安全率")
 End Function
@@ -113,14 +163,13 @@ Public Sub BEMEXSSASSetup()
     Set b = s.Shapes.AddShape(1, s.Range("C16").Left, s.Range("C16").Top, 145, 25)
     b.TextFrame.Characters.Text = "結果を更新": b.OnAction = "'" & Replace(ThisWorkbook.Name, "'", "''") & "'!BEMEXSSASRefresh"
 End Sub
-
 Public Sub BEMEXSSASChanged()
     EXSheet.Range("C19:C25").ClearContents
     EXSheet.Range("C18").Value2 = "入力変更・再計算が必要"
 End Sub
 
 Public Sub BEMEXSSASRun()
-    Dim s As Worksheet, fso As Object, shell As Object, script As String, folder As String, command As String, r As Long, names As Variant, x As Double, flow As String
+    Dim s As Worksheet, fso As Object, pid As Double, script As String, folder As String, command As String, r As Long, names As Variant, x As Double, flow As String
     On Error GoTo Failed
     Set s = EXSheet(): Set fso = CreateObject("Scripting.FileSystemObject")
     flow = LCase$(Trim$(CStr(s.Range("C5").Value2)))
@@ -128,7 +177,11 @@ Public Sub BEMEXSSASRun()
     If Not IsNumeric(s.Range("D10").Value2) Then Err.Raise 5, , "推定幅の上限は正数を指定してください。"
     If CDbl(s.Range("D10").Value2) <= 0 Then Err.Raise 5, , "推定幅の上限は正数を指定してください。"
     If s.Range("Z3").Value2 = "RUNNING" Then
-        If Not fso.FileExists(EXResultPath() & "\excel_summary.tsv") Then Err.Raise 5, , "前の計算が進行中です。結果更新で確認してください。"
+        If Not fso.FileExists(EXResultPath() & "\excel_summary.tsv") Then
+            If EXRunnerActive() Then Err.Raise 5, , "前の計算が進行中です。結果更新で確認してください。"
+            s.Range("Z3").Value2 = "FAILED"
+            s.Range("C18").Value2 = "前回の計算が異常終了しました。再計算できます。"
+        End If
     End If
     If Not fso.FileExists(CStr(s.Range("C6").Value2)) Then Err.Raise 5, , "元のEXSSASブックを指定してください。"
     If Not fso.FileExists(CStr(s.Range("C7").Value2)) Then Err.Raise 5, , "Python実行ファイルがありません。"
@@ -159,8 +212,11 @@ Public Sub BEMEXSSASRun()
     If s.Range("C15").Value2 > 0 Then command = command & " --surface-layer 5 --surface-depth .1 --surface-area " & RoundTripNumber(CDbl(s.Range("C15").Value2))
     BEMEXSSASChanged
     s.Range("C29").Value2 = "材料5の表面から深さ0.1 m。表層セル0で帯なし。メモリ予算4096 MB。"
-    s.Range("Z1").Value2 = EXKey(): s.Range("Z2").Value2 = "results\" & fso.GetFileName(folder): s.Range("Z3").Value2 = "RUNNING"
-    Set shell = CreateObject("WScript.Shell"): shell.Run command, 0, False
+    s.Range("Z1").Value2 = EXKey(): s.Range("Z2").Value2 = "results\" & fso.GetFileName(folder): s.Range("Z3").Value2 = "FAILED"
+    s.Range("C18").Value2 = "起動失敗・再計算できます。"
+    pid = VBA.Shell(command, vbHide)
+    If pid <= 0 Then Err.Raise 5, , "Pythonを起動できません。"
+    s.Range("Z4").Value2 = pid: s.Range("Z3").Value2 = "RUNNING"
     s.Range("C18").Value2 = "計算中：数分～数十分後に結果更新を押してください。": s.Range("C24").Value2 = folder
     Exit Sub
 Failed:
@@ -175,7 +231,15 @@ Public Sub BEMEXSSASRefresh()
     If EXKey() <> CStr(s.Range("Z1").Value2) Then Err.Raise 5, , "入力が計算時と異なります。再計算してください。"
     s.Range("C19:C25").ClearContents: s.Range("C24").Value2 = EXResultPath()
     path = EXResultPath() & "\excel_summary.tsv"
-    If Not fso.FileExists(path) Then s.Range("C18").Value2 = "結果ファイル待ち・未取得": Exit Sub
+    If Not fso.FileExists(path) Then
+        If EXRunnerActive() Then
+            s.Range("C18").Value2 = "計算中・結果ファイル待ち"
+        Else
+            s.Range("Z3").Value2 = "FAILED"
+            s.Range("C18").Value2 = "計算プロセス終了・結果未生成。再計算してください。"
+        End If
+        Exit Sub
+    End If
     Set result = CreateObject("Scripting.Dictionary"): Set stream = fso.OpenTextFile(path, 1, False, -1)
     Do While Not stream.AtEndOfStream
         line = stream.ReadLine: parts = Split(line, vbTab, 2)
@@ -212,6 +276,24 @@ Public Sub BEMEXSSASRefresh()
     ElseIf Left$(status, 10) = "CONVERGED_" Then
         Err.Raise 5, , "入力ハッシュがありません。"
     End If
+    Dim sourcePath As String, currentDigest As String, historical As Boolean
+    sourcePath = CStr(s.Range("C6").Value2)
+    If Left$(status, 10) = "CONVERGED_" Then
+        If fso.FileExists(sourcePath) Then
+            currentDigest = EXSourceHash(sourcePath)
+            If currentDigest = "" Or currentDigest <> digest Then
+                s.Range("Z3").Value2 = "STALE"
+                s.Range("C18").Value2 = "元入力が変更されたか照合できません。再計算してください。"
+                Exit Sub
+            End If
+        ElseIf CStr(s.Range("Z2").Value2) = "calculated_trial" Then
+            historical = True
+        Else
+            s.Range("Z3").Value2 = "STALE"
+            s.Range("C18").Value2 = "元入力が見つかりません。再計算してください。"
+            Exit Sub
+        End If
+    End If
     s.Range("Z3").Value2 = "FINISHED": s.Range("C18").Value2 = status
     s.Range("B20").Value2 = "推定区間の下端"
     For i = 0 To 3: If present(i) Then s.Cells(19 + i, 3).Value2 = numbers(i)
@@ -225,6 +307,10 @@ Public Sub BEMEXSSASRefresh()
         If result("bound_roundoff_adjusted") = "True" Then s.Range("C23").Value2 = s.Range("C23").Value2 & vbLf & "許容差内の上限超過は幅0として表示。実際の試行FsはC10と結果JSONに記録。"
     End If
     s.Range("C24").Value2 = EXResultPath(): s.Range("C25").Value2 = digest
+    If historical Then
+        s.Range("C18").Value2 = "保存試行（元入力未照合）"
+        s.Range("C23").Value2 = "元のファイルがないため保存済み結果だけを表示しています。" & vbLf & s.Range("C23").Value2
+    End If
     s.Rows("23:25").AutoFit
     Exit Sub
 Failed:

@@ -1,4 +1,5 @@
 from pathlib import Path
+from datetime import date
 import json, zipfile, sys, re, difflib
 import numpy as np
 import win32com.client
@@ -67,7 +68,9 @@ def main():
         record('final FMM workbook native sheets, buttons and selectors', {'sheets': 14, 'buttons': 8, 'macro_format': 52})
 
         count = 0
-        for p in (ROOT / 'vba_src').glob('*'):
+        from update_workbook import standard_sources
+        assert not any(c.Name == 'BEM_EXSSAS' for c in book.VBProject.VBComponents)
+        for p in standard_sources():
             component = book.VBProject.VBComponents(book.CodeName if p.name == 'ThisWorkbook.vba' else p.stem)
             code = component.CodeModule.Lines(1, component.CodeModule.CountOfLines).replace('\r\n', '\n').strip()
             expected = p.read_text(encoding='utf-8'); expected = expected[expected.index('Option Explicit'):].strip()
@@ -94,6 +97,10 @@ def main():
         for p in folder.iterdir():
             if p.is_file(): p.unlink()
         good(app, book, 'API_Export', str(folder))
+        # The example travels with the ZIP. Never ship the build machine's path.
+        instructions = folder / '解析方法.txt'
+        instructions.write_text(instructions.read_text(encoding='utf-8-sig').replace(str(folder), '.'),
+                                encoding='utf-8', newline='\n')
         report = json.loads((folder / 'report.json').read_text(encoding='utf-8'))
         linear = report['linear_solver']; operator = report['regions'][0]['operator']
         assert report['all_requested_checks_passed'] and linear['converged']
@@ -125,26 +132,40 @@ def main():
         np.testing.assert_equal(np.array(book.Worksheets('境界結果').Range('K6:L53').Value2, float), 0)
         record('FMM GMRES exact zero-RHS solution', 'all displacements, tractions and internal stresses zero; residual=0')
         version = str(app.Version)
+        if '--native' in sys.argv:
+            for sh in book.Worksheets:
+                # Excel's ISERROR checks formula results and error constants.
+                address = sh.UsedRange.Address
+                errors = sh.Evaluate(f"SUMPRODUCT(--ISERROR({address}))")
+                if sh.Name == 'メッシュ表示':
+                    # AppendPlotLine deliberately separates segments with paired #N/A.
+                    last = sh.UsedRange.Row + sh.UsedRange.Rows.Count - 1
+                    separators = sh.Evaluate(f"SUMPRODUCT(--ISNA(T1:U{last}))")
+                    assert separators == 64 * 6 * 2, separators
+                    errors -= separators
+                assert errors == 0, (sh.Name, errors)
+            record('Excel native cell error scan', {'sheets': book.Worksheets.Count})
     finally:
         app.EnableEvents = False
         if book is not None: book.Close(False)
         app.Quit()
 
-    inspection = (QA / 'visual_inspection.ndjson').read_text(encoding='utf-8')
-    assert 'Cell search matched 0 entries.' in inspection
-    for name in ['操作', '解析設定', 'FMM設定', '境界結果', '内点結果', '使い方']:
-        assert (QA / f'final_{name}.png').exists()
-    record('final spreadsheet render and formula error scan', 'six rendered sheets/ranges inspected; no spreadsheet error cells')
+    if '--native' not in sys.argv:
+        inspection = (QA / 'visual_inspection.ndjson').read_text(encoding='utf-8')
+        assert 'Cell search matched 0 entries.' in inspection
+        for name in ['操作', '解析設定', 'FMM設定', '境界結果', '内点結果', '使い方']:
+            assert (QA / f'final_{name}.png').exists()
+        record('final spreadsheet render and formula error scan', 'six rendered sheets/ranges inspected; no spreadsheet error cells')
     with zipfile.ZipFile(BOOK) as z:
         assert z.testzip() is None and 'xl/vbaProject.bin' in z.namelist()
         assert b'macroEnabled' in z.read('[Content_Types].xml')
     record('final macro-enabled XLSM package integrity', 'native xl/vbaProject.bin present; all ZIP CRCs valid')
-    result = dict(verified_on='2026-10-09', excel_version=version, pass_count=len(items), all_passed=True, tests=items)
+    result = dict(verified_on=date.today().isoformat(), source_report_dates={name: json.loads((OUT/name).read_text(encoding='utf-8')).get('verified_on') for name in reports}, excel_version=version, pass_count=len(items), all_passed=True, tests=items)
     (OUT / '検証結果.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8', newline='\n')
     package = ROOT / 'outputs/Elastic_BEM_VBA_Stage3.zip'
     with zipfile.ZipFile(package, 'w', zipfile.ZIP_DEFLATED) as z:
         for p in sorted(OUT.rglob('*')):
-            if p.is_file(): z.write(p, p.relative_to(OUT))
+            if p.is_file() and not p.name.startswith('~$'): z.write(p, p.relative_to(OUT))
     with zipfile.ZipFile(package) as z: assert z.testzip() is None
     print(json.dumps(dict(pass_count=len(items), book_bytes=BOOK.stat().st_size, package_bytes=package.stat().st_size, package=str(package)), ensure_ascii=False), flush=True)
 

@@ -127,6 +127,11 @@ def main():
         # cause VBE to round long decimal literals in those original sources.
         for path in [root/'vba_src/BEM_EXSSAS.bas',root/'vba_src/ThisWorkbook.vba']:
             text=path.read_text(encoding='utf-8-sig');name='ThisWorkbook' if path.name=='ThisWorkbook.vba' else re.search(r'Attribute VB_Name = "([^"]+)"',text)[1]
+            if path.name == 'ThisWorkbook.vba':
+                event = Path(__file__).with_name('workbook_event.vba').read_text(encoding='utf8')
+                if text.count('    End Select') != 1:
+                    raise ValueError('Unexpected Workbook_SheetChange structure')
+                text = text.replace('    End Select', event + '    End Select')
             try:component=book.VBProject.VBComponents(name)
             except Exception:
                 component=book.VBProject.VBComponents.Add(2 if path.suffix=='.cls' else 1);component.Name=name
@@ -140,6 +145,33 @@ def main():
         assert list(app.Run("'"+book.Name+"'!BEMEXSSASNumber",'1.25e-2'))==[True,.0125]
         for text in ['NaN','1.2garbage','1e999']:
             assert not app.Run("'"+book.Name+"'!BEMEXSSASNumber",text)[0]
+        # Test the VBA checksum with a file that crosses the streaming buffer.
+        # No third-party inputs or external solver process are needed.
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=a.out) as scratch:
+            from excel_runner import write_summary
+            directory = Path(scratch).resolve()
+            sample = directory/'原本.xlsm'
+            sample.write_bytes(bytes(range(256))*257)
+            digest = hashlib.sha256(sample.read_bytes()).hexdigest()
+            assert app.Run("'"+book.Name+"'!EXSourceHash",str(sample)) == digest
+            sheet.Range('C6').Value2 = str(sample)
+            sheet.Range('Z1').Value2 = app.Run("'"+book.Name+"'!BEMEXSSASInputKey")
+            sheet.Range('Z2').Value2 = str(directory)
+            sheet.Range('Z3').Value2 = 'RUNNING'
+            sheet.Range('Z4').Value2 = 2147483647
+            app.Run("'"+book.Name+"'!BEMEXSSASRefresh")
+            assert sheet.Range('Z3').Value2 == 'FAILED'
+            write_summary(directory, dict(status='CONVERGED_FIXED_STRENGTH_TRIAL',source_sha256=digest))
+            app.Run("'"+book.Name+"'!BEMEXSSASRefresh")
+            assert sheet.Range('Z3').Value2 == 'FINISHED'
+            sample.write_bytes(b'changed')
+            app.Run("'"+book.Name+"'!BEMEXSSASRefresh")
+            assert sheet.Range('Z3').Value2 == 'STALE' and sheet.Range('C19').Value2 is None
+            sheet.Range('Z1:Z4').ClearContents()
+            sheet.Range('C6').ClearContents()
+            sheet.Range('C18:C25').ClearContents()
+            sheet.Range('C18').Value2 = '未解析'
         if a.input_workbook:sheet.Range('C6').Value2=str(a.input_workbook.resolve())
         # Exercise actual Workbook_SheetChange invalidation on the owned copy.
         sheet.Range('C19').Value2=99;app.EnableEvents=True;sheet.Range('C8').Value2=5000

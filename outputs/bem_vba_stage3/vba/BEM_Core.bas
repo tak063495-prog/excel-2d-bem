@@ -155,8 +155,8 @@ Public Sub BuildModels()
             r.dimension = d: r.ElementOrder = order: r.ShapeName = UCase$(TextAt(s, row, 2)): r.MaterialId = TextAt(s, row, 3)
             If Not mats.Exists(r.MaterialId) Then Fail "領域 行" & row & ": 材料IDが見つかりません。"
             v = mats(r.MaterialId): r.Young = v(0): r.Poisson = v(1)
-            If r.ShapeName = "POLYGON" Then r.Origin = Array(0#, 0#, 0#) Else r.Origin = Array(NumberAt(s, row, 4), NumberAt(s, row, 5), 0#)
-            If d = 3 Then r.Origin = Array(r.Origin(0), r.Origin(1), NumberAt(s, row, 6))
+            If r.ShapeName = "POLYGON" Then r.origin = Array(0#, 0#, 0#) Else r.origin = Array(NumberAt(s, row, 4), NumberAt(s, row, 5), 0#)
+            If d = 3 Then r.origin = Array(r.origin(0), r.origin(1), NumberAt(s, row, 6))
             r.Sizes = Array(0#, 0#, 0#): nx = 0: ny = 0: nz = 0
             Select Case r.ShapeName
             Case "RECT", "BOX"
@@ -187,7 +187,7 @@ Public Sub BuildModels()
                     lower = Array(MinDouble(lower(0), corners(i)(0)), MinDouble(lower(1), corners(i)(1)), 0#)
                     upper = Array(MaxDouble(upper(0), corners(i)(0)), MaxDouble(upper(1), corners(i)(1)), 0#)
                 Next i
-                r.Origin = lower: span = Sub3(upper, lower): r.ModelScale = MaxDouble(span(0), span(1))
+                r.origin = lower: span = Sub3(upper, lower): r.ModelScale = MaxDouble(span(0), span(1))
                 nx = DivisionAt(row, 11, 0): If ZeroIfBlank(s, row, 11) = 0 Then nx = 0
                 count = 0
                 For i = 0 To UBound(corners)
@@ -197,7 +197,7 @@ Public Sub BuildModels()
             End Select
             If r.ModelScale < 0.0000000001 Or r.ModelScale > 1000000000000# Then Fail r.RegionName & ": モデル寸法は1E-10～1E12 mです。"
             For i = 0 To d - 1
-                If Abs(r.Origin(i)) > r.ModelScale * 100000000 Then Fail r.RegionName & ": 原点をモデルの近くに移してください（丸め誤差対策）。"
+                If Abs(r.origin(i)) > r.ModelScale * 100000000 Then Fail r.RegionName & ": 原点をモデルの近くに移してください（丸め誤差対策）。"
             Next i
             estimate = estimate + count
             If estimate > cap Then Fail "要素数の見積もり " & Format$(estimate, "0") & " が上限 " & cap & " を超えます。分割数を減らしてください。"
@@ -402,7 +402,7 @@ End Sub
 Public Function StrictlyInside(ByVal r As CBemRegion, ByVal p As Variant) As Boolean
     Dim v As Variant, i As Long, j As Long, q As Variant, a As Variant, b As Variant, tol As Double, inside As Boolean
     Dim proj As Double, dist As Double, denom As Double
-    tol = r.ModelScale * 0.000000001: q = Sub3(p, r.Origin)
+    tol = r.ModelScale * 0.000000001: q = Sub3(p, r.origin)
     Select Case r.ShapeName
     Case "RECT", "BOX"
         StrictlyInside = True

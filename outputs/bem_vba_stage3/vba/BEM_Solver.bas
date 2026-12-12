@@ -9,6 +9,8 @@ Public SolveSeconds As Double
 Public InterfaceJump As Double
 Public InterfaceImbalance As Double
 Public LastSolvedFingerprint As String
+' Snapshot in model point order. The editable worksheet is a view, never export data.
+Public SolvedInterior As Variant
 Private SystemLU() As Double, Permutation() As Long, RowScale() As Double, RHS() As Double, Solution() As Double
 
 Private Sub InitializeRegion(ByVal sr As CSolveRegion, ByVal r As CBemRegion)
@@ -18,7 +20,7 @@ Private Sub InitializeRegion(ByVal sr As CSolveRegion, ByVal r As CBemRegion)
     Dim stage As String, message As String, number As Long
     On Error GoTo Failed
     stage = "材料・配列"
-    Set sr.Ref = r: sr.FrameOrigin = r.Origin: sr.NF = r.elements.count * r.FieldCount: sr.ND = sr.NF * r.dimension
+    Set sr.Ref = r: sr.FrameOrigin = r.origin: sr.NF = r.elements.count * r.FieldCount: sr.ND = sr.NF * r.dimension
     sr.Mu = r.Young / (2 * (1 + r.Poisson)): sr.NuEff = r.Poisson
     If r.dimension = 2 And TextAt(WS("操作"), 6, 2) = "plane_stress" Then sr.NuEff = r.Poisson / (1 + r.Poisson)
     sr.IsPlaneStrain = r.dimension = 2 And TextAt(WS("操作"), 6, 2) = "plane_strain"
@@ -366,7 +368,7 @@ Public Function SolveCore() As String
     oldEvents = Application.EnableEvents: oldScreen = Application.ScreenUpdating: oldStatus = Application.StatusBar: oldCancel = Application.EnableCancelKey: oldBusy = Busy
     On Error GoTo Failed
     Call EnsureMesh
-    LastSolvedFingerprint = "": SolveAllChecks = False
+    LastSolvedFingerprint = "": SolvedInterior = Empty: SolveAllChecks = False
     signature = InputFingerprint(): start = Timer
     Busy = True: Application.EnableEvents = False: Application.ScreenUpdating = False: Application.EnableCancelKey = xlErrorHandler
     WS("操作").Range("B22").Value2 = "VBA解析中"
@@ -379,7 +381,8 @@ Public Function SolveCore() As String
     WS("境界結果").Range("A6").Resize(boundary.count, 13).Value2 = RowsMatrix(boundary, 13)
     WS("境界結果").Range("E6:M" & boundary.count + 5).NumberFormat = "0.000000E+00"
     If interior.count > 0 Then
-        WS("内点結果").Range("A6").Resize(interior.count, 17).Value2 = RowsMatrix(interior, 17)
+        SolvedInterior = RowsMatrix(interior, 17)
+        WS("内点結果").Range("A6").Resize(interior.count, 17).Value2 = SolvedInterior
         WS("内点結果").Range("C6:N" & interior.count + 5).NumberFormat = "0.000000E+00"
     End If
     SolveSeconds = Timer - start: If SolveSeconds < 0 Then SolveSeconds = SolveSeconds + 86400

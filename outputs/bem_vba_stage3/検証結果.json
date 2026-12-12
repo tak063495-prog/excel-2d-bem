@@ -1,7 +1,16 @@
 {
-  "verified_on": "2026-10-09",
+  "verified_on": "2026-12-13",
+  "source_report_dates": {
+    "FMM検証結果.json": "2026-10-09",
+    "FMM大規模検証結果.json": "2026-10-09",
+    "FMM3D二次要素検証結果.json": "2026-10-09",
+    "演算選択・出力検証結果.json": "2026-10-09",
+    "境界近傍・入出力検証結果.json": "2026-10-09",
+    "再確認検証結果.json": "2026-12-13",
+    "issue1_regression.json": "2026-10-09"
+  },
   "excel_version": "16.0",
-  "pass_count": 115,
+  "pass_count": 116,
   "all_passed": true,
   "tests": [
     {
@@ -717,8 +726,8 @@
           "right": "fmm"
         },
         "residual": 9.493188615832416e-11,
-        "max_u_difference_m": 2.42861286636753e-17,
-        "max_t_difference_kPa": 1.505096047793586e-11
+        "max_u_difference_m": 3.382710778154774e-17,
+        "max_t_difference_kPa": 1.3215206706718163e-11
       },
       "source_report": "再確認検証結果.json"
     },
@@ -731,8 +740,8 @@
           "block": "fmm"
         },
         "residual": 6.813887134588154e-11,
-        "max_u_difference_m": 3.3848878561171247e-13,
-        "max_t_difference_kPa": 4.2051709669976844e-08
+        "max_u_difference_m": 3.385464651672887e-13,
+        "max_t_difference_kPa": 4.2058843519043876e-08
       },
       "source_report": "再確認検証結果.json"
     },
@@ -745,8 +754,8 @@
           "block": "fmm"
         },
         "residual": 7.271099097987504e-11,
-        "max_u_difference_m": 1.734723475976807e-16,
-        "max_t_difference_kPa": 2.647589126492727e-12
+        "max_u_difference_m": 1.5439038936193583e-16,
+        "max_t_difference_kPa": 2.1641166793591913e-12
       },
       "source_report": "再確認検証結果.json"
     },
@@ -759,8 +768,8 @@
           "block": "fmm"
         },
         "residual": 9.050781190108265e-11,
-        "max_u_difference_m": 5.7153864974068824e-12,
-        "max_t_difference_kPa": 4.014266608010075e-08
+        "max_u_difference_m": 5.715407314088594e-12,
+        "max_t_difference_kPa": 4.014241028471588e-08
       },
       "source_report": "再確認検証結果.json"
     },
@@ -773,8 +782,8 @@
           "block": "fmm"
         },
         "residual": 9.932105380203253e-11,
-        "max_u_difference_m": 6.7220534694101275e-18,
-        "max_t_difference_kPa": 3.339550858072471e-13
+        "max_u_difference_m": 4.9873299934333204e-18,
+        "max_t_difference_kPa": 2.984279490192421e-13
       },
       "source_report": "再確認検証結果.json"
     },
@@ -782,6 +791,12 @@
       "test": "boundary-only solve and Unicode-folder export/import",
       "status": "PASS",
       "detail": "CSV/NPZ/report valid without interior points",
+      "source_report": "再確認検証結果.json"
+    },
+    {
+      "test": "sorted and edited result view cannot change CSV or NPZ",
+      "status": "PASS",
+      "detail": "reimport restores solved displacements",
       "source_report": "再確認検証結果.json"
     },
     {
@@ -1064,9 +1079,11 @@
       "detail": "all displacements, tractions and internal stresses zero; residual=0"
     },
     {
-      "test": "final spreadsheet render and formula error scan",
+      "test": "Excel native cell error scan",
       "status": "PASS",
-      "detail": "six rendered sheets/ranges inspected; no spreadsheet error cells"
+      "detail": {
+        "sheets": 14
+      }
     },
     {
       "test": "final macro-enabled XLSM package integrity",

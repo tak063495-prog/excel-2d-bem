@@ -58,12 +58,11 @@ End Sub
 Public Sub SaveSolutionNPZ(ByVal folder As String)
     Dim entries As Collection, buffer As CByteBuffer, model As String, name As Variant, sr As CSolveRegion, r As CBemRegion, prefix As String
     Dim region As Long, i As Long, j As Long, k As Long, d As Long, point As Variant, ids As Variant, xyz() As Double, u() As Double, t() As Double
-    Dim interior As Variant, last As Long, row As Long, available As Boolean, stress(1 To 3, 1 To 3) As Double, fso As Object
+    Dim interior As Variant, row As Long, available As Boolean, stress(1 To 3, 1 To 3) As Double, fso As Object
     Set entries = New Collection: model = ModelJSON(): Set buffer = NPYBuffer("<U" & Len(model), "()")
     buffer.AppendUTF32 model: AddEntry entries, "model_json", buffer
     Set buffer = NPYBuffer("<i8", "()"): buffer.AppendInt64 CurrentDimension(): AddEntry entries, "dimension", buffer
-    last = WS("“à“_Œ‹‰Ê").Cells(WS("“à“_Œ‹‰Ê").rows.Count, 1).End(xlUp).row
-    If last >= FIRST_ROW Then interior = WS("“à“_Œ‹‰Ê").Range("A6:Q" & last).Value2
+    interior = SolvedInterior
     For Each name In SolveData.keys
         Set sr = SolveData(name): Set r = sr.Ref: d = r.dimension: prefix = "region_" & region & "_": region = region + 1
         Set buffer = NPYBuffer("<f8", "(" & r.Vertices.Count & ", " & d & ")")

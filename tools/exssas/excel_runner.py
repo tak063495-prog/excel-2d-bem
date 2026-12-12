@@ -37,8 +37,9 @@ def main():
     try:
         from run_plastic import main as solve
         solve()
-    except Exception as error:
-        failed=error;output.mkdir(parents=True,exist_ok=True)
+    except (Exception, SystemExit) as error:
+        failed=error
+        output.mkdir(parents=True,exist_ok=True)
         (output/'launcher_error.txt').write_text(traceback.format_exc(),encoding='utf8')
     path=output/'result.json'
     if failed or not path.exists():
