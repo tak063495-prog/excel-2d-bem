@@ -95,7 +95,7 @@ def main():
     p.add_argument('--baseline',type=Path,help='Complete run at --start-fs; model, history and physical checks are mandatory')
     p.add_argument('--start-fs',type=float,default=1.,help='Initial strength factor, including values below one for a clearly recorded strengthened preload')
     p.add_argument('--spacing',type=float,default=3);p.add_argument('--cell-area',type=float,default=40);p.add_argument('--cohesionless-cell-area',type=float,default=2)
-    p.add_argument('--surface-layer',nargs='*',type=int,default=[5]);p.add_argument('--surface-depth',type=float,default=.1);p.add_argument('--surface-area',type=float,default=.005)
+    p.add_argument('--surface-layer',nargs='*',type=int,default=[]);p.add_argument('--surface-depth',type=float,default=.1);p.add_argument('--surface-area',type=float,default=.005)
     p.add_argument('--surface-spacing',type=float)
     p.add_argument('--max-unknowns',type=int,default=8000);p.add_argument('--memory-mb',type=float,default=4096)
     p.add_argument('--young',type=float,default=10000);p.add_argument('--poisson',type=float,default=.3);p.add_argument('--flow',choices=['direct','davis'],default='direct')

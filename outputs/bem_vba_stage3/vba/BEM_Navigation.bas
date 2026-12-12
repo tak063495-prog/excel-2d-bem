@@ -27,7 +27,7 @@ Public Sub PanelButton(ByVal target As Range, ByVal action As String, ByVal capt
     Set b = s.shapes.AddShape(msoShapeRoundedRectangle, target.left + 3, target.Top + 2, target.width - 6, target.height - 4)
     With b
         .name = "Go_" & action: .OnAction = action: .AlternativeText = caption
-        .Adjustments.item(1) = 0.12: .Fill.ForeColor.RGB = bg: .Line.Visible = msoFalse: .Shadow.Visible = msoFalse
+        .Adjustments.item(1) = 0.12: .Fill.ForeColor.RGB = bg: .line.Visible = msoFalse: .Shadow.Visible = msoFalse
         .Placement = xlFreeFloating
         .TextFrame.Characters.text = caption
         .TextFrame.HorizontalAlignment = xlHAlignCenter: .TextFrame.VerticalAlignment = xlVAlignCenter

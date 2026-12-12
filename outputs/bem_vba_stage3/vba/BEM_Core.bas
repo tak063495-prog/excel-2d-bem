@@ -49,7 +49,7 @@ Public Function ActiveRow(ByVal s As Worksheet, ByVal row As Long, ByVal ncols A
 End Function
 Public Function ValidId(ByVal value As String) As Boolean
     Dim re As Object: Set re = CreateObject("VBScript.RegExp")
-    re.Pattern = "^[A-Za-z0-9_-]+$": ValidId = re.Test(value)
+    re.pattern = "^[A-Za-z0-9_-]+$": ValidId = re.Test(value)
 End Function
 Public Function CurrentDimension() As Long
     Select Case TextAt(WS("ëÄçÏ"), 5, 2)

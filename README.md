@@ -30,6 +30,7 @@ EXSSAS多層地盤の指定水圧・内部塑性・安全率推定は、別の�
 5. 「精度確認」で力とモーメントの釣合いを確認し、[次数・メッシュの比較](docs/usage.md#精度を比較する)を実行します。
 6. 「分布図を更新」で[応力・変形・面内主応力](docs/usage.md#ホームと分布図)を確認します。
 7. 「境界結果」「内点結果」を確認し、「JSON・CSV出力」で保存します。
+8. 「精度確認」から[モデルの保存と計算概要PDFの出力](docs/usage.md#計算概要とモデルを保存する)ができます。
 
 FMM・GMRESの設定はB49:B61、[評価点近くの局所細分化と演算子の再利用](docs/usage.md#評価点の近くを細分化する)はB63:B64です。2Dの直線辺で分割数が異なるときは、B65を1にして共通の分割を生成できます。初期モデルは各辺16分割の2D二次要素で、FMMによる解析結果を保存しています。
 
@@ -80,6 +81,7 @@ python -m venv .venv
 .venv\Scripts\python.exe verify_field_view.py
 .venv\Scripts\python.exe verify_refinement.py
 .venv\Scripts\python.exe verify_geometry.py
+.venv\Scripts\python.exe verify_record.py
 .venv\Scripts\python.exe verify_issue1.py
 .venv\Scripts\python.exe final_check_fmm.py --native
 ```

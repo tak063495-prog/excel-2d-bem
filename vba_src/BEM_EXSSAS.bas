@@ -64,6 +64,7 @@ Private Function EXKey() As String
     Dim r As Long
     For r = 5 To 15: EXKey = EXKey & CStr(EXSheet.Cells(r, 3).Value2) & vbLf: Next r
     EXKey = EXKey & CStr(EXSheet.Range("D10").Value2) & vbLf
+    EXKey = EXKey & CStr(EXSheet.Range("D13").Value2) & vbLf & CStr(EXSheet.Range("D15").Value2) & vbLf
 End Function
 
 Public Function BEMEXSSASInputKey() As String
@@ -136,7 +137,10 @@ Public Sub BEMEXSSASSetup()
     For i = 0 To UBound(labels)
         s.Cells(i + 6, 2).Value2 = labels(i): s.Cells(i + 6, 3).Value2 = values(i)
     Next i
-    s.Range("B15").Value2 = "盛土1表層セル [m^2]": s.Range("C15").Value2 = 0.005
+    s.Range("B15").Value2 = "表層セル面積 [m^2]（0=なし）": s.Range("C15").Value2 = 0
+    s.Range("D12").Value2 = "表層 材料番号": s.Range("D13").Value2 = 1
+    s.Range("D14").Value2 = "表層 深さ [m]": s.Range("D15").Value2 = 0.1
+    s.Range("D13,D15").Font.Color = RGB(0, 0, 255): s.Range("D13,D15").Interior.Color = RGB(255, 249, 225)
     s.Range("C5:C15").Font.Color = RGB(0, 0, 255): s.Range("C5:C15").Interior.Color = RGB(255, 249, 225)
     s.Range("C8:C15").HorizontalAlignment = xlRight: s.Range("D10").HorizontalAlignment = xlRight
     labels = Array("計算状態", "安全率の推定値", "推定区間の下端", "表層の解析上限", "推定区間の幅", "結果の扱い", "結果フォルダ", "元入力のSHA-256")
@@ -148,7 +152,7 @@ Public Sub BEMEXSSASSetup()
     s.Range("C18").Value2 = "未解析"
     s.Range("B27").Value2 = "実行環境": s.Range("C27").Value2 = "Python・同梱パッケージが必要です。標準の「操作」シートとは入力を共有しません。"
     s.Range("B28").Value2 = "地下水": s.Range("C28").Value2 = "元の水位線の範囲外は水圧0。"
-    s.Range("B29").Value2 = "表層の分割": s.Range("C29").Value2 = "材料5の表面から深さ0.1 m。表層セル0で帯なし。メモリ予算4096 MB。"
+    s.Range("B29").Value2 = "表層の分割": s.Range("C29").Value2 = "C15が正のときはD13の材料をD15の深さまで細分化します。メモリ予算4096 MB。"
     s.Range("B30").Value2 = "流れ則": s.Range("C30").Value2 = "direct=ψ0せん断＋c0引張頂点補完。davis=ψ0を関連流れへ換算した近似。"
     s.Range("C27:C30").WrapText = True: s.Rows("27:30").AutoFit
     s.Activate: ActiveWindow.DisplayGridlines = False
@@ -209,9 +213,15 @@ Public Sub BEMEXSSASRun()
     For r = 8 To 14
         If r <> 13 Or s.Cells(r, 3).Value2 > 0 Then command = command & names(r - 8) & RoundTripNumber(CDbl(s.Cells(r, 3).Value2))
     Next r
-    If s.Range("C15").Value2 > 0 Then command = command & " --surface-layer 5 --surface-depth .1 --surface-area " & RoundTripNumber(CDbl(s.Range("C15").Value2))
+    If s.Range("C15").Value2 > 0 Then
+        If Not IsNumeric(s.Range("D13").Value2) Or Not IsNumeric(s.Range("D15").Value2) Then Err.Raise 5, , "表層の材料番号と深さを入力してください。"
+        x = CDbl(s.Range("D13").Value2)
+        If x < 1 Or x > 20 Or x <> Fix(x) Or CDbl(s.Range("D15").Value2) <= 0 Then Err.Raise 5, , "表層には材料番号1～20と正の深さを指定してください。"
+        command = command & " --surface-layer " & CLng(x) & " --surface-depth " & RoundTripNumber(CDbl(s.Range("D15").Value2))
+        command = command & " --surface-area " & RoundTripNumber(CDbl(s.Range("C15").Value2))
+    End If
     BEMEXSSASChanged
-    s.Range("C29").Value2 = "材料5の表面から深さ0.1 m。表層セル0で帯なし。メモリ予算4096 MB。"
+    s.Range("C29").Value2 = "C15が正のときはD13の材料をD15の深さまで細分化します。メモリ予算4096 MB。"
     s.Range("Z1").Value2 = EXKey(): s.Range("Z2").Value2 = "results\" & fso.GetFileName(folder): s.Range("Z3").Value2 = "FAILED"
     s.Range("C18").Value2 = "起動失敗・再計算できます。"
     pid = VBA.Shell(command, vbHide)

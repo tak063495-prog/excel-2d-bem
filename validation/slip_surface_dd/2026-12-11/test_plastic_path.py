@@ -85,6 +85,7 @@ def test_saved_trial_uses_its_own_settings_and_marks_legacy_mesh_limits_unknown(
     saved,cells=saved_trial(tmp_path,g)
     assert saved['status']=='CONVERGED_SRM_ESTIMATE'
     assert [cells[f'C{i}'] for i in range(8,16)]==[5000,.2,1.15,2.5,.8,.5,7000,.05]
+    assert cells['D13']==1 and cells['D15']==.15
     assert '3072 MB' in cells['C29'] and '0.15 m' in cells['C29']
     options['spacing']=1.5
     path.write_text(json.dumps(result))

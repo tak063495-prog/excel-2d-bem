@@ -11,7 +11,7 @@ for parent in Path(__file__).resolve().parents:
     found=next((p for p in [parent/'tools',parent/'tools/exssas'] if (p/'exssas_ground.py').exists()),None)
     if found:
         sys.path.insert(0,str(found));break
-from exssas_ground import mesh_ground,partition,pore_pressure,read_ground,write_json
+from exssas_ground import free_face_bounds,mesh_ground,partition,pore_pressure,read_ground,write_json
 
 
 def test_one_material_boundary_does_not_require_multiline_geometry():
@@ -110,6 +110,34 @@ def test_water_is_bounded_and_total_weights_are_preserved(source):
         assert p['gamma']==s['gamma_sat' if p['wet'] else 'gamma_t']
         pt=Polygon(p['polygon']).representative_point();c,px,py=p['pressure']
         assert c+px*pt.x+py*pt.y==pytest.approx(pore_pressure(g,pt.x,pt.y),abs=1e-9)
+
+
+def test_surface_wetting_is_interval_exact_and_collinear_profile_invariant():
+    layer = dict(id=1, polygon=[[0, 0], [4, 0], [4, 3], [0, 1], [0, 0]],
+                 cohesion=0, phi=30, gamma_t=18, gamma_sat=20)
+
+    def ground(water):
+        g = dict(kh=0, gamma_water=10, ground=[[0, 1], [4, 3]],
+                 water=water, loads=[], layers=[layer])
+        g['audit'] = {'bounds': [0, 0, 4, 3], 'area': 8, 'layers': 1}
+        return g
+
+    dry = ground([[.4, 0], [1.2, .2]])
+    assert len(free_face_bounds(dry)) == 1
+    wet = ground([[.4, 1], [1.2, 1.8]])
+    assert free_face_bounds(wet) == []
+    # Splitting the same affine water line must not change the screening result.
+    split = ground([[.4, 1], [1.1, 1.7], [1.2, 1.8]])
+    assert free_face_bounds(split) == []
+    # Conservatively exclude a profile approaching the surface from the left.
+    touch = ground([[.4, 0], [1.2, 1.6]])
+    assert free_face_bounds(touch) == []
+    assert free_face_bounds(ground([[.4, 1.2], [1.2, 1.6]])) == []
+    assert free_face_bounds(ground([[.4, 0], [.400000001, 1.3]])) == []
+    assert len(free_face_bounds(ground([[4., 5.], [5., 5.]]))) == 1
+    # A positive-width wet interval immediately before the profile endpoint is wet.
+    endpoint = ground([[.4, 0], [1.2, 2.0]])
+    assert free_face_bounds(endpoint) == []
 
 
 def test_mesh_keeps_material_boundaries_and_area(source):

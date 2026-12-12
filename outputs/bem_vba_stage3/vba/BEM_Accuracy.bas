@@ -2,7 +2,7 @@ Attribute VB_Name = "BEM_Accuracy"
 Option Explicit
 
 Public AccuracyJSON As String
-Private Const TOL As Double = 0.001
+Private Const tol As Double = 0.001
 Private Const BAL_TOL As Double = 0.0001
 
 Public Sub SetupAccuracy()
@@ -34,7 +34,7 @@ Public Sub SetupAccuracy()
         On Error Resume Next: .shapes("CompareAccuracy").Delete: On Error GoTo 0
         Set b = .shapes.AddShape(5, .Range("B15").left, .Range("B15").Top, 218, 31)
         b.name = "CompareAccuracy": b.TextFrame.Characters.text = "FMM・メッシュの精度を比較"
-        b.Fill.ForeColor.RGB = RGB(8, 105, 113): b.Line.Visible = False
+        b.Fill.ForeColor.RGB = RGB(8, 105, 113): b.line.Visible = False
         b.OnAction = "BEM_CompareAccuracy"
         .PageSetup.PrintArea = "$B$2:$F$17"
     End With
@@ -103,7 +103,7 @@ Private Function CompareTrial(ByVal meshFactor As Long, ByVal trialOrder As Long
                 Else
                     ds = MaxDouble(ds, diff): target = StressTolerance
                 End If
-                If diff > target + TOL * MaxDouble(Abs(a), Abs(b)) Then ok = False
+                If diff > target + tol * MaxDouble(Abs(a), Abs(b)) Then ok = False
             End If
         Next j
     Next i
@@ -155,7 +155,7 @@ Public Function API_CompareAccuracy() As String
     If InputFingerprint() <> LastSolvedFingerprint Then Fail "比較中に入力が変更されました。"
     mesh = CompareTrial(2, p, 9, "各方向の分割数を2倍")
     If InputFingerprint() <> LastSolvedFingerprint Then Fail "比較中に入力が変更されました。"
-    AccuracyJSON = left$(AccuracyJSON, Len(AccuracyJSON) - 1) & ",""relative_tolerance"":" & JNum(TOL) & ",""fmm"":" & fmm & ",""mesh"":" & mesh & "}"
+    AccuracyJSON = left$(AccuracyJSON, Len(AccuracyJSON) - 1) & ",""relative_tolerance"":" & JNum(tol) & ",""fmm"":" & fmm & ",""mesh"":" & mesh & "}"
     API_CompareAccuracy = AccuracyJSON
     GoTo Finished
 Failed:
@@ -174,5 +174,122 @@ Public Sub BEM_CompareAccuracy()
     answer = API_CompareAccuracy()
     If left$(answer, 6) = "ERROR:" Then MsgBox answer, vbExclamation, "精度確認"
     WS("精度確認").Activate
+End Sub
+
+'Read only the numeric and enumerated fields written by SaveSolvedResults.
+'Never evaluate imported text as a worksheet expression.
+Private Function AuditValue(ByVal payload As String, ByVal field As String, ByVal pattern As String, Optional ByVal required As Boolean = True) As String
+    Dim re As Object, hits As Object
+    Set re = CreateObject("VBScript.RegExp")
+    re.pattern = """" & field & """\s*:\s*(" & pattern & ")\s*[,}]"
+    re.Global = True
+    Set hits = re.Execute(payload)
+    If hits.Count > 1 Or (required And hits.Count = 0) Then Fail "report.json の判定項目が不正です。 " & field
+    If hits.Count = 1 Then AuditValue = hits(0).SubMatches(0)
+End Function
+
+Private Function AuditBlock(ByVal payload As String, ByVal field As String) As String
+    Dim re As Object, hits As Object
+    Set re = CreateObject("VBScript.RegExp")
+    re.pattern = """" & field & """\s*:\s*\{"
+    Set hits = re.Execute(payload)
+    If hits.Count = 0 Then Exit Function
+    Dim i As Long, pos As Long, depth As Long, ch As String, quoted As Boolean
+    pos = hits(0).FirstIndex + hits(0).Length
+    For i = pos To Len(payload)
+        ch = mid$(payload, i, 1)
+        If quoted Then
+            If ch = "\" Then
+                i = i + 1
+            ElseIf ch = """" Then
+                quoted = False
+            End If
+        ElseIf ch = """" Then
+            quoted = True
+        ElseIf ch = "{" Then
+            depth = depth + 1
+        ElseIf ch = "}" Then
+            depth = depth - 1
+            If depth = 0 Then AuditBlock = mid$(payload, pos, i - pos + 1): Exit Function
+        End If
+    Next i
+    Fail "report.json の判定が途中で切れています。 " & field
+End Function
+
+Private Function AuditNumber(ByVal payload As String, ByVal field As String) As Double
+    AuditNumber = Val(AuditValue(payload, field, "[0-9]+(\.[0-9]+)?([Ee][+-]?[0-9]+)?"))
+End Function
+
+Public Function AccuracyStatus(ByVal payload As String, ByVal solved As Boolean) As String
+    Dim compact As String
+    compact = Replace(Replace(Replace(Replace(payload, " ", ""), vbTab, ""), vbLf, ""), vbCr, "")
+    If Not solved Then
+        AccuracyStatus = "solver_unmet"
+    ElseIf InStr(compact, """status"":""review""") > 0 Or InStr(compact, """balance_passed"":false") > 0 Then
+        AccuracyStatus = "review"
+    ElseIf InStr(compact, """mesh"":{") = 0 Or InStr(compact, """fmm"":{") = 0 Or InStr(compact, """status"":""unresolved""") Or InStr(compact, """status"":""order_limit""") Then
+        AccuracyStatus = "incomplete"
+    Else
+        AccuracyStatus = "within_tolerance"
+    End If
+End Function
+
+Public Function ImportedAudit(ByVal report As String, ByRef passed As Boolean) As Variant
+    Dim data(1 To 5, 1 To 4) As Variant, info As String, raw As String, flag As String, part As String
+    Dim j As Long, field As Variant, tol As Double, status As String, line As String
+    flag = AuditValue(report, "all_requested_checks_passed", "true|false")
+    raw = AuditValue(report, "solver_checks_passed", "true|false", False)
+    If raw <> "" Then flag = raw
+    passed = (flag = "true")
+    For j = 1 To 5: data(j, 1) = "未確認": Next j
+    data(1, 1) = IIf(passed, "基準内", "要確認"): data(1, 4) = "取込元の残差・内点積分判定"
+    line = AuditBlock(report, "linear_solver")
+    If InStr(line, """true_relative_residual""") > 0 Then data(1, 2) = AuditNumber(line, "true_relative_residual")
+    info = AuditBlock(report, "accuracy_checks")
+    If info <> "" Then
+        tol = AuditNumber(info, "balance_tolerance")
+        If tol <= 0# Then Fail "釣合いの許容差が不正です。"
+        data(2, 2) = AuditNumber(info, "force_ratio_max"): data(3, 2) = AuditNumber(info, "moment_ratio_max")
+        For j = 2 To 3
+            data(j, 1) = IIf(data(j, 2) <= tol, "基準内", "要確認")
+            data(j, 4) = "取込元の釣合い許容差 " & JNum(tol)
+        Next j
+        If (AuditValue(info, "balance_passed", "true|false") = "true") <> (data(2, 2) <= tol And data(3, 2) <= tol) Then Fail "釣合い比と判定が一致しません。"
+        For j = 4 To 5
+            field = IIf(j = 4, "fmm", "mesh")
+            part = AuditBlock(info, CStr(field))
+            If part <> "" Then
+                status = Replace(AuditValue(part, "status", """[a-z_]+"""), """", "")
+                Select Case status
+                Case "review", "within_tolerance"
+                    data(j, 1) = IIf(status = "review", "要確認", "基準内")
+                    data(j, 2) = AuditNumber(part, "max_du_m"): data(j, 3) = AuditNumber(part, "max_ds_kPa")
+                    data(j, 4) = "取込値  p = " & AuditNumber(part, "p") & "  /  " & AuditNumber(part, "dof") & " 自由度"
+                Case "not_applicable"
+                    If j <> 4 Then Fail "メッシュの感度判定が不正です。"
+                    data(j, 1) = "対象外"
+                Case "unresolved", "order_limit"
+                    data(j, 4) = IIf(status = "order_limit", "次数上限", "比較未達。元の report.json を確認")
+                Case Else
+                    Fail "未知の精度判定です。"
+                End Select
+            End If
+        Next j
+    End If
+    ImportedAudit = data
+End Function
+
+Public Sub DisplayImportedAudit(ByVal data As Variant)
+    Dim s As Worksheet, j As Long, needsReview As Boolean
+    ClearAccuracy
+    Set s = WS("精度確認")
+    s.Range("C5:F9").Value2 = data
+    For j = 1 To 5
+        If data(j, 1) = "基準内" Or data(j, 1) = "要確認" Then
+            Verdict j + 4, data(j, 1) = "基準内", CStr(data(j, 4))
+            If data(j, 1) = "要確認" And j > 1 Then needsReview = True
+        End If
+    Next j
+    If needsReview Then WS("操作").Range("B22").Value2 = "取込済み（精度に要確認あり）"
 End Sub
 
