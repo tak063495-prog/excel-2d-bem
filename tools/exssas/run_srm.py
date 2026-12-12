@@ -40,6 +40,56 @@ def baseline_inputs(folder,expected_model,source_sha256,strength_factor):
     return model,previous
 
 
+def advance_strength(start, upper, tolerance, step, attempt, *, on_reject,
+                     min_step=.001, max_trials=100):
+    """Try a bounded fixed-load reduction path with transactional trials.
+
+    The caller updates the committed problem only after a successful attempt.
+    Failed nonlinear trials guide step sizing, never the analytical bound.
+    """
+    if (not all(math.isfinite(v) and v > 0 for v in (start, upper, tolerance, step, min_step))
+            or start > upper + SURFACE_BOUND_ROUNDOFF
+            or not isinstance(max_trials, int) or isinstance(max_trials, bool) or max_trials < 1):
+        raise ValueError("Invalid strength reduction bounds or controls")
+    passing = start
+    increment = step
+    trials = 0
+    while upper - passing > tolerance + SURFACE_BOUND_ROUNDOFF:
+        if trials >= max_trials:
+            raise RuntimeError("Strength trial budget exhausted without closing the interval")
+        target = min(passing + increment, upper - tolerance / 2)
+        if target <= passing:
+            raise ValueError("No representable strength increment within the analytical bound")
+        trials += 1
+        try:
+            attempt(target)
+        except NonlinearError as error:
+            on_reject(passing, target, error)
+            if error.code not in ("LINE_SEARCH_UNRESOLVED", "NONLINEAR_LIMIT"):
+                raise
+            if target - passing <= min_step * (1 + 1e-12):
+                raise
+            increment = max(min_step, (target - passing) / 2)
+            continue
+        passing = target
+        increment = min(step, increment * 1.5)
+    return passing
+
+
+def assess_spatial(problem, state, limit):
+    """Recompute off-centre stresses at full load, retaining failed evidence."""
+    if not math.isfinite(limit) or limit < 0:
+        raise ValueError("Nonnegative finite spatial tolerance required")
+    if state.factor != 2:
+        raise ValueError("Spatial assessment requires full load")
+    from audit_plastic import audit
+    evidence = audit(problem, state, fractions=(.4, .75))
+    excess = evidence['maximum_normalized_yield_excess']
+    if not math.isfinite(excess) or excess < 0 or not evidence['offcentre_samples']:
+        raise ValueError("Incomplete off-centre stress validation")
+    return dict(evidence, limit=limit, passed=bool(excess <= limit))
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('workbook',type=Path);p.add_argument('--out',type=Path,required=True)
     p.add_argument('--baseline',type=Path,help='Complete run at --start-fs; model, history and physical checks are mandatory')
@@ -49,7 +99,15 @@ def main():
     p.add_argument('--surface-spacing',type=float)
     p.add_argument('--max-unknowns',type=int,default=8000);p.add_argument('--memory-mb',type=float,default=4096)
     p.add_argument('--young',type=float,default=10000);p.add_argument('--poisson',type=float,default=.3);p.add_argument('--flow',choices=['direct','davis'],default='direct')
-    p.add_argument('--step',type=float,default=.05);p.add_argument('--tolerance',type=float,default=.005);a=p.parse_args()
+    p.add_argument('--step',type=float,default=.05);p.add_argument('--tolerance',type=float,default=.005)
+    p.add_argument('--min-step', type=float, default=.001, help='Smallest retry increment after a nonlinear rejection')
+    p.add_argument('--max-strength-trials', type=int, default=100, help='Maximum number of accepted and rejected strength trials')
+    p.add_argument('--spatial-limit', type=float, help='Withhold the estimate above this off-centre normalized yield excess')
+    a=p.parse_args()
+    if not math.isfinite(a.min_step) or a.min_step <= 0 or a.max_strength_trials < 1:
+        raise ValueError('Positive finite minimum step and positive trial budget required')
+    if a.spatial_limit is not None and (not math.isfinite(a.spatial_limit) or a.spatial_limit < 0):
+        raise ValueError('Nonnegative finite spatial tolerance required')
     if not math.isfinite(a.step) or a.step<=0 or not math.isfinite(a.tolerance) or a.tolerance<=0:raise ValueError('Positive finite search step and tolerance required')
     if not math.isfinite(a.start_fs) or a.start_fs<=0:raise ValueError('Positive finite initial strength factor required')
     a.out.mkdir(parents=True,exist_ok=False);ground=read_ground(a.workbook);start=time.perf_counter()
@@ -60,14 +118,17 @@ def main():
                  surface_band=dict(layers=a.surface_layer,depth=a.surface_depth,area=a.surface_area) if a.surface_layer else None,max_unknowns=a.max_unknowns,memory_mb=a.memory_mb,flow=a.flow,surface_spacing=a.surface_spacing)
     model=continuum_model(ground,factor=a.start_fs,**options);save_owned_model(a.out,model)
     report=dict(status='ASSEMBLY_IN_PROGRESS',global_safety_factor=None,safety_factor_estimate=None,strength_factor=a.start_fs,
-                run_settings=options,
+                run_settings=options, strength_controls=dict(step=a.step, min_step=a.min_step,
+                    max_trials=a.max_strength_trials, spatial_limit=a.spatial_limit),
                 flow_model=a.flow,source_sha256=ground['source']['sha256'],steps=[],strength_path=[],numerical_rejections=[],
                 initial_strength_factor=a.start_fs,requested_interval_tolerance=a.tolerance,
                 strength_protocol=f'Complete gravity/water and surcharge at Fs={a.start_fs:g}; then weaken at fixed full load with retained plastic history. An initial Fs below one is a strengthened preload, not an original-strength static solve.',
                 elastic_assumptions=dict(E_kPa=a.young,nu=a.poisson,original_psi_deg=0))
     def save():
         report['seconds']=time.perf_counter()-start
-        (a.out/'result.json').write_text(json.dumps(json_safe(report),indent=2),encoding='utf8')
+        temporary = a.out/'result.json.tmp'
+        temporary.write_text(json.dumps(json_safe(report),indent=2,allow_nan=False),encoding='utf8')
+        temporary.replace(a.out/'result.json')
     def progress(fs):
         return lambda values:(a.out/'progress.json').write_text(json.dumps(dict(strength_factor=fs,**values),indent=2),encoding='utf8')
     try:
@@ -96,23 +157,37 @@ def main():
                 report['numerical_rejections'].append(dict(stage='baseline',path_factor=target,error_code=getattr(error,'code',type(error).__name__),detail=getattr(error,'report',{})));save()
             state=advance_path(problem,state,model['load_steps'],on_accept=accepted,on_reject=rejected)
         passing=a.start_fs;report.update(status='BASELINE_COMPLETE',last_accepted_factor=2.,accepted_state=state.to_dict());save()
-        proposed=passing+a.step
-        while interval_estimate(ground,passing,a.tolerance,a.flow) is None:
-            target=min(proposed,upper-a.tolerance/2)
-            if target<=passing:raise ValueError('No positive strength increment remains inside the analytical upper')
-            target_model=continuum_model(ground,factor=target,**options)
-            try:
-                candidate,parent,transition=prepare(problem,state,target_model);candidate.progress_callback=progress(target)
-                trial=candidate.trial(2.,parent);accepted=candidate.commit(parent,trial)
-            except Exception as error:
-                report['numerical_rejections'].append(dict(stage='strength',from_fs=passing,to_fs=target,error_code=getattr(error,'code',type(error).__name__),detail=getattr(error,'report',{})));save()
-                if not isinstance(error,NonlinearError) or error.code not in ['LINE_SEARCH_UNRESOLVED','NONLINEAR_LIMIT'] or target-passing<=.001:raise
-                proposed=(passing+target)/2;continue
-            problem,state,model=candidate,accepted,target_model;passing=target
-            report['strength_path'].append(dict(fs=passing,transition=transition,trial=trial.report))
-            report.update(status='STRENGTH_PATH_IN_PROGRESS',strength_factor=passing,accepted_state=state.to_dict())
-            save_owned_model(a.out,model);save();print('Accepted strength Fs',passing,flush=True);proposed=passing+a.step
-        estimate=interval_estimate(ground,passing,a.tolerance,a.flow)
+        def attempt(target):
+            nonlocal problem, state, model
+            target_model = continuum_model(ground, factor=target, **options)
+            candidate, parent, transition = prepare(problem, state, target_model)
+            candidate.progress_callback = progress(target)
+            trial = candidate.trial(2., parent)
+            accepted = candidate.commit(parent, trial)
+            problem, state, model = candidate, accepted, target_model
+            report['strength_path'].append(dict(fs=target, transition=transition, trial=trial.report))
+            report.update(status='STRENGTH_PATH_IN_PROGRESS', strength_factor=target,
+                          accepted_state=state.to_dict())
+            save_owned_model(a.out, model)
+            save()
+            print('Accepted strength Fs', target, flush=True)
+
+        def reject_strength(parent_fs, target, error):
+            report['numerical_rejections'].append(dict(stage='strength', from_fs=parent_fs,
+                to_fs=target, error_code=error.code, detail=getattr(error, 'report', {})))
+            save()
+
+        passing = advance_strength(passing, upper, a.tolerance, a.step, attempt,
+                                   on_reject=reject_strength, min_step=a.min_step,
+                                   max_trials=a.max_strength_trials)
+        estimate = interval_estimate(ground, passing, a.tolerance, a.flow)
+        if a.spatial_limit is not None:
+            report['spatial_audit'] = assess_spatial(problem, state, a.spatial_limit)
+            if not report['spatial_audit']['passed']:
+                report.update(status='UNRESOLVED_SPATIAL_VALIDATION', safety_factor_estimate=None)
+                save()
+                print(report['status'], flush=True)
+                return
         report.update(status='CONVERGED_SRM_ESTIMATE',safety_factor_interval=estimate,safety_factor_estimate=estimate['estimate'])
     except Exception as error:
         report.update(status='UNRESOLVED_STRENGTH_PATH',error_code=getattr(error,'code',type(error).__name__),error=str(error),detail=getattr(error,'report',{}),global_safety_factor=None,safety_factor_estimate=None)

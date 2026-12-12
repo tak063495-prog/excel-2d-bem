@@ -117,40 +117,91 @@ class SlipGraph:
             nodes.append(node)
         return tuple(reversed(nodes)), edges
 
-    def minimize(self, stress, cohesion, friction, *, direction=1):
-        """Minimize integral of strength divided by signed driving shear.
+    def _property(self, value, name):
+        """Scalar, one value per original segment, or one per quadrature point."""
+        data = np.asarray(value, dtype=float)
+        if data.ndim == 0:
+            data = np.broadcast_to(data, self.weights.shape)
+        elif data.shape == (len(self.edges),):
+            if self.sample_edge is not None:
+                data = data[self.sample_edge]
+            data = np.broadcast_to(data[:, None], self.weights.shape)
+        if data.shape != self.weights.shape or not np.isfinite(data).all() or np.any(data < 0):
+            raise ValueError(f"{name} must be finite and nonnegative at every sample.")
+        return data
 
-        Friction is tan(phi). The normal points out of the body on the left
-        of an oriented segment. Tensile stress contributes no friction.
-        """
+    def _integrals(self, stress, cohesion, friction, pore_pressure):
         stress = np.asarray(stress, dtype=float)
         expected = self.samples.shape[:2] + (2, 2)
-        if (stress.shape != expected or not np.isfinite(stress).all() or
-                not np.isfinite([cohesion, friction]).all() or
-                cohesion <= 0 or friction < 0 or direction not in (-1, 1)):
-            raise ValueError("Finite planar stress, positive cohesion and nonnegative friction required.")
+        if stress.shape != expected or not np.isfinite(stress).all():
+            raise ValueError("Finite planar stress required at every sample.")
+        c = self._property(cohesion, "Cohesion")
+        mu = self._property(friction, "Friction")
+        water = self._property(pore_pressure, "Pore pressure")
         normals = self.normals if self.sample_edge is None else self.normals[self.sample_edge]
         tangents = self.tangents if self.sample_edge is None else self.tangents[self.sample_edge]
         traction = np.einsum("eqij,ej->eqi", stress, normals)
-        pressure = -np.einsum("eqi,ei->eq", traction, normals)
-        shear = -direction * np.einsum("eqi,ei->eq", traction, tangents)
-        resistance = np.sum(self.weights * (cohesion + friction * np.maximum(pressure, 0)), axis=1)
+        pressure = -np.einsum("eqi,ei->eq", traction, normals) - water
+        shear = -np.einsum("eqi,ei->eq", traction, tangents)
+        resistance = np.sum(self.weights * (c + mu * np.maximum(pressure, 0)), axis=1)
         driving = np.sum(self.weights * shear, axis=1)
         if self.sample_edge is not None:
             resistance = np.bincount(self.sample_edge, resistance, minlength=len(self.edges))
             driving = np.bincount(self.sample_edge, driving, minlength=len(self.edges))
-        _, path = self._path(-driving)
-        if driving[path].sum() <= 0:
-            raise ValueError("No path has positive net driving shear.")
-        ratio = resistance[path].sum() / driving[path].sum()
+        if not np.isfinite(resistance).all() or not np.isfinite(driving).all():
+            raise ValueError("Non-finite integrated slip force.")
+        return resistance, driving
+
+    def _minimum(self, resistance, driving):
+        nodes, path = self._path(-driving)
+        load = float(driving[path].sum())
+        if load <= 0:
+            return None
+        accepted = SearchResult(nodes, float(resistance[path].sum()), load, 0)
         for iteration in range(1, 101):
+            ratio = accepted.ratio
+            if ratio == 0:
+                return accepted
             nodes, path = self._path(resistance - ratio * driving)
             load = float(driving[path].sum())
             strength = float(resistance[path].sum())
             if load <= 0:
-                raise RuntimeError("Fractional search left its positive-driving domain.")
+                # With nonnegative resistance this path cannot improve a positive
+                # ratio. A zero-strength, zero-drive tie must not replace the witness.
+                return accepted
             updated = strength / load
-            if abs(updated - ratio) <= 1e-12 * updated:
-                return SearchResult(nodes, strength, load, iteration)
-            ratio = updated
+            if updated >= ratio:
+                return SearchResult(accepted.nodes, accepted.resistance, accepted.driving, iteration)
+            accepted = SearchResult(nodes, strength, load, iteration)
+            if ratio - updated <= 1e-12 * updated:
+                return accepted
         raise RuntimeError("Fractional shortest path did not converge.")
+
+    def minimize(self, stress, cohesion, friction, *, direction=1, pore_pressure=0.):
+        """Minimize integrated strength / signed driving shear for one direction.
+
+        Friction is tan(phi). Use total stress with nonnegative pore pressure
+        or effective stress with pore_pressure=0. Tension adds no friction.
+        Material and water inputs may vary per segment or per Gauss point.
+        """
+        if direction not in (-1, 1):
+            raise ValueError("Direction must be +1 or -1.")
+        resistance, driving = self._integrals(stress, cohesion, friction, pore_pressure)
+        result = self._minimum(resistance, direction * driving)
+        if result is None:
+            raise ValueError("No path has positive net driving shear.")
+        return result
+
+    def search_directions(self, stress, cohesion, friction, *, pore_pressure=0.):
+        """Return each feasible shear direction and its best path, sharing quadrature.
+
+        An empty dictionary means no connected path carries nonzero net shear.
+        These candidates screen the supplied stress field, not an SRM collapse load.
+        """
+        resistance, driving = self._integrals(stress, cohesion, friction, pore_pressure)
+        found = {}
+        for sign in (1, -1):
+            candidate = self._minimum(resistance, sign * driving)
+            if candidate is not None:
+                found[sign] = candidate
+        return found
