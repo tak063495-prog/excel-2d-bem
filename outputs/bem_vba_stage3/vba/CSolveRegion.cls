@@ -49,6 +49,9 @@ End Sub
 Public Sub AllocateFields()
     Dim d As Long: d = Ref.dimension
     ReDim X(1 To NF, 1 To d) As Double: ReDim Normal(1 To NF, 1 To d) As Double
+    ResetBoundaryFields
+End Sub
+Public Sub ResetBoundaryFields()
     ReDim U(1 To ND) As Double: ReDim T(1 To ND) As Double
     ReDim U0(1 To ND) As Double: ReDim T0(1 To ND) As Double
     ReDim UMap(1 To ND) As Long: ReDim TMap(1 To ND) As Long

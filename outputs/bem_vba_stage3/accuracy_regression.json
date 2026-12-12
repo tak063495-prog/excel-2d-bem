@@ -6,9 +6,9 @@
       "test": "low FMM order flagged despite small residual",
       "status": "PASS",
       "detail": {
-        "sxx_kPa": 101.25620199781758,
-        "force_ratio_max": 1.8569894937601972e-05,
-        "moment_ratio_max": 1.8154976852452267e-05,
+        "sxx_kPa": 101.25620199781753,
+        "force_ratio_max": 1.856989493772199e-05,
+        "moment_ratio_max": 1.815497685239139e-05,
         "balance_tolerance": 0.0001,
         "balance_passed": true,
         "relative_tolerance": 0.001,
@@ -17,16 +17,16 @@
           "p": 4,
           "mesh_factor": 1,
           "dof": 384,
-          "max_du_m": 3.7134966435343076e-05,
-          "max_ds_kPa": 1.2533785726943734
+          "max_du_m": 3.713496643534264e-05,
+          "max_ds_kPa": 1.253378572694288
         },
         "mesh": {
           "status": "review",
           "p": 2,
           "mesh_factor": 2,
           "dof": 768,
-          "max_du_m": 1.1334391145017414e-05,
-          "max_ds_kPa": 0.4940495127381661
+          "max_du_m": 1.1334391145017848e-05,
+          "max_ds_kPa": 0.49404951273816305
         }
       }
     },
@@ -34,8 +34,8 @@
       "test": "high-order FMM and doubled mesh",
       "status": "PASS",
       "detail": {
-        "force_ratio_max": 9.706829650282107e-10,
-        "moment_ratio_max": 4.927753944876411e-10,
+        "force_ratio_max": 9.706832204586405e-10,
+        "moment_ratio_max": 4.927755931190438e-10,
         "balance_tolerance": 0.0001,
         "balance_passed": true,
         "relative_tolerance": 0.001,
@@ -44,16 +44,16 @@
           "p": 8,
           "mesh_factor": 1,
           "dof": 384,
-          "max_du_m": 1.9739333735266373e-10,
-          "max_ds_kPa": 9.67236149973516e-06
+          "max_du_m": 1.9739333756950417e-10,
+          "max_ds_kPa": 9.672361503287874e-06
         },
         "mesh": {
           "status": "within_tolerance",
           "p": 6,
           "mesh_factor": 2,
           "dof": 768,
-          "max_du_m": 3.110351241863464e-09,
-          "max_ds_kPa": 0.00025164692719670256
+          "max_du_m": 3.110351240887682e-09,
+          "max_ds_kPa": 0.00025164692729617855
         }
       }
     },
@@ -180,8 +180,8 @@
       "test": "maximum order does not silently pass",
       "status": "PASS",
       "detail": {
-        "force_ratio_max": 2.882334781414056e-12,
-        "moment_ratio_max": 1.0669850984724009e-12,
+        "force_ratio_max": 2.8822473118165374e-12,
+        "moment_ratio_max": 1.0670210502945664e-12,
         "balance_tolerance": 0.0001,
         "balance_passed": true,
         "relative_tolerance": 0.001,
@@ -193,8 +193,8 @@
           "p": 8,
           "mesh_factor": 2,
           "dof": 192,
-          "max_du_m": 1.293062878993112e-14,
-          "max_ds_kPa": 1.0214935564079042e-09
+          "max_du_m": 1.2930195109062126e-14,
+          "max_ds_kPa": 1.021500217746052e-09
         }
       }
     }

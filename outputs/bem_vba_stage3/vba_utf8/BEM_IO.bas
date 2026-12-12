@@ -295,6 +295,7 @@ Public Function ImportCore(ByVal folder As String) As String
     WS("操作").Range("B23").Value2 = "境界・内点CSV取込済み"
     LastImportFingerprint = MeshFingerprint
     LastSolvedFingerprint = "": SolvedInterior = Empty: Set SolveData = Nothing
+    DiscardOperators
     ClearAccuracy
     InvalidateView
     WS("境界結果").Range("A3").Value2 = "現在のモデルの解析結果。二次要素の場の節点と幾何節点は異なります。"

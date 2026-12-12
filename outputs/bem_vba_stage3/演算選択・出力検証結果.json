@@ -34,7 +34,7 @@
       "status": "PASS",
       "detail": {
         "selected": "fmm",
-        "residual": 2.9614822561861546e-11,
+        "residual": 2.961484535628107e-11,
         "iterations": 32
       }
     },
@@ -124,9 +124,11 @@
         "error_code": "LINEAR_SOLVE_TOLERANCE_UNMET",
         "residual_normalization": "RHS; absolute-term scale when RHS is below arithmetic roundoff",
         "converged": false,
-        "true_relative_residual": 0.7440683680138784,
+        "true_relative_residual": 0.7440683680138783,
         "DOF": 288,
-        "seconds": 1.0703125,
+        "seconds": 0.986328125,
+        "operators_reused": false,
+        "local_refinement_levels": 0,
         "interface_displacement_jump_max": 0,
         "interface_traction_imbalance_max": 0
       }
@@ -221,6 +223,5 @@
       "status": "PASS",
       "detail": "ERROR: 操作!B49: 0～6の整数を指定してください。"
     }
-  ],
-  "verified_on": "2026-10-09"
+  ]
 }

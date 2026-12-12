@@ -7,10 +7,11 @@ Public Sub LogAction(ByVal action As String, ByVal status As String, ByVal detai
     s.Cells(row, 1).value = Now: s.Cells(row, 1).NumberFormat = "yyyy-mm-dd hh:mm:ss"
     s.Cells(row, 2).Value2 = action: s.Cells(row, 3).Value2 = status: s.Cells(row, 4).Value2 = detail
 End Sub
-Public Sub MarkChanged()
+Public Sub MarkChanged(Optional ByVal keepOperator As Boolean = False)
     Dim oldEvents As Boolean: oldEvents = Application.EnableEvents
     On Error GoTo Finished
     Application.EnableEvents = False
+    If Not keepOperator Then DiscardOperators
     MeshFingerprint = "": LastImportFingerprint = "": Set Models = Nothing
     LastSolvedFingerprint = "": SolvedInterior = Empty: Set SolveData = Nothing
     Set FieldReports = Nothing
@@ -205,7 +206,7 @@ Public Sub DrawPreview()
     s.Range("T1:V" & MaxLong(1, s.Cells(s.rows.count, 20).End(xlUp).row)).ClearContents
     colors = Array(RGB(37, 82, 132), RGB(206, 108, 36), RGB(58, 136, 110), RGB(139, 81, 164), RGB(167, 79, 92), RGB(90, 123, 151))
     stage = "グラフ作成"
-    Set chartObj = s.ChartObjects.Add(left:=s.Range("A6").left, Top:=s.Range("A6").Top, Width:=740, height:=600)
+    Set chartObj = s.ChartObjects.Add(left:=s.Range("A6").left, Top:=s.Range("A6").Top, width:=740, height:=600)
     chartObj.name = "BEMMesh": Set chart = chartObj.chart
     chart.ChartType = xlXYScatterLinesNoMarkers: chart.HasTitle = True
     chart.ChartTitle.text = IIf(CurrentDimension() = 2, "2D境界メッシュ（XY）", "3D境界メッシュ（等角投影）")
@@ -349,6 +350,7 @@ Public Sub LoadSample(ByVal kind As String)
     Next name
     WS("操作").Range("B5").Value2 = CStr(d) & "D"
     WS("操作").Range("B6").Value2 = "plane_strain": WS("操作").Range("B7").Value2 = 2
+    WS("操作").Range("B63").Value2 = 0
     WS("操作").Range("B8").Value2 = 0.25: WS("操作").Range("B9").Value2 = 20000
     WS("材料").Range("A6:D6").Value2 = Array("MAT1", 30000, 0.3, "元Pythonのblock例")
     Set regRows = New Collection: r = Array("block", shape, "MAT1", 0#, 0#, 0#, 1#, 1#, 1#, 0.5, 4, 4, 2)

@@ -1,6 +1,8 @@
 Attribute VB_Name = "BEM_Solver"
 Option Explicit
 Public SolveData As Object
+Private SavedOperators As Object, SavedKey As String
+Public ReusedOperators As Boolean
 Public SolveDOF As Long
 Public SolveResidual As Double
 Public SolveConverged As Boolean
@@ -12,6 +14,23 @@ Public LastSolvedFingerprint As String
 ' Snapshot in model point order. The editable worksheet is a view, never export data.
 Public SolvedInterior As Variant
 Private SystemLU() As Double, Permutation() As Long, RowScale() As Double, RHS() As Double, Solution() As Double
+
+Public Sub DiscardOperators()
+    Set SavedOperators = Nothing: SavedKey = "": ReusedOperators = False
+End Sub
+
+Private Function CanReuse(ByVal budget As Double) As Boolean
+    Dim key As Variant, sr As CSolveRegion
+    If SavedOperators Is Nothing Then Exit Function
+    If SavedKey <> InputFingerprint(True) Or SavedOperators.Count <> Models.Count Then Exit Function
+    For Each key In Models.Keys
+        If Not SavedOperators.Exists(key) Then Exit Function
+        Set sr = SavedOperators(key)
+        If sr.Ref.Elements.Count <> Models(key).Elements.Count Then Exit Function
+        budget = budget - sr.EstimatedMB
+    Next key
+    CanReuse = (budget >= 0)
+End Function
 
 Private Sub InitializeRegion(ByVal sr As CSolveRegion, ByVal r As CBemRegion)
     Dim e As Long, i As Long, j As Long, a As Double, b As Double, geom As CElementData, rule As CIntegrationRule
@@ -313,7 +332,7 @@ End Function
 
 Public Sub SolveBoundary(Optional ByVal trialOrder As Long = 0, Optional ByVal original As Object = Nothing, Optional ByVal retainedMB As Double = 0)
     Dim name As Variant, r As CBemRegion, sr As CSolveRegion, total As Long, correction() As Double, residual() As Double, iteration As Long, i As Long
-    Dim remainingMB As Double, workspaceMB As Double
+    Dim remainingMB As Double, workspaceMB As Double, reuse As Boolean
     Call ReadSolveOptions
     Call ReadFmmOptions
     If trialOrder > 0 Then FmmOrder = trialOrder
@@ -326,16 +345,30 @@ Public Sub SolveBoundary(Optional ByVal trialOrder As Long = 0, Optional ByVal o
     If LinearMethod = "lu" Then workspaceMB = 8# * total * total / 1048576 Else workspaceMB = (8# * total * (MinLong(total, GMRESRestart) + 10) + 8# * (GMRESRestart + 1) ^ 2) / 1048576
     remainingMB = MemoryBudgetMB - workspaceMB - retainedMB
     If remainingMB <= 0 Then Fail "GMRES/LUの作業配列がメモリ上限を超えます。restartまたは未知数を減らしてください。"
+    'Sensitivity trials must leave the base operators and boundary fields untouched.
+    If original Is Nothing Then
+        If IntegerSetting(64, 1, 0, 1) = 1 Then reuse = CanReuse(remainingMB)
+        If Not reuse Then DiscardOperators
+        ReusedOperators = reuse
+    End If
     SolveDOF = total: Set SolveData = CreateObject("Scripting.Dictionary"): total = 0
     For Each name In Models.Keys
-        Set r = Models(name): Set sr = New CSolveRegion: InitializeRegion sr, r: sr.Offset = total: total = total + sr.ND
+        Set r = Models(name)
+        If reuse Then
+            Set sr = SavedOperators(name): Set sr.Ref = r
+            sr.ResetBoundaryFields
+        Else
+            Set sr = New CSolveRegion: InitializeRegion sr, r
+        End If
+        sr.Offset = total: total = total + sr.ND
         SolveData.Add CStr(name), sr
     Next name
     SetUnknownMaps
     SolveBackend = "": SolveIterations = 0: SolveCycles = 0: SolveLinearInfo = 0
     For Each name In SolveData.Keys
         If Not original Is Nothing Then RequestedBackend = original(name).Backend
-        Set sr = SolveData(name): SelectOperator sr, remainingMB
+        Set sr = SolveData(name)
+        If Not reuse Then SelectOperator sr, remainingMB
         If SolveBackend = "" Then SolveBackend = sr.Backend Else If SolveBackend <> sr.Backend Then SolveBackend = "mixed"
     Next name
     If LinearMethod = "lu" Then
@@ -392,10 +425,15 @@ Public Function SolveCore() As String
     SolveSeconds = Timer - start: If SolveSeconds < 0 Then SolveSeconds = SolveSeconds + 86400
     SolveAllChecks = allGood
     ReportBalance
+    If SolveConverged And IntegerSetting(64, 1, 0, 1) = 1 Then
+        SavedKey = InputFingerprint(True): Set SavedOperators = SolveData
+    Else
+        DiscardOperators
+    End If
     LastImportFingerprint = MeshFingerprint: LastSolvedFingerprint = signature
     WS("操作").Range("B22").Value2 = IIf(allGood, "VBA解析済み（収束OK）", "VBA解析済み（精度未達あり）")
     WS("操作").Range("B23").Value2 = "境界・内部場を計算済み"
-    WS("操作").Range("D34").Value2 = "VBA " & SolveBackend & " / " & UCase$(LinearMethod)
+    WS("操作").Range("D34").Value2 = "VBA " & SolveBackend & " / " & UCase$(LinearMethod) & IIf(ReusedOperators, " / 演算子再利用", " / 演算子構築")
     WS("操作").Range("D35").Value2 = "真の相対残差: " & JNum(SolveResidual)
     WS("操作").Range("D36").Value2 = "計算時間: " & Format$(SolveSeconds, "0.00") & " 秒"
     WS("操作").Range("D49").Value2 = "GMRES反復数: " & SolveIterations & " / 再始動: " & SolveCycles
@@ -407,6 +445,7 @@ Public Function SolveCore() As String
     GoTo Finished
 Failed:
     errnum = Err.Number: description = Err.description
+    DiscardOperators
     If errnum = 18 Then description = "解析を中断しました。"
     WS("操作").Range("B22").Value2 = "VBA解析未完了・再解析が必要"
     LogAction "VBA解析", "ERROR", description

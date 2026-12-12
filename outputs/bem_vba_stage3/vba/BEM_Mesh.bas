@@ -311,3 +311,67 @@ Public Function InsideRoundMesh(ByVal r As CBemRegion, ByVal point As Variant) A
     Next e
 End Function
 
+'Refine a 2D region using the existing isoparametric map. Each child retains
+'the exact parent geometry, including the quadratic representation of a circle.
+Private Sub SplitMarked(ByVal r As CBemRegion, ByVal marks As Object)
+    Dim tmp As New CBemRegion, names() As String, face As Variant, e As Variant, i As Long
+    Dim parts As Long, k As Long, p As Variant, q As Variant, a As Double, b As Double
+    tmp.origin = r.origin: tmp.ModelScale = r.ModelScale: tmp.ElementOrder = r.ElementOrder: tmp.dimension = 2
+    ReDim names(0 To r.elements.count - 1)
+    For Each face In r.groups.keys
+        For Each e In r.groups(face): names(CLng(e)) = face: Next e
+    Next face
+    For i = 0 To r.elements.count - 1
+        parts = IIf(marks.Exists(i), 2, 1)
+        For k = 0 To parts - 1
+            a = -1 + 2# * k / parts: b = -1 + 2# * (k + 1) / parts
+            p = r.position(i, a): q = r.position(i, b)
+            Segment tmp, p, q, names(i), r.position(i, (a + b) / 2)
+        Next k
+    Next i
+    Set r.NodeLookup = tmp.NodeLookup: Set r.Vertices = tmp.Vertices
+    Set r.elements = tmp.elements: Set r.groups = tmp.groups
+End Sub
+
+Public Function RefineLocal2D(ByVal cap As Long, ByVal uniform As Boolean) As Boolean
+    Dim r As CBemRegion, marked As Object, marks As Object, name As Variant, point As Variant, e As Long
+    Dim pair As Variant, leftMarks As Object, rightMarks As Object, leftIds As Collection, rightIds As Collection
+    Dim mid As Variant, reach As Double, i As Long, a As Long, b As Long, count As Long, added As Long
+    Set marked = CreateObject("Scripting.Dictionary")
+    For Each name In Models.keys
+        Set r = Models(name): Set marks = CreateObject("Scripting.Dictionary"): marked.Add CStr(name), marks
+        count = count + r.elements.count
+        For e = 0 To r.elements.count - 1
+            If uniform Then
+                marks.Add e, True
+            Else
+                mid = r.position(e, 0)
+                reach = 0.85 * Norm3(Sub3(r.position(e, -1), r.position(e, 1)))
+                For Each point In r.points
+                    If Norm3(Sub3(mid, point)) < reach Then marks.Add e, True: Exit For
+                Next point
+            End If
+        Next e
+    Next name
+    'The pairing stores opposite element IDs in matching order, even for reversed sides.
+    For Each pair In InterfacePairs
+        Set leftMarks = marked(pair(0)): Set rightMarks = marked(pair(2))
+        Set leftIds = Models(pair(0)).groups(pair(1)): Set rightIds = pair(4)
+        For i = 1 To leftIds.count
+            a = leftIds(i): b = rightIds(i)
+            If leftMarks.Exists(a) Or rightMarks.Exists(b) Then
+                leftMarks(a) = True: rightMarks(b) = True
+            End If
+        Next i
+    Next pair
+    For Each name In Models.keys: added = added + marked(name).count: Next name
+    If added = 0 Then Exit Function
+    If count + added > cap Then Fail "‹ÇŠ×•ª‰»Œã‚Ì—v‘f” " & count + added & " ‚ªãŒÀ " & cap & " ‚ð’´‚¦‚Ü‚·B"
+    For Each name In Models.keys
+        Set r = Models(name): Set marks = marked(name)
+        If marks.count > 0 Then SplitMarked r, marks
+        r.InterfaceGroups.RemoveAll
+    Next name
+    RefineLocal2D = True
+End Function
+

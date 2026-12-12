@@ -27,7 +27,7 @@ EXSSAS多層地盤の指定水圧・内部塑性・安全率推定は、別の�
 6. 「分布図を更新」で[応力・変形・面内主応力](docs/usage.md#ホームと分布図)を確認します。
 7. 「境界結果」「内点結果」を確認し、「JSON・CSV出力」で保存します。
 
-FMM・GMRESの設定はB49:B61です。初期モデルは各辺16分割の2D二次要素で、FMMによる解析結果を保存しています。
+FMM・GMRESの設定はB49:B61、[評価点近くの局所細分化と演算子の再利用](docs/usage.md#評価点の近くを細分化する)はB63:B64です。初期モデルは各辺16分割の2D二次要素で、FMMによる解析結果を保存しています。
 
 2026-10-09に[issue #1](https://github.com/tak063495-prog/excel-2d-bem/issues/1)を確認し、大座標の2D面積判定と自己DE積分を修正しました。
 領域の局所座標で計算し、結果の位置には元の絶対座標を保存します。数値のテキスト出力もDouble精度を保持する形式へ修正しています。
@@ -73,6 +73,7 @@ python -m venv .venv
 .venv\Scripts\python.exe verify_regression.py
 .venv\Scripts\python.exe verify_accuracy.py
 .venv\Scripts\python.exe verify_field_view.py
+.venv\Scripts\python.exe verify_refinement.py
 .venv\Scripts\python.exe verify_issue1.py
 ```
 

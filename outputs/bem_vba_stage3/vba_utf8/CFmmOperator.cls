@@ -327,6 +327,8 @@ Public Sub Raw(ByRef traction() As Double, ByRef displacement() As Double, ByRef
     Dim moments() As Double, localValues() As Double, ids() As Long, st() As Double, sun() As Double, transfer() As Double, target() As Double, matrix() As Double
     Dim node As CFmmNode, group As CFmmTranslation, number As Variant, a As Long, b As Long, i As Long, j As Long, axis As Long, component As Long, direction As Long, index As Long, parent As Long
     Dim pair As Long, targetNode As Long, sourceNode As Long, value As Double, row As Long, col As Long, pos As Long
+    Dim packed() As Double, width As Long, tx As Double, ty As Double, ux As Double, uy As Double
+    width = Q * NC: ReDim packed(1 To width)
     ReDim moments(1 To Nodes.Count, 1 To Q, 1 To NC): ReDim localValues(1 To Nodes.Count, 1 To Q, 1 To D): ReDim out(1 To NF * D)
     For Each number In Leaves
         Set node = Nodes(CLng(number)): ids = node.Ids: st = node.SourceT: sun = node.SourceUN
@@ -354,9 +356,14 @@ Public Sub Raw(ByRef traction() As Double, ByRef displacement() As Double, ByRef
         GetTranslation group, matrix
         For pair = 1 To group.Targets.Count
             targetNode = group.Targets(pair): sourceNode = group.Sources(pair)
+            'Pack once per pair, not per row of the M2L matrix.
+            col = 0
+            For b = 1 To Q: For component = 1 To NC
+                col = col + 1: packed(col) = moments(sourceNode, b, component)
+            Next component: Next b
             For a = 1 To Q: For axis = 1 To D
                 row = (a - 1) * D + axis: value = 0
-                For b = 1 To Q: For component = 1 To NC: value = value + matrix(row, (b - 1) * NC + component) * moments(sourceNode, b, component): Next component: Next b
+                For col = 1 To width: value = value + matrix(row, col) * packed(col): Next col
                 localValues(targetNode, a, axis) = localValues(targetNode, a, axis) + value
             Next axis: Next a
         Next pair
@@ -376,6 +383,18 @@ Public Sub Raw(ByRef traction() As Double, ByRef displacement() As Double, ByRef
             out((ids(i) - 1) * D + axis) = value
         Next axis: Next i
     Next number
+    If D = 2 Then
+        For i = 1 To NF
+            row = 2 * i
+            For pos = RowPtr(i) To RowPtr(i + 1) - 1
+                col = 2 * SourceIds(pos)
+                tx = traction(col - 1): ty = traction(col): ux = displacement(col - 1): uy = displacement(col)
+                out(row - 1) = out(row - 1) + NearG(pos, 1, 1) * tx + NearH(pos, 1, 1) * ux + NearG(pos, 1, 2) * ty + NearH(pos, 1, 2) * uy
+                out(row) = out(row) + NearG(pos, 2, 1) * tx + NearH(pos, 2, 1) * ux + NearG(pos, 2, 2) * ty + NearH(pos, 2, 2) * uy
+            Next pos
+        Next i
+        Exit Sub
+    End If
     For i = 1 To NF
         For pos = RowPtr(i) To RowPtr(i + 1) - 1
             j = SourceIds(pos)
