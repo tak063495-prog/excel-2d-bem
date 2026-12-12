@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -6,7 +7,10 @@ import pytest
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'tools/exssas'))
 from run_plastic import advance_path,interval_estimate,continuum_model,plastic_partition
-from elasticbem.elastoplastic import NonlinearError
+from elasticbem.elastoplastic import NonlinearError,coupled_model_signature
+from excel_runner import summary
+from build_excel import saved_trial
+from exssas_ground import audit_geometry
 
 
 class Problem:
@@ -45,6 +49,55 @@ def test_interval_never_claims_a_rigorous_lower_bound():
     with pytest.raises(ValueError,match='exceeds'):interval_estimate(g,1.2,.005)
     g['layers'][0]['cohesion']=1
     with pytest.raises(ValueError,match='eligible'):interval_estimate(g,1,.005)
+
+
+def test_interval_roundoff_keeps_actual_trial_and_orders_excel_endpoints(monkeypatch):
+    monkeypatch.setattr('run_plastic.free_face_bounds', lambda _: [{'static_fs_upper_limit': 1.15}])
+    for factor in (1.15 - .5e-10, 1.15, 1.15 + .5e-10):
+        interval = interval_estimate({},factor,.005)
+        row = summary({'safety_factor_interval':interval})
+        assert interval['accepted_trial_factor'] == factor
+        assert row['passing'] == min(factor, 1.15)
+        assert row['passing'] <= row['estimate'] <= row['upper']
+        assert row['width'] == row['upper'] - row['passing']
+        assert row['bound_roundoff_adjusted'] == (factor > 1.15)
+    with pytest.raises(ValueError,match='exceeds'):
+        interval_estimate({},1.15 + 2e-10,.005)
+
+
+def test_saved_trial_uses_its_own_settings_and_marks_legacy_mesh_limits_unknown(tmp_path):
+    g=dict(kh=0,gamma_water=10,ground=[[0,1],[4,3]],water=[[0,-1],[4,-1]],loads=[],
+           source={'sha256':'a'*64},
+           layers=[dict(id=1,polygon=[[0,0],[4,0],[4,3],[0,1],[0,0]],cohesion=0,phi=30,gamma_t=18,gamma_sat=20)])
+    g['audit']=audit_geometry(g)
+    options=dict(young=5000,poisson=.2,spacing=2.5,cell_area=.8,max_unknowns=7000,
+                 cohesionless_area=.5,surface_band=dict(layers=[1],depth=.15,area=.05),
+                 memory_mb=3072,flow='direct',surface_spacing=None)
+    factor=1.15
+    model=continuum_model(g,factor=factor,**options)
+    model['load_steps']=list(map(float,model['load_steps']))
+    result=dict(status='CONVERGED_SRM_ESTIMATE',last_accepted_factor=2,source_sha256='a'*64,
+                strength_factor=factor,flow_model='direct',run_settings=options,
+                accepted_state={'factors':[1.,2.],'signature':coupled_model_signature(model)})
+    (tmp_path/'model.json').write_text(json.dumps(model))
+    path=tmp_path/'result.json'
+    path.write_text(json.dumps(result))
+    saved,cells=saved_trial(tmp_path,g)
+    assert saved['status']=='CONVERGED_SRM_ESTIMATE'
+    assert [cells[f'C{i}'] for i in range(8,16)]==[5000,.2,1.15,2.5,.8,.5,7000,.05]
+    assert '3072 MB' in cells['C29'] and '0.15 m' in cells['C29']
+    options['spacing']=1.5
+    path.write_text(json.dumps(result))
+    with pytest.raises(ValueError,match='do not reproduce'):
+        saved_trial(tmp_path,g)
+    del result['run_settings']
+    path.write_text(json.dumps(result))
+    _,legacy=saved_trial(tmp_path,g)
+    assert [legacy[f'C{i}'] for i in range(8,16)]==[5000,.2,1.15,None,None,None,7000,None]
+    model['regions'][0]['material']['E']=10000
+    (tmp_path/'model.json').write_text(json.dumps(model))
+    with pytest.raises(ValueError,match='accepted full-load state'):
+        saved_trial(tmp_path,g)
 
 
 def test_plastic_partition_preserves_holes_and_the_surface_band_material():

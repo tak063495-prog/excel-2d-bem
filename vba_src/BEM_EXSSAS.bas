@@ -16,6 +16,10 @@ Private Function EXKey() As String
     EXKey = EXKey & CStr(EXSheet.Range("D10").Value2) & vbLf
 End Function
 
+Public Function BEMEXSSASInputKey() As String
+    BEMEXSSASInputKey = EXKey()
+End Function
+
 Private Function EXResultPath() As String
     Dim saved As String: saved = CStr(EXSheet.Range("Z2").Value2)
     If Len(saved) = 0 Then Err.Raise 5, , "結果フォルダが未設定です。"
@@ -77,7 +81,7 @@ Public Sub BEMEXSSASSetup()
     s.Range("C5").HorizontalAlignment = xlCenter: s.Range("C5").Borders.LineStyle = xlDot
     s.Range("D9").Value2 = "推定幅の上限": s.Range("D10").Value2 = 0.005: s.Range("D10").NumberFormat = "0.000000"
     s.Range("D10").Font.Color = RGB(0, 0, 255): s.Range("D10").Interior.Color = RGB(255, 249, 225)
-    labels = Array("元のEXSSASブック", "Python実行ファイル", "仮定 E [kPa]", "仮定 ν", "試行する強度低減率 Fs", "境界パネル長 [m]", "塑性セル最大面積 [m^2]", "c=0層の最大面積 [m^2]", "未知数上限")
+    labels = Array("元のEXSSASブック", "Python実行ファイル", "仮定 E [kPa]", "仮定 ν", "試行する強度低減率 Fs", "境界パネル長 [m]", "塑性セル最大面積 [m^2]", "c=0層の面積 [m^2]（0=共通）", "未知数上限")
     values = Array("", Environ$("LOCALAPPDATA") & "\Programs\Python\Python313\python.exe", 10000#, 0.3, 1.15, 3#, 40#, 2#, 8000)
     For i = 0 To UBound(labels)
         s.Cells(i + 6, 2).Value2 = labels(i): s.Cells(i + 6, 3).Value2 = values(i)
@@ -85,7 +89,7 @@ Public Sub BEMEXSSASSetup()
     s.Range("B15").Value2 = "盛土1表層セル [m^2]": s.Range("C15").Value2 = 0.005
     s.Range("C5:C15").Font.Color = RGB(0, 0, 255): s.Range("C5:C15").Interior.Color = RGB(255, 249, 225)
     s.Range("C8:C15").HorizontalAlignment = xlRight: s.Range("D10").HorizontalAlignment = xlRight
-    labels = Array("計算状態", "安全率の推定値", "収束した試行Fs", "表層の解析上限", "推定区間の幅", "結果の扱い", "結果フォルダ", "元入力のSHA-256")
+    labels = Array("計算状態", "安全率の推定値", "推定区間の下端", "表層の解析上限", "推定区間の幅", "結果の扱い", "結果フォルダ", "元入力のSHA-256")
     For i = 0 To UBound(labels): s.Cells(i + 18, 2).Value2 = labels(i): Next i
     s.Range("C19:C22").NumberFormat = "0.000000"
     s.Range("C19:C22").HorizontalAlignment = xlRight: s.Range("C19").Font.Bold = True
@@ -133,8 +137,8 @@ Public Sub BEMEXSSASRun()
         x = CDbl(s.Cells(r, 3).Value2)
         If r = 9 Then
             If x <= -1 Or x >= 0.5 Then Err.Raise 5, , "νは-1より大きく0.5未満で指定してください。"
-        ElseIf r = 15 Then
-            If x < 0 Then Err.Raise 5, , "表層セルの面積は0以上で指定してください。"
+        ElseIf r = 13 Or r = 15 Then
+            If x < 0 Then Err.Raise 5, , "c=0層・表層セルの面積は0以上で指定してください。"
         Else
             If x <= 0 Then Err.Raise 5, , "E・Fs・分割条件・上限は正数が必要です。"
         End If
@@ -149,9 +153,12 @@ Public Sub BEMEXSSASRun()
     command = command & " --flow " & flow
     command = command & " --interval-tolerance " & RoundTripNumber(CDbl(s.Range("D10").Value2))
     names = Array(" --young ", " --poisson ", " --fs ", " --spacing ", " --cell-area ", " --cohesionless-cell-area ", " --max-unknowns ")
-    For r = 8 To 14: command = command & names(r - 8) & RoundTripNumber(CDbl(s.Cells(r, 3).Value2)): Next r
+    For r = 8 To 14
+        If r <> 13 Or s.Cells(r, 3).Value2 > 0 Then command = command & names(r - 8) & RoundTripNumber(CDbl(s.Cells(r, 3).Value2))
+    Next r
     If s.Range("C15").Value2 > 0 Then command = command & " --surface-layer 5 --surface-depth .1 --surface-area " & RoundTripNumber(CDbl(s.Range("C15").Value2))
     BEMEXSSASChanged
+    s.Range("C29").Value2 = "材料5の表面から深さ0.1 m。表層セル0で帯なし。メモリ予算4096 MB。"
     s.Range("Z1").Value2 = EXKey(): s.Range("Z2").Value2 = "results\" & fso.GetFileName(folder): s.Range("Z3").Value2 = "RUNNING"
     Set shell = CreateObject("WScript.Shell"): shell.Run command, 0, False
     s.Range("C18").Value2 = "計算中：数分～数十分後に結果更新を押してください。": s.Range("C24").Value2 = folder
@@ -206,6 +213,7 @@ Public Sub BEMEXSSASRefresh()
         Err.Raise 5, , "入力ハッシュがありません。"
     End If
     s.Range("Z3").Value2 = "FINISHED": s.Range("C18").Value2 = status
+    s.Range("B20").Value2 = "推定区間の下端"
     For i = 0 To 3: If present(i) Then s.Cells(19 + i, 3).Value2 = numbers(i)
     Next i
     s.Range("C23").Value2 = "収束試行と乾燥c0自由面の解析上限による推定。下端は厳密な下界ではありません。セル間の強度超過・メッシュ依存の確認が必要です。"
@@ -213,6 +221,9 @@ Public Sub BEMEXSSASRefresh()
     If Left$(status, 11) = "UNRESOLVED_" Then s.Range("C23").Value2 = "計算未完了・安全率未確定。 " & result("interpretation")
     If CStr(s.Range("C5").Value2) = "davis" Then s.Range("C23").Value2 = "Davis近似（ψ0の直接解析ではありません）。" & vbLf & s.Range("C23").Value2
     If status = "CONVERGED_SRM_ESTIMATE" Then s.Range("C23").Value2 = "強度低減の継続結果。独立Fs試行ボタンとは履歴が異なります。同梱手順の継続計算で再現してください。" & vbLf & s.Range("C23").Value2
+    If result.Exists("bound_roundoff_adjusted") Then
+        If result("bound_roundoff_adjusted") = "True" Then s.Range("C23").Value2 = s.Range("C23").Value2 & vbLf & "許容差内の上限超過は幅0として表示。実際の試行FsはC10と結果JSONに記録。"
+    End If
     s.Range("C24").Value2 = EXResultPath(): s.Range("C25").Value2 = digest
     s.Rows("23:25").AutoFit
     Exit Sub

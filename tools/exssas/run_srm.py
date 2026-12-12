@@ -5,7 +5,7 @@ Numerical failure is never used as a collapse witness or an analytical upper.
 """
 import argparse,hashlib,json,math,shutil,time
 from pathlib import Path
-from run_plastic import continuum_model,advance_path,interval_estimate
+from run_plastic import SURFACE_BOUND_ROUNDOFF,continuum_model,advance_path,interval_estimate
 from exssas_ground import read_ground,free_face_bounds
 from elasticbem.prescribed_plastic import PrescribedPlasticProblem
 from elasticbem.strength_transition import prepare
@@ -55,11 +55,12 @@ def main():
     a.out.mkdir(parents=True,exist_ok=False);ground=read_ground(a.workbook);start=time.perf_counter()
     key='davis_zero_psi_fs_upper_limit' if a.flow=='davis' else 'static_fs_upper_limit'
     upper=min((b[key] for b in free_face_bounds(ground)),default=None)
-    if upper is None or upper<a.start_fs-1e-10:raise ValueError('An eligible upper bound at or above the initial strength factor is required')
+    if upper is None or a.start_fs>upper+SURFACE_BOUND_ROUNDOFF:raise ValueError('An eligible upper bound at or above the initial strength factor is required')
     options=dict(young=a.young,poisson=a.poisson,spacing=a.spacing,cell_area=a.cell_area,cohesionless_area=a.cohesionless_cell_area,
                  surface_band=dict(layers=a.surface_layer,depth=a.surface_depth,area=a.surface_area) if a.surface_layer else None,max_unknowns=a.max_unknowns,memory_mb=a.memory_mb,flow=a.flow,surface_spacing=a.surface_spacing)
     model=continuum_model(ground,factor=a.start_fs,**options);save_owned_model(a.out,model)
     report=dict(status='ASSEMBLY_IN_PROGRESS',global_safety_factor=None,safety_factor_estimate=None,strength_factor=a.start_fs,
+                run_settings=options,
                 flow_model=a.flow,source_sha256=ground['source']['sha256'],steps=[],strength_path=[],numerical_rejections=[],
                 initial_strength_factor=a.start_fs,requested_interval_tolerance=a.tolerance,
                 strength_protocol=f'Complete gravity/water and surcharge at Fs={a.start_fs:g}; then weaken at fixed full load with retained plastic history. An initial Fs below one is a strengthened preload, not an original-strength static solve.',
