@@ -183,3 +183,32 @@ python tools/exssas/run_ground.py tools/exssas/ground_example.json ground_trial
 - `footing` は原地盤への局所帯荷重を独立に2D弾性BEMで計算する。側面水平拘束、底面鉛直拘束、層境界は完全接合。反力不釣合い、側面距離、層厚、分割の影響を確認する。施工履歴には自動加算しない。
 - 任意の `halfplane` に `{"E":15000,"nu":0.3,"strips":[{"left":-1,"right":1,"pressure":100}],"x":[-1,0,1,8],"reference_x":8}` を指定すると、均質半無限地盤の平面ひずみ表面核を対数積分し基準点からの相対沈下を出力する。絶対沈下は定まらない。
 - report.json に条件・段階別深度分布・基礎の鉛直変位を、stages.csv と settlement.csv に作図用の数値を保存する。CSVの stage は初期状態が0で、その後は入力順。
+
+## 基礎・構造と地盤の相互作用
+
+均質な線形弾性体で、基礎の厚さ・接触応力・内部応力を見たい場合は `bem_footing` を選ぶ。基礎と全地層をともに平面ひずみの境界要素で表し、各材料の外周と接合面だけを分割する。密行列版には未知数上限を設ける。線形弾性の境界離散化と密行列の関係は[RICAMの解説](https://www.ricam.oeaw.ac.at/files/reports/08/rep08-26.pdf#page=5)を参照。
+
+```powershell
+$env:PYTHONPATH='source/elastic_bem_unified'
+$env:OPENBLAS_NUM_THREADS='1'
+python tools/exssas/run_interaction.py tools/exssas/footing_example.json compare.json
+python tools/exssas/run_interaction.py tools/exssas/plate_example.json slab.json
+python tools/exssas/run_interaction.py '@wall' wall.json
+python tools/exssas/run_interaction.py '@pile' pile.json
+python tools/exssas/run_interaction.py '@tunnel' tunnel.json
+```
+
+入力は m・kN・kPa。2Dは奥行き1 m。出力ファイルは新しい名前を指定する。
+
+### 基礎の連続体BEM
+
+- `footing_example.json` の analysis を `bem_footing` にするとBEMだけを実行する。Yは上向き。width は有限地盤の全幅で中心はx=0。地盤側面を水平拘束、底面を鉛直拘束する。原地盤の載荷増分を扱い、初期自重・地下水は加算しない。
+- edges は基礎下面の境界区間の端点を左から並べる。pressure は各区間の真上に加える等分布圧力（下向き正）、任意の shear は右向き正。基礎の height・E・nu と地層の材料を独立に設定する。points は指定領域内の評価点。出力の変位と内部応力はY上向き・引張正、base の沈下と接地圧は下向き・圧縮を正とする。
+- interface が `bonded` の場合は mu を省く。引張伝達時には警告が出る。`coulomb` は初期隙間0、乾燥、粘着なし、摩擦係数 mu>0、初回の単調載荷を仮定する。開離・滑りを許し、釣合いと相補性を検査する。すべての荷重履歴を再現する機能はない。
+- 合力・モーメントの釣合いを拘束した解を用い、元の境界積分式の相対残差を solver.equilibrium_compatibility に併記する。端部の点応力には特異性があるため、接地圧の最大値だけで収束を判断しない。幅・底面までの距離・パネル長を変え、平均沈下や内部応力、残差を確認する。
+
+### 骨組・板と地盤BEMの連成
+
+- `compare` は鉛直荷重と摩擦接触について、基礎BEMと単位幅のEuler–Bernoulli梁を同じ地盤上で比較する。梁の軸・曲げ剛性には E/(1−ν²) を使用し、荷重を各区間中央に集約する。梁の節点力を実際の地盤BEM上に一様配分し、直交2方向の単位荷重ごとの区間平均変位を連成に使う。接触点の集約や厚さ方向の変形に差がある。3区間の例では基礎BEMが7.731 mm、梁が7.964 mm。基礎BEMで spacing を1、0.5、0.25 mにした完全接合例の平均沈下は7.731、7.661、7.626 mmで、元の基礎側相対残差は2.70%、0.79%、0.37%。
+- `frame` の節点座標は右・下向き、回転は時計回り正。各要素の a・b は0始まりの節点番号。EA [kN] と EI [kN m²]、全体方向分布荷重 distributed・distributed_end [kN/m] を指定する。接触 normal は構造から地盤へ向かう単位法線、gap は初期隙間、kn・kt は節点ばね [kN/m]。soil と接触区間 edges を指定すると地盤BEMを使う。ばねは任意の直列コンプライアンスとなる。指定しない例は擁壁の固定脚、杭の両側ばね、内圧を受ける多角形覆工の放射状ばね。部材両端の局所N・V・Mと接触状態を出力する。
+- `shell` は平面長方形を組み合わせた4節点シェル。膜と曲げ・せん断を考慮し、辺中点のせん断ひずみを補間する。節点自由度は右手系の x,y,z と各軸回りの回転。面圧は周回順の正法線方向。中心の結果は局所の Nxx,Nyy,Nxy,Mxx,Myy,Mxy,Qxz,Qyz。solid/patches を与えると、各節点の並進を三次元BEM表面パッチの面積平均変位と一致させる。荷重は一様に配分し、パッチ中心は節点に合わせる。回転伝達、開離、曲面要素、大変形には対応しない。面内回転の安定化には微小なペナルティを使う。[4節点シェルの背景](https://opensees.ist.berkeley.edu/OpenSees/manuals/usermanual/640.htm)も参照。

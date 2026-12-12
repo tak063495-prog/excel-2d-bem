@@ -149,7 +149,7 @@ def construction(layers, stages, water_depth=None, gamma_w=9.81):
                           layers=profile, stages=output))
 
 
-def strip_profile(layers, width, spacing, strips, *, max_dof=3000):
+def _strip_model(layers, width, spacing, strips, *, max_dof=3000):
     """Finite layered BEM with horizontal side rollers and a vertical base roller."""
     layers = _profile(layers)
     width, spacing = _finite(width, "width"), _finite(spacing, "spacing")
@@ -190,6 +190,12 @@ def strip_profile(layers, width, spacing, strips, *, max_dof=3000):
 
     model = dict(dimension=2, state="plane_strain", regions=regions, interfaces=interfaces,
                  solver=dict(backend="dense"), linear_solver=dict(rtol=1e-10))
+    return model, sides, loads
+
+
+def strip_profile(layers, width, spacing, strips, *, max_dof=3000):
+    """Incremental settlement and reaction for independent prescribed strip loads."""
+    model, sides, loads = _strip_model(layers, width, spacing, strips, max_dof=max_dof)
     solved, disp, traction, info = solve_model(model)
     if not info["converged"]:
         raise ArithmeticError(info["error_code"])
@@ -235,3 +241,57 @@ def halfplane_profile(E, nu, strips, x, reference_x):
     values *= 2*(1-nu**2)/(math.pi*E)
     return json_safe(dict(x_m=x, reference_x_m=datum, relative_settlement_m=values,
                           differential_m=np.ptp(values), assumption="homogeneous elastic half-plane, relative to datum"))
+
+def surface_flexibility(stations, layers, width, spacing, edges, *, max_dof=2000):
+    """BEM contact compliance in interleaved (down, right) directions.
+
+    Each force is uniform over a tributary strip. Return the work-conjugate
+    panel average displacement. Reuse the same fixed operator for all loads.
+    """
+    from scipy.sparse.linalg import gmres
+    from .model import BoundaryActions, build
+
+    x = np.asarray(stations, float)
+    edges = np.asarray(edges, float)
+    n = len(x)
+    if (not 1 <= n <= 80 or edges.shape != (n+1,) or not np.isfinite(edges).all()
+            or not np.all(np.diff(edges) > 0) or not np.allclose(x, (edges[:-1]+edges[1:])/2,
+                                                                   rtol=0, atol=1e-9)):
+        raise ValueError("BEM contacts must be the ordered midpoints of 1..80 tributary strips")
+    strips = [dict(left=a, right=b, pressure=0.) for a, b in zip(edges, edges[1:])]
+    model, sides, _ = _strip_model(layers, width, spacing, strips, max_dof=max_dof)
+    regions, pairs, paired = build(model)
+    system = BoundaryActions(regions, pairs, paired)
+    op = system.operator()
+    pre = system.preconditioner()
+    top = regions[0]["mesh"]
+    panels = [e for group in sides[0][2:-1] for e in group]
+    masks = []
+    for a, b in zip(edges, edges[1:]):
+        elements = [e for e in panels if a < top.x[3*e+1, 0] < b]
+        idx = np.array([3*e+k for e in elements for k in range(3)], int)
+        w = np.kron(top.element_length[elements]/(b-a), [3/8, 1/4, 3/8])
+        if not np.isclose(w.sum(), 1., rtol=1e-10):
+            raise ArithmeticError("Contact strip partition mismatch")
+        masks.append((idx, w))
+    basis = np.array([[0., -1.], [1., 0.]])
+    C = np.zeros((2*n, 2*n))
+    errors = []
+    for j in range(2*n):
+        t = [np.zeros_like(v) for v in system.t0]
+        i = j//2
+        t[0][masks[i][0]] = basis[j % 2]/(edges[i+1]-edges[i])
+        rhs = -system.apply(system.u0, t)
+        z, flag = gmres(op, rhs, M=pre, rtol=1e-10, restart=100, maxiter=100)
+        err = np.linalg.norm(op@z-rhs)/max(np.linalg.norm(rhs), 1e-30)
+        if flag or err > 2e-10:
+            raise ArithmeticError("Contact BEM unit load did not converge")
+        errors.append(err)
+        u = system.decode(z)[0][0]
+        for k, (idx, w) in enumerate(masks):
+            C[2*k:2*k+2, j] = basis @ (w @ u[idx])
+    mismatch = np.linalg.norm(C-C.T)/np.linalg.norm(C)
+    if not np.isfinite(C).all() or np.linalg.eigvalsh((C+C.T)/2).min() <= 0:
+        raise ArithmeticError("Elastic surface compliance must be positive definite")
+    return C, dict(dof=system.n, max_unit_residual=max(errors), relative_reciprocity_defect=mismatch,
+                   strip_widths_m=np.diff(edges))
