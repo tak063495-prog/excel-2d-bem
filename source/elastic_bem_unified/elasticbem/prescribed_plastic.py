@@ -185,21 +185,103 @@ class PrescribedPlasticProblem(AdaptiveProblem):
         self._full_source_fallbacks+=1
         return source_fields(points,cell,P,mat,rtol=1e-12,u_atol=1e-14,stress_atol=1e-10,max_level=8).stress
 
-    def trial(self,factor,parent):
+    def trial(self, factor, parent, *, previous=None):
+        """Use a guarded secant seed only within the same loading stage.
+
+        Only the Newton unknown is extrapolated. Both the residual and the
+        final constitutive update always start from the committed parent.
+        """
+        self._check_parent(parent)
+        self.components(factor)
+        seed = self.plastic_vector(parent.plastic_states)
+        if previous is None:
+            return self._solve_trial(factor, parent, seed)
+        self._check_parent(previous)
+        if previous.factors + (parent.factor,) != parent.factors:
+            raise ValueError("Secant seed requires consecutive committed load steps")
+        step = parent.factor - previous.factor
+        if (step <= 0 or not parent.factor < factor <= parent.factor + 2*step
+                or previous.factor < 1 < factor):
+            return self._solve_trial(factor, parent, seed)
+        increment = seed - self.plastic_vector(previous.plastic_states)
+        if not np.any(increment):
+            return self._solve_trial(factor, parent, seed)
+        ratio = (factor - parent.factor) / step
+        predicted = seed + ratio*increment
+        original = self.reduced_residual(seed, factor, parent)[0]
+        info = dict(used=False, ratio=ratio, original_max=float(np.max(abs(original))))
+        try:
+            residual = self.reduced_residual(predicted, factor, parent)[0]
+            if np.isfinite(residual).all():
+                info["predicted_max"] = float(np.max(abs(residual)))
+                if (info["predicted_max"] < info["original_max"]
+                        and np.linalg.norm(residual) < np.linalg.norm(original)):
+                    result = self._solve_trial(factor, parent, predicted)
+                    result.report["load_predictor"] = dict(info, used=True)
+                    return result
+        except (ConstitutiveError, NonlinearError) as error:
+            # A rejected predictor is never committed or used as the next seed.
+            info["retry_from_parent"] = getattr(error, "code", type(error).__name__)
+        result = self._solve_trial(factor, parent, seed)
+        result.report["load_predictor"] = info
+        return result
+
+    def _continuation_seed(self, factor, parent, trace):
+        """Find a restart vector, never a committable state.
+
+        Follow R(p) + mu*(p-p_parent) = 0 towards mu=0. The temporary
+        term acts on the Newton unknown only, not the material update.
+        All evaluations use the same load, strength and committed history.
+        """
+        origin = self.plastic_vector(parent.plastic_states)
+        p = origin.copy()
+        for mu in (.1, .03, .01, .003, .001):
+            while True:
+                raw, _, _, jac = self.reduced_residual(p, factor, parent, jacobian=True)
+                residual = raw + mu*(p-origin)
+                if np.max(abs(residual)) <= self.tolerance:
+                    trace["stages"].append(dict(mu=mu, iterations=trace["iterations"],
+                        auxiliary_max=float(np.max(abs(residual))), original_max=float(np.max(abs(raw)))))
+                    break
+                if trace["iterations"] >= 40:
+                    return None
+                trace["iterations"] += 1
+                jac[np.diag_indices_from(jac)] += mu
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error", LinAlgWarning)
+                    direction = solve(jac, -residual)
+                old = np.linalg.norm(residual)
+                for cut in range(10):
+                    candidate = p + 2.**(-cut)*direction
+                    try:
+                        trial = self.reduced_residual(candidate, factor, parent)[0]
+                    except (ConstitutiveError, NonlinearError):
+                        continue
+                    if np.linalg.norm(trial + mu*(candidate-origin)) < old:
+                        p = candidate
+                        break
+                else:
+                    return None
+        return p, raw
+
+    def _solve_trial(self, factor, parent, p):
         """Semismooth Newton with residual-based damped least-squares recovery.
 
         Damping changes only a correction direction. It never changes the
         material map, load, residual or independent physical acceptance gate.
         """
         self._check_parent(parent);self.components(factor);before=parent.fingerprint()
-        p=self.plastic_vector(parent.plastic_states);history=[];corrections=[];start=time.perf_counter()
+        history=[];corrections=[];start=time.perf_counter()
+        recovery = dict(attempted=False, used=False, iterations=0, stages=[])
         for iteration in range(self.maxiter+1):
             residual,trials,z,J=self.reduced_residual(p,factor,parent,jacobian=True)
             norm=float(np.max(abs(residual)));history.append(norm)
             callback=getattr(self,'progress_callback',None)
             if callback is not None:callback(dict(path_factor=float(factor),iteration=iteration,residual=norm,seconds=time.perf_counter()-start))
             if norm<=self.tolerance:break
-            if iteration==self.maxiter:raise NonlinearError('NONLINEAR_LIMIT','Prescribed plastic iteration limit; no collapse conclusion.',dict(residual_history=history,corrections=corrections))
+            if iteration + recovery["iterations"] >= self.maxiter:
+                raise NonlinearError('NONLINEAR_LIMIT', 'Prescribed plastic iteration limit; no collapse conclusion.',
+                                     dict(residual_history=history, corrections=corrections, continuation=recovery))
             old=float(np.linalg.norm(residual));best=None;normal=None;gradient=None
             strategies=[('newton',0.),*[('elastic',d) for d in [.0001,.001,.01,.1,1.]],*[('least_squares',d) for d in [1e-10,1e-8,1e-6,1e-4,1e-2,1.,100.]]]
             for strategy,damping in strategies:
@@ -223,7 +305,27 @@ class PrescribedPlasticProblem(AdaptiveProblem):
                         break
                 if best is not None and best[2]==0 and best[3]>=.25:break
                 if best is not None and best[2]>0 and best[3]>=.25 and best[0]<.9*old:break
-            if best is None:raise NonlinearError('LINE_SEARCH_UNRESOLVED','No decreasing original residual after Newton and damped corrections.',dict(residual_history=history,corrections=corrections))
+            # Repeated tiny line-search steps can strand a Newton iteration
+            # at a change of active faces. Allow one bounded restart. Charge
+            # its auxiliary iterations to the existing nonlinear budget.
+            stagnant = len(corrections) >= 4 and old >= .9*corrections[-4]["residual_norm"]
+            if ((best is None or stagnant) and not recovery["attempted"]
+                    and self.maxiter - iteration >= 50):
+                recovery["attempted"] = True
+                try:
+                    restart = self._continuation_seed(factor, parent, recovery)
+                except (ConstitutiveError, NonlinearError, np.linalg.LinAlgError, LinAlgWarning) as error:
+                    recovery["error"] = getattr(error, "code", type(error).__name__)
+                    restart = None
+                if restart is not None:
+                    candidate, raw = restart
+                    measure = float(np.linalg.norm(raw))
+                    if np.max(abs(raw)) < norm and measure < (best[0] if best is not None else old):
+                        best = (measure, candidate, 0., 1., "continuation_seed")
+                        recovery["used"] = True
+            if best is None:
+                raise NonlinearError('LINE_SEARCH_UNRESOLVED', 'No decreasing original residual after Newton and damped corrections.',
+                                     dict(residual_history=history, corrections=corrections, continuation=recovery))
             p=best[1];corrections.append(dict(strategy=best[4],damping=best[2],alpha=best[3],residual_norm=best[0]))
         candidate=CoupledState(self.signature,z,tuple(t.state for t in trials),parent.factors+(float(factor),))
         checks=self.certify(candidate)
@@ -232,6 +334,9 @@ class PrescribedPlasticProblem(AdaptiveProblem):
         assert parent.fingerprint()==before
         report=dict(converged=True,factor=float(factor),iterations=iteration,residual_history=history,corrections=corrections,
                     seconds=time.perf_counter()-start,parent_preserved=True,**checks)
+        if recovery["attempted"]:
+            report["continuation"] = recovery
+            report["iterations_including_continuation"] = iteration + recovery["iterations"]
         return CoupledTrial(candidate,trials,before,report)
 
     def certify(self,state):

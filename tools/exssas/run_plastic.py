@@ -29,7 +29,7 @@ def plastic_partition(polygon,area):
     return supports
 
 
-def continuum_model(ground,*,factor=1.,young=10000.,poisson=.3,spacing=6.,cell_area=80.,max_unknowns=6000,cohesionless_area=None,surface_band=None,memory_mb=2048,flow='direct',surface_spacing=None,layer_materials=None):
+def continuum_model(ground,*,factor=1.,young=10000.,poisson=.3,spacing=6.,cell_area=80.,max_unknowns=6000,cohesionless_area=None,surface_band=None,memory_mb=2048,flow='direct',surface_spacing=None,layer_materials=None,cell_splits=None):
     overrides = layer_overrides(ground, layer_materials, plastic=True)
     if flow == 'davis' and any(p.get('psi_deg', 0) for p in overrides.values()):
         raise ValueError('Davis requires zero original dilation')
@@ -73,6 +73,9 @@ def continuum_model(ground,*,factor=1.,young=10000.,poisson=.3,spacing=6.,cell_a
                 parts.extend((p,limit) for p in candidates if p.geom_type=='Polygon' and p.area>0)
         supports=[v for part,limit in parts for v in plastic_partition(part,limit)]
         spec['plastic_support']=[dict(vertices=v) for v in supports]
+    if cell_splits is not None:
+        from cell_refinement import apply_splits
+        apply_splits(model["regions"], cell_splits, max_unknowns)
     model.update(coupling_mode='prescribed_pressure',equilibrium_compatibility=True,solver=dict(backend='dense',memory_mb=memory_mb),
         nonlinear=dict(method='prescribed_reduced_lu',maxiter=100,tolerance=1e-12,max_unknowns=max_unknowns),
         load_steps=[*np.linspace(.1,1,10),*np.linspace(1.1,2,10)])
@@ -102,18 +105,24 @@ def advance_path(problem,state,targets,*,on_accept,on_reject,min_step=.00625):
 
     Exhausting this numerical recovery reports unresolved, never collapse.
     """
+    previous = None
     queue=list(map(float,targets))
     while queue:
         target=queue.pop(0)
         if target<=state.factor+1e-12:continue
-        try:trial=problem.trial(target,state)
+        try:
+            if previous is not None and isinstance(problem, PrescribedPlasticProblem):
+                trial = problem.trial(target, state, previous=previous)
+            else:
+                trial = problem.trial(target, state)
         except Exception as error:
             on_reject(target,error,state)
             if not isinstance(error,NonlinearError) or error.code not in ['LINE_SEARCH_UNRESOLVED','NONLINEAR_LIMIT']:raise
             if target-state.factor<=min_step*(1+1e-10):raise
             queue[:0]=[(target+state.factor)/2,target]
             continue
-        state=problem.commit(state,trial);on_accept(state,trial)
+        previous, state = state, problem.commit(state, trial)
+        on_accept(state,trial)
     return state
 
 
