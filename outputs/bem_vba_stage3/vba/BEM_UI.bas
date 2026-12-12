@@ -350,7 +350,7 @@ Public Sub LoadSample(ByVal kind As String)
     Next name
     WS("‘€ì").Range("B5").Value2 = CStr(d) & "D"
     WS("‘€ì").Range("B6").Value2 = "plane_strain": WS("‘€ì").Range("B7").Value2 = 2
-    WS("‘€ì").Range("B63").Value2 = 0
+    WS("‘€ì").Range("B63").Value2 = 0: WS("‘€ì").Range("B65").Value2 = 0
     WS("‘€ì").Range("B8").Value2 = 0.25: WS("‘€ì").Range("B9").Value2 = 20000
     WS("Ş—¿").Range("A6:D6").Value2 = Array("MAT1", 30000, 0.3, "Œ³Python‚Ìblock—á")
     Set regRows = New Collection: r = Array("block", shape, "MAT1", 0#, 0#, 0#, 1#, 1#, 1#, 0.5, 4, 4, 2)

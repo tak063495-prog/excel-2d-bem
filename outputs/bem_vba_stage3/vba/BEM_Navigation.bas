@@ -144,19 +144,23 @@ Public Sub SetupNavigation()
         PanelText .Range("A15:B15"), "02    計算の状態", navy, vbWhite, True
         PanelText .Range("D15"), "実行メニュー", navy, vbWhite, True
         PanelText .Range("A33:D33"), "03    詳細設定    /    積分精度と計算上限", navy, vbWhite, True
-        .rows("62:64").RowHeight = 21
+        .rows("62:65").RowHeight = 21
         PanelText .Range("A62:D62"), "05    局所細分化と繰り返し解析", navy, vbWhite, True
         .Range("A63").Value2 = "2D 局所細分化の段階"
         .Range("A64").Value2 = "演算子を再利用"
+        .Range("A65").Value2 = "2D 接合の分割を自動整合"
+        .Range("D65").Value2 = "1 で有効。端点が一致する直線辺を共通の分割に調整"
         .Range("D63").Value2 = "0 は一様分割。1～4 は評価点に近い境界を段階的に細分化"
         .Range("D64").Value2 = "1 で有効。境界条件の数値だけを変えた再解析を短縮"
-        .Range("A63:D64").Font.name = "Yu Gothic": .Range("A63:D64").Font.Size = 10
-        .Range("A63:A64").interior.color = fog: .Range("A63:A64").Font.color = ink
-        .Range("B63:B64").interior.color = RGB(255, 243, 203): .Range("B63:B64").Font.color = RGB(13, 70, 144)
-        .Range("D63:D64").Font.color = muted: .Range("D63:D64").ShrinkToFit = True
-        .Range("B63:B64").Validation.Delete
+        .Range("A63:D65").Font.name = "Yu Gothic": .Range("A63:D65").Font.Size = 10
+        .Range("A63:A65").interior.color = fog: .Range("A63:A65").Font.color = ink
+        .Range("B63:B65").interior.color = RGB(255, 243, 203): .Range("B63:B65").Font.color = RGB(13, 70, 144)
+        .Range("D63:D65").Font.color = muted: .Range("D63:D65").ShrinkToFit = True
+        .Range("B63:B65").Validation.Delete
         .Range("B63").Validation.Add xlValidateList, xlValidAlertStop, xlBetween, "0,1,2,3,4"
         .Range("B64").Validation.Add xlValidateList, xlValidAlertStop, xlBetween, "0,1"
+        .Range("B65").Validation.Add xlValidateList, xlValidAlertStop, xlBetween, "0,1"
+        If IsEmpty(.Range("B65").Value2) Then .Range("B65").Value2 = 0
         If IsEmpty(.Range("B63").Value2) Then .Range("B63").Value2 = 0
         If IsEmpty(.Range("B64").Value2) Then .Range("B64").Value2 = 1
         PanelText .Range("A48:D48"), "04    詳細設定    /    FMM・GMRES", navy, vbWhite, True
@@ -184,6 +188,11 @@ Public Sub SetupNavigation()
             .Cells(item, 1).Resize(1, 4).Merge: .Cells(item, 1).ShrinkToFit = True: .Cells(item, 1).Font.color = muted
         Next item
         ActiveWindow.ScrollRow = 1: ActiveWindow.ScrollColumn = 1: .Range("A1").Select
+    End With
+    PanelText WS("領域").Range("D1:J1"), "POLYGON の頂点は「輪郭2D」で入力・CSV 取込できます。", fog, ink
+    With WS("輪郭2D")
+        PanelButton .Range("F5:J6"), "BEM_ImportContour", "輪郭 CSV 取込", teal
+        PanelText .Range("F7:N7"), "見出し x_m,y_m の下に頂点の X 座標と Y 座標を並べます。", fog, ink
     End With
     SetupFieldView view
     JumpLink view.Range("B1:I1"), "ホーム", "← ホーム"

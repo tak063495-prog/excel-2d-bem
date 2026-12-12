@@ -319,3 +319,84 @@ Public Sub ClearOutput(ByVal name As String, ByVal ncols As Long)
     For col = 1 To ncols: last = MaxLong(last, s.Cells(s.Rows.Count, col).End(xlUp).row): Next col
     If last >= FIRST_ROW Then s.Range(s.Cells(FIRST_ROW, 1), s.Cells(last, ncols)).ClearContents
 End Sub
+
+'Read a two-column metric CSV. Validate all coordinates and polygon topology
+'before changing any worksheet cell. Unrelated regions retain their own rows.
+Public Function API_ImportContour(ByVal path As String, ByVal region As String) As String
+    Dim oldEvents As Boolean, oldScreen As Boolean, oldCancel As Long, message As String
+    Dim lines As Variant, values As Variant, points() As Variant, n As Long, i As Long, row As Long, last As Long
+    Dim inputSheet As Worksheet, s As Worksheet, found As Boolean, rows As New Collection, slot As Variant, prior As New Collection
+    Dim changed As Boolean, cell As Range, x As Double, y As Double, header As String
+    If Busy Then API_ImportContour = "ERROR: 処理中です。": Exit Function
+    oldEvents = Application.EnableEvents: oldScreen = Application.ScreenUpdating: oldCancel = Application.EnableCancelKey
+    On Error GoTo Failed
+    Busy = True: Application.EnableEvents = False: Application.ScreenUpdating = False: Application.EnableCancelKey = xlErrorHandler
+    Set inputSheet = WS("領域"): Set s = WS("輪郭2D")
+    If CurrentDimension() <> 2 Or Not ValidId(region) Then Fail "2Dの有効な領域 ID が必要です。"
+    For row = FIRST_ROW To LastRow(inputSheet, 13)
+        If TextAt(inputSheet, row, 1) = region Then
+            If found Or UCase$(TextAt(inputSheet, row, 2)) <> "POLYGON" Then Fail "領域 ID は重複のない POLYGON を指定してください。"
+            found = True
+        End If
+    Next row
+    If Not found Then Fail "先に「領域」に POLYGON の領域 ID を入力してください。"
+    lines = CSVLines(path): n = UBound(lines)
+    header = LCase$(Trim$(CStr(lines(0))))
+    If header <> "x_m,y_m" And header <> "x,y" Then Fail "CSV 先頭行は x_m,y_m を指定してください。"
+    If n < 3 Or n > 10001 Then Fail "CSV の頂点数は3～10000です。"
+    ReDim points(0 To n - 1)
+    For i = 1 To n
+        values = Split(lines(i), ",")
+        If UBound(values) <> 1 Then Fail "CSV " & i + 1 & " 行目は X,Y の2列が必要です。"
+        x = CSVNumber(Trim$(CStr(values(0))), "X 行" & i + 1)
+        y = CSVNumber(Trim$(CStr(values(1))), "Y 行" & i + 1)
+        points(i - 1) = Array(x, y, 0#)
+    Next i
+    If points(0)(0) = x And points(0)(1) = y Then n = n - 1: ReDim Preserve points(0 To n - 1)
+    ValidateContour points, region
+    last = LastRow(s, 4)
+    For row = FIRST_ROW To last
+        If TextAt(s, row, 1) = region Then rows.Add row
+    Next row
+    If last + MaxLong(0, n - rows.Count) > 10005 Then Fail "輪郭2Dの入力上限は合計10000行です。"
+    Do While rows.Count < n: last = last + 1: rows.Add last: Loop
+    For Each slot In rows
+        Set cell = s.Cells(CLng(slot), 1).Resize(1, 4)
+        prior.Add cell.Formula
+    Next slot
+    changed = True
+    For i = 1 To rows.Count
+        Set cell = s.Cells(CLng(rows(i)), 1).Resize(1, 4)
+        If i <= n Then
+            cell.Value2 = Array(region, i, points(i - 1)(0), points(i - 1)(1))
+        Else
+            cell.ClearContents
+        End If
+    Next i
+    MarkChanged
+    API_ImportContour = "OK: " & region & " / " & n & " 頂点"
+    LogAction "輪郭 CSV 取込", "OK", API_ImportContour
+    GoTo Finished
+Failed:
+    message = Err.description
+    If Err.Number = 18 Then message = "輪郭の読込を中断しました。"
+    On Error Resume Next
+    If changed Then
+        For i = 1 To rows.Count: s.Cells(CLng(rows(i)), 1).Resize(1, 4).Formula = prior(i): Next i
+        MarkChanged
+    End If
+    API_ImportContour = "ERROR: " & message
+Finished:
+    Application.EnableEvents = oldEvents: Application.ScreenUpdating = oldScreen: Application.EnableCancelKey = oldCancel: Busy = False
+End Function
+
+Public Sub BEM_ImportContour()
+    Dim id As String, path As Variant, answer As String
+    id = Trim$(InputBox("「領域」に入力済みの POLYGON の ID を指定してください。指定した輪郭だけを置き換えます。", "輪郭 CSV 取込"))
+    If id = "" Then Exit Sub
+    path = Application.GetOpenFilename("CSV ファイル (*.csv),*.csv", , "頂点座標 x_m,y_m を選択")
+    If VarType(path) = vbBoolean Then Exit Sub
+    If MsgBox(id & " の輪郭を置き換えます。続行しますか？", vbYesNo + vbQuestion + vbDefaultButton2, "輪郭 CSV 取込") <> vbYes Then Exit Sub
+    answer = API_ImportContour(CStr(path), id)
+    MsgBox answer, IIf(Left$(answer, 6) = "ERROR:", vbExclamation, vbInformation), "輪郭 CSV 取込"
+End Sub

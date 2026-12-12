@@ -126,3 +126,25 @@ for sign, result in paths.items():
 ```
 
 抵抗は `c + tanφ × max(圧縮法線応力 − 水圧, 0)`、駆動力は符号を保持して積分します。正味駆動力が正の方向だけを返し、該当経路がなければ空の辞書を返します。比は与えたグラフと応力場に対する候補の比較用です。すべり後の接触再配分、連続強度低減による全体安全率とは区別してください。
+
+## 定常浸透流から有効応力を求める
+
+`run_seepage.py` は、Excelから出力した2D弾性モデルに対して飽和定常浸透流を解き、間隙水圧と自重を弾性BEMに一方向に渡します。リポジトリのルートから、Python 3.13と新しい出力フォルダ名を使って実行します。
+
+```powershell
+python -m pip install -r tools/exssas/requirements.txt
+$env:PYTHONPATH = 'source/elastic_bem_unified'
+$env:OPENBLAS_NUM_THREADS = '1'
+python tools/exssas/run_seepage.py outputs/bem_vba_stage3/example/model.json tools/exssas/examples/steady-head.json --out seepage_run
+```
+
+[設定例](examples/steady-head.json)は、1 m四方の領域 `block` の左端で全水頭2 m、右端で1 m、上下で不透水としています。透水係数が2×10⁻⁵ m/sなので、単位奥行き当たりの流入量と流出量はそれぞれ2×10⁻⁵ m²/sです。
+
+- `materials` に各領域IDの等方透水係数 `conductivity_m_s` と飽和時の全単位体積重量 `gamma_total_kN_m3` を設定します。水の単位体積重量は `gamma_water_kN_m3` で指定します。
+- `prescribed_heads` の各 `segment` は外周上の線分の両端座標です。`head` は全水頭[m]です。2値の配列を指定すると始点から終点へ線形補間します。指定しない外周は不透水です。連結した領域ごとに少なくとも1本の水頭指定が必要です。
+- 直線の二次境界要素で構成した穴なしの多角形を使います。材料間の共有辺は完全接合とし、両側の要素を一致させます。点だけの接続、競合する自重・水圧入力、曲線は扱いません。
+- 浸透流は一次三角形有限要素で解きます。`max_area_m2` を減らして流量や応力の変化を確認します。`max_triangles` の初期上限は2000です。面積条件や上限を満たせないときは処理を止めます。
+
+Y軸を上向きとし、全水頭 H から水圧 p = γw(H − y) を求めます。各三角形の有効体積力は (0, −γtotal) − ∇p です。外周で指定する力学条件には**有効表面力**を使います。全表面力から換算する場合は外向き単位法線 n に対して t′ = t + p n です。外水圧を自動で加える処理はありません。
+
+`seepage.json` に節点の全水頭・間隙水圧、三角形ごとのDarcy流束、流入出量と残差を記録します。`seepage.vtk` をParaViewなどで開くと、三角形メッシュ上の全水頭 `head_m`、水圧 `pressure_kPa`、流束ベクトル `darcy_flux_m_s` を表示できます。`model.json` は水圧を組み込んだモデルです。`report.json` で力学側の収束・釣合いと内点評価を確認し、CSVや `solution.npz` で変位と有効応力を確認します。飽和を仮定するため負圧が生じる場合は停止します。自由水面、不飽和、非定常、変形による透水性の変化、弾塑性の強度低減との連成は対象外です。

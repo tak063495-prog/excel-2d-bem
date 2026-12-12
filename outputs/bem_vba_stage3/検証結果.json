@@ -1,19 +1,20 @@
 {
   "verified_on": "2026-12-13",
   "source_report_dates": {
-    "FMM検証結果.json": "2026-10-09",
-    "FMM大規模検証結果.json": "2026-10-09",
-    "FMM3D二次要素検証結果.json": "2026-10-09",
-    "演算選択・出力検証結果.json": null,
-    "境界近傍・入出力検証結果.json": "2026-10-09",
+    "FMM検証結果.json": "2026-12-13",
+    "FMM大規模検証結果.json": "2026-12-13",
+    "FMM3D二次要素検証結果.json": "2026-12-13",
+    "演算選択・出力検証結果.json": "2026-12-13",
+    "境界近傍・入出力検証結果.json": "2026-12-13",
     "再確認検証結果.json": "2026-12-13",
-    "issue1_regression.json": "2026-10-09",
+    "issue1_regression.json": "2026-12-13",
     "accuracy_regression.json": "2026-12-13",
     "field_view_regression.json": "2026-12-13",
-    "refinement_regression.json": "2026-12-13"
+    "refinement_regression.json": "2026-12-13",
+    "geometry_regression.json": "2026-12-13"
   },
   "excel_version": "16.0",
-  "pass_count": 138,
+  "pass_count": 144,
   "all_passed": true,
   "tests": [
     {
@@ -142,14 +143,14 @@
       "detail": {
         "DOF": 32,
         "far_pairs": 0,
-        "seconds": 0.18784594535827637,
+        "seconds": 0.15155339241027832,
         "VBA_iterations": 22,
-        "VBA_residual": 1.790451762243539e-11,
-        "Python_residual": 1.7904462448923612e-11,
-        "operator_relative_max_difference": 1.6687451424594283e-15,
-        "boundary_u_max_difference_m": 6.071532165918825e-18,
+        "VBA_residual": 1.790452719417585e-11,
+        "Python_residual": 1.7904434182484446e-11,
+        "operator_relative_max_difference": 1.3653369347395323e-15,
+        "boundary_u_max_difference_m": 4.7704895589362195e-18,
         "boundary_t_max_difference_kPa": 1.9895196601282805e-13,
-        "interior_stress_max_difference_kPa": 8.526512829121202e-14,
+        "interior_stress_max_difference_kPa": 7.105427357601002e-14,
         "dense_arrays_empty": true
       },
       "source_report": "FMM検証結果.json"
@@ -160,13 +161,13 @@
       "detail": {
         "DOF": 384,
         "far_pairs": 60,
-        "seconds": 3.8223018646240234,
+        "seconds": 3.1715176105499268,
         "VBA_iterations": 40,
-        "VBA_residual": 4.4213863171581424e-11,
-        "Python_residual": 7.56908511164113e-12,
-        "operator_relative_max_difference": 2.2793049997724856e-14,
-        "boundary_u_max_difference_m": 3.651744705235327e-13,
-        "boundary_t_max_difference_kPa": 1.0442902009799582e-07,
+        "VBA_residual": 4.421389655267795e-11,
+        "Python_residual": 7.569016480888529e-12,
+        "operator_relative_max_difference": 2.2520215484036315e-14,
+        "boundary_u_max_difference_m": 3.651731694809257e-13,
+        "boundary_t_max_difference_kPa": 1.0442875009175623e-07,
         "interior_stress_max_difference_kPa": 2.8366120563561026e-10,
         "dense_arrays_empty": true
       },
@@ -178,14 +179,14 @@
       "detail": {
         "DOF": 1536,
         "far_pairs": 212,
-        "seconds": 18.98535394668579,
+        "seconds": 16.033936023712158,
         "VBA_iterations": 56,
-        "VBA_residual": 6.799754407329107e-11,
-        "Python_residual": 1.7453621038298978e-11,
-        "operator_relative_max_difference": 9.157865557746636e-14,
-        "boundary_u_max_difference_m": 5.802589311820761e-13,
-        "boundary_t_max_difference_kPa": 3.031505486630545e-07,
-        "interior_stress_max_difference_kPa": 6.194612600651794e-10,
+        "VBA_residual": 6.799759664761572e-11,
+        "Python_residual": 1.74536160682104e-11,
+        "operator_relative_max_difference": 9.148357806959986e-14,
+        "boundary_u_max_difference_m": 5.802558954159931e-13,
+        "boundary_t_max_difference_kPa": 3.0315346022814077e-07,
+        "interior_stress_max_difference_kPa": 6.194756374533483e-10,
         "dense_arrays_empty": true
       },
       "source_report": "FMM検証結果.json"
@@ -196,14 +197,14 @@
       "detail": {
         "DOF": 288,
         "far_pairs": 196,
-        "seconds": 6.483415365219116,
+        "seconds": 4.938648223876953,
         "VBA_iterations": 39,
-        "VBA_residual": 6.198582440219136e-11,
-        "Python_residual": 6.198585804693196e-11,
-        "operator_relative_max_difference": 1.4173221300196718e-14,
-        "boundary_u_max_difference_m": 6.071532165918825e-18,
-        "boundary_t_max_difference_kPa": 3.538502824085299e-12,
-        "interior_stress_max_difference_kPa": 1.7319479184152442e-14,
+        "VBA_residual": 6.198590839329416e-11,
+        "Python_residual": 6.198589031072469e-11,
+        "operator_relative_max_difference": 1.2164716677441524e-14,
+        "boundary_u_max_difference_m": 9.540979117872439e-18,
+        "boundary_t_max_difference_kPa": 2.4300561562995426e-12,
+        "interior_stress_max_difference_kPa": 5.684341886080802e-14,
         "dense_arrays_empty": true
       },
       "source_report": "FMM検証結果.json"
@@ -214,14 +215,14 @@
       "detail": {
         "DOF": 384,
         "far_pairs": 232,
-        "seconds": 9.79378890991211,
+        "seconds": 7.648101091384888,
         "VBA_iterations": 47,
-        "VBA_residual": 3.993656324283546e-11,
-        "Python_residual": 3.9936811369117685e-11,
-        "operator_relative_max_difference": 1.3756545710585144e-14,
-        "boundary_u_max_difference_m": 1.5612511283791264e-17,
-        "boundary_t_max_difference_kPa": 7.34089178333619e-12,
-        "interior_stress_max_difference_kPa": 1.4210854715202004e-13,
+        "VBA_residual": 3.99365166269998e-11,
+        "Python_residual": 3.9936745370048735e-11,
+        "operator_relative_max_difference": 9.318048259370855e-15,
+        "boundary_u_max_difference_m": 1.3010426069826053e-17,
+        "boundary_t_max_difference_kPa": 4.2762460239487154e-12,
+        "interior_stress_max_difference_kPa": 1.1368683772161603e-13,
         "dense_arrays_empty": true
       },
       "source_report": "FMM検証結果.json"
@@ -232,14 +233,14 @@
       "detail": {
         "DOF": 36,
         "far_pairs": 0,
-        "seconds": 1.1059515476226807,
+        "seconds": 1.1293795108795166,
         "VBA_iterations": 17,
         "VBA_residual": 2.3070398058449435e-12,
-        "Python_residual": 2.307037527399967e-12,
-        "operator_relative_max_difference": 1.2179156692160662e-15,
-        "boundary_u_max_difference_m": 5.637851296924623e-18,
-        "boundary_t_max_difference_kPa": 3.9968028886505635e-14,
-        "interior_stress_max_difference_kPa": 8.526512829121202e-14,
+        "Python_residual": 2.3070014162994576e-12,
+        "operator_relative_max_difference": 1.361199865594427e-15,
+        "boundary_u_max_difference_m": 4.336808689942018e-18,
+        "boundary_t_max_difference_kPa": 3.8191672047105385e-14,
+        "interior_stress_max_difference_kPa": 4.718447854656915e-14,
         "dense_arrays_empty": true
       },
       "source_report": "FMM検証結果.json"
@@ -250,14 +251,14 @@
       "detail": {
         "DOF": 216,
         "far_pairs": 0,
-        "seconds": 8.801134824752808,
+        "seconds": 8.901303052902222,
         "VBA_iterations": 31,
         "VBA_residual": 5.319168063424792e-11,
-        "Python_residual": 1.865427267371955e-11,
-        "operator_relative_max_difference": 8.611894813011273e-15,
-        "boundary_u_max_difference_m": 2.6488273380254057e-13,
-        "boundary_t_max_difference_kPa": 5.109820269791647e-09,
-        "interior_stress_max_difference_kPa": 1.5741451753203961e-09,
+        "Python_residual": 1.865419552219727e-11,
+        "operator_relative_max_difference": 9.093202914357383e-15,
+        "boundary_u_max_difference_m": 2.648830590631923e-13,
+        "boundary_t_max_difference_kPa": 5.109785673550844e-09,
+        "interior_stress_max_difference_kPa": 1.574145258587123e-09,
         "dense_arrays_empty": true
       },
       "source_report": "FMM検証結果.json"
@@ -268,14 +269,14 @@
       "detail": {
         "DOF": 72,
         "far_pairs": 0,
-        "seconds": 2.1999518871307373,
+        "seconds": 2.271531581878662,
         "VBA_iterations": 24,
         "VBA_residual": 9.445134679952965e-11,
-        "Python_residual": 9.445148301523566e-11,
-        "operator_relative_max_difference": 1.2657492249473736e-15,
-        "boundary_u_max_difference_m": 8.673617379884035e-18,
-        "boundary_t_max_difference_kPa": 7.105427357601002e-14,
-        "interior_stress_max_difference_kPa": 1.7053025658242404e-13,
+        "Python_residual": 9.445167947064512e-11,
+        "operator_relative_max_difference": 1.361199865594427e-15,
+        "boundary_u_max_difference_m": 3.469446951953614e-18,
+        "boundary_t_max_difference_kPa": 5.684341886080802e-14,
+        "interior_stress_max_difference_kPa": 7.105427357601002e-14,
         "dense_arrays_empty": true
       },
       "source_report": "FMM検証結果.json"
@@ -286,14 +287,14 @@
       "detail": {
         "DOF": 432,
         "far_pairs": 0,
-        "seconds": 17.78972840309143,
+        "seconds": 18.404793739318848,
         "VBA_iterations": 38,
         "VBA_residual": 4.698376951693341e-11,
-        "Python_residual": 4.6983505161693605e-11,
-        "operator_relative_max_difference": 8.782706065662923e-15,
-        "boundary_u_max_difference_m": 1.214306433183765e-17,
-        "boundary_t_max_difference_kPa": 8.952838470577262e-13,
-        "interior_stress_max_difference_kPa": 2.2737367544323206e-13,
+        "Python_residual": 4.6983387912342313e-11,
+        "operator_relative_max_difference": 9.093202914357383e-15,
+        "boundary_u_max_difference_m": 8.239936510889834e-18,
+        "boundary_t_max_difference_kPa": 8.100187187665142e-13,
+        "interior_stress_max_difference_kPa": 1.4210854715202004e-13,
         "dense_arrays_empty": true
       },
       "source_report": "FMM検証結果.json"
@@ -304,14 +305,14 @@
       "detail": {
         "DOF": 576,
         "far_pairs": 56,
-        "seconds": 49.23354172706604,
+        "seconds": 46.570507526397705,
         "VBA_iterations": 30,
         "VBA_residual": 5.933532978709796e-11,
-        "Python_residual": 5.933534735458022e-11,
-        "operator_relative_max_difference": 2.307194918143686e-14,
-        "boundary_u_max_difference_m": 6.5052130349130266e-18,
-        "boundary_t_max_difference_kPa": 2.6574298317427747e-12,
-        "interior_stress_max_difference_kPa": 5.684341886080802e-14,
+        "Python_residual": 5.933543971645254e-11,
+        "operator_relative_max_difference": 2.2927878133916728e-14,
+        "boundary_u_max_difference_m": 7.15573433840433e-18,
+        "boundary_t_max_difference_kPa": 2.4300561562995426e-12,
+        "interior_stress_max_difference_kPa": 1.2789769243681803e-13,
         "dense_arrays_empty": true
       },
       "source_report": "FMM検証結果.json"
@@ -322,14 +323,14 @@
       "detail": {
         "DOF": 1224,
         "far_pairs": 32,
-        "seconds": 88.50675249099731,
+        "seconds": 83.82309222221375,
         "VBA_iterations": 45,
         "VBA_residual": 4.5556880390079214e-11,
-        "Python_residual": 4.555736280442097e-11,
-        "operator_relative_max_difference": 3.85811647126499e-14,
-        "boundary_u_max_difference_m": 1.3183898417423734e-16,
-        "boundary_t_max_difference_kPa": 3.9522309036588155e-12,
-        "interior_stress_max_difference_kPa": 4.689582056016661e-13,
+        "Python_residual": 4.555710793062107e-11,
+        "operator_relative_max_difference": 3.8785700237943316e-14,
+        "boundary_u_max_difference_m": 9.71445146547012e-17,
+        "boundary_t_max_difference_kPa": 2.2272322874883344e-12,
+        "interior_stress_max_difference_kPa": 1.2789769243681803e-13,
         "dense_arrays_empty": true
       },
       "source_report": "FMM検証結果.json"
@@ -340,14 +341,14 @@
       "detail": {
         "DOF": 144,
         "far_pairs": 4,
-        "seconds": 1.0238993167877197,
-        "VBA_iterations": 38,
-        "VBA_residual": 4.028168883081644e-18,
-        "Python_residual": 8.682957462832365e-11,
-        "operator_relative_max_difference": 8.969109386847025e-15,
+        "seconds": 0.9520812034606934,
+        "VBA_iterations": 37,
+        "VBA_residual": 3.546867570949791e-18,
+        "Python_residual": 8.778899576523887e-11,
+        "operator_relative_max_difference": 6.840078370777279e-15,
         "boundary_u_max_difference_m": 0.0,
-        "boundary_t_max_difference_kPa": 1.9123568043965158e-12,
-        "interior_stress_max_difference_kPa": 6.400521698352791e-15,
+        "boundary_t_max_difference_kPa": 1.975119403958185e-12,
+        "interior_stress_max_difference_kPa": 5.612993996332796e-15,
         "dense_arrays_empty": true
       },
       "source_report": "FMM検証結果.json"
@@ -358,14 +359,14 @@
       "detail": {
         "DOF": 144,
         "far_pairs": 0,
-        "seconds": 4.337849855422974,
+        "seconds": 4.478740692138672,
         "VBA_iterations": 26,
         "VBA_residual": 4.11854216191127e-18,
-        "Python_residual": 5.7805936017168326e-11,
-        "operator_relative_max_difference": 5.168308160460029e-15,
+        "Python_residual": 5.379608703507566e-11,
+        "operator_relative_max_difference": 5.1683081604600275e-15,
         "boundary_u_max_difference_m": 0.0,
-        "boundary_t_max_difference_kPa": 3.0795159716311197e-13,
-        "interior_stress_max_difference_kPa": 1.0927699151859765e-14,
+        "boundary_t_max_difference_kPa": 3.774007671005702e-13,
+        "interior_stress_max_difference_kPa": 1.2501617110982874e-14,
         "dense_arrays_empty": true
       },
       "source_report": "FMM検証結果.json"
@@ -504,7 +505,7 @@
         "converged": false,
         "true_relative_residual": 0.7440683680138783,
         "DOF": 288,
-        "seconds": 0.986328125,
+        "seconds": 1,
         "operators_reused": false,
         "local_refinement_levels": 0,
         "interface_displacement_jump_max": 0,
@@ -624,7 +625,7 @@
       "test": "closest point near 2D_RECT",
       "status": "PASS",
       "detail": {
-        "max_distance_difference_m": 2.220446049250313e-16
+        "max_distance_difference_m": 0.0
       },
       "source_report": "境界近傍・入出力検証結果.json"
     },
@@ -632,9 +633,9 @@
       "test": "near-boundary adaptive fields 2D_RECT",
       "status": "PASS",
       "detail": {
-        "stress_max_difference_kPa": 4.874323167314287e-12,
+        "stress_max_difference_kPa": 6.792788553866558e-12,
         "converged": true,
-        "seconds": 0.0697331428527832
+        "seconds": 0.08578944206237793
       },
       "source_report": "境界近傍・入出力検証結果.json"
     },
@@ -650,9 +651,9 @@
       "test": "near-boundary adaptive fields 2D_CIRCLE",
       "status": "PASS",
       "detail": {
-        "stress_max_difference_kPa": 2.1760371282653068e-13,
+        "stress_max_difference_kPa": 2.4158453015843406e-13,
         "converged": true,
-        "seconds": 0.04214811325073242
+        "seconds": 0.0531153678894043
       },
       "source_report": "境界近傍・入出力検証結果.json"
     },
@@ -668,9 +669,9 @@
       "test": "near-boundary adaptive fields 3D_BOX",
       "status": "PASS",
       "detail": {
-        "stress_max_difference_kPa": 6.821210263296962e-13,
+        "stress_max_difference_kPa": 6.679101716144942e-13,
         "converged": true,
-        "seconds": 6.287060976028442
+        "seconds": 6.1175830364227295
       },
       "source_report": "境界近傍・入出力検証結果.json"
     },
@@ -678,7 +679,7 @@
       "test": "closest point near 3D_SPHERE",
       "status": "PASS",
       "detail": {
-        "max_distance_difference_m": 2.220446049250313e-16
+        "max_distance_difference_m": 1.1102230246251565e-16
       },
       "source_report": "境界近傍・入出力検証結果.json"
     },
@@ -686,9 +687,9 @@
       "test": "near-boundary adaptive fields 3D_SPHERE",
       "status": "PASS",
       "detail": {
-        "stress_max_difference_kPa": 7.105427357601002e-13,
+        "stress_max_difference_kPa": 6.679101716144942e-13,
         "converged": true,
-        "seconds": 8.747220516204834
+        "seconds": 8.637700319290161
       },
       "source_report": "境界近傍・入出力検証結果.json"
     },
@@ -696,7 +697,7 @@
       "test": "VBA solve/export/import 2D",
       "status": "PASS",
       "detail": {
-        "relative_residual": 5.833892704377359e-10,
+        "relative_residual": 5.833893412649843e-10,
         "CSV_schema": "Python compatible"
       },
       "source_report": "境界近傍・入出力検証結果.json"
@@ -716,8 +717,8 @@
       "detail": {
         "size_m": 0.001,
         "E_kPa": 30000000.0,
-        "sxx_kPa": 99.99999999532328,
-        "status": "OK: 96 DOF / residual=6.0285001483075916E-10"
+        "sxx_kPa": 99.9999999953233,
+        "status": "OK: 96 DOF / residual=6.0284992896776084E-10"
       },
       "source_report": "境界近傍・入出力検証結果.json"
     },
@@ -955,7 +956,7 @@
       "status": "PASS",
       "detail": {
         "min_self_distance_m": 4.596323321948148e-14,
-        "residual": 4.422481705569828e-11,
+        "residual": 4.42247847068668e-11,
         "operator_max_difference": 0.0
       },
       "source_report": "issue1_regression.json"
@@ -1307,9 +1308,9 @@
       "test": "FMM reuse agrees with independent rebuild after load reversal",
       "status": "PASS",
       "detail": {
-        "first_s": 3.3631485999999313,
-        "reused_s": 1.6561240000000907,
-        "rebuilt_s": 3.282224099999894
+        "first_s": 3.1982293999999456,
+        "reused_s": 1.6071128000003227,
+        "rebuilt_s": 3.175074899999345
       },
       "source_report": "refinement_regression.json"
     },
@@ -1357,6 +1358,51 @@
         "dof": 576
       },
       "source_report": "refinement_regression.json"
+    },
+    {
+      "test": "closed concave CSV replaces only its POLYGON and solves",
+      "status": "PASS",
+      "detail": {
+        "vertices": 6
+      },
+      "source_report": "geometry_regression.json"
+    },
+    {
+      "test": "invalid contour leaves every row and current solution unchanged",
+      "status": "PASS",
+      "detail": {
+        "cases": 4
+      },
+      "source_report": "geometry_regression.json"
+    },
+    {
+      "test": "3-to-4 interface merged into six exact segments versus Python",
+      "status": "PASS",
+      "detail": {
+        "dof": 210
+      },
+      "source_report": "geometry_regression.json"
+    },
+    {
+      "test": "Excel common interface to two-layer hydraulic and mechanical solution",
+      "status": "PASS",
+      "detail": {
+        "discharge_m2_s": 6.666666666666643e-06,
+        "residual": 3.0576023856101345e-11
+      },
+      "source_report": "geometry_regression.json"
+    },
+    {
+      "test": "local refinement after interface alignment remains conforming",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "geometry_regression.json"
+    },
+    {
+      "test": "mismatched endpoints and post-alignment element budget rejected",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "geometry_regression.json"
     },
     {
       "test": "final FMM workbook native sheets, buttons and selectors",

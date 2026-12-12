@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 import sys,json,time,zipfile
 import numpy as np
@@ -91,7 +92,7 @@ def main():
         op.Range('B53').Value2=1;rejected=str(run(app,book,'API_Solve'));assert rejected.startswith('ERROR:') and 'メモリ' in rejected;record('FMM model memory rejection before near allocation',rejected)
         op.Range('B53').Value2=512
         good(app,book,'API_Sample','3D_BOX');op.Range('B49').Value2=7;rejected=str(run(app,book,'API_Solve'));assert rejected.startswith('ERROR:');record('3D p upper bound',rejected)
-        report=dict(test_count=len(tests),all_passed=True,tests=tests);(OUT/'演算選択・出力検証結果.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+        report=dict(verified_on=date.today().isoformat(),test_count=len(tests),all_passed=True,tests=tests);(OUT/'演算選択・出力検証結果.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8', newline='\n')
         print('ALL PASSED',len(tests),flush=True)
     finally:
         app.EnableEvents=False

@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 import sys,json,time,csv
 import numpy as np
@@ -60,8 +61,8 @@ def main():
         status=good(app,book,'API_Solve');row=book.Worksheets('内点結果').Range('A6:Q6').Value2[0]
         np.testing.assert_allclose(row[8:14],[100,0,30,0,0,0],atol=.001)
         record('geometry/material scaling',{'size_m':.001,'E_kPa':3e7,'sxx_kPa':row[8],'status':status})
-        report=dict(test_count=len(tests),all_passed=True,tests=tests)
-        (OUT/'境界近傍・入出力検証結果.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+        report=dict(verified_on=date.today().isoformat(),test_count=len(tests),all_passed=True,tests=tests)
+        (OUT/'境界近傍・入出力検証結果.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8', newline='\n')
         print('ALL PASSED',len(tests),flush=True)
     finally:
         app.EnableEvents=False
