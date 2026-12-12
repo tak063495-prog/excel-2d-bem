@@ -12,7 +12,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 items = []
 seen = set()
 reports = ['FMM検証結果.json', 'FMM大規模検証結果.json', 'FMM3D二次要素検証結果.json',
-           '演算選択・出力検証結果.json', '境界近傍・入出力検証結果.json', '再確認検証結果.json', 'issue1_regression.json', 'accuracy_regression.json', 'field_view_regression.json']
+           '演算選択・出力検証結果.json', '境界近傍・入出力検証結果.json', '再確認検証結果.json', 'issue1_regression.json', 'accuracy_regression.json', 'field_view_regression.json', 'refinement_regression.json']
 for filename in reports:
     data = json.loads((OUT / filename).read_text(encoding='utf-8'))
     assert data['all_passed']
@@ -63,7 +63,7 @@ def main():
             bindings.append(str(shape.OnAction))
         assert len(bindings) == 8 and 'BEM_Solve' in bindings
         assert op.Range('B13').Value2 == 'fmm' and op.Range('B58').Value2 == 'gmres'
-        for cell in ['B13', 'B58', 'B59']:
+        for cell in ['B13', 'B58', 'B59', 'B63', 'B64']:
             assert op.Range(cell).Validation.Type == 3
         record('final FMM workbook native sheets, buttons and selectors', {'sheets': 17, 'buttons': 8, 'macro_format': 52})
 

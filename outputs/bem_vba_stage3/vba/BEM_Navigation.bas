@@ -24,7 +24,7 @@ End Sub
 Public Sub PanelButton(ByVal target As Range, ByVal action As String, ByVal caption As String, ByVal bg As Long)
     Dim b As shape, s As Worksheet: Set s = target.parent
     On Error Resume Next: s.shapes("Go_" & action).Delete: On Error GoTo 0
-    Set b = s.shapes.AddShape(msoShapeRoundedRectangle, target.left + 3, target.Top + 2, target.Width - 6, target.height - 4)
+    Set b = s.shapes.AddShape(msoShapeRoundedRectangle, target.left + 3, target.Top + 2, target.width - 6, target.height - 4)
     With b
         .name = "Go_" & action: .OnAction = action: .AlternativeText = caption
         .Adjustments.item(1) = 0.12: .Fill.ForeColor.RGB = bg: .Line.Visible = msoFalse: .Shadow.Visible = msoFalse
@@ -144,6 +144,21 @@ Public Sub SetupNavigation()
         PanelText .Range("A15:B15"), "02    計算の状態", navy, vbWhite, True
         PanelText .Range("D15"), "実行メニュー", navy, vbWhite, True
         PanelText .Range("A33:D33"), "03    詳細設定    /    積分精度と計算上限", navy, vbWhite, True
+        .rows("62:64").RowHeight = 21
+        PanelText .Range("A62:D62"), "05    局所細分化と繰り返し解析", navy, vbWhite, True
+        .Range("A63").Value2 = "2D 局所細分化の段階"
+        .Range("A64").Value2 = "演算子を再利用"
+        .Range("D63").Value2 = "0 は一様分割。1～4 は評価点に近い境界を段階的に細分化"
+        .Range("D64").Value2 = "1 で有効。境界条件の数値だけを変えた再解析を短縮"
+        .Range("A63:D64").Font.name = "Yu Gothic": .Range("A63:D64").Font.Size = 10
+        .Range("A63:A64").interior.color = fog: .Range("A63:A64").Font.color = ink
+        .Range("B63:B64").interior.color = RGB(255, 243, 203): .Range("B63:B64").Font.color = RGB(13, 70, 144)
+        .Range("D63:D64").Font.color = muted: .Range("D63:D64").ShrinkToFit = True
+        .Range("B63:B64").Validation.Delete
+        .Range("B63").Validation.Add xlValidateList, xlValidAlertStop, xlBetween, "0,1,2,3,4"
+        .Range("B64").Validation.Add xlValidateList, xlValidAlertStop, xlBetween, "0,1"
+        If IsEmpty(.Range("B63").Value2) Then .Range("B63").Value2 = 0
+        If IsEmpty(.Range("B64").Value2) Then .Range("B64").Value2 = 1
         PanelText .Range("A48:D48"), "04    詳細設定    /    FMM・GMRES", navy, vbWhite, True
         .Range("A5:A13,A16:A23,A34:A43,A49:A61").interior.color = fog
         .Range("D5:D13,D34:D43,D49:D61").Font.color = muted
@@ -158,11 +173,11 @@ Public Sub SetupNavigation()
         For i = .shapes.count To 1 Step -1
             If left$(.shapes(i).OnAction, 4) = "BEM_" Then .shapes(i).Delete
         Next i
-        w = .Range("D16").Width / 2
+        w = .Range("D16").width / 2
         For i = 0 To UBound(actions)
             PanelButton .Cells(16 + (i \ 2) * 2, 4).Resize(2, 1), CStr(actions(i)), CStr(labels(i)), IIf(i = 2, teal, IIf(i > 5, muted, sky))
             Set b = .shapes("Go_" & actions(i))
-            b.Width = w - 8: b.left = .Range("D16").left + (i Mod 2) * w + 4
+            b.width = w - 8: b.left = .Range("D16").left + (i Mod 2) * w + 4
         Next i
         PanelText .Range("A25:D25"), "サンプルの読込は入力を置き換えます。編集中のモデルは先に別名で保存してください。", RGB(255, 245, 222), RGB(115, 71, 22)
         For Each item In Array(26, 27, 28, 30, 45, 46)

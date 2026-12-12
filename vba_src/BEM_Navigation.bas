@@ -144,6 +144,21 @@ Public Sub SetupNavigation()
         PanelText .Range("A15:B15"), "02    計算の状態", navy, vbWhite, True
         PanelText .Range("D15"), "実行メニュー", navy, vbWhite, True
         PanelText .Range("A33:D33"), "03    詳細設定    /    積分精度と計算上限", navy, vbWhite, True
+        .Rows("62:64").RowHeight = 21
+        PanelText .Range("A62:D62"), "05    局所細分化と繰り返し解析", navy, vbWhite, True
+        .Range("A63").Value2 = "2D 局所細分化の段階"
+        .Range("A64").Value2 = "演算子を再利用"
+        .Range("D63").Value2 = "0 は一様分割。1～4 は評価点に近い境界を段階的に細分化"
+        .Range("D64").Value2 = "1 で有効。境界条件の数値だけを変えた再解析を短縮"
+        .Range("A63:D64").Font.Name = "Yu Gothic": .Range("A63:D64").Font.Size = 10
+        .Range("A63:A64").Interior.Color = fog: .Range("A63:A64").Font.Color = ink
+        .Range("B63:B64").Interior.Color = RGB(255, 243, 203): .Range("B63:B64").Font.Color = RGB(13, 70, 144)
+        .Range("D63:D64").Font.Color = muted: .Range("D63:D64").ShrinkToFit = True
+        .Range("B63:B64").Validation.Delete
+        .Range("B63").Validation.Add xlValidateList, xlValidAlertStop, xlBetween, "0,1,2,3,4"
+        .Range("B64").Validation.Add xlValidateList, xlValidAlertStop, xlBetween, "0,1"
+        If IsEmpty(.Range("B63").Value2) Then .Range("B63").Value2 = 0
+        If IsEmpty(.Range("B64").Value2) Then .Range("B64").Value2 = 1
         PanelText .Range("A48:D48"), "04    詳細設定    /    FMM・GMRES", navy, vbWhite, True
         .Range("A5:A13,A16:A23,A34:A43,A49:A61").Interior.Color = fog
         .Range("D5:D13,D34:D43,D49:D61").Font.Color = muted

@@ -15,7 +15,7 @@ Public Sub SetupFieldView(ByVal s As Worksheet)
         .Range("A1:AN32").UnMerge: .Range("A1:AN32").Clear
         .Columns("A:AN").ColumnWidth = 3.3: .Columns("A").ColumnWidth = 2
         .rows("1:32").RowHeight = 20: .rows(2).RowHeight = 29: .rows(4).RowHeight = 29
-        .rows("8:25").RowHeight = .Range("B8").Width
+        .rows("8:25").RowHeight = .Range("B8").width
         .Range("A1:AN32").interior.color = vbWhite
         PanelText .Range("B2:AM2"), "‰ž—Í•ª•z‚Æ•ÏŒ`    /    XY –Ê", navy, vbWhite, True
         .Range("B2:AM2").Font.Size = 14
@@ -103,8 +103,8 @@ Private Sub DrawDisplacements(ByVal sr As CSolveRegion, ByVal s As Worksheet, By
     Dim outline As Boolean, hint As String, dx As Double, dy As Double
     With s.Range("V8:AM25")
         .interior.color = RGB(244, 248, 251)
-        x0 = .left + .Width / 2: y0 = .Top + .height / 2
-        units = 0.76 * MinDouble(.Width, .height) / span
+        x0 = .left + .width / 2: y0 = .Top + .height / 2
+        units = 0.76 * MinDouble(.width, .height) / span
     End With
     outline = (sr.Ref.dimension = 2 And sr.Ref.elements.count <= 400)
     If outline Then
@@ -200,8 +200,8 @@ Private Sub PlotGrid(ByVal sr As CSolveRegion, ByVal s As Worksheet, ByVal n As 
             cell.interior.color = Palette(t)
             If Not IsEmpty(data(index, 11)) Then
                 angle = data(index, 11) * PI / 180
-                x = cell.left + cell.Width / 2: y = cell.Top + cell.height / 2
-                dx = cell.Width * 0.31 * Cos(angle): dy = cell.height * 0.31 * Sin(angle)
+                x = cell.left + cell.width / 2: y = cell.Top + cell.height / 2
+                dx = cell.width * 0.31 * Cos(angle): dy = cell.height * 0.31 * Sin(angle)
                 Stroke s, x - dx, y + dy, x + dx, y - dy, RGB(21, 52, 75), False, 1.4
             End If
         ElseIf data(index, 13) = "Ï•ª–¢’B" Then

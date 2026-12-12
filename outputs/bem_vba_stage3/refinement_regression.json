@@ -1,0 +1,54 @@
+{
+  "verified_on": "2026-12-13",
+  "all_passed": true,
+  "tests": [
+    {
+      "test": "FMM reuse agrees with independent rebuild after load reversal",
+      "status": "PASS",
+      "detail": {
+        "first_s": 3.3631485999999313,
+        "reused_s": 1.6561240000000907,
+        "rebuilt_s": 3.282224099999894
+      }
+    },
+    {
+      "test": "operator cache excludes changed order, BC type, material or mesh",
+      "status": "PASS",
+      "detail": {}
+    },
+    {
+      "test": "near-point bisection, nested comparison and dense reuse",
+      "status": "PASS",
+      "detail": {
+        "before": 16,
+        "after": 20
+      }
+    },
+    {
+      "test": "element budget and unsupported depth rejected, retry valid",
+      "status": "PASS",
+      "detail": {}
+    },
+    {
+      "test": "opposite interface elements split in lockstep",
+      "status": "PASS",
+      "detail": {
+        "pairs": 8
+      }
+    },
+    {
+      "test": "quadratic circle stays closed after local refinement",
+      "status": "PASS",
+      "detail": {
+        "elements": 16
+      }
+    },
+    {
+      "test": "3D FMM far and near product versus Python",
+      "status": "PASS",
+      "detail": {
+        "dof": 576
+      }
+    }
+  ]
+}

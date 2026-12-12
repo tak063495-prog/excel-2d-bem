@@ -87,18 +87,18 @@ Public Function DivisionFromSize(ByVal row As Long, ByVal col As Long, ByVal rat
     End If
 End Function
 
-Public Function InputFingerprint() As String
+Public Function InputFingerprint(Optional ByVal omitLoads As Boolean = False) As String
     Dim name As Variant, s As Worksheet, data As Variant, nr As Long, nc As Long, i As Long, j As Long
     Dim parts As Collection: Set parts = New Collection
     data = WS("操作").Range("B5:B13").Value2
     For i = 1 To UBound(data, 1)
         If IsError(data(i, 1)) Then Fail "操作シートにセルエラーがあります。"
-        parts.Add JQuote(CStr(data(i, 1)))
+        If VarType(data(i, 1)) = vbDouble Then parts.Add JNum(CDbl(data(i, 1))) Else parts.Add JQuote(CStr(data(i, 1)))
     Next i
-    data = WS("操作").Range("B34:B61").Value2
+    data = WS("操作").Range("B34:B64").Value2
     For i = 1 To UBound(data, 1)
         If IsError(data(i, 1)) Then Fail "解析設定にセルエラーがあります。"
-        parts.Add JQuote(CStr(data(i, 1)))
+        If VarType(data(i, 1)) = vbDouble Then parts.Add JNum(CDbl(data(i, 1))) Else parts.Add JQuote(CStr(data(i, 1)))
     Next i
     For Each name In Array("材料", "領域", "輪郭2D", "境界条件", "接合", "評価点")
         Set s = WS(CStr(name))
@@ -114,7 +114,13 @@ Public Function InputFingerprint() As String
             For i = 1 To UBound(data, 1)
                 For j = 1 To nc
                     If IsError(data(i, j)) Then Fail CStr(name) & ": セルエラーがあります。"
-                    parts.Add JQuote(CStr(data(i, j)))
+                    If omitLoads And name = "境界条件" And (j = 4 Or j = 6 Or j = 8) Then
+                        parts.Add "null"
+                    ElseIf VarType(data(i, j)) = vbDouble Then
+                        parts.Add JNum(CDbl(data(i, j)))
+                    Else
+                        parts.Add JQuote(CStr(data(i, j)))
+                    End If
                 Next j
                 parts.Add ";"
             Next i
@@ -128,7 +134,7 @@ Public Sub BuildModels(Optional ByVal refinement As Long = 1)
     Dim r As CBemRegion, v As Variant, h As Double, d As Long, order As Long, state As String
     Dim estimate As Double, count As Double, cap As Double, nx As Long, ny As Long, nz As Long
     Dim corners As Variant, i As Long, span As Variant, lower As Variant, upper As Variant
-    Dim fingerprint As String, description As String, errnum As Long
+    Dim fingerprint As String, description As String, errnum As Long, localLevels As Long, baseFactor As Long
     On Error GoTo Failed
     d = CurrentDimension(): order = CurrentOrder(): h = MeshSize()
     state = TextAt(WS("操作"), 6, 2)
@@ -136,6 +142,9 @@ Public Sub BuildModels(Optional ByVal refinement As Long = 1)
     cap = NumberAt(WS("操作"), 9, 2)
     If cap <> Fix(cap) Or cap < 4 Or cap > 100000 Then Fail "最大要素数は4～100000の整数です。"
     fingerprint = InputFingerprint()
+    localLevels = IntegerSetting(63, 0, 0, 4)
+    If d <> 2 And localLevels > 0 Then Fail "局所細分化は2Dのみです。操作 B63 を0にしてください。"
+    baseFactor = IIf(localLevels > 0, 1, refinement)
     Set mats = CreateObject("Scripting.Dictionary"): Set newModels = CreateObject("Scripting.Dictionary")
     Set s = WS("材料")
     For row = FIRST_ROW To LastRow(s, 4)
@@ -199,7 +208,7 @@ Public Sub BuildModels(Optional ByVal refinement As Long = 1)
             For i = 0 To d - 1
                 If Abs(r.origin(i)) > r.ModelScale * 100000000 Then Fail r.RegionName & ": 原点をモデルの近くに移してください（丸め誤差対策）。"
             Next i
-            If refinement = 2 Then
+            If baseFactor = 2 Then
                 nx = nx * 2: ny = ny * 2: nz = nz * 2
                 If d = 2 Then
                     count = count * 2
@@ -216,13 +225,20 @@ Public Sub BuildModels(Optional ByVal refinement As Long = 1)
     Next row
     If newModels.count = 0 Then Fail "少なくとも1領域を入力してください。"
     For Each v In newModels.keys
-        Set r = newModels(v): GenerateGeometry r, refinement
+        Set r = newModels(v): GenerateGeometry r, baseFactor
     Next v
     'Only commit models after geometry generation; failed later checks invalidate the in-memory model.
     Set Models = newModels
     ReadBoundaryRules
     MatchInterfaces
     ReadEvaluationPoints
+    For i = 1 To localLevels
+        If Not RefineLocal2D(CLng(cap), False) Then Exit For
+        MatchInterfaces
+    Next i
+    If localLevels > 0 And refinement = 2 Then
+        If RefineLocal2D(CLng(cap), True) Then MatchInterfaces
+    End If
     CheckRigidModes
     MeshFingerprint = fingerprint
     Exit Sub

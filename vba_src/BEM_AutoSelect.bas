@@ -50,7 +50,9 @@ Public Sub SelectOperator(ByVal sr As CSolveRegion, ByRef remainingMB As Double)
     If selected = "auto" Then
         If Not denseAllowed Then
             selected = "fmm"
-        ElseIf Not fmmAllowed Then
+        ElseIf Not fmmAllowed Or plan.FarCount = 0 Then
+            'Without far interactions FMM stores the full near matrix plus a tree.
+            'Avoid a noisy timing decision when the dense operator fits.
             selected = "dense"
         Else
             Application.StatusBar = "演算方式の実測選択 " & sr.Ref.RegionName: DoEvents

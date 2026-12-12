@@ -56,7 +56,7 @@ def compare_solution(app, book, name, mixed=False):
         np.testing.assert_allclose(gotu, u, rtol=5e-6, atol=1e-9)
         np.testing.assert_allclose(gott, t, rtol=5e-6, atol=3e-5)
         maxu = max(maxu, float(np.max(abs(gotu-u)))); maxt = max(maxt, float(np.max(abs(gott-t))))
-        assert desired[r['name']] == r['op'].stats()['backend']
+        assert desired[r['name']] == r['op'].stats()['backend'], (desired, r['name'], r['op'].stats()['backend'])
     record(name, dict(DOF=n*d, backends=desired, residual=state['residual'], max_u_difference_m=maxu, max_t_difference_kPa=maxt))
     return state
 

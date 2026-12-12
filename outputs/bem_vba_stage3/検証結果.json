@@ -4,15 +4,16 @@
     "FMM検証結果.json": "2026-10-09",
     "FMM大規模検証結果.json": "2026-10-09",
     "FMM3D二次要素検証結果.json": "2026-10-09",
-    "演算選択・出力検証結果.json": "2026-10-09",
+    "演算選択・出力検証結果.json": null,
     "境界近傍・入出力検証結果.json": "2026-10-09",
     "再確認検証結果.json": "2026-12-13",
     "issue1_regression.json": "2026-10-09",
     "accuracy_regression.json": "2026-12-13",
-    "field_view_regression.json": "2026-12-13"
+    "field_view_regression.json": "2026-12-13",
+    "refinement_regression.json": "2026-12-13"
   },
   "excel_version": "16.0",
-  "pass_count": 131,
+  "pass_count": 138,
   "all_passed": true,
   "tests": [
     {
@@ -404,7 +405,7 @@
       "status": "PASS",
       "detail": {
         "selected": "fmm",
-        "residual": 2.9614822561861546e-11,
+        "residual": 2.961484535628107e-11,
         "iterations": 32
       },
       "source_report": "演算選択・出力検証結果.json"
@@ -501,9 +502,11 @@
         "error_code": "LINEAR_SOLVE_TOLERANCE_UNMET",
         "residual_normalization": "RHS; absolute-term scale when RHS is below arithmetic roundoff",
         "converged": false,
-        "true_relative_residual": 0.7440683680138784,
+        "true_relative_residual": 0.7440683680138783,
         "DOF": 288,
-        "seconds": 1.0703125,
+        "seconds": 0.986328125,
+        "operators_reused": false,
+        "local_refinement_levels": 0,
         "interface_displacement_jump_max": 0,
         "interface_traction_imbalance_max": 0
       },
@@ -727,9 +730,9 @@
           "left": "dense",
           "right": "fmm"
         },
-        "residual": 9.493188615832416e-11,
-        "max_u_difference_m": 3.382710778154774e-17,
-        "max_t_difference_kPa": 1.3215206706718163e-11
+        "residual": 9.493241375014357e-11,
+        "max_u_difference_m": 2.688821387764051e-17,
+        "max_t_difference_kPa": 1.0913936421275139e-11
       },
       "source_report": "再確認検証結果.json"
     },
@@ -741,9 +744,9 @@
         "backends": {
           "block": "fmm"
         },
-        "residual": 6.813887134588154e-11,
-        "max_u_difference_m": 3.385464651672887e-13,
-        "max_t_difference_kPa": 4.2058843519043876e-08
+        "residual": 6.813896071732786e-11,
+        "max_u_difference_m": 3.3854906725250267e-13,
+        "max_t_difference_kPa": 4.205892878417217e-08
       },
       "source_report": "再確認検証結果.json"
     },
@@ -755,9 +758,9 @@
         "backends": {
           "block": "fmm"
         },
-        "residual": 7.271099097987504e-11,
-        "max_u_difference_m": 1.5439038936193583e-16,
-        "max_t_difference_kPa": 2.1641166793591913e-12
+        "residual": 7.271075432660445e-11,
+        "max_u_difference_m": 1.3183898417423734e-16,
+        "max_t_difference_kPa": 1.7127656775665937e-12
       },
       "source_report": "再確認検証結果.json"
     },
@@ -769,9 +772,9 @@
         "backends": {
           "block": "fmm"
         },
-        "residual": 9.050781190108265e-11,
+        "residual": 9.050794223186145e-11,
         "max_u_difference_m": 5.715407314088594e-12,
-        "max_t_difference_kPa": 4.014241028471588e-08
+        "max_t_difference_kPa": 4.01423392304423e-08
       },
       "source_report": "再確認検証結果.json"
     },
@@ -1035,9 +1038,9 @@
       "test": "low FMM order flagged despite small residual",
       "status": "PASS",
       "detail": {
-        "sxx_kPa": 101.25620199781758,
-        "force_ratio_max": 1.8569894937601972e-05,
-        "moment_ratio_max": 1.8154976852452267e-05,
+        "sxx_kPa": 101.25620199781753,
+        "force_ratio_max": 1.856989493772199e-05,
+        "moment_ratio_max": 1.815497685239139e-05,
         "balance_tolerance": 0.0001,
         "balance_passed": true,
         "relative_tolerance": 0.001,
@@ -1046,16 +1049,16 @@
           "p": 4,
           "mesh_factor": 1,
           "dof": 384,
-          "max_du_m": 3.7134966435343076e-05,
-          "max_ds_kPa": 1.2533785726943734
+          "max_du_m": 3.713496643534264e-05,
+          "max_ds_kPa": 1.253378572694288
         },
         "mesh": {
           "status": "review",
           "p": 2,
           "mesh_factor": 2,
           "dof": 768,
-          "max_du_m": 1.1334391145017414e-05,
-          "max_ds_kPa": 0.4940495127381661
+          "max_du_m": 1.1334391145017848e-05,
+          "max_ds_kPa": 0.49404951273816305
         }
       },
       "source_report": "accuracy_regression.json"
@@ -1064,8 +1067,8 @@
       "test": "high-order FMM and doubled mesh",
       "status": "PASS",
       "detail": {
-        "force_ratio_max": 9.706829650282107e-10,
-        "moment_ratio_max": 4.927753944876411e-10,
+        "force_ratio_max": 9.706832204586405e-10,
+        "moment_ratio_max": 4.927755931190438e-10,
         "balance_tolerance": 0.0001,
         "balance_passed": true,
         "relative_tolerance": 0.001,
@@ -1074,16 +1077,16 @@
           "p": 8,
           "mesh_factor": 1,
           "dof": 384,
-          "max_du_m": 1.9739333735266373e-10,
-          "max_ds_kPa": 9.67236149973516e-06
+          "max_du_m": 1.9739333756950417e-10,
+          "max_ds_kPa": 9.672361503287874e-06
         },
         "mesh": {
           "status": "within_tolerance",
           "p": 6,
           "mesh_factor": 2,
           "dof": 768,
-          "max_du_m": 3.110351241863464e-09,
-          "max_ds_kPa": 0.00025164692719670256
+          "max_du_m": 3.110351240887682e-09,
+          "max_ds_kPa": 0.00025164692729617855
         }
       },
       "source_report": "accuracy_regression.json"
@@ -1216,8 +1219,8 @@
       "test": "maximum order does not silently pass",
       "status": "PASS",
       "detail": {
-        "force_ratio_max": 2.882334781414056e-12,
-        "moment_ratio_max": 1.0669850984724009e-12,
+        "force_ratio_max": 2.8822473118165374e-12,
+        "moment_ratio_max": 1.0670210502945664e-12,
         "balance_tolerance": 0.0001,
         "balance_passed": true,
         "relative_tolerance": 0.001,
@@ -1229,8 +1232,8 @@
           "p": 8,
           "mesh_factor": 2,
           "dof": 192,
-          "max_du_m": 1.293062878993112e-14,
-          "max_ds_kPa": 1.0214935564079042e-09
+          "max_du_m": 1.2930195109062126e-14,
+          "max_ds_kPa": 1.021500217746052e-09
         }
       },
       "source_report": "accuracy_regression.json"
@@ -1252,15 +1255,15 @@
           0.5,
           0.5,
           0.0,
-          0.0015166665176119462,
-          -0.0006500002086718826,
-          99.99999611979896,
-          -9.79077200047307e-06,
-          7.525937475438838e-07,
-          99.99999611979896,
-          -9.790772004691917e-06,
-          4.312044287353433e-07,
-          0.0016500841181341752,
+          0.0015166665176119458,
+          -0.0006500002086718831,
+          99.99999611979898,
+          -9.790772010798143e-06,
+          7.525937359975643e-07,
+          99.99999611979898,
+          -9.790772011797344e-06,
+          4.312044221197898e-07,
+          0.001650084118134175,
           "OK"
         ]
       },
@@ -1301,6 +1304,61 @@
       "source_report": "field_view_regression.json"
     },
     {
+      "test": "FMM reuse agrees with independent rebuild after load reversal",
+      "status": "PASS",
+      "detail": {
+        "first_s": 3.3631485999999313,
+        "reused_s": 1.6561240000000907,
+        "rebuilt_s": 3.282224099999894
+      },
+      "source_report": "refinement_regression.json"
+    },
+    {
+      "test": "operator cache excludes changed order, BC type, material or mesh",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "refinement_regression.json"
+    },
+    {
+      "test": "near-point bisection, nested comparison and dense reuse",
+      "status": "PASS",
+      "detail": {
+        "before": 16,
+        "after": 20
+      },
+      "source_report": "refinement_regression.json"
+    },
+    {
+      "test": "element budget and unsupported depth rejected, retry valid",
+      "status": "PASS",
+      "detail": {},
+      "source_report": "refinement_regression.json"
+    },
+    {
+      "test": "opposite interface elements split in lockstep",
+      "status": "PASS",
+      "detail": {
+        "pairs": 8
+      },
+      "source_report": "refinement_regression.json"
+    },
+    {
+      "test": "quadratic circle stays closed after local refinement",
+      "status": "PASS",
+      "detail": {
+        "elements": 16
+      },
+      "source_report": "refinement_regression.json"
+    },
+    {
+      "test": "3D FMM far and near product versus Python",
+      "status": "PASS",
+      "detail": {
+        "dof": 576
+      },
+      "source_report": "refinement_regression.json"
+    },
+    {
       "test": "final FMM workbook native sheets, buttons and selectors",
       "status": "PASS",
       "detail": {
@@ -1323,10 +1381,10 @@
       "status": "PASS",
       "detail": {
         "DOF": 384,
-        "ux_m": 0.0015166665176119462,
-        "uy_m": -0.0006500002086718826,
-        "sxx_kPa": 99.99999611979896,
-        "szz_kPa": 29.99999589870809
+        "ux_m": 0.0015166665176119458,
+        "uy_m": -0.0006500002086718831,
+        "sxx_kPa": 99.99999611979898,
+        "szz_kPa": 29.999995898708082
       }
     },
     {
@@ -1334,7 +1392,7 @@
       "status": "PASS",
       "detail": {
         "DOF": 384,
-        "true_relative_residual": 5.580569042142385e-10,
+        "true_relative_residual": 5.580568215239562e-10,
         "far_pairs": 60,
         "formats": "JSON, CSV, VTK, NPZ"
       }
