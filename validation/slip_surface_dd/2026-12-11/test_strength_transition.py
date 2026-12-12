@@ -30,3 +30,23 @@ def test_strength_weakening_at_fixed_displacement_reuses_only_elastic_matrices()
     with pytest.raises(ValueError,match='identical geometry'):prepare(problem,parent,changed)
     stronger=copy.deepcopy(m);stronger['regions'][0]['material']['c']=20
     with pytest.raises(ValueError,match='only weakens'):prepare(problem,parent,stronger)
+
+def test_nonassociated_continuation_preserves_dilation_tangent_ratio():
+    v = [[0, 0], [1, 0], [1, 1], [0, 1]]
+    m = model(v, [(["u", "u"], [0, 0])]*4, [v], c=10)
+    mat = m["regions"][0]["material"]
+    mat.update(psi_deg=10, zero_psi_tension_apex=False)
+    problem = PrescribedPlasticProblem(json.loads(json.dumps(m)))
+    regions, _, _, report = problem.solve_path(m["load_steps"])
+    assert report["converged"]
+    parent = regions[0]["coupled_history"]
+    target = copy.deepcopy(m)
+    params = target["regions"][0]["material"]
+    params["c"] /= 2
+    for angle in ("phi_deg", "psi_deg"):
+        params[angle] = math.degrees(math.atan(math.tan(math.radians(params[angle]))/2))
+    weakened, state, _ = prepare(problem, parent, target)
+    assert weakened.commit(state, weakened.trial(2, state)).factor == 2
+    params["psi_deg"] += 1
+    with pytest.raises(ValueError, match="tangent ratio"):
+        prepare(problem, parent, target)

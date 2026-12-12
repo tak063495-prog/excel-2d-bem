@@ -61,7 +61,11 @@ Private Function EXQuote(ByVal value As String) As String
 End Function
 
 Private Function EXKey() As String
-    Dim r As Long
+    Dim r As Long, c As Long, data As Variant
+    data = EXSheet.Range("F5:I24").Value2
+    For r = 1 To 20
+        For c = 1 To 4: EXKey = EXKey & CStr(data(r, c)) & vbLf: Next c
+    Next r
     For r = 5 To 15: EXKey = EXKey & CStr(EXSheet.Cells(r, 3).Value2) & vbLf: Next r
     EXKey = EXKey & CStr(EXSheet.Range("D10").Value2) & vbLf
     EXKey = EXKey & CStr(EXSheet.Range("D13").Value2) & vbLf & CStr(EXSheet.Range("D15").Value2) & vbLf
@@ -126,7 +130,18 @@ Public Sub BEMEXSSASSetup()
     s.Range("B2").Value2 = "EXSSAS条件の安全率（弾塑性BEM）": s.Range("B2").Font.Size = 14
     s.Range("B2").Font.Bold = True: s.Range("B2").Font.Color = RGB(35, 65, 100)
     s.Range("B2:D2").Borders(xlEdgeBottom).LineStyle = xlContinuous
-    s.Range("B3").Value2 = s.Name
+    s.Range("B3").Value2 = "層ごとの上書きは右の表へ"
+    s.Columns("E").ColumnWidth = 2: s.Columns("F").ColumnWidth = 10
+    s.Columns("G:I").ColumnWidth = 15
+    s.Range("F2:I2").Merge: s.Range("F2").Value2 = "層別材料  |  空欄は共通条件を使用"
+    s.Range("F3:I3").Merge: s.Range("F3").Value2 = "材料番号は元の SOIL 順。既定の ψ は 0 度。"
+    s.Range("F4:I4").Value2 = Array("材料", "E [kPa]", "ν", "ψ [度]")
+    s.Range("F2:I2,F4:I4").Interior.Color = RGB(22, 78, 96)
+    s.Range("F2:I2,F4:I4").Font.Color = vbWhite: s.Range("F2:I2,F4:I4").Font.Bold = True
+    s.Range("F5:F24").Interior.Color = RGB(235, 243, 245)
+    s.Range("G5:I24").Interior.Color = RGB(255, 249, 225): s.Range("G5:I24").Font.Color = RGB(0, 60, 170)
+    For i = 1 To 20: s.Cells(4 + i, 6).Value2 = i: Next i
+    s.Range("F25:I25").Merge: s.Range("F25").Value2 = "direct  0 ≦ ψ ≦ φ    ／    davis  ψ = 0 のみ"
     s.Range("B5").Value2 = "比較の流れ則": s.Range("C5").Value2 = "direct"
     s.Range("C5").Validation.Add xlValidateList, xlValidAlertStop, xlBetween, "direct,davis"
     s.Range("C5").HorizontalAlignment = xlCenter: s.Range("C5").Borders.LineStyle = xlDot
@@ -153,11 +168,11 @@ Public Sub BEMEXSSASSetup()
     s.Range("B27").Value2 = "実行環境": s.Range("C27").Value2 = "Python・同梱パッケージが必要です。標準の「操作」シートとは入力を共有しません。"
     s.Range("B28").Value2 = "地下水": s.Range("C28").Value2 = "元の水位線の範囲外は水圧0。"
     s.Range("B29").Value2 = "表層の分割": s.Range("C29").Value2 = "C15が正のときはD13の材料をD15の深さまで細分化します。メモリ予算4096 MB。"
-    s.Range("B30").Value2 = "流れ則": s.Range("C30").Value2 = "direct=ψ0せん断＋c0引張頂点補完。davis=ψ0を関連流れへ換算した近似。"
+    s.Range("B30").Value2 = "流れ則": s.Range("C30").Value2 = "direct=層別ψ、既定0。c=ψ=0は引張頂点補完。davis=ψ0を関連流れへ換算した近似。"
     s.Range("C27:C30").WrapText = True: s.Rows("27:30").AutoFit
     s.Activate: ActiveWindow.DisplayGridlines = False
     With s.PageSetup
-        .PrintArea = "$B$2:$D$30": .Orientation = xlLandscape
+        .PrintArea = "$B$2:$I$30": .Orientation = xlLandscape
         .Zoom = False: .FitToPagesWide = 1: .FitToPagesTall = False
         .LeftMargin = Application.InchesToPoints(0.25): .RightMargin = Application.InchesToPoints(0.25)
         .TopMargin = Application.InchesToPoints(0.25): .BottomMargin = Application.InchesToPoints(0.25)
@@ -171,6 +186,25 @@ Public Sub BEMEXSSASChanged()
     EXSheet.Range("C19:C25").ClearContents
     EXSheet.Range("C18").Value2 = "入力変更・再計算が必要"
 End Sub
+
+Public Function EXLayerArgs() As String
+    Dim s As Worksheet, r As Long, c As Long, entry As String, x As Double, used As Boolean
+    Set s = EXSheet()
+    For r = 5 To 24
+        If NumberAt(s, r, 6) <> r - 4 Then Err.Raise 5, , "材料番号はF5から1～20の順で入力してください。"
+        entry = CStr(r - 4): used = False
+        For c = 7 To 9
+            entry = entry & ","
+            If TextAt(s, r, c) <> "" Then
+                x = NumberAt(s, r, c)
+                If (c = 7 And x <= 0) Or (c = 8 And (x <= -1 Or x >= 0.5)) Or (c = 9 And (x < 0 Or x >= 90)) Then Err.Raise 5, , "層別材料 行" & r & " の範囲が不正です。"
+                If c = 9 And x <> 0 And LCase$(Trim$(CStr(s.Range("C5").Value2))) = "davis" Then Err.Raise 5, , "davisでは各層のダイレイタンシー角を0にしてください。"
+                entry = entry & RoundTripNumber(x): used = True
+            End If
+        Next c
+        If used Then EXLayerArgs = EXLayerArgs & " --layer " & entry
+    Next r
+End Function
 
 Public Sub BEMEXSSASRun()
     Dim s As Worksheet, fso As Object, pid As Double, script As String, folder As String, command As String, r As Long, names As Variant, x As Double, flow As String
@@ -207,7 +241,7 @@ Public Sub BEMEXSSASRun()
     If Not fso.FolderExists(folder) Then fso.CreateFolder folder
     folder = folder & "\exssas_" & Format$(Now, "yyyymmdd_hhnnss") & "_" & CStr(CLng(Timer * 100))
     command = EXQuote(CStr(s.Range("C7").Value2)) & " " & EXQuote(script) & " " & EXQuote(CStr(s.Range("C6").Value2)) & " --out " & EXQuote(folder) & " --global-interval --memory-mb 4096"
-    command = command & " --flow " & flow
+    command = command & " --flow " & flow & EXLayerArgs()
     command = command & " --interval-tolerance " & RoundTripNumber(CDbl(s.Range("D10").Value2))
     names = Array(" --young ", " --poisson ", " --fs ", " --spacing ", " --cell-area ", " --cohesionless-cell-area ", " --max-unknowns ")
     For r = 8 To 14

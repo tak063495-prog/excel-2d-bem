@@ -5,7 +5,7 @@ identical. Transferred history is not certified at the new strength: only the
 new nonlinear trial can become an accepted state. No failed trial mutates the
 previous problem or its accepted material history.
 """
-import copy,hashlib,json
+import copy,hashlib,json,math
 from .prescribed_plastic import PrescribedPlasticProblem
 from .constitutive_mc import MCParameters
 from .elastoplastic import CoupledState
@@ -35,7 +35,13 @@ def prepare(problem,parent,model):
         if b['c']>a['c']+1e-12 or b['phi_deg']>a['phi_deg']+1e-12:raise ValueError('Continuation only weakens c and friction')
         zero=a.get('psi_deg',0)==b.get('psi_deg',0)==0
         associated=abs(a.get('psi_deg',0)-a['phi_deg'])<1e-12 and abs(b.get('psi_deg',0)-b['phi_deg'])<1e-12
-        if not (zero or associated):raise ValueError('Keep zero-dilation shear or the explicitly associated equivalent during weakening')
+        def dilation_ratio(material):
+            return math.tan(math.radians(material['psi_deg']))/math.tan(math.radians(material['phi_deg']))
+        proportional = (0 < b.get('psi_deg', 0) <= b['phi_deg'] and
+                        0 < a.get('psi_deg', 0) <= a['phi_deg'] and
+                        math.isclose(dilation_ratio(a), dilation_ratio(b), rel_tol=1e-10, abs_tol=1e-13))
+        if not (zero or associated or proportional):
+            raise ValueError('Keep the tangent ratio of dilation to friction during weakening')
     candidate=copy.copy(problem);candidate.model=copy.deepcopy(model)
     candidate.model.setdefault('nonlinear',{})['method']='reduced_lu'
     candidate.regions=[dict(r,spec=s) for r,s in zip(problem.regions,candidate.model['regions'])]

@@ -1,0 +1,61 @@
+{
+  "layers": [
+    {
+      "name": "砂質土",
+      "thickness": 2,
+      "gamma_t": 18,
+      "gamma_sat": 20,
+      "E": 12000,
+      "Eur": 24000,
+      "nu": 0.25,
+      "K0": 0.5,
+      "k": 0.0001
+    },
+    {
+      "name": "粘性土",
+      "thickness": 4,
+      "gamma_t": 19,
+      "gamma_sat": 21,
+      "E": 30000,
+      "Eur": 45000,
+      "nu": 0.3,
+      "K0": 0.65,
+      "k": 1e-8
+    }
+  ],
+  "water_depth": 1.5,
+  "stages": [
+    {
+      "name": "掘削",
+      "excavation": 1
+    },
+    {
+      "name": "埋戻し",
+      "fill_height": 1,
+      "fill_gamma": 18
+    },
+    {
+      "name": "載荷",
+      "surcharge": 60
+    },
+    {
+      "name": "除荷",
+      "surcharge": 0
+    },
+    {
+      "name": "再載荷",
+      "surcharge": 90
+    }
+  ],
+  "footing": {
+    "width": 16,
+    "spacing": 1,
+    "strips": [
+      {
+        "left": -1,
+        "right": 1,
+        "pressure": 100
+      }
+    ]
+  }
+}
