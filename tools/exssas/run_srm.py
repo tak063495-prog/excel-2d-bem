@@ -41,7 +41,7 @@ def baseline_inputs(folder,expected_model,source_sha256,strength_factor):
 
 
 def advance_strength(start, upper, tolerance, step, attempt, *, on_reject,
-                     min_step=.001, max_trials=100):
+                     min_step=.001, max_trials=100, checkpoint=False):
     """Try a bounded fixed-load reduction path with transactional trials.
 
     The caller updates the committed problem only after a successful attempt.
@@ -54,10 +54,10 @@ def advance_strength(start, upper, tolerance, step, attempt, *, on_reject,
     passing = start
     increment = step
     trials = 0
-    while upper - passing > tolerance + SURFACE_BOUND_ROUNDOFF:
+    while upper - passing > (0. if checkpoint else tolerance + SURFACE_BOUND_ROUNDOFF):
         if trials >= max_trials:
             raise RuntimeError("Strength trial budget exhausted without closing the interval")
-        target = min(passing + increment, upper - tolerance / 2)
+        target = min(passing + increment, upper if checkpoint else upper - tolerance / 2)
         if target <= passing:
             raise ValueError("No representable strength increment within the analytical bound")
         trials += 1
@@ -104,7 +104,25 @@ def main():
     p.add_argument('--max-strength-trials', type=int, default=100, help='Maximum number of accepted and rejected strength trials')
     p.add_argument('--spatial-limit', type=float, help='Withhold the estimate above this off-centre normalized yield excess')
     layer_arguments(p, plastic=True)
+    p.add_argument('--stop-fs', type=float, help='Diagnostic path endpoint without a global estimate')
+    p.add_argument('--levels', type=int, default=1, help='Bounded spatial refinement study (2..6 levels)')
+    p.add_argument('--refine-ratio', type=float, default=1.5)
+    p.add_argument('--mesh-fs-limit', type=float, default=.005)
+    p.add_argument('--movement-limit', type=float, default=.05)
+    p.add_argument('--area-limit', type=float, default=.05)
+    p.add_argument('--strain-threshold', type=float, default=1e-5)
     a=p.parse_args()
+    if not math.isfinite(a.strain_threshold) or a.strain_threshold <= 0:
+        raise ValueError("Positive finite plastic strain threshold required")
+    if a.levels != 1:
+        from spatial_study import refine
+        result = refine(a, run)
+        print(result["status"], flush=True)
+        return
+    run(a)
+
+
+def run(a):
     if not math.isfinite(a.min_step) or a.min_step <= 0 or a.max_strength_trials < 1:
         raise ValueError('Positive finite minimum step and positive trial budget required')
     if a.spatial_limit is not None and (not math.isfinite(a.spatial_limit) or a.spatial_limit < 0):
@@ -114,7 +132,12 @@ def main():
     a.out.mkdir(parents=True,exist_ok=False);ground=read_ground(a.workbook);start=time.perf_counter()
     key='davis_zero_psi_fs_upper_limit' if a.flow=='davis' else 'static_fs_upper_limit'
     upper=min((b[key] for b in free_face_bounds(ground)),default=None)
-    if upper is None or a.start_fs>upper+SURFACE_BOUND_ROUNDOFF:raise ValueError('An eligible upper bound at or above the initial strength factor is required')
+    if a.stop_fs is not None:
+        if (not math.isfinite(a.stop_fs) or a.stop_fs < a.start_fs
+                or (upper is not None and a.stop_fs > upper+SURFACE_BOUND_ROUNDOFF)):
+            raise ValueError('Check diagnostic endpoint against start and any surface upper limit')
+    elif upper is None or a.start_fs>upper+SURFACE_BOUND_ROUNDOFF:
+        raise ValueError('No eligible analytical upper. Use --stop-fs for a diagnostic path only.')
     options=dict(young=a.young,poisson=a.poisson,spacing=a.spacing,cell_area=a.cell_area,cohesionless_area=a.cohesionless_cell_area,
                  surface_band=dict(layers=a.surface_layer,depth=a.surface_depth,area=a.surface_area) if a.surface_layer else None,max_unknowns=a.max_unknowns,memory_mb=a.memory_mb,flow=a.flow,surface_spacing=a.surface_spacing)
     layer_data = layer_settings(a)
@@ -180,10 +203,11 @@ def main():
                 to_fs=target, error_code=error.code, detail=getattr(error, 'report', {})))
             save()
 
-        passing = advance_strength(passing, upper, a.tolerance, a.step, attempt,
+        passing = advance_strength(passing, upper if a.stop_fs is None else a.stop_fs, a.tolerance, a.step, attempt,
                                    on_reject=reject_strength, min_step=a.min_step,
-                                   max_trials=a.max_strength_trials)
-        estimate = interval_estimate(ground, passing, a.tolerance, a.flow)
+                                   max_trials=a.max_strength_trials, checkpoint=a.stop_fs is not None)
+        from spatial_study import write_state
+        report['measurements'] = write_state(problem, state, a.out, a.strain_threshold)
         if a.spatial_limit is not None:
             report['spatial_audit'] = assess_spatial(problem, state, a.spatial_limit)
             if not report['spatial_audit']['passed']:
@@ -191,7 +215,12 @@ def main():
                 save()
                 print(report['status'], flush=True)
                 return
-        report.update(status='CONVERGED_SRM_ESTIMATE',safety_factor_interval=estimate,safety_factor_estimate=estimate['estimate'])
+        if a.stop_fs is not None:
+            report.update(status='DIAGNOSTIC_PATH_COMPLETE', safety_factor_estimate=None,
+                          diagnostic_endpoint=a.stop_fs)
+        else:
+            estimate = interval_estimate(ground, passing, a.tolerance, a.flow)
+            report.update(status='CONVERGED_SRM_ESTIMATE',safety_factor_interval=estimate,safety_factor_estimate=estimate['estimate'])
     except Exception as error:
         report.update(status='UNRESOLVED_STRENGTH_PATH',error_code=getattr(error,'code',type(error).__name__),error=str(error),detail=getattr(error,'report',{}),global_safety_factor=None,safety_factor_estimate=None)
     save();print(report['status'],flush=True)

@@ -236,3 +236,26 @@ python tools/exssas/run_seepage.py outputs/bem_vba_stage3/example/model.json too
 
 - `unconfined` は平らな不透水底をもつ水平一次元のDupuit–Boussinesq近似。両端の水位 left_m・right_m は底からの高さ。specific_yield は比産出率、recharge_m_s は面積当たり涵養量。初期の各セル水位を initial で指定でき、省略すると定常式から計算する。セル間流量は水深二乗の差に比例し、右向き正。結果に自由水面、面流量、勾配、水収支を含める。浸出面、乾燥域、不飽和土の保水特性は対象外。
 - 既存の2D飽和浸透流では、各材料の specific_storage_per_m と history を加えると固定三角形格子で非定常解析を行う。初期は prescribed_heads による定常解。時刻ごとの heads は同じ境界順で、定数または端点値を指定する。seepage.json に全時刻の水頭、水圧、流速、勾配、水収支が入る。最後の時刻だけ有効応力BEMへ一方向に渡す。負の間隙水圧や矛盾した境界水頭は停止する。
+
+## 安全率の細分化試験と独立したすべり面比較
+
+```powershell
+$env:PYTHONPATH='source/elastic_bem_unified'
+$env:OPENBLAS_NUM_THREADS='1'
+python tools/exssas/run_srm.py EXSSAS_input.xlsm --out srm_study --levels 3 --refine-ratio 1.5 --spatial-limit .05 --movement-limit .05 --area-limit .05 --mesh-fs-limit .005
+python tools/exssas/run_srm.py EXSSAS_input.xlsm --out path_trial --start-fs 1 --stop-fs 1.2 --step .05
+python tools/exssas/run_stability.py tools/exssas/slope_example.json tools/exssas/search_example.json slices.json
+```
+
+### 強度低減経路の確認
+
+- levels は最大6段階。境界パネル長を refine-ratio で、塑性セルの許容面積をその二乗で割る。各段階で元の載荷から再計算する。異なる分割間で塑性履歴を転用しない。各段階の model.json・result.json に加え、最終到達時の三角形座標、相当塑性ひずみ、降伏関数、有効応力を plastic_cells.csv と plastic_cells.vtk に記録する。
+- study.json の判定には、境界自由度とセル数が増えた連続2段階を使う。各段階で強度低減とセル重心以外の降伏検査が通過し、安全率差、外周変位の長さ加重RMSの相対差、塑性化面積率の差が設定内のときだけ推定値を記録する。塑性化は相当塑性ひずみが strain-threshold（既定0.00001）以上のセルで集計。基準は検証目的の入力値であり、設計上の許容限界は別に定める。
+- 乾燥した粘着力ゼロの表層などから解析的な上限を得られない場合、stop-fs で強度低減経路だけを確認できる。指定値への到達、反復失敗、塑性化の大きさは個別に扱う。数値的な失敗を崩壊と見なさず、このモードでは安全率を算出しない。
+
+### 円弧と非円弧の候補探索
+
+- 地盤は元の EXSSAS ブックまたは入力例の静的JSON。地表・すべり面の座標列は左から右に入力する。すべり方向は端部の標高差から決める。地震力、鉛直段差、外水の湛水、すべり底面の引張や材料境界との重複などはこの比較の対象外。棄却した候補は理由を記録する。
+- 円弧は circles の [中心x, 中心y, 半径] または grid の直積で、地表との交点が2個の下側円弧を簡易Bishop法で評価する。非円弧は paths または path_families の節点標高候補を組み合わせ、補正係数を掛けない簡易Janbu法を使う。材料・水圧・上載圧の区間を分け、湿潤・飽和部分の面積で重量を積算する。spacing と元ブックの最大スライス幅の小さい方を使い、最小深さと横切り禁止線を確認する。方法と仮定の参考は [USACEの斜面安定マニュアル](https://www.publications.usace.army.mil/Portals/76/Publications/EngineerManuals/EM_1110-2-1902.pdf)。
+- 出力は探索した範囲の最小値。探索の大域性も、BEMの解の正しさも保証しない。BEMの同一元ブックに対して `--srm srm_study/study.json` を付けると、元ファイルのSHA-256と空間判定を照合し、報告された推定値との差を表示する。単一段階の result.json の比較ではセル中心以外の検査通過を要求する。
+- 検索JSONに `"sensitivity":{"samples":20,"seed":42,"cohesion_scale":[0.9,1.1],"phi_delta_deg":[-2,2],"water_delta_m":[-0.1,0.1]}` を追加すると、指定範囲を独立一様と仮定したラテン超方格サンプリングで候補探索を繰り返す。各シナリオで全層に同じ変化を適用し、方法別の分位点・1未満の件数・候補なしの件数を保存する。実際の破壊確率とは区別する。
