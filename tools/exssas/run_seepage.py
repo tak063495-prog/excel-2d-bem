@@ -1,16 +1,16 @@
-"""Solve saturated 2D steady seepage and run the effective-stress elastic BEM."""
+"""Solve steady or transient saturated 2D seepage and run the effective-stress elastic BEM."""
 import argparse
 import json
 from pathlib import Path
 from elasticbem.io import save
-from elasticbem.seepage import couple_seepage
+from elasticbem.seepage import couple_seepage, transient_seepage
 
 
 def write_flow_vtk(path, field):
     """Legacy ASCII triangular grid with nodal heads and element-wise Darcy flux."""
     xy, cells = field["vertices_m"], field["triangles"]
     with path.open("w", encoding="ascii", newline="\n") as stream:
-        stream.write("# vtk DataFile Version 3.0\nSaturated steady seepage (XY in m)\n"
+        stream.write("# vtk DataFile Version 3.0\nSaturated seepage (XY in m)\n"
                      "ASCII\nDATASET UNSTRUCTURED_GRID\n")
         stream.write(f"POINTS {len(xy)} double\n")
         for x, y in xy:
@@ -34,7 +34,8 @@ def run(model_path, flow_path, out):
     flow = json.loads(flow_path.read_text(encoding="utf-8-sig"))
     if out.exists():
         raise FileExistsError(out)
-    coupled, report = couple_seepage(model, flow)
+    solve = transient_seepage if "history" in flow else couple_seepage
+    coupled, report = solve(model, flow)
     out.mkdir(parents=True, exist_ok=False)
     for filename, payload in [("model.json", coupled), ("seepage.json", report)]:
         (out / filename).write_text(json.dumps(payload, indent=2, ensure_ascii=False,

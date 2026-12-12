@@ -1,0 +1,67 @@
+{
+  "analysis": "biot",
+  "width": 2,
+  "columns": 2,
+  "layers": [
+    {
+      "E": 12000,
+      "nu": 0.25,
+      "k": 0.000001,
+      "thickness": 2,
+      "cells": 4,
+      "alpha": 1,
+      "inverse_M": 0
+    },
+    {
+      "E": 30000,
+      "nu": 0.3,
+      "k": 1e-7,
+      "thickness": 3,
+      "cells": 4,
+      "alpha": 0.9,
+      "inverse_M": 0.000002
+    }
+  ],
+  "history": [
+    {
+      "time_s": 0,
+      "load_kPa": [
+        60,
+        80
+      ]
+    },
+    {
+      "time_s": 60
+    },
+    {
+      "time_s": 300
+    },
+    {
+      "time_s": 900
+    },
+    {
+      "time_s": 1800
+    },
+    {
+      "time_s": 3600
+    },
+    {
+      "time_s": 7200
+    },
+    {
+      "time_s": 14400
+    },
+    {
+      "time_s": 28800
+    },
+    {
+      "time_s": 86400
+    },
+    {
+      "time_s": 172800
+    },
+    {
+      "time_s": 604800
+    }
+  ]
+}
