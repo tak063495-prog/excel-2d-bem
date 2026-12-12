@@ -93,8 +93,11 @@ def refine(args, run):
                        (args.spatial_limit, args.mesh_fs_limit, args.movement_limit, args.area_limit))):
         raise ValueError("Refinement requires 2..6 levels, ratio 1.1..3, spatial tolerances and a fresh SRM")
     args.out.mkdir(parents=True, exist_ok=False)
+    adaptive = getattr(args, "adaptive_cells", False)
+    generations = []
+    retained = []
     study = dict(status="UNRESOLVED_MESH_STUDY", levels=[], safety_factor_estimate=None,
-                 controls=dict(ratio=args.refine_ratio, spatial_limit=args.spatial_limit,
+                 controls=dict(ratio=args.refine_ratio, adaptive_cells=adaptive, spatial_limit=args.spatial_limit,
                                fs_limit=args.mesh_fs_limit, movement_limit=args.movement_limit,
                                area_limit=args.area_limit, strain_threshold=args.strain_threshold),
                  interpretation="Success is a mesh sensitivity screen, not a collapse proof or global lower bound.")
@@ -105,16 +108,32 @@ def refine(args, run):
         a.levels = 1
         scale = args.refine_ratio**i
         for name in ("spacing", "surface_spacing", "cell_area", "cohesionless_cell_area", "surface_area"):
+            if adaptive and "area" in name:
+                continue
             value = getattr(a, name)
             if value is not None:
                 setattr(a, name, value/(scale**2 if "area" in name else scale))
         try:
+            if adaptive and previous is not None:
+                from cell_refinement import plan_refinement
+                parent = args.out/study["levels"][-1]["directory"]/"model.json"
+                model = json.loads(parent.read_text(encoding="utf-8"))
+                splits, retained = plan_refinement(model, previous["spatial_audit"])
+                generations.append(splits)
+                a.cell_splits = generations
+                a.retained_points = retained
             run(a)
             report = json.loads((a.out/"result.json").read_text(encoding="utf-8"))
             level = {k: report.get(k) for k in ("status", "source_sha256", "strength_factor",
                                                "safety_factor_estimate", "measurements", "error_code")}
+            audit = report.get("spatial_audit", {})
             level.update(directory=a.out.name, spacing=a.spacing, cell_area=a.cell_area,
-                         spatial_excess=report.get("spatial_audit", {}).get("maximum_normalized_yield_excess"))
+                         spatial_excess=audit.get("maximum_normalized_yield_excess"),
+                         centroid_excess=audit.get("centroid_maximum_normalized_yield_excess"),
+                         area_weighted_mean_yield_excess_kPa=audit.get("area_weighted_mean_yield_excess_kPa"))
+            if adaptive:
+                level["refined_parent_cells"] = [index for index, _ in generations[-1]] if generations else []
+                level["retained_points"] = audit.get("retained_points", [])
             if previous is not None:
                 comparison = assess_pair(previous, report, args.mesh_fs_limit,
                                          args.movement_limit, args.area_limit)

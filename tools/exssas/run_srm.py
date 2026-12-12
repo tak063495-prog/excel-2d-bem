@@ -76,14 +76,14 @@ def advance_strength(start, upper, tolerance, step, attempt, *, on_reject,
     return passing
 
 
-def assess_spatial(problem, state, limit):
+def assess_spatial(problem, state, limit, *, retained_points=()):
     """Recompute off-centre stresses at full load, retaining failed evidence."""
     if not math.isfinite(limit) or limit < 0:
         raise ValueError("Nonnegative finite spatial tolerance required")
     if state.factor != 2:
         raise ValueError("Spatial assessment requires full load")
     from audit_plastic import audit
-    evidence = audit(problem, state, fractions=(.4, .75))
+    evidence = audit(problem, state, fractions=(.4, .75), retained_points=retained_points)
     excess = evidence['maximum_normalized_yield_excess']
     if not math.isfinite(excess) or excess < 0 or not evidence['offcentre_samples']:
         raise ValueError("Incomplete off-centre stress validation")
@@ -106,6 +106,8 @@ def main():
     layer_arguments(p, plastic=True)
     p.add_argument('--stop-fs', type=float, help='Diagnostic path endpoint without a global estimate')
     p.add_argument('--levels', type=int, default=1, help='Bounded spatial refinement study (2..6 levels)')
+    p.add_argument('--adaptive-cells', action='store_true',
+                   help='Bisect cells with at least half the peak yield excess and recheck earlier peaks')
     p.add_argument('--refine-ratio', type=float, default=1.5)
     p.add_argument('--mesh-fs-limit', type=float, default=.005)
     p.add_argument('--movement-limit', type=float, default=.05)
@@ -114,6 +116,8 @@ def main():
     a=p.parse_args()
     if not math.isfinite(a.strain_threshold) or a.strain_threshold <= 0:
         raise ValueError("Positive finite plastic strain threshold required")
+    if a.adaptive_cells and a.levels == 1:
+        p.error("--adaptive-cells requires --levels 2..6 and --spatial-limit")
     if a.levels != 1:
         from spatial_study import refine
         result = refine(a, run)
@@ -142,6 +146,8 @@ def run(a):
                  surface_band=dict(layers=a.surface_layer,depth=a.surface_depth,area=a.surface_area) if a.surface_layer else None,max_unknowns=a.max_unknowns,memory_mb=a.memory_mb,flow=a.flow,surface_spacing=a.surface_spacing)
     layer_data = layer_settings(a)
     if layer_data: options["layer_materials"] = layer_data
+    if getattr(a, "cell_splits", None):
+        options["cell_splits"] = a.cell_splits
     model=continuum_model(ground,factor=a.start_fs,**options);save_owned_model(a.out,model)
     report=dict(status='ASSEMBLY_IN_PROGRESS',global_safety_factor=None,safety_factor_estimate=None,strength_factor=a.start_fs,
                 run_settings=options, strength_controls=dict(step=a.step, min_step=a.min_step,
@@ -209,7 +215,8 @@ def run(a):
         from spatial_study import write_state
         report['measurements'] = write_state(problem, state, a.out, a.strain_threshold)
         if a.spatial_limit is not None:
-            report['spatial_audit'] = assess_spatial(problem, state, a.spatial_limit)
+            report['spatial_audit'] = assess_spatial(problem, state, a.spatial_limit,
+                                                     retained_points=getattr(a, "retained_points", ()))
             if not report['spatial_audit']['passed']:
                 report.update(status='UNRESOLVED_SPATIAL_VALIDATION', safety_factor_estimate=None)
                 save()
