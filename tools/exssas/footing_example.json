@@ -1,0 +1,59 @@
+{
+  "analysis": "compare",
+  "layers": [
+    {
+      "name": "砂質土",
+      "thickness": 2,
+      "gamma_t": 18,
+      "gamma_sat": 20,
+      "E": 12000,
+      "Eur": 24000,
+      "nu": 0.25,
+      "K0": 0.5,
+      "k": 0.0001
+    },
+    {
+      "name": "粘性土",
+      "thickness": 4,
+      "gamma_t": 19,
+      "gamma_sat": 21,
+      "E": 30000,
+      "Eur": 45000,
+      "nu": 0.3,
+      "K0": 0.65,
+      "k": 1e-8
+    }
+  ],
+  "width": 12,
+  "spacing": 1,
+  "edges": [
+    -1.5,
+    -0.5,
+    0.5,
+    1.5
+  ],
+  "pressure": [
+    40,
+    60,
+    40
+  ],
+  "height": 0.6,
+  "E": 25000000,
+  "nu": 0.2,
+  "points": {
+    "footing": [
+      [
+        0,
+        0.3
+      ]
+    ],
+    "soil_1": [
+      [
+        0,
+        -1
+      ]
+    ]
+  },
+  "interface": "coulomb",
+  "mu": 0.45
+}
