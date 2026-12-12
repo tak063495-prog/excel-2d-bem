@@ -13,6 +13,34 @@ def standard_sources():
             if path.suffix in ('.cls', '.bas', '.vba') and path.name != 'BEM_EXSSAS.bas']
 
 
+def remove_build_metadata(path):
+    """Remove Excel's save directory and last editor without rewriting the VBA project."""
+    # Limit edits to exactly these two known metadata fields. Serializing the
+    # complete XML could change Excel's namespace aliases or compatibility data.
+    import re
+    import tempfile
+    from zipfile import ZipFile
+
+    location = (rb'<mc:AlternateContent\b[^>]*>\s*<mc:Choice Requires="x15">\s*'
+                rb'<x15ac:absPath\b[^>]*/>\s*</mc:Choice>\s*</mc:AlternateContent>')
+    with tempfile.TemporaryDirectory(dir=path.parent) as temp:
+        clean = Path(temp) / path.name
+        with ZipFile(path) as src, ZipFile(clean, 'w') as dst:
+            for part in src.infolist():
+                data = src.read(part)
+                if part.filename == 'xl/workbook.xml':
+                    data = re.sub(location, b'', data)
+                    if b':absPath' in data:
+                        raise ValueError('Unrecognized workbook save-location metadata')
+                elif part.filename == 'docProps/core.xml':
+                    data = re.sub(rb'<cp:lastModifiedBy>[^<]*</cp:lastModifiedBy>', b'', data)
+                dst.writestr(part, data)
+        with ZipFile(clean) as archive:
+            if archive.testzip() is not None or 'xl/vbaProject.bin' not in archive.namelist():
+                raise ValueError('Invalid macro-enabled workbook')
+        clean.replace(path)
+
+
 def compile_project(app, book):
     errors = []; stop = threading.Event(); pid = win32process.GetWindowThreadProcessId(app.Hwnd)[1]
     def watch():
@@ -79,6 +107,7 @@ def main():
             result = str(app.Run(f"'{book.Name}'!{macro}", *args)); print(macro, result, flush=True)
             assert result.startswith('OK:'), result
         book.Worksheets('ホーム').Activate(); book.Save(); book.Close(False); book = None
+        remove_build_metadata(draft)
         draft.replace(BOOK)
         print('Updated', BOOK, flush=True)
     finally:

@@ -19,6 +19,8 @@ def test_native_package_has_the_expected_actions_and_home_page():
         assert b"macroEnabled" in book.read("[Content_Types].xml")
         assert len(book.read("xl/vbaProject.bin")) > 0
         xml = ET.fromstring(book.read("xl/workbook.xml"))
+        assert xml.find(".//{*}absPath") is None
+        assert not ET.fromstring(book.read("docProps/core.xml")).findtext("{*}lastModifiedBy")
         sheets = [node.attrib["name"] for node in xml.find("{*}sheets")]
         active = int(xml.find("{*}bookViews/{*}workbookView").get("activeTab", 0))
         assert sheets[active] == "ホーム"
