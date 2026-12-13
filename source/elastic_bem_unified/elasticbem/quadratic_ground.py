@@ -22,6 +22,14 @@ DIRECTIONS = np.array([np.diag([1., -1., 0.]), [[0., 1., 0.], [1., 0., 0.], [0.,
 LIMIT = .05
 
 
+class QuadraticConvergenceError(RuntimeError):
+    """The coefficient solve stalled before any material state was committed."""
+
+    def __init__(self, iterations):
+        super().__init__("Unresolved quadratic centre equations or yield inequalities")
+        self.iterations = iterations
+
+
 def lattice(order):
     """Interior triangular grid. The centroid is kept separate."""
     return np.array([(i+.25, j+.25, order-i-j+.25)
@@ -94,11 +102,14 @@ class QuadraticGround(PrescribedPlasticProblem):
         self.mat = self.regions[0]["mat"]
         self.guards = self.extra_yield_sites()
         # Dense strain maps and the audit tensors scale with both partitions.
-        budget = model.get("solver", {}).get("memory_mb", 4096)*1024**2
-        rows = max(len(fitting_sites())*self.m+len(self.guards), len(audit_sites())*self.m)
+        self.map_budget = model.get("solver", {}).get("memory_mb", 4096)*1024**2
+        self.check_map_budget(0)
+
+    def check_map_budget(self, additional):
+        rows = max(len(fitting_sites())*self.m+len(self.guards), len(audit_sites())*self.m+additional)
         size = 8*(self.n**2*8+rows*
                   (8*self.n+24*12*self.m))
-        if size > budget:
+        if size > self.map_budget:
             raise ValueError("Quadratic maps exceed the model memory budget")
 
     def sources(self, state, k):
@@ -212,9 +223,9 @@ class QuadraticGround(PrescribedPlasticProblem):
     def solve_coefficients(self, sine, parent):
         return self._solve(sine, parent, parent.copy())
 
-    def _solve(self, sine, parent, x):
+    def _solve(self, sine, parent, x, *, schedule=((.03, 50), (.001, 65), (0., 360))):
         iterations = []
-        for weight, limit in ((.03, 50), (.001, 65), (0., 360)):
+        for weight, limit in schedule:
             residual, jac = self.evaluate(x, sine, parent, weight)
             damping = 1e-5
             count = 0
@@ -234,7 +245,7 @@ class QuadraticGround(PrescribedPlasticProblem):
                     break
             iterations.append(count)
         if not np.isfinite(x).all() or not np.max(abs(residual)) < 2e-11:
-            raise RuntimeError("Unresolved quadratic centre equations or yield inequalities")
+            raise QuadraticConvergenceError(iterations)
         return x, iterations
 
     def check_centres(self, x, parameters, history, loads):
@@ -279,23 +290,28 @@ class QuadraticGround(PrescribedPlasticProblem):
 
     def check_points(self, retained):
         """Build a disjoint audit set. Earlier peak sites remain mandatory."""
+        self.check_map_budget(len(retained))
         bary = audit_sites()
         sites = (bary@self.vertices).reshape(-1, 2)
         owners = np.repeat(np.arange(self.m), len(bary))
         local = np.tile(bary, (self.m, 1))
-        for point in retained:
-            point = np.asarray(point, float)
-            if point.shape != (2,) or not np.isfinite(point).all():
+        if len(retained):
+            points = np.asarray(retained, float)
+            if points.shape != (len(retained), 2) or not np.isfinite(points).all():
                 raise ValueError("Invalid retained point")
-            weights = np.linalg.solve(np.concatenate((self.vertices, np.ones((self.m, 3, 1))),
-                                                      axis=2).transpose(0, 2, 1),
-                                      np.broadcast_to(np.r_[point, 1.][:, None], (self.m, 3, 1)))[:, :, 0]
-            ids = np.flatnonzero(np.min(weights, axis=1) > 1e-10)
-            if len(ids) != 1:
-                raise ValueError("Retained peak must lie strictly inside one cell")
-            sites = np.vstack((sites, point))
+            jac = (self.vertices[:, 1:]-self.vertices[:, :1]).transpose(0, 2, 1)
+            rhs = (points-self.vertices[:, :1]).transpose(0, 2, 1)
+            a, b = np.linalg.solve(jac, rhs).transpose(1, 0, 2)
+            inside = np.minimum(np.minimum(a, b), 1-a-b) > 1e-10
+            invalid = np.flatnonzero(inside.sum(axis=0) != 1)
+            if len(invalid):
+                point = points[invalid[0]]
+                raise ValueError(f"Retained peak must lie strictly inside one cell: {point.tolist()}")
+            ids = inside.argmax(axis=0)
+            u, v = a[ids, np.arange(len(points))], b[ids, np.arange(len(points))]
+            sites = np.vstack((sites, points))
             owners = np.r_[owners, ids]
-            local = np.vstack((local, weights[ids]))
+            local = np.vstack((local, np.column_stack((1-u-v, u, v))))
         return sites, owners, local
 
     def audit_maps(self, retained):
