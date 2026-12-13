@@ -130,7 +130,8 @@ def _slices(ground, setup, trial, spacing):
     for x1, y1, x2, y2 in search.get("never_cut", []):
         if line.intersects(LineString([(x1, y1), (x2, y2)])):
             raise ValueError("Trial crosses an excluded segment")
-    sign = 1 if surface(left) >= surface(right) else -1
+    drop = points[0, 1]-points[-1, 1]
+    sign = -1 if drop < -tol else 1
     controls = [*points[:, 0], *top[:, 0], *[p[0] for p in ground.get("water", [])]]
     for patch in ground["loads"]:
         if patch["active"]:
@@ -185,6 +186,14 @@ def _slices(ground, setup, trial, spacing):
         angle = math.atan2(sign*(base(a)-base(b)), b-a)
         slices.append(dict(x=mid, width=b-a, weight=weight, angle=angle, water=water,
                            cohesion=soil[0]["cohesion"], phi=soil[0]["phi"], layer=soil[0]["id"]))
+    if abs(drop) <= tol:
+        # With level daylight points the load distribution determines the
+        # driving direction. Reversal negates the driving term exactly.
+        # Orient every base before evaluating denominators and reactions.
+        component = math.sin if method == "bishop" else math.tan
+        if math.fsum(s["weight"]*component(s["angle"]) for s in slices) < 0:
+            for s in slices:
+                s["angle"] = -s["angle"]
     return method, points, slices
 
 def candidates(circles=(), paths=(), grid=None, path_families=(), budget=500):
