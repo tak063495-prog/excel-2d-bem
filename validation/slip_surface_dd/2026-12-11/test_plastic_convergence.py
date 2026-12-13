@@ -372,3 +372,96 @@ def test_quadratic_four_cells_recompute_original_mc_and_holdouts(slope, tmp_path
         run_quadratic.inputs(tmp_path)
     with pytest.raises(ValueError, match="strictly inside"):
         QuadraticGround(m).check_points([[0., 0.]])
+
+
+@pytest.mark.parametrize("nu", [.21, .30, .40, .48])
+def test_local_free_term_against_kelvin_circle(nu):
+    from elasticbem.integral_ground import free_terms
+    from elasticbem.material import Material, gradients
+    from elasticbem.quadratic_ground import DIRECTIONS
+    mat = Material(E=10000, nu=nu, dimension=2)
+    theta = np.arange(128)*2*np.pi/128
+    normal = np.column_stack((np.cos(theta), np.sin(theta)))
+    beta, alpha = free_terms(nu)
+    for radius in (.004, 1.):
+        du, _ = gradients(np.zeros(2), radius*normal, normal, mat, traction=False)
+        for P, coefficient in zip((np.eye(2), *DIRECTIONS[:, :2, :2]), (beta, alpha, alpha)):
+            grad = np.einsum("nijl,nj->il", du, normal@P)*(2*np.pi*radius/len(theta))
+            induced = mat.stress((grad+grad.T)/2)[:2, :2]
+            np.testing.assert_allclose(induced-P, -coefficient*P, atol=1e-13)
+
+
+def test_integral_rule_tangent_and_apex():
+    from elasticbem.integral_ground import IntegralGround, area_rule, local_update
+    from elasticbem.constitutive_mc import MCParameters
+    from elasticbem.quadratic_ground import audit_sites
+    from elasticbem.quadratic_triangle import basis
+    points, w = area_rule()
+    assert w.min() > 0 and np.min(np.linalg.norm(points[:, None]-audit_sites(), axis=2)) > 1e-8
+    np.testing.assert_allclose(w@basis(points), np.ones(6)/6, rtol=1e-13)
+    # A zero-radius elastic point, a plastic face, and the tensile apex.
+    raw = np.array([[.1, 0., 0.], [3., 4., -1.], [-2., 3., 4.]])
+    source = np.array([[0., 0.], [1., .2], [.1, -.2]])
+    old = np.zeros_like(raw)
+    rng = np.random.default_rng(214)
+    B = rng.normal(size=(3, 3, 5))
+    X = rng.normal(size=(3, 2, 5))
+    delta, J = local_update(raw, source, old, .5, .3, B, X)
+    for col in range(5):
+        def value(h):
+            return local_update(raw+h*B[:, :, col], source+h*X[:, :, col], old, .5, .3)
+        np.testing.assert_allclose(J[:, :, col], (value(1e-6)-value(-1e-6))/2e-6, atol=2e-9)
+    np.testing.assert_allclose(raw[-1]+[-1., 1., 1.]*delta[-1], 0., atol=1e-14)
+    p = object.__new__(IntegralGround)
+    par = MCParameters(E=10000, nu=.3, c=0, phi_deg=30, zero_psi_tension_apex=True)
+    p.mat = par.elastic
+    result, states, _ = p.replay(raw, source, par, (None,)*3, [.25, 1., 2.])
+    assert result["maximum_normalized_integral_residual"] < 1e-12
+    assert all(h.step == 3 for h in states) and np.trace(states[-1].plastic_strain) > 0
+
+    # A local return alone cannot certify an unrelated integral source.
+    # Uniform shear above yield produces a nonzero mean plastic strain.
+    from types import SimpleNamespace
+    p.m, p.weights = 1, w
+    p.elastic = np.tile([3., 4., -1.], (len(w), 1))
+    p.stress_map = np.zeros((len(w), 3, 12))
+    p.eigen_map = np.zeros((len(w), 2, 12))
+    with pytest.raises(ValueError, match="Conservative"):
+        p.check_integral(SimpleNamespace(coefficients=np.zeros(12)), par, None, None,
+                         ((None,)*len(w), ()), [2.])
+
+
+def test_integral_path_keeps_raw_audit_and_local_histories(slope, tmp_path):
+    import run_quadratic
+    from elasticbem.precision import json_safe
+    model = continuum_model(slope, factor=1.15, spacing=4/3, cell_area=8/2.25, cohesionless_area=8/2.25)
+    model["load_steps"] = [.5, 1., 2.]
+    source = dict(strength_factor=1.15, initial_strength_factor=1.,
+                  strength_path=[dict(fs=f) for f in [1.05, 1.1, 1.15]],
+                  accepted_state=dict(factors=model["load_steps"]+[2.]*3),
+                  spatial_audit=dict(worst=dict(point=[.5208333333333333, 1.2083333333333333])))
+    (tmp_path/"model.json").write_text(json.dumps(json_safe(model)), encoding="utf8")
+    (tmp_path/"result.json").write_text(json.dumps(source), encoding="utf8")
+    out = tmp_path/"coupled"
+    r = run_quadratic.run(tmp_path, out, integral_flow=True)
+    assert r["status"] == "SAMPLED_INTEGRAL_FLOW_PASSED" and r["sampled_integral_flow_passed"]
+    assert r["sampled_yield_passed"] and not r["sampled_flow_passed"] and len(r["joint_probes"]) > 0
+    assert r["global_safety_factor"] is None and r["safety_factor_estimate"] is None
+    assert len(r["stages"]) == 4
+    for i, stage in enumerate(r["stages"]):
+        audit = stage["audit"]
+        assert audit["samples"] == 433 and audit["maximum_normalized_yield_excess"] <= .05
+        assert audit["integral"]["fitting"]["maximum_cell_average_error_kPa"] <= 1e-8
+        part = audit["integral"]["probes"]
+        assert part["material_updates"] == 433*(1 if i else 3)
+        assert part["maximum_normalized_flow_difference"] <= 1e-8
+        assert part["maximum_normalized_integral_residual"] <= 1e-8
+        assert part["maximum_projection_correction_kPa"] > 0
+        rows = np.loadtxt(out/f"probes_{i+1:02}.csv", delimiter=",", skiprows=1)
+        assert rows.shape == (433, 18) and np.max(rows[:, -3:]) <= 1e-8
+    saved = json.loads((out/"quadratic.json").read_bytes())
+    saved["stages"][0]["audit"]["integral"]["probes"]["maximum_projection_correction_kPa"] = 0.
+    with pytest.raises(ValueError, match="audit"):
+        run_quadratic.check_saved_stage(saved["stages"][0], r["stages"][0])
+    with pytest.raises(ValueError, match="protocol"):
+        run_quadratic.run(tmp_path, tmp_path/"wrong_method", out/"quadratic.json")
