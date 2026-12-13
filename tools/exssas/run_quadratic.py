@@ -14,7 +14,9 @@ import numpy as np
 
 from elasticbem.quadratic_ground import QuadraticGround, audit_sites, fitting_sites, LIMIT
 from elasticbem.integral_ground import IntegralGround, Parent, committed
+from elasticbem.corner_ground import CornerGround
 from elasticbem.precision import json_safe
+from corner_refinement import refine_corner
 
 
 def check_saved_stage(saved, replayed):
@@ -58,12 +60,59 @@ def inputs(directory):
     return model, factors, retained, hashes
 
 
-def run(directory, out, verify=None, *, integral_flow=False):
+def probe_groups(problem, path):
+    groups = dict(getattr(problem, "monitors", {}))
+    if path is not None:
+        extra = json.loads(path.read_bytes())
+        if not isinstance(extra, dict) or not extra or groups.keys() & extra.keys():
+            raise ValueError("Expected uniquely named probe groups")
+        groups.update(extra)
+    if not groups:
+        return {}, []
+    points = []
+    for name, group in groups.items():
+        xy = np.asarray(group, float)
+        if not name or xy.ndim != 2 or xy.shape[1] != 2 or not len(xy) or not np.isfinite(xy).all():
+            raise ValueError("Expected nonempty groups of finite 2D probe coordinates")
+        points.extend(xy.tolist())
+    if len(points) > 4096:
+        raise ValueError("Too many additional probes")
+    from scipy.spatial import cKDTree
+    fitted = np.vstack(((fitting_sites()@problem.vertices).reshape(-1, 2), problem.guards))
+    if cKDTree(fitted).query(points)[0].min() <= 1e-10:
+        raise ValueError("Audit probes must be independent of fitting sites")
+    return groups, points
+
+
+def summarize_groups(audit, groups, retained_count):
+    excess = audit["retained_excess"]
+    offset = retained_count
+    audit["probe_groups"] = {}
+    for name, points in groups.items():
+        values = np.asarray(excess[offset:offset+len(points)])
+        audit["probe_groups"][name] = dict(samples=len(points), over_limit=int(sum(values > LIMIT)),
+            maximum_normalized_yield_excess=float(values.max()), worst=points[int(values.argmax())])
+        offset += len(points)
+    audit["retained_count"] = retained_count
+    audit["retained_excess"] = excess[:retained_count]
+
+
+def run(directory, out, verify=None, *, integral_flow=False, corner=None, levels=1, fraction=.5,
+        probes=None):
     model, factors, retained, hashes = inputs(directory)
+    refinement = None
+    if corner is not None:
+        integral_flow = True
+        refinement = dict(point=list(corner), levels=levels, fraction=fraction,
+                          original_cells=len(model["regions"][0]["plastic_support"]))
+        model = refine_corner(model, corner, levels=levels, fraction=fraction)
+    elif levels != 1 or fraction != .5:
+        raise ValueError("Refinement parameters require --corner")
     previous = None
     if verify:
         previous = json.loads(verify.read_bytes())
         if (previous.get("integral_flow", False) is not integral_flow
+                or previous.get("corner_refinement") != refinement
                 or previous["input_hashes"] != hashes or previous["strength_factors"] != factors
                 or previous.get("yield_limit") != LIMIT or previous.get("retained_points") != retained
                 or len(previous["stages"]) != len(factors)):
@@ -86,7 +135,19 @@ def run(directory, out, verify=None, *, integral_flow=False):
 
     save()
     try:
-        p = IntegralGround(model) if integral_flow else QuadraticGround(model)
+        if refinement:
+            report["corner_refinement"] = refinement
+            (out/"refined_model.json").write_text(json.dumps(model, allow_nan=False, indent=2), encoding="utf-8")
+            p = CornerGround(model, corner)
+        else:
+            p = IntegralGround(model) if integral_flow else QuadraticGround(model)
+        groups, extra = probe_groups(p, probes)
+        if groups:
+            report["probe_groups"] = groups
+        if previous and previous.get("probe_groups") != report.get("probe_groups"):
+            raise ValueError("Saved audit probe groups mismatch")
+        if groups:
+            p.check_points(retained+extra)  # Reject ambiguous locations before dense assembly.
         if integral_flow:
             report["joint_probes"] = p.guards.tolist()
             if previous and previous.get("joint_probes") != report["joint_probes"]:
@@ -99,7 +160,7 @@ def run(directory, out, verify=None, *, integral_flow=False):
         print("Assembling quadratic sources", p.m, flush=True)
         p.assemble_quadratic()
         print("Assembling independent audit sites", flush=True)
-        maps = p.audit_maps(retained)
+        maps = p.audit_maps(retained+extra)
         history, local = (None,)*p.m, (None,)*len(maps[0])
         final_mat = p.bindings[0][2]
         friction = math.tan(math.radians(final_mat.phi_deg))*factors[-1]
@@ -126,6 +187,10 @@ def run(directory, out, verify=None, *, integral_flow=False):
             field, steps = p.check_centres(x, parameters, history, loads)
             checks = p.physical_checks(field, parameters)
             audit, next_local, table = p.audit(field, parameters, maps, local)
+            if groups:
+                summarize_groups(audit, groups, len(retained))
+            if refinement:
+                audit["corner_gap_m"] = p.corner_gap(field.boundary_unknown).tolist()
             header = "cell,x_m,y_m,sxx_kPa,syy_kPa,szz_kPa,sxy_kPa,normalized_excess,flow_difference_kPa"
             if integral_flow:
                 audit["integral"], histories, detail = p.check_integral(
@@ -182,8 +247,14 @@ def main():
     parser.add_argument("--verify", type=Path, help="Replay saved quadratic.json without fitting")
     parser.add_argument("--integral-flow", action="store_true",
                         help="Couple local MC histories through a conservative P2 projection")
+    parser.add_argument("--corner", type=float, nargs=2, metavar=("X", "Y"),
+                        help="Refine a convex free/restrained junction and enable integral flow")
+    parser.add_argument("--levels", type=int, default=1, help="Number of nested corner splits")
+    parser.add_argument("--fraction", type=float, default=.5, help="Length fraction kept at the corner")
+    parser.add_argument("--probes", type=Path, help="JSON groups of additional independent [x,y] probes")
     args = parser.parse_args()
-    run(args.trial, args.out, args.verify, integral_flow=args.integral_flow)
+    run(args.trial, args.out, args.verify, integral_flow=args.integral_flow, corner=args.corner,
+        levels=args.levels, fraction=args.fraction, probes=args.probes)
 
 
 if __name__ == "__main__":

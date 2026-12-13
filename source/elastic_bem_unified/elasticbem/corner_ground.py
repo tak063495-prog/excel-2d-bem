@@ -1,0 +1,98 @@
+"""Additional controls at a convex free/restrained boundary junction."""
+import numpy as np
+
+from .integral_ground import IntegralGround
+
+
+class CornerGround(IntegralGround):
+    """Keep the mixed endpoint gap in prediction and audit separate interior rays."""
+
+    def __init__(self, model, corner):
+        self.corner = np.asarray(corner, float)
+        super().__init__(model)
+
+    def _interior(self, points):
+        # Automatically generated probes have no assigned side at a cell edge.
+        # Never apply this filter to retained peaks or user-supplied coordinates.
+        v = self.vertices
+        jac = (v[:, 1:]-v[:, :1]).transpose(0, 2, 1)
+        rhs = (np.asarray(points)-v[:, :1]).transpose(0, 2, 1)
+        a, b = np.linalg.solve(jac, rhs).transpose(1, 0, 2)
+        inside = np.minimum(np.minimum(a, b), 1-a-b) > 1e-8
+        return np.asarray(points)[inside.sum(axis=0) == 1]
+
+    def extra_yield_sites(self):
+        r = self.regions[0]
+        mesh = r["mesh"]
+        free = ~r["mask"].reshape(-1, 3, 2).any(axis=(1, 2))
+        ends = mesh.elements[:, [0, -1]]
+        ids = np.flatnonzero(np.linalg.norm(mesh.vertices-self.corner, axis=1) <= 1e-10)
+        if len(ids) != 1:
+            raise ValueError("Expected a unique boundary corner")
+        incoming, = np.flatnonzero(ends[:, 1] == ids[0])
+        outgoing, = np.flatnonzero(ends[:, 0] == ids[0])
+        if free[incoming] == free[outgoing]:
+            raise ValueError("Select a junction between a free and a restrained panel")
+        self.junction = incoming, outgoing
+        v = mesh.vertices[ids[0]]
+        rays = mesh.vertices[[ends[outgoing, 1], ends[incoming, 0]]]-v
+        start, stop = np.arctan2(rays[:, 1], rays[:, 0])
+        angle = (stop-start) % (2*np.pi)
+        if not 0 < angle < np.pi:
+            raise ValueError("A convex counterclockwise corner is required")
+        # Scale with the original domain span, independent of local mesh level.
+        unit = np.ptp(mesh.vertices, axis=0).max()/4
+
+        def fan(angles, radii):
+            dirs = np.column_stack((np.cos(angles), np.sin(angles)))
+            return self._interior(np.vstack([v+unit*d*dirs for d in radii]))
+
+        angles = np.linspace(start, start+angle, 13)
+        radii = (.007, .013, .024, .042, .078, .14)
+        polar = fan(angles[1:-1], radii)
+        monitor = fan((angles[1:]+angles[:-1])/2, (.009, .018, .032, .06, .12))
+        # The projected stress may jump across an internal edge. A uniform
+        # angular grid can miss a narrow peak on just one side of that edge.
+        sides = []
+        for tri in self.vertices:
+            ids = np.flatnonzero(np.linalg.norm(tri-v, axis=1) <= 1e-10)
+            if len(ids):
+                d = np.roll(tri, -ids[0], axis=0)[1:]-v
+                for theta in np.arctan2(d[:, 1], d[:, 0]):
+                    offset = (theta-start) % (2*np.pi)
+                    if .005 < offset < angle-.005:
+                        sides.append(theta)
+        directions = [t+delta for t in sorted(set(sides)) for delta in (-.003, .003)]
+        near_edges = fan(directions, radii) if directions else np.empty((0, 2))
+        skin, checks = [], []
+        for a, b in ends[free]:
+            x = mesh.vertices[a]
+            e = mesh.vertices[b]-x
+            inward = np.array([-e[1], e[0]])/np.linalg.norm(e)
+            for depth in (.002, .006):
+                skin.extend(x+t*e+unit*depth*inward for t in np.linspace(.035, .965, 13))
+            checks.extend(x+t*e+unit*.0035*inward for t in np.linspace(.07, .93, 12))
+        skin, checks = self._interior(skin), self._interior(checks)
+        if min(len(polar), len(monitor), len(skin), len(checks)) == 0:
+            raise ValueError("Insufficient interior sites for corner controls")
+        # Resolve narrow bands along every triangle edge in barycentric
+        # coordinates. The audit uses different depths and abscissae.
+        def edge_strip(depths, fractions):
+            sites = np.array([np.roll([h, (1-h)*t, (1-h)*(1-t)], i)
+                              for h in depths for i in range(3) for t in fractions])
+            return (sites@self.vertices).reshape(-1, 2)
+
+        strip = edge_strip((.003, .009), np.linspace(.028, .972, 14))
+        audit = edge_strip((.005, .0125), (.073, .171, .263, .367, .463, .563, .669, .767, .863, .957))
+        self.monitors = dict(corner_rays=monitor.tolist(), free_surface=checks.tolist(),
+                             cell_edges=audit.tolist())
+        return np.vstack((super().extra_yield_sites(), polar, skin, near_edges, strip))
+
+    def corner_gap(self, z):
+        i, j = self.junction
+        u = self.decode(z*self.length)[0][0].reshape(-1, 3, 2)
+        values = self.regions[0]["mesh"].shape(np.array([[-1.], [1.]])) @ u
+        return values[i, 1]-values[j, 0]
+
+    def jump(self, z):
+        return np.r_[super().jump(z), self.corner_gap(z)]
