@@ -98,7 +98,7 @@ def summarize_groups(audit, groups, retained_count):
 
 
 def run(directory, out, verify=None, *, integral_flow=False, corner=None, levels=1, fraction=.5,
-        probes=None, surface_panels=None, joint_controls=False, source_penalty=0.):
+        probes=None, surface_panels=None, joint_controls=False, vertex_controls=False, source_penalty=0.):
     model, factors, retained, hashes = inputs(directory)
     refinement = None
     if corner is not None:
@@ -110,9 +110,12 @@ def run(directory, out, verify=None, *, integral_flow=False, corner=None, levels
             refinement["surface_panels"] = surface_panels
         if joint_controls:
             refinement["joint_controls"] = True
+        if vertex_controls:
+            refinement["vertex_controls"] = True
         if source_penalty:
             refinement["source_penalty"] = source_penalty
-    elif levels != 1 or fraction != .5 or surface_panels is not None or joint_controls or source_penalty:
+    elif (levels != 1 or fraction != .5 or surface_panels is not None
+          or joint_controls or vertex_controls or source_penalty):
         raise ValueError("Refinement parameters require --corner")
     previous = None
     if verify:
@@ -148,7 +151,8 @@ def run(directory, out, verify=None, *, integral_flow=False, corner=None, levels
                 model = repartition_surface(model, corner, surface_panels, levels)
                 report["original_boundary_dof"] = original.n
             (out/"refined_model.json").write_text(json.dumps(model, allow_nan=False, indent=2), encoding="utf-8")
-            p = CornerGround(model, corner, joint_controls=joint_controls, source_penalty=source_penalty)
+            p = CornerGround(model, corner, joint_controls=joint_controls,
+                             vertex_controls=vertex_controls, source_penalty=source_penalty)
             if surface_panels is not None:
                 # The free-surface monitor grid moves with the panels. Keep
                 # all previous checks as well, without counting duplicates.
@@ -275,13 +279,16 @@ def main():
                         help="Redistribute a straight free surface into N panels, then bisect the corner panel per level")
     parser.add_argument("--joint-controls", action="store_true",
                         help="Add close-range yield controls on both sides of free-surface joints")
+    parser.add_argument("--vertex-controls", action="store_true",
+                        help="Check yield near each interior vertex from all incident plastic cells")
     parser.add_argument("--source-penalty", type=float, default=0.,
                         help="Predictor weight on P2 source size and matching-edge jumps")
     parser.add_argument("--probes", type=Path, help="JSON groups of additional independent [x,y] probes")
     args = parser.parse_args()
     run(args.trial, args.out, args.verify, integral_flow=args.integral_flow, corner=args.corner,
         levels=args.levels, fraction=args.fraction, probes=args.probes, surface_panels=args.surface_panels,
-        joint_controls=args.joint_controls, source_penalty=args.source_penalty)
+        joint_controls=args.joint_controls, vertex_controls=args.vertex_controls,
+        source_penalty=args.source_penalty)
 
 
 if __name__ == "__main__":

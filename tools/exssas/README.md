@@ -376,13 +376,17 @@ python tools/exssas/run_quadratic.py checked/level_02 --corner 0 1 --probes tool
 |---|---|
 | `--surface-panels N` | 単一の直線・無載荷の自由面をN等分し、指定した角側の端部を `--levels` 回二等分します。最終的な自由面のパネル数はN＋分割回数です。拘束面、物性、荷重、地盤セルは変えません。 |
 | `--joint-controls` | 自由面の継ぎ目の両側に、パネル数によらない3種類の深さで降伏条件の計算点を追加します。 |
+| `--vertex-controls` | 地盤内部の三角形の頂点に対し、接する各セルの内側に降伏条件の計算点を6点ずつ追加します。境界パネル上の頂点は除きます。 |
 | `--source-penalty W` | 予測段階で二次初期応力の係数の大きさと、両端が一致する内部辺上での係数の差を重みWで抑えます。初期値は0です。最終反復と保存結果の検査ではこの項を使いません。 |
 
 再分割前の角部細分化で使う自由面の検査点も残します。重複分を除いた点は `original_surface`、再分割前後の境界自由度は `original_boundary_dof` と `boundary_dof` です。折れ線や複数の自由面、荷重のある面は再分割できません。`--fraction` は地盤三角形と拘束面の分割比です。`--surface-panels` を指定した自由面の端部には二等分を用います。
 
 ```powershell
 python tools/exssas/run_quadratic.py checked/level_02 --corner 0 1 --surface-panels 4 --probes tools/exssas/corner_probes_example.json --out redistributed
+python tools/exssas/run_quadratic.py checked/level_02 --corner 0 1 --surface-panels 4 --vertex-controls --probes tools/exssas/corner_probes_example.json --out with_vertices
 ```
+
+内部の頂点近くで降伏超過が局所的に大きい場合は、`--vertex-controls` の有無を比較します。対辺を1対9、1対1、9対1に分ける各点に向かって、頂点から距離の0.75%と2%だけ入った点を使います。計算点は検査点には加えません。`--probes` に追加する検査点は両試行で共通とし、計算点との重複を避けてください。保存した結果の再検査では、計算時と同じオプションが必要です。
 
 パネル数や重みは問題に応じて検討してください。パネル数を減らした場合の合格はメッシュ収束を意味しません。設定を変えた各試行を区別し、以前の不合格の記録も残してください。
 

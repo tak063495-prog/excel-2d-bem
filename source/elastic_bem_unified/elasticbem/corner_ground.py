@@ -34,9 +34,10 @@ def source_penalty_matrix(triangles):
 class CornerGround(IntegralGround):
     """Keep the mixed endpoint gap in prediction and audit separate interior rays."""
 
-    def __init__(self, model, corner, *, joint_controls=False, source_penalty=0.):
+    def __init__(self, model, corner, *, joint_controls=False, vertex_controls=False, source_penalty=0.):
         self.corner = np.asarray(corner, float)
         self.joint_controls = joint_controls
+        self.vertex_controls = vertex_controls
         if not np.isfinite(source_penalty) or source_penalty < 0:
             raise ValueError("Require a finite nonnegative source penalty")
         super().__init__(model)
@@ -71,6 +72,24 @@ class CornerGround(IntegralGround):
         a, b = np.linalg.solve(jac, rhs).transpose(1, 0, 2)
         inside = np.minimum(np.minimum(a, b), 1-a-b) > 1e-8
         return np.asarray(points)[inside.sum(axis=0) == 1]
+
+    def _vertex_sites(self, mesh):
+        """Approach internal vertices from each incident cell, never on an edge."""
+        # An endpoint test alone would mistake a point partway along a panel
+        # for an interior vertex, especially after free-surface redistribution.
+        a, b = mesh.vertices[mesh.elements[:, [0, -1]]].transpose(1, 0, 2)
+        edge = b-a
+        length2 = np.sum(edge*edge, axis=1)
+        sites = []
+        for tri in self.vertices:
+            for j, x in enumerate(tri):
+                t = np.clip(np.sum((x-a)*edge, axis=1)/length2, 0., 1.)
+                if np.min(np.linalg.norm((x-a)-t[:, None]*edge, axis=1)) <= 1e-10:
+                    continue
+                y, z = tri[(j+1) % 3], tri[(j+2) % 3]
+                sites.extend((1-h)*x+h*((1-f)*y+f*z)
+                             for h in (.0075, .02) for f in (.1, .5, .9))
+        return np.asarray(sites).reshape(-1, 2)
 
     def extra_yield_sites(self):
         r = self.regions[0]
@@ -154,6 +173,8 @@ class CornerGround(IntegralGround):
                              for h in (.0015, .004, .012) for t in (-.8, -.25, 0., .25, .8))
             if extra:
                 controls.append(self._interior(extra))
+        if self.vertex_controls:
+            controls.append(self._vertex_sites(mesh))
         return np.vstack(controls)
 
     def corner_gap(self, z):

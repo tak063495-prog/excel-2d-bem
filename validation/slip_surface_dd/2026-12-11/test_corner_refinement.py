@@ -197,6 +197,40 @@ def test_controls_and_audit_are_independent(tmp_path):
         p.check_points(points)
 
 
+def test_vertex_controls_cover_incident_cells_but_not_boundary_vertices(tmp_path):
+    model1 = repartition_surface(refine_corner(model(), [0., 1.]), [0., 1.], 3, 1)
+    before = CornerGround(model1, [0., 1.])
+    p = CornerGround(model1, [0., 1.], vertex_controls=True)
+    np.testing.assert_array_equal(p.guards[:len(before.guards)], before.guards)
+    assert p.monitors == before.monitors
+    new = p.guards[len(before.guards):]
+    # Each of two internal vertices has five incident cells. The vertex
+    # (2, 2) is partway along a surface panel after redistribution.
+    assert new.shape == (60, 2)
+    assert len(np.unique(new, axis=0)) == len(new)
+    for tri in p.vertices:
+        coords = np.linalg.solve((tri[1:]-tri[0]).T, (new-tri[0]).T).T
+        bary = np.column_stack((1-coords.sum(axis=1), coords))
+        inside = bary[bary.min(axis=1) > 0.]
+        for j, (x, y) in enumerate(tri):
+            d = 1-inside[inside.argmax(axis=1) == j, j]
+            if y == 0. or x in (0., 4.) or y == 1.+.5*x:
+                assert len(d) == 0
+            else:
+                np.testing.assert_allclose(np.sort(d), np.repeat([.0075, .02], 3))
+    path = tmp_path/"points.json"
+    path.write_text(json.dumps({"near_vertex": [new[0].tolist()]}))
+    with pytest.raises(ValueError, match="independent"):
+        run_quadratic.probe_groups(p, path)
+
+
+def test_vertex_controls_skip_panels_without_interior_vertices():
+    p = CornerGround(refine_corner(model(), [0., 1.]), [0., 1.])
+    mesh = p.regions[0]["mesh"]
+    p.vertices = np.array([[[0., 0.], [4., 0.], [2., 2.]]])
+    assert p._vertex_sites(mesh).shape == (0, 2)
+
+
 def test_retry_uses_committed_state_once_and_keeps_unweighted_finish(monkeypatch):
     p = object.__new__(CornerGround)
     parent = Parent(np.array([1., 2.]), np.zeros((1, 3)))
@@ -260,3 +294,8 @@ def test_corner_path_preserves_peaks_and_replays_material(tmp_path):
         run_quadratic.check_saved_stage(saved["stages"][0], result["stages"][0])
     with pytest.raises(ValueError, match="protocol"):
         run_quadratic.run(tmp_path, tmp_path/"other", out/"quadratic.json", corner=[0., 1.], levels=2)
+    with pytest.raises(ValueError, match="protocol"):
+        run_quadratic.run(tmp_path, tmp_path/"changed", out/"quadratic.json",
+                          corner=[0., 1.], vertex_controls=True)
+    with pytest.raises(ValueError, match="require --corner"):
+        run_quadratic.run(tmp_path, tmp_path/"no_corner", vertex_controls=True)
