@@ -2,6 +2,7 @@
 import numpy as np
 
 from .integral_ground import IntegralGround
+from .quadratic_ground import QuadraticConvergenceError
 
 
 class CornerGround(IntegralGround):
@@ -10,6 +11,17 @@ class CornerGround(IntegralGround):
     def __init__(self, model, corner):
         self.corner = np.asarray(corner, float)
         super().__init__(model)
+
+    def solve_coefficients(self, sine, parent):
+        """Retry only a stalled prediction, from the identical committed history."""
+        try:
+            return super().solve_coefficients(sine, parent)
+        except QuadraticConvergenceError as stalled:
+            # Strong endpoint regularization can lead into a stalled active set.
+            # Skip that predictor once, keeping the full unweighted equations.
+            x, counts = self._solve(sine, parent, parent.coefficients.copy(),
+                                    schedule=((.001, 65), (0., 360)))
+            return x, stalled.iterations+counts
 
     def _interior(self, points):
         # Automatically generated probes have no assigned side at a cell edge.

@@ -7,8 +7,9 @@ import numpy as np
 import pytest
 
 from elasticbem.corner_ground import CornerGround
+from elasticbem.integral_ground import Parent
 from elasticbem.precision import json_safe
-from elasticbem.quadratic_ground import audit_sites
+from elasticbem.quadratic_ground import QuadraticConvergenceError, audit_sites
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]/"tools"/"exssas"))
 from corner_refinement import refine_corner
@@ -95,6 +96,27 @@ def test_controls_and_audit_are_independent(tmp_path):
         p.check_points(points)
 
 
+def test_retry_uses_committed_state_once_and_keeps_unweighted_finish(monkeypatch):
+    p = object.__new__(CornerGround)
+    parent = Parent(np.array([1., 2.]), np.zeros((1, 3)))
+    calls = []
+
+    def attempt(sine, previous, x, *, schedule=None):
+        assert previous is parent and sine == .5
+        np.testing.assert_array_equal(x, [1., 2.])
+        calls.append(schedule)
+        x[:] = 0.
+        if schedule is None:
+            raise QuadraticConvergenceError([50, 65, 360])
+        assert schedule[-1] == (0., 360)
+        return x, [30, 20]
+
+    monkeypatch.setattr(p, "_solve", attempt)
+    _, counts = p.solve_coefficients(.5, parent)
+    assert len(calls) == 2 and counts == [50, 65, 360, 30, 20]
+    np.testing.assert_array_equal(parent.coefficients, [1., 2.])
+
+
 def test_additional_yield_excess_remains_in_verdict():
     audit = dict(retained_excess=[.01, 0., .09], passed=False,
                  maximum_normalized_yield_excess=.09)
@@ -120,6 +142,7 @@ def test_corner_path_preserves_peaks_and_replays_material(tmp_path):
     assert result["cells"] == 8 and result["boundary_dof"] == 78
     assert result["global_safety_factor"] is result["safety_factor_estimate"] is None
     assert len(result["stages"]) == 4 and result["sampled_integral_flow_passed"]
+    assert result["status"] == "SAMPLED_INTEGRAL_FLOW_PASSED"
     assert not result["sampled_flow_passed"]
     for stage in result["stages"]:
         a = stage["audit"]

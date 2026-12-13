@@ -22,6 +22,14 @@ DIRECTIONS = np.array([np.diag([1., -1., 0.]), [[0., 1., 0.], [1., 0., 0.], [0.,
 LIMIT = .05
 
 
+class QuadraticConvergenceError(RuntimeError):
+    """The coefficient solve stalled before any material state was committed."""
+
+    def __init__(self, iterations):
+        super().__init__("Unresolved quadratic centre equations or yield inequalities")
+        self.iterations = iterations
+
+
 def lattice(order):
     """Interior triangular grid. The centroid is kept separate."""
     return np.array([(i+.25, j+.25, order-i-j+.25)
@@ -215,9 +223,9 @@ class QuadraticGround(PrescribedPlasticProblem):
     def solve_coefficients(self, sine, parent):
         return self._solve(sine, parent, parent.copy())
 
-    def _solve(self, sine, parent, x):
+    def _solve(self, sine, parent, x, *, schedule=((.03, 50), (.001, 65), (0., 360))):
         iterations = []
-        for weight, limit in ((.03, 50), (.001, 65), (0., 360)):
+        for weight, limit in schedule:
             residual, jac = self.evaluate(x, sine, parent, weight)
             damping = 1e-5
             count = 0
@@ -237,7 +245,7 @@ class QuadraticGround(PrescribedPlasticProblem):
                     break
             iterations.append(count)
         if not np.isfinite(x).all() or not np.max(abs(residual)) < 2e-11:
-            raise RuntimeError("Unresolved quadratic centre equations or yield inequalities")
+            raise QuadraticConvergenceError(iterations)
         return x, iterations
 
     def check_centres(self, x, parameters, history, loads):
