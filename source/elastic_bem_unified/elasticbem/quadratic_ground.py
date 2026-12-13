@@ -65,6 +65,9 @@ class Field:
 class QuadraticGround(PrescribedPlasticProblem):
     """Use the original BEM boundary operator, gravity, supports and force checks."""
 
+    def extra_yield_sites(self):
+        return np.empty((0, 2))
+
     def __init__(self, model):
         regions = model["regions"]
         if len(regions) != 1 or model.get("interfaces") or not model.get("equilibrium_compatibility"):
@@ -89,9 +92,11 @@ class QuadraticGround(PrescribedPlasticProblem):
             raise ValueError("Non-proportional or unsupported loading")
         self.vertices = np.array([cell.vertices for _, cell, _ in self.bindings])
         self.mat = self.regions[0]["mat"]
+        self.guards = self.extra_yield_sites()
         # Dense strain maps and the audit tensors scale with both partitions.
         budget = model.get("solver", {}).get("memory_mb", 4096)*1024**2
-        size = 8*(self.n**2*8+max(len(fitting_sites()), len(audit_sites()))*self.m*
+        rows = max(len(fitting_sites())*self.m+len(self.guards), len(audit_sites())*self.m)
+        size = 8*(self.n**2*8+rows*
                   (8*self.n+24*12*self.m))
         if size > budget:
             raise ValueError("Quadratic maps exceed the model memory budget")
@@ -128,7 +133,7 @@ class QuadraticGround(PrescribedPlasticProblem):
 
     def assemble_quadratic(self):
         sites = fitting_sites()
-        points = (sites@self.vertices).reshape(-1, 2)
+        points = np.vstack(((sites@self.vertices).reshape(-1, 2), self.guards))
         r = self.regions[0]
         mesh = copy.copy(r["mesh"])
         mesh.requires_body_patch_sources = False
@@ -159,7 +164,8 @@ class QuadraticGround(PrescribedPlasticProblem):
         for i in range(cols):
             B[:, :, i] += boundary(self.response[:, i])
         self.stress_map, self.eigen_map = B, X
-        self.centres = np.arange(len(points)) % len(sites) == 0
+        self.centres = np.zeros(len(points), bool)
+        self.centres[:self.m*len(sites):len(sites)] = True
         self.gap = self.jump(self.zb)
         self.gap_map = np.column_stack([self.jump(z) for z in self.response.T])
 
@@ -204,7 +210,9 @@ class QuadraticGround(PrescribedPlasticProblem):
         return np.concatenate(values), np.vstack(blocks)
 
     def solve_coefficients(self, sine, parent):
-        x = parent.copy()
+        return self._solve(sine, parent, parent.copy())
+
+    def _solve(self, sine, parent, x):
         iterations = []
         for weight, limit in ((.03, 50), (.001, 65), (0., 360)):
             residual, jac = self.evaluate(x, sine, parent, weight)

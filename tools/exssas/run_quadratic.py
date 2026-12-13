@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from elasticbem.quadratic_ground import QuadraticGround, audit_sites, fitting_sites, LIMIT
+from elasticbem.integral_ground import IntegralGround, Parent, committed
 from elasticbem.precision import json_safe
 
 
@@ -57,12 +58,13 @@ def inputs(directory):
     return model, factors, retained, hashes
 
 
-def run(directory, out, verify=None):
+def run(directory, out, verify=None, *, integral_flow=False):
     model, factors, retained, hashes = inputs(directory)
     previous = None
     if verify:
         previous = json.loads(verify.read_bytes())
-        if (previous["input_hashes"] != hashes or previous["strength_factors"] != factors
+        if (previous.get("integral_flow", False) is not integral_flow
+                or previous["input_hashes"] != hashes or previous["strength_factors"] != factors
                 or previous.get("yield_limit") != LIMIT or previous.get("retained_points") != retained
                 or len(previous["stages"]) != len(factors)):
             raise ValueError("Saved field does not match the source and loading protocol")
@@ -72,6 +74,10 @@ def run(directory, out, verify=None):
                   retained_points=retained, fitting_sites_per_triangle=len(fitting_sites()),
                   audit_sites_per_triangle=len(audit_sites()), yield_limit=LIMIT,
                   interpretation="Sampled yield only. Full flow compatibility and uniqueness are not certified.")
+    if integral_flow:
+        report.update(integral_flow=True, interpretation=(
+            "Separate local MC and projected P2 stresses. Cell means, sampled flow and raw yield "
+            "are checked. Continuum compatibility, mesh convergence and uniqueness are not certified."))
 
     def save():
         temp = out/"quadratic.json.tmp"
@@ -80,7 +86,11 @@ def run(directory, out, verify=None):
 
     save()
     try:
-        p = QuadraticGround(model)
+        p = IntegralGround(model) if integral_flow else QuadraticGround(model)
+        if integral_flow:
+            report["joint_probes"] = p.guards.tolist()
+            if previous and previous.get("joint_probes") != report["joint_probes"]:
+                raise ValueError("Saved joint controls mismatch")
         report.update(cells=p.m, boundary_dof=p.n, triangles=p.vertices.tolist())
         if previous and any(previous.get(k) != report[k] for k in
                             ("cells", "boundary_dof", "triangles", "audit_sites_per_triangle",
@@ -94,10 +104,13 @@ def run(directory, out, verify=None):
         final_mat = p.bindings[0][2]
         friction = math.tan(math.radians(final_mat.phi_deg))*factors[-1]
         parent = np.zeros(p.response.shape[1])
+        if integral_flow:
+            histories = ((None,)*(p.m*len(p.weights)), local)
         for i, fs in enumerate(factors):
             parameters = replace(final_mat, phi_deg=math.degrees(math.atan(friction/fs)))
             sine = np.sin(np.radians(parameters.phi_deg))
             print("Checking full load", fs, flush=True)
+            start = Parent(parent, committed(histories[0], parameters)) if integral_flow else parent
             if previous:
                 saved = previous["stages"][i]
                 x = np.asarray(saved["coefficients_kPa"], float)
@@ -105,22 +118,29 @@ def run(directory, out, verify=None):
                     raise ValueError("Invalid quadratic stage")
                 iterations = None
             else:
-                x, iterations = p.solve_coefficients(sine, parent)
-            residual, _ = p.evaluate(x, sine, parent, 0.)
+                x, iterations = p.solve_coefficients(sine, start)
+            residual, _ = p.evaluate(x, sine, start, 0.)
             if not np.isfinite(residual).all() or np.max(abs(residual)) >= 2e-11:
                 raise ValueError("Quadratic residual replay failed")
             loads = model["load_steps"] if not i else [2.]
             field, steps = p.check_centres(x, parameters, history, loads)
             checks = p.physical_checks(field, parameters)
             audit, next_local, table = p.audit(field, parameters, maps, local)
+            header = "cell,x_m,y_m,sxx_kPa,syy_kPa,szz_kPa,sxy_kPa,normalized_excess,flow_difference_kPa"
+            if integral_flow:
+                audit["integral"], histories, detail = p.check_integral(
+                    field, parameters, maps, table, histories, loads)
+                table = np.column_stack((table, detail))
+                header += (",local_sxx_kPa,local_syy_kPa,local_szz_kPa,local_sxy_kPa,"
+                           "projection_correction_kPa,local_flow_difference_kPa,"
+                           "peak_relative_flow,peak_integral_residual,peak_eigenstress_error")
             stage = dict(fs=fs, iterations=iterations, coefficients_kPa=x.tolist(), steps=steps,
                          maximum_residual_kPa=float(np.max(abs(residual))), checks=checks, audit=audit,
                          maximum_centre_plastic_strain=max(s.equivalent_plastic_strain for s in field.plastic_states),
                          maximum_panel_gap_m=np.max(abs(p.jump(field.boundary_unknown)), initial=0.))
             if previous:
                 check_saved_stage(saved, stage)
-            np.savetxt(out/f"probes_{i+1:02}.csv", table, delimiter=",", comments="",
-                       header="cell,x_m,y_m,sxx_kPa,syy_kPa,szz_kPa,sxy_kPa,normalized_excess,flow_difference_kPa")
+            np.savetxt(out/f"probes_{i+1:02}.csv", table, delimiter=",", comments="", header=header)
             report["stages"].append(stage)
             parent, history, local = x, field.plastic_states, next_local
             save()
@@ -129,6 +149,17 @@ def run(directory, out, verify=None):
         flow = all(s["audit"]["maximum_normalized_flow_difference"] <= 1e-8
                    for s in report["stages"])
         status = "SAMPLED_YIELD_PASSED" if passed else "UNRESOLVED_SPATIAL_VALIDATION"
+        if integral_flow:
+            # The original flow flag always describes the uncorrected P2
+            # reconstruction, even when a local integral solution is present.
+            local_ok = all(max(part[key] for key in ("maximum_normalized_flow_difference",
+                            "maximum_normalized_integral_residual", "maximum_normalized_eigenstress_error")) <= 1e-8
+                           for stage in report["stages"] for part in stage["audit"]["integral"].values())
+            if previous and previous.get("sampled_integral_flow_passed") is not local_ok:
+                raise ValueError("Invalid saved integral verdict")
+            report["sampled_integral_flow_passed"] = local_ok
+            if passed and local_ok:
+                status = "SAMPLED_INTEGRAL_FLOW_PASSED"
         if previous and (previous["status"] != status or previous["sampled_yield_passed"] is not passed
                          or previous.get("sampled_flow_passed") is not flow
                          or previous.get("global_safety_factor") is not None
@@ -149,8 +180,10 @@ def main():
     parser.add_argument("trial", type=Path, help="Directory containing model.json and result.json")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--verify", type=Path, help="Replay saved quadratic.json without fitting")
+    parser.add_argument("--integral-flow", action="store_true",
+                        help="Couple local MC histories through a conservative P2 projection")
     args = parser.parse_args()
-    run(args.trial, args.out, args.verify)
+    run(args.trial, args.out, args.verify, integral_flow=args.integral_flow)
 
 
 if __name__ == "__main__":
