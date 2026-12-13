@@ -289,3 +289,86 @@ def test_static_scope_and_failed_lp_do_not_publish_a_factor(slope, monkeypatch):
     unresolved = static.check_static(slope)
     assert unresolved["status"] == "UNRESOLVED_STATIC_CHECK"
     assert unresolved["static_factor_interval"] is None and unresolved["global_safety_factor"] is None
+
+
+@pytest.mark.parametrize("vertices", [
+    [[0., 0.], [3., 0.], [.4, 1.1]],
+    [[4., 3.], [0., 1.], [2.027777777777778, 1.9444444444444444]],
+])
+def test_quadratic_kelvin_moments_against_adaptive_p2(vertices):
+    from elasticbem.material import Material
+    from elasticbem.plastic_integrals import source_fields, source_displacement
+    from elasticbem.plastic_support import SupportCell
+    from elasticbem.quadratic_ground import DIRECTIONS
+    from elasticbem.quadratic_triangle import potentials, polynomial, basis
+    cell = SupportCell(vertices)
+    mat = Material(E=10000, nu=.3, state="plane_strain", dimension=2)
+    weights = np.array([[1/3]*3, [.75, .1, .15], [.1, .12, .78]])
+    x = np.vstack((weights@cell.vertices, [[3.4, .3]]))
+    v = np.random.default_rng(91).normal(size=(6, 2))
+    poly = polynomial(cell, np.einsum("kd,dij->kij", v, DIRECTIONS))
+    np.testing.assert_allclose(poly.evaluate(x[:3]),
+                               np.einsum("kd,dij->kij", basis(weights)@v, DIRECTIONS), atol=2e-12)
+    u, stress = potentials(x, cell, mat, DIRECTIONS)
+    expected = source_fields(x, cell, poly, mat, max_level=8)
+    np.testing.assert_allclose(u@v.ravel(), expected.displacement, atol=1e-12)
+    np.testing.assert_allclose(stress@v.ravel(), expected.stress, atol=1e-9)
+    y = np.vstack((cell.vertices, (cell.vertices[1]+cell.vertices[0])/2))
+    disp = potentials(y, cell, mat, DIRECTIONS, displacement_only=True)
+    np.testing.assert_allclose(disp@v.ravel(), source_displacement(y, cell, poly, mat, max_level=8)[0],
+                               atol=1e-12)
+    with pytest.raises(ValueError, match="side limit"):
+        potentials(y, cell, mat, DIRECTIONS)
+
+
+def test_quadratic_probes_and_unsupported_inputs(slope):
+    from elasticbem.quadratic_ground import QuadraticGround, fitting_sites, audit_sites
+    train, audit_grid = fitting_sites(), audit_sites()
+    assert len(train) == 106 and len(audit_grid) == 108
+    assert np.min(np.linalg.norm(train[:, None]-audit_grid[None], axis=2)) > 1e-8
+    assert min(train.min(), audit_grid.min()) > 0
+    model = _stalled_mesh(slope, median=True)
+    for name, value in (("c", 1), ("psi_deg", 2), ("nu", .1)):
+        changed = deepcopy(model)
+        changed["regions"][0]["material"][name] = value
+        with pytest.raises(ValueError):
+            QuadraticGround(changed)
+    changed = deepcopy(model)
+    changed["regions"][0]["body_patches"][0]["pressure"][0] = 1
+    with pytest.raises(ValueError):
+        QuadraticGround(changed)
+
+
+def test_quadratic_four_cells_recompute_original_mc_and_holdouts(slope, tmp_path):
+    import run_quadratic
+    from elasticbem.precision import json_safe
+    from elasticbem.quadratic_ground import QuadraticGround
+    m = continuum_model(slope, factor=1.15, spacing=4/3, cell_area=8/2.25, cohesionless_area=8/2.25)
+    assert len(m["regions"][0]["plastic_support"]) == 4
+    point = [0.5208333333333333, 1.2083333333333333]
+    previous = dict(strength_factor=1.15, accepted_state=dict(factors=m["load_steps"]),
+                    spatial_audit=dict(worst=dict(point=point)))
+    (tmp_path/"model.json").write_text(json.dumps(json_safe(m)), encoding="utf8")
+    (tmp_path/"result.json").write_text(json.dumps(json_safe(previous)), encoding="utf8")
+    result = run_quadratic.run(tmp_path, tmp_path/"recalculated")
+    assert result["status"] == "SAMPLED_YIELD_PASSED"
+    assert result["sampled_yield_passed"] and not result["sampled_flow_passed"]
+    assert result["safety_factor_estimate"] is result["global_safety_factor"] is None
+    stage, = result["stages"]
+    assert stage["audit"]["samples"] == 433 and stage["audit"]["retained_count"] == 1
+    assert stage["audit"]["maximum_normalized_yield_excess"] < .05
+    assert stage["audit"]["maximum_flow_stress_difference_kPa"] > 0
+    assert len(stage["steps"]) == 20 and stage["checks"]["relative_force_imbalance"] < 1e-7
+    assert max(v["relative_stress_error"] for v in stage["steps"]) < 1e-8
+    stored = json.loads((tmp_path/"recalculated"/"quadratic.json").read_bytes())["stages"][0]
+    run_quadratic.check_saved_stage(stored, stage)
+    stored["audit"]["maximum_flow_stress_difference_kPa"] = 0.
+    with pytest.raises(ValueError, match="audit"):
+        run_quadratic.check_saved_stage(stored, stage)
+    # Rejected path metadata and a point on a cell interface must not disappear.
+    previous["accepted_state"]["factors"] = [2.]
+    (tmp_path/"result.json").write_text(json.dumps(previous), encoding="utf8")
+    with pytest.raises(ValueError, match="inconsistent"):
+        run_quadratic.inputs(tmp_path)
+    with pytest.raises(ValueError, match="strictly inside"):
+        QuadraticGround(m).check_points([[0., 0.]])
