@@ -5,12 +5,51 @@ from .integral_ground import IntegralGround
 from .quadratic_ground import QuadraticConvergenceError
 
 
+def source_penalty_matrix(triangles):
+    """Measure coefficient magnitude and jumps on matching P2 edges.
+
+    Bernstein edge traces consist of two endpoint coefficients and one
+    shared-edge coefficient. Compare them in the same physical direction.
+    Compress I and the edge differences to one square-root factor.
+    """
+    pending = {}
+    gram = np.eye(6*len(triangles))
+    for cell, tri in enumerate(triangles):
+        for a, b, mid in ((0, 1, 3), (1, 2, 4), (2, 0, 5)):
+            if tuple(tri[a]) > tuple(tri[b]):
+                a, b = b, a
+            edge = tuple(tri[a]), tuple(tri[b])
+            current = 6*cell+np.array([a, mid, b])
+            if edge not in pending:
+                pending[edge] = current
+                continue
+            other = pending.pop(edge)
+            gram[current, current] += 1.
+            gram[other, other] += 1.
+            gram[current, other] -= 1.
+            gram[other, current] -= 1.
+    return np.kron(np.linalg.cholesky(gram).T, np.eye(2))
+
+
 class CornerGround(IntegralGround):
     """Keep the mixed endpoint gap in prediction and audit separate interior rays."""
 
-    def __init__(self, model, corner):
+    def __init__(self, model, corner, *, joint_controls=False, source_penalty=0.):
         self.corner = np.asarray(corner, float)
+        self.joint_controls = joint_controls
+        if not np.isfinite(source_penalty) or source_penalty < 0:
+            raise ValueError("Require a finite nonnegative source penalty")
         super().__init__(model)
+        self.source_regularizer = (source_penalty*source_penalty_matrix(self.vertices)
+                                   if source_penalty else None)
+
+    def evaluate(self, x, sine, parent, weight):
+        residual, jac = super().evaluate(x, sine, parent, weight)
+        if not weight or self.source_regularizer is None:
+            return residual, jac
+        # No regularization during final correction or independent replay.
+        block = weight*self.source_regularizer
+        return np.r_[residual, block@x], np.vstack((jac, block))
 
     def solve_coefficients(self, sine, parent):
         """Retry only a stalled prediction, from the identical committed history."""
@@ -98,7 +137,24 @@ class CornerGround(IntegralGround):
         audit = edge_strip((.005, .0125), (.073, .171, .263, .367, .463, .563, .669, .767, .863, .957))
         self.monitors = dict(corner_rays=monitor.tolist(), free_surface=checks.tolist(),
                              cell_edges=audit.tolist())
-        return np.vstack((super().extra_yield_sites(), polar, skin, near_edges, strip))
+        controls = [super().extra_yield_sites(), polar, skin, near_edges, strip]
+        if self.joint_controls:
+            # Bracket the displacement jump at each free joint on both sides.
+            # The depths are independent of the number of boundary panels.
+            following = {a: i for i, (a, b) in enumerate(ends)}
+            extra = []
+            for i, (a, b) in enumerate(ends):
+                j = following[b]
+                if not free[i] or not free[j]:
+                    continue
+                tangent = mesh.vertices[ends[j, 1]]-mesh.vertices[a]
+                tangent /= np.linalg.norm(tangent)
+                normal = np.array([-tangent[1], tangent[0]])
+                extra.extend(mesh.vertices[b]+unit*h*(normal+t*tangent)
+                             for h in (.0015, .004, .012) for t in (-.8, -.25, 0., .25, .8))
+            if extra:
+                controls.append(self._interior(extra))
+        return np.vstack(controls)
 
     def corner_gap(self, z):
         i, j = self.junction

@@ -16,7 +16,7 @@ from elasticbem.quadratic_ground import QuadraticGround, audit_sites, fitting_si
 from elasticbem.integral_ground import IntegralGround, Parent, committed
 from elasticbem.corner_ground import CornerGround
 from elasticbem.precision import json_safe
-from corner_refinement import refine_corner
+from corner_refinement import refine_corner, repartition_surface
 
 
 def check_saved_stage(saved, replayed):
@@ -98,7 +98,7 @@ def summarize_groups(audit, groups, retained_count):
 
 
 def run(directory, out, verify=None, *, integral_flow=False, corner=None, levels=1, fraction=.5,
-        probes=None):
+        probes=None, surface_panels=None, joint_controls=False, source_penalty=0.):
     model, factors, retained, hashes = inputs(directory)
     refinement = None
     if corner is not None:
@@ -106,7 +106,13 @@ def run(directory, out, verify=None, *, integral_flow=False, corner=None, levels
         refinement = dict(point=list(corner), levels=levels, fraction=fraction,
                           original_cells=len(model["regions"][0]["plastic_support"]))
         model = refine_corner(model, corner, levels=levels, fraction=fraction)
-    elif levels != 1 or fraction != .5:
+        if surface_panels is not None:
+            refinement["surface_panels"] = surface_panels
+        if joint_controls:
+            refinement["joint_controls"] = True
+        if source_penalty:
+            refinement["source_penalty"] = source_penalty
+    elif levels != 1 or fraction != .5 or surface_panels is not None or joint_controls or source_penalty:
         raise ValueError("Refinement parameters require --corner")
     previous = None
     if verify:
@@ -137,8 +143,22 @@ def run(directory, out, verify=None, *, integral_flow=False, corner=None, levels
     try:
         if refinement:
             report["corner_refinement"] = refinement
+            if surface_panels is not None:
+                original = CornerGround(model, corner)
+                model = repartition_surface(model, corner, surface_panels, levels)
+                report["original_boundary_dof"] = original.n
             (out/"refined_model.json").write_text(json.dumps(model, allow_nan=False, indent=2), encoding="utf-8")
-            p = CornerGround(model, corner)
+            p = CornerGround(model, corner, joint_controls=joint_controls, source_penalty=source_penalty)
+            if surface_panels is not None:
+                # The free-surface monitor grid moves with the panels. Keep
+                # all previous checks as well, without counting duplicates.
+                from scipy.spatial import cKDTree
+                previous_sites = np.asarray(original.monitors["free_surface"])
+                distance = cKDTree(p.monitors["free_surface"]).query(previous_sites)[0]
+                if np.any(distance > 1e-10):
+                    p.monitors["original_surface"] = previous_sites[distance > 1e-10].tolist()
+                if previous and previous.get("original_boundary_dof") != original.n:
+                    raise ValueError("Saved original surface mismatch")
         else:
             p = IntegralGround(model) if integral_flow else QuadraticGround(model)
         groups, extra = probe_groups(p, probes)
@@ -251,10 +271,17 @@ def main():
                         help="Refine a convex free/restrained junction and enable integral flow")
     parser.add_argument("--levels", type=int, default=1, help="Number of nested corner splits")
     parser.add_argument("--fraction", type=float, default=.5, help="Length fraction kept at the corner")
+    parser.add_argument("--surface-panels", type=int,
+                        help="Redistribute a straight free surface into N panels, then bisect the corner panel per level")
+    parser.add_argument("--joint-controls", action="store_true",
+                        help="Add close-range yield controls on both sides of free-surface joints")
+    parser.add_argument("--source-penalty", type=float, default=0.,
+                        help="Predictor weight on P2 source size and matching-edge jumps")
     parser.add_argument("--probes", type=Path, help="JSON groups of additional independent [x,y] probes")
     args = parser.parse_args()
     run(args.trial, args.out, args.verify, integral_flow=args.integral_flow, corner=args.corner,
-        levels=args.levels, fraction=args.fraction, probes=args.probes)
+        levels=args.levels, fraction=args.fraction, probes=args.probes, surface_panels=args.surface_panels,
+        joint_controls=args.joint_controls, source_penalty=args.source_penalty)
 
 
 if __name__ == "__main__":
