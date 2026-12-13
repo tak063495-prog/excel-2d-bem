@@ -84,6 +84,75 @@ def _split_boundary(region, point, levels, fraction):
     return vertices[corner]
 
 
+def repartition_surface(model, point, panels, levels):
+    """Redistribute only a straight, uniformly traction-free boundary run.
+
+    The plastic supports, fixed and roller panels and all loads are unchanged.
+    Bisect the terminal surface panel once per requested corner level.
+    """
+    if type(panels) is not int or not 1 <= panels <= 256:
+        raise ValueError("surface panels must be an integer in [1, 256]")
+    out = deepcopy(model)
+    region = out["regions"][0]
+    elements = region["elements"]
+    nodes = np.asarray(region["vertices"], float)
+    groups = region["boundary_conditions"]
+    free = [g for g in groups if g["type"] == ["t", "t"] and not any(g["values"])]
+    if len(free) != 1 or not free[0]["elements"]:
+        raise ValueError("Require one uniformly traction-free surface")
+    if sorted(i for g in groups for i in g["elements"]) != list(range(len(elements))):
+        raise ValueError("Boundary groups must partition the panels")
+    indices = set(free[0]["elements"])
+    starts = {elements[i][0]: i for i in indices}
+    ends = {elements[i][2] for i in indices}
+    first, last = set(starts)-ends, ends-set(starts)
+    if len(first) != 1 or len(last) != 1 or len(starts) != len(indices):
+        raise ValueError("Require an open connected free surface")
+    begin, end = first.pop(), last.pop()
+    a, b = nodes[[begin, end]]
+    direction = b-a
+    length = np.linalg.norm(direction)
+    if length <= 1e-10 or min(np.linalg.norm(a-point), np.linalg.norm(b-point)) > 1e-10:
+        raise ValueError("Selected corner must terminate the free surface")
+    visited = set()
+    current = begin
+    while current in starts and current not in visited:
+        visited.add(current)
+        nxt = elements[starts[current]][2]
+        if (abs(_area2(a, b, nodes[nxt])) > 1e-10*length
+                or (nodes[nxt]-nodes[current])@direction <= 0):
+            raise ValueError("Cannot redistribute a bent or reversed free surface")
+        current = nxt
+    if current != end or len(visited) != len(indices):
+        raise ValueError("Disconnected free surface")
+
+    cuts = np.r_[np.linspace(0., 1., panels+1)[:-1], 1-.5**np.arange(1, levels+1)/panels, 1.]
+    if np.linalg.norm(a-point) <= 1e-10:
+        cuts = 1-cuts[::-1]
+    if np.min(np.diff(cuts))*length <= 1e-10:
+        raise ValueError("Surface subdivision is too small")
+    kept = [i for i in range(len(elements)) if i not in indices]
+    mapping = {old: new for new, old in enumerate(kept)}
+    used = sorted({v for i in kept for v in elements[i]})
+    remap = {old: new for new, old in enumerate(used)}
+    vertices = nodes[used].tolist()
+    new = [[remap[v] for v in elements[i]] for i in kept]
+    start = remap[begin]
+    for lo, hi in zip(cuts[:-1], cuts[1:]):
+        mid = len(vertices)
+        vertices.append((a+.5*(lo+hi)*direction).tolist())
+        stop = remap[end] if hi == 1 else len(vertices)
+        if hi != 1:
+            vertices.append((a+hi*direction).tolist())
+        new.append([start, mid, stop])
+        start = stop
+    for group in groups:
+        group["elements"] = (list(range(len(kept), len(new))) if group is free[0]
+                             else [mapping[i] for i in group["elements"]])
+    region.update(vertices=vertices, elements=new)
+    return out
+
+
 def refine_corner(model, point, *, levels=1, fraction=.5):
     """Refine the full vertex fan without changing its opposite edges or loads."""
     if type(levels) is not int or not 1 <= levels <= 8:

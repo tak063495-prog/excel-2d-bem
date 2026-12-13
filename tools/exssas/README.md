@@ -368,6 +368,38 @@ python tools/exssas/run_quadratic.py checked/level_02 --corner 0 1 --probes tool
 
 検査点群ごとの点数・5%超過数・最大値・位置は各段階の `audit.probe_groups` に、全点の応力は `probes_*.csv` に保存します。全段階のいずれかの点で5%を超えると `UNRESOLVED_SPATIAL_VALIDATION`、反復や物理検査が完了しなければ `UNRESOLVED_QUADRATIC_PATH` です。細分化しても収束するとは限りません。合格した場合も検査点の間の応力、メッシュ収束、全体安全率は未確定です。
 
+### 自由面の分割と初期応力の予測
+
+自由面のすぐ下では、隣り合う境界要素の端点変位の差が応力に強く影響します。境界パネルが地盤の三角形よりも密な場合に、次のオプションで分割の影響を確認できます。いずれも `--corner` と併用します。
+
+| オプション | 計算内容 |
+|---|---|
+| `--surface-panels N` | 単一の直線・無載荷の自由面をN等分し、指定した角側の端部を `--levels` 回二等分します。最終的な自由面のパネル数はN＋分割回数です。拘束面、物性、荷重、地盤セルは変えません。 |
+| `--joint-controls` | 自由面の継ぎ目の両側に、パネル数によらない3種類の深さで降伏条件の計算点を追加します。 |
+| `--source-penalty W` | 予測段階で二次初期応力の係数の大きさと、両端が一致する内部辺上での係数の差を重みWで抑えます。初期値は0です。最終反復と保存結果の検査ではこの項を使いません。 |
+
+再分割前の角部細分化で使う自由面の検査点も残します。重複分を除いた点は `original_surface`、再分割前後の境界自由度は `original_boundary_dof` と `boundary_dof` です。折れ線や複数の自由面、荷重のある面は再分割できません。`--fraction` は地盤三角形と拘束面の分割比です。`--surface-panels` を指定した自由面の端部には二等分を用います。
+
+```powershell
+python tools/exssas/run_quadratic.py checked/level_02 --corner 0 1 --surface-panels 4 --probes tools/exssas/corner_probes_example.json --out redistributed
+```
+
+パネル数や重みは問題に応じて検討してください。パネル数を減らした場合の合格はメッシュ収束を意味しません。設定を変えた各試行を区別し、以前の不合格の記録も残してください。
+
+### 連続する二つの角部細分化の応力比較
+
+同じ入力を使い、同一の固定座標で独立に解いた結果を比較します。以下は分割回数を1から2に変える例です。
+
+```powershell
+python tools/exssas/run_quadratic.py checked/level_02 --corner 0 1 --levels 1 --source-penalty 0.75 --probes tools/exssas/corner_probes_example.json --out mesh_1
+python tools/exssas/run_quadratic.py checked/level_02 --corner 0 1 --levels 2 --source-penalty 0.75 --probes tools/exssas/corner_probes_example.json --out mesh_2
+python tools/exssas/compare_quadratic.py checked/level_02 mesh_1/quadratic.json mesh_2/quadratic.json --probes tools/exssas/corner_probes_example.json --out sensitivity
+```
+
+比較時に各メッシュの係数から材料履歴と応力を再計算します。両方の解析が全段階の検査に合格し、入力・設定が同一で、分割回数が1増え、境界自由度と地盤セル数がともに増えた場合だけ比較します。過去のCSVの編集は再計算に影響しません。
+
+`differences.csv` は全強度段階・全固定点の補正前後の応力差、`comparison.json` は段階別の最大値、局所応力差の二乗平均平方根、最大位置を記録します。応力差には面外成分を含むテンソル差のフロベニウスノルムを用います。単位はkPaです。許容値を指定しなければ `MEASURED_ONLY` です。別途根拠のある許容値がある場合は `--stress-limit-kpa` を指定すると、全段階の固定点における局所補正後の最大応力差を判定します。固定点での一致だけでは、全域の収束や全体安全率は確定できません。
+
 ### 停滞後の別解探索と独立した静力学検査
 
 通常の補正と補助方程式で改善できない場合、既知水圧の平面ひずみ解析では条件を限定して別の初期値を探します。対象は全セルが c = 0、φ > 0、ψ = 0 で引張頂点処理が有効な32セル以下のモデルです。面内と三次元の偏差成分を用いて最大6種類の初期値を作り、Powellのハイブリッド法で探索します。1回の探索で指定する関数評価の上限は800です。探索に用いた評価回数は `continuation.branch_search.evaluations` に記録します。元の方程式の残差を満たす候補のうち、直前からの塑性未知量の変化が最も小さいものを選び、従来の独立物理検査を通した場合にだけ採用します。
